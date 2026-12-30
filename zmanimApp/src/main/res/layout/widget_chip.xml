@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pill, tinted, under its words, whose size it takes. -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <ImageView
+        android:id="@+id/widget_pill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignStart="@id/widget_chip"
+        android:layout_alignTop="@id/widget_chip"
+        android:layout_alignEnd="@id/widget_chip"
+        android:layout_alignBottom="@id/widget_chip"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_pill" />
+
+    <LinearLayout
+        android:id="@+id/widget_chip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/widget_chip_side"
+        android:paddingVertical="@dimen/widget_chip_edge">
+
+        <ImageView
+            android:id="@+id/widget_warning"
+            style="@style/WidgetIcon" />
+
+        <TextView
+            android:id="@+id/widget_left"
+            style="@style/WidgetText" />
+    </LinearLayout>
+</RelativeLayout>

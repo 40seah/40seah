@@ -32,7 +32,7 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `selftest` | shellcheck on these scripts and the Python tests of `ui.py` |
 | `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
 | `install` | builds and installs 40seah's debug app, then starts it |
-| `devicetest` | the tests that need a phone, so CI does not run them: of Android's key store and crypto (`data/src/androidDeviceTest`), of an app's alarms (`shell/src/androidDeviceTest`), and of how 40seah's reminders and the zmanim app's alerts are set and shown (`androidApp` and `zmanimApp`, `src/androidTest`). It sets the phone's clock to a day of the sample histories |
+| `devicetest` | the tests that need a phone, so CI does not run them: of Android's key store and crypto (`data/src/androidDeviceTest`), of an app's alarms (`shell/src/androidDeviceTest`), and of how 40seah's reminders and the zmanim app's alerts and widgets are set and shown (`androidApp` and `zmanimApp`, `src/androidTest`). It sets the phone's clock to a day of the sample histories |
 | `app reset en\|he\|yi` | clears the app's data, sets its language and grants it the notification permission |
 | `app restart` / `pid` / `activity` | stops the app and starts it again; prints its process id; prints the activity its icon opens |
 | `ui ls` | lists what is on screen, with positions and whether each can be tapped |
@@ -83,6 +83,18 @@ Notes:
 - `compare` writes one image per screen to `build/docker/compare/<before>-<after>/`, with `_` for `:` (so
   `40seah_before-after/`), and prints that folder. It fails when either tour is missing. A screen found in only
   one tour, or at different sizes, is listed in `missing.txt` in that folder.
+
+## The pictures of the widget picker
+
+The phone's list of widgets shows the zmanim app's by pictures in `zmanimApp/src/main/res/drawable*-nodpi`, one for each
+language. A phone test draws them. After a change to how a widget looks at first, take them again with the emulator on:
+
+```sh
+docker/dev.sh devicetest "-Pandroid.testInstrumentationRunnerArguments.tests_regex=.*thePickerShowsItAsItIsAtFirst.*"
+cp -r zmanimApp/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/*/drawable* zmanimApp/src/main/res/
+```
+
+The test fails when a picture is not of the right size, and takes them all the same.
 
 ## Reviewing a UI change
 

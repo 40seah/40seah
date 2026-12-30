@@ -20,6 +20,7 @@ dependencies {
     implementation(project(":luach-ui"))
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.remoteviews)
     // Installs the baseline profile (gradle/baseline) on phones whose store does not, such as F-Droid.
     implementation(libs.androidx.profileinstaller)
 }

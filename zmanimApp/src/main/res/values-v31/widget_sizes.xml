@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- See values/widget_sizes.xml. -->
+    <dimen name="widget_corner">@android:dimen/system_app_widget_background_radius</dimen>
+    <dimen name="widget_list_foot">0dp</dimen>
+</resources>

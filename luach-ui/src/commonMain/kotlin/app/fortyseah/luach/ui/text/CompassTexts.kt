@@ -21,6 +21,11 @@ import kotlin.math.roundToInt
 internal fun markName(mark: Mark): String =
     stringResource(if (mark == Mark.MIZRACH) Res.string.compass_mizrach else Res.string.compass_yerushalayim_mark)
 
+/** "127°"; a full circle is 0°. */
+@Composable
+internal fun degreesText(degrees: Int): String =
+    measureText(Measure.Degrees(degrees.mod(FULL_CIRCLE.toInt()).toDouble()))
+
 /** Where the [mark] is from here, "Southeast · 127°", or that it is not known. */
 @Composable
 internal fun directionText(
@@ -28,8 +33,7 @@ internal fun directionText(
     mark: Mark,
 ): String {
     val degrees = facing.degreesOf(mark) ?: return stringResource(Res.string.compass_unknown)
-    // As told, 359.6 degrees is 0 and not 360.
-    val told = measureText(Measure.Degrees(degrees.roundToInt().mod(FULL_CIRCLE.toInt()).toDouble()))
+    val told = degreesText(degrees.roundToInt())
     val point = stringResource(Res.allStringResources.named("compass_${compassPoint(degrees).name.lowercase()}"))
     // In Hebrew and Yiddish mizrach is also the word for east.
     return if (point == markName(mark)) told else dateLineText(point, told)

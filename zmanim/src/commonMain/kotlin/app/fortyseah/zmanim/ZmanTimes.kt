@@ -103,6 +103,9 @@ internal class ZmanTimes(
             is Zman -> sun(date).takeIf { it.gives(zman) && clock.has(zman, date, place) }?.let { zman.on(it.times) }
         }
 
+    /** When [window] is over, as the app shows it: at its havdalah, or where the sun gives none, by its own end. */
+    fun endOf(window: RestWindow): Instant = timeOf(Zman.HAVDALAH, window.last) ?: window.end.roundedLater()
+
     /** Whether [timeOf] is found by its own measure, and not another's in its place. */
     fun isReached(
         zman: DayZman,

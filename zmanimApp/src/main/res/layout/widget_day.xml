@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The day's zmanim: a strip of sky over a card with a list, one for each size it is shown in. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_card"
+    android:clipToOutline="true"
+    tools:targetApi="31">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/widget_head">
+
+            <include layout="@layout/widget_sky" />
+        </FrameLayout>
+
+        <ListView
+            android:id="@+id/widget_list_1"
+            style="@style/WidgetList" />
+
+        <ListView
+            android:id="@+id/widget_list_2"
+            style="@style/WidgetList" />
+
+        <ListView
+            android:id="@+id/widget_list_3"
+            style="@style/WidgetList" />
+
+        <ListView
+            android:id="@+id/widget_list_4"
+            style="@style/WidgetList" />
+    </LinearLayout>
+</FrameLayout>

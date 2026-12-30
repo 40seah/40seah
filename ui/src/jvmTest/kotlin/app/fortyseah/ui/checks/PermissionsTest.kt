@@ -20,6 +20,15 @@ class PermissionsTest {
         assertEquals(listOf("INTERNET"), names(removed))
     }
 
+    /** By its name alone: Jetpack Glance would bring WorkManager's permissions, one for the network (ADR 0160). */
+    @Test
+    fun theWidgetsHaveOnlyTheLibraryThatAsksForNothing() {
+        val modules = Regex("""module = "([^"]+)"""").findAll(SourceScan.file("gradle/libs.versions.toml").readText())
+        val widgets = Regex("glance|remoteviews|appwidget|androidx\\.work")
+        val found = modules.map { it.groupValues[1] }.filter(widgets::containsMatchIn).toList()
+        assertEquals(listOf("androidx.core:core-remoteviews"), found)
+    }
+
     @Test
     fun nothingTheZmanimAppKeepsIsBackedUpOrCopiedToANewPhone() {
         assertTrue("android:allowBackup=\"false\"" in manifest)

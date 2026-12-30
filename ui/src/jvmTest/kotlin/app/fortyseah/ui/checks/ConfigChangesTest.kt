@@ -10,14 +10,6 @@ import kotlin.test.assertTrue
 
 /** A turn, a fold, a resize or a keyboard keeps every app's activity, so nothing open or typed is lost (ADR 0059). */
 class ConfigChangesTest {
-    /** Each app module's manifest. */
-    private val manifests =
-        SourceScan.root
-            .listFiles()
-            .orEmpty()
-            .map { File(it, "src/main/AndroidManifest.xml") }
-            .filter { it.isFile }
-
     private fun launcherConfigChanges(manifest: File): List<Set<String>> {
         val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
         val activities = factory.newDocumentBuilder().parse(manifest).getElementsByTagName("activity")
@@ -35,7 +27,8 @@ class ConfigChangesTest {
 
     @Test
     fun everyAppsLauncherActivityKeepsItselfThroughSizeAndKeyboardChanges() {
-        val launchers = manifests.flatMap { manifest -> launcherConfigChanges(manifest).map { manifest to it } }
+        val launchers =
+            SourceScan.androidManifests.flatMap { manifest -> launcherConfigChanges(manifest).map { manifest to it } }
         assertTrue(launchers.isNotEmpty(), "no app's launcher activity found")
         launchers.forEach { (manifest, handled) -> assertEquals(HANDLED, handled, SourceScan.path(manifest)) }
     }

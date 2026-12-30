@@ -7,10 +7,19 @@ import app.fortyseah.store.SettingScope
 import app.fortyseah.store.Store
 import app.fortyseah.store.StoredSettings
 import app.fortyseah.store.db.FortyseahDatabase
+import app.fortyseah.zmanim.Candles
+import app.fortyseah.zmanim.Chametz
+import app.fortyseah.zmanim.Chanukah
+import app.fortyseah.zmanim.Fast
+import app.fortyseah.zmanim.KiddushLevana
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Matter
+import app.fortyseah.zmanim.NextZman
+import app.fortyseah.zmanim.OmerCount
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.instantIn
 import kotlinx.datetime.LocalDateTime
+import kotlin.reflect.KClass
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -114,3 +123,19 @@ val startingShitos: Map<LuachZman, List<Shita>> =
 
 /** On a Shabbos in Brooklyn after the Baal HaTanya's tzeis, before Shabbos is out. */
 const val EARLY_TZEIS = "2027-01-02T17:15"
+
+/** Moments in Brooklyn by its clocks, and what leads the zmanim app's banner at each: everything that ever does. */
+val LEADING_MATTERS: Map<String, KClass<out Matter>> =
+    mapOf(
+        "2026-12-29T08:40" to NextZman::class,
+        "2026-12-29T13:00" to NextZman::class,
+        "2026-12-29T17:30" to NextZman::class,
+        "2026-12-29T23:00" to NextZman::class,
+        "2027-01-01T13:09" to Candles::class,
+        "2027-04-21T09:20" to Chametz::class,
+        "2027-05-16T21:40" to OmerCount::class,
+        "2027-03-21T21:15" to Fast::class,
+        "2027-03-22T11:00" to Fast::class,
+        "2026-12-07T18:30" to Chanukah::class,
+        "2027-01-21T18:40" to KiddushLevana::class,
+    )

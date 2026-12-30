@@ -71,7 +71,7 @@ tasks.named<Sync>("aliasLanguageResources") {
 tasks.named("quick") { dependsOn("jvmChecksTest") }
 
 // The checks (SourceScan's users) see every module's code and text, the docs below, each app's manifest, resources,
-// changelogs and versions, and CI's workflow; a change to any reruns them.
+// changelogs and versions, the list of libraries, and CI's workflow; a change to any reruns them.
 tasks.named<Test>("jvmChecksTest") {
     val read =
         listOf(
@@ -85,6 +85,7 @@ tasks.named<Test>("jvmChecksTest") {
             "docs/HELPERS.md",
             "docs/presets/**",
             "docs/rules/yiddish.md",
+            "gradle/libs.versions.toml",
             "*/src/main/AndroidManifest.xml",
             "*/src/main/res/**",
             "*/src/androidMain/res/**",

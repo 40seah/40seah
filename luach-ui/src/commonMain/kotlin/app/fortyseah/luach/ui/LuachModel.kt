@@ -29,6 +29,7 @@ import app.fortyseah.store.PhoneSetting
 import app.fortyseah.store.Store
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
+import app.fortyseah.zmanim.AtAGlance
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlaceHeight
@@ -37,6 +38,7 @@ import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.TodayChoices
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanSheet
+import app.fortyseah.zmanim.atAGlance
 import app.fortyseah.zmanim.mayGoByHeight
 import app.fortyseah.zmanim.rings
 import app.fortyseah.zmanim.today
@@ -298,12 +300,16 @@ class LuachModel(
         now: Instant,
         place: Place,
         seen: Set<String>,
-    ): Today =
-        shitos.clock.today(
-            now,
-            place,
-            TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen),
-        )
+    ): Today = shitos.clock.today(now, place, choices(seen))
+
+    /** What the home screen widgets show at [now] in [place]. */
+    fun atAGlance(
+        now: Instant,
+        place: Place,
+    ): AtAGlance = shitos.clock.atAGlance(now, place, choices(todays.seen))
+
+    private fun choices(seen: Set<String>) =
+        TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen)
 
     /** Where any zman of a civil date stands at [now] in [place]. */
     fun zmanFacts(
