@@ -144,8 +144,8 @@ fun HalachicClock.bedikahDeadline(
 ): Instant = boundaries(date, place).sunset
 
 /**
- * Until when a bedikah of [date] at [place] counts, after the fact too, by [sep]: its deadline or a while more, which
- * some give to no day 1. [firstDays] are the days that stood as day 1.
+ * Until when a bedikah of [date] at [place] counts, after the fact too, by [sep]: its deadline, or a while more but not
+ * into the next day's, which some give to no day 1. [firstDays] are the days that stood as day 1.
  */
 @EngineOnly
 fun HalachicClock.bedikahEnd(
@@ -155,7 +155,9 @@ fun HalachicClock.bedikahEnd(
     firstDays: Set<LocalDate>,
 ): Instant {
     val minutes = sep.bedikahAfterSunset.run { if (date in firstDays) dayOneMinutes else seasonalMinutes }
-    return afterSunset(minutes, date, place) ?: bedikahDeadline(date, place)
+    val deadline = bedikahDeadline(date, place)
+    val after = afterSunset(minutes, date, place) ?: return deadline
+    return minOf(after, bedikahStart(date.plusDays(1), place, sep.bedikahFrom)).coerceAtLeast(deadline)
 }
 
 /**

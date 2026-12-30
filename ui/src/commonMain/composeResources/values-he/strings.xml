@@ -352,7 +352,7 @@
     <string name="rule_separation_bedikah_after_sunset_short">בדיקה אחרי השקיעה</string>
     <string name="option_too_late">מאוחרת מדי ואינה עולה</string>
     <string name="option_too_late_short">מאוחרת מדי</string>
-    <string name="option_counts_from_day_2_for_13_and_a_half_minutes">עולה בדיעבד מיום ב׳ והלאה, עד 13.5 דקות זמניות אחרי השקיעה</string>
+    <string name="option_counts_from_day_2_for_13_and_a_half_minutes">עולה בדיעבד מהיום השני של שבעה נקיים, עד 13.5 דקות זמניות אחרי השקיעה</string>
     <string name="option_counts_from_day_2_for_13_and_a_half_minutes_short">עד 13.5 דקות</string>
     <string name="option_counts_for_an_hour">עולה בדיעבד, עד שעה זמנית אחרי השקיעה</string>
     <string name="option_counts_for_an_hour_short">עד שעה</string>

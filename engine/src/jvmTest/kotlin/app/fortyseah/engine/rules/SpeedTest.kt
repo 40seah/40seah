@@ -32,7 +32,7 @@ class SpeedTest {
             n++
         }
 
-        // The second counts every cycle she has had for each date, and by the others a bedikah may count after sunset.
+        // The second counts every cycle she has had for each date, and the others read each day 1 again.
         val presets =
             listOf(
                 PresetId.CHASSIDISH,

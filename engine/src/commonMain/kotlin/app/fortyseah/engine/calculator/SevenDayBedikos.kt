@@ -5,9 +5,9 @@ import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.Flag
-import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SeparationRules
+import app.fortyseah.engine.rules.bedikahDate
 import app.fortyseah.engine.rules.bedikahDates
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
@@ -21,13 +21,13 @@ internal class SevenDayBedikos(
     private val clock: HalachicClock,
     private val sep: SeparationRules,
     private val entries: List<Entry>,
-    /** The onah of the latest entry she made, estimates left out. */
-    private val entered: OnahSlot?,
+    /** The latest entry she made, estimates left out. */
+    private val latest: Entry?,
     private val flags: MutableSet<Flag>,
 ) {
     /** Each day taken as day 1 so far ([startOn]). */
-    val firstDays: Set<LocalDate> get() = taken
-    private val taken = mutableSetOf<LocalDate>()
+    val firstDays: Set<LocalDate>
+        field = mutableSetOf()
 
     /** Each bedikah entry's day, by [SeparationRules]. */
     var dates: Map<String, BedikahDate> = clock.bedikahDates(entries, sep, firstDays)
@@ -36,21 +36,20 @@ internal class SevenDayBedikos(
     private var countedDays: Set<LocalDate> = dates.values.countedDays
 
     /**
-     * Days already over (an entry was made on a later Hebrew day) whose recorded bedikos all count for no day, too
-     * early or late, where [SeparationRules.missedBedikahDay] asks her: missed too, but no night that stays moves.
+     * Days already over (an entry was made once none could count for them) whose recorded bedikos all count for no day,
+     * too early or late, where [SeparationRules.missedBedikahDay] asks her: missed too, but no night that stays moves.
      */
-    var overUncounted: Set<LocalDate> = uncountedBefore(entered?.dayDate)
+    var overUncounted: Set<LocalDate> = uncountedAndOver()
         private set
 
     private val answeredMissed: Set<LocalDate> =
         if (sep.missedBedikahDay.asksHer) clock.missedBedikahDates(entries) else emptySet()
 
-    private fun uncountedBefore(over: LocalDate?): Set<LocalDate> =
-        if (over != null && sep.missedBedikahDay.asksHer) {
-            dates.values.uncountedDays.filterTo(mutableSetOf()) { it < over }
-        } else {
-            emptySet()
-        }
+    private fun uncountedAndOver(): Set<LocalDate> {
+        if (latest == null || !sep.missedBedikahDay.asksHer) return emptySet()
+        val then = clock.bedikahDate(latest.at, latest.place, sep, firstDays)
+        return dates.values.uncountedDays.filterTo(mutableSetOf(), then::isPast)
+    }
 
     /** Whether she said she did not check on [date], where the setting asks her, and made none that counts since. */
     fun saidMissed(date: LocalDate): Boolean = date in answeredMissed && date !in countedDays
@@ -60,10 +59,10 @@ internal class SevenDayBedikos(
 
     /** Takes [date] as day 1, whose bedikah can end sooner ([app.fortyseah.engine.rules.bedikahEnd]). */
     fun startOn(date: LocalDate) {
-        if (!taken.add(date) || sep.bedikahAfterSunset.run { dayOneMinutes == seasonalMinutes }) return
+        if (!firstDays.add(date) || sep.bedikahAfterSunset.run { dayOneMinutes == seasonalMinutes }) return
         dates += clock.bedikahDates(entries.filter { dates[it.id]?.date == date }, sep, firstDays)
         countedDays = dates.values.countedDays
-        overUncounted = uncountedBefore(entered?.dayDate)
+        overUncounted = uncountedAndOver()
     }
 
     /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting. */

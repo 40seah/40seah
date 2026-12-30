@@ -423,7 +423,10 @@ enum class BedikahAfterSunset(
     /** It counts for no day (SA 196:4). */
     TOO_LATE(seasonalMinutes = null, dayOneMinutes = null),
 
-    /** After the fact one of day 7, or a day between, counts in bein hashmashos (Pischei Taharah 196:5, p. תפ). */
+    /**
+     * After the fact it counts in bein hashmashos, of day 7 (Pischei Taharah 196:5, p. תפ) and of the days between, but
+     * not of day 1 (Toras Hataharah, p. רנה).
+     */
     COUNTS_FROM_DAY_2_FOR_13_AND_A_HALF_MINUTES(seasonalMinutes = THREE_QUARTERS_OF_A_MIL, dayOneMinutes = null),
 
     /** After the fact it counts for about an hour, whichever day it is of (THK 13:37). */

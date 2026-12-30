@@ -35,6 +35,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -797,6 +798,17 @@ class SeparationTest {
     }
 
     @Test
+    fun aDayIsNotCountedAsMissedWhileItsBedikahStillCounts() {
+        // Synthetic, R. Ovadia Yosef: day 7's only bedikah is at 3 AM, then a stain is asked about after its sunset.
+        val daySeven = LocalDate(2027, 1, 15)
+        for ((after, last) in listOf(10.minutes to daySeven, 60.minutes to daySeven.plusDays(1))) {
+            val h = sevenDaysCheckedOn("2027-01-09", "2027-01-12").apply { bedikah("2027-01-15T03:00") }
+            h.add(EntryType.SHAILAH, sunset(daySeven) + after)
+            assertEquals(last, h.sevenDays(Presets.of(PresetId.OVADIA_YOSEF)).last(), "$after")
+        }
+    }
+
+    @Test
     fun aBedikahThatCountsOutweighsHerAnswerThatSheMissedTheDay() {
         // Synthetic: she says that afternoon that she missed day 7, then checks in its time.
         val h = sevenDaysCheckedOn("2027-01-09", "2027-01-12")
@@ -820,6 +832,11 @@ class SeparationTest {
         val early = h.bedikah("2026-05-28T00:10")
         val dates = h.timeline("2026-05-15", "2026-06-10", Presets.of(PresetId.OVADIA_YOSEF)).bedikahDates
         assertEquals(BedikahDate(LocalDate(2026, 5, 28), tooLate = false, tooEarly = null), dates[early.id])
+        // Nor is she told so: in Fairbanks the next dawn is minutes after the sunset of day 2, at 12:45 AM.
+        val settings = Presets.of(PresetId.OVADIA_YOSEF).copy(bedikos = EVERY_BEDIKAH)
+        val asked = lateSunsetSeparation().status("2026-06-18T12:00", settings).missingBedikos
+        val until = assertNotNull(asked.single { it.date == LocalDate(2026, 6, 17) }.countedUntil)
+        assertTrue(until < startingClock.boundaries(LocalDate(2026, 6, 18), TestPlaces.fairbanks).sunrise - 1.hours)
     }
 
     @Test
