@@ -4,6 +4,7 @@ import app.fortyseah.engine.rules.BedikahDate
 import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SeparationRules
@@ -48,7 +49,11 @@ internal class SevenDayBedikos(
     private fun uncountedAndOver(): Set<LocalDate> {
         if (latest == null || !sep.missedBedikahDay.asksHer) return emptySet()
         val then = clock.bedikahDate(latest.at, latest.place, sep, firstDays)
-        return dates.values.uncountedDays.filterTo(mutableSetOf(), then::isPast)
+        // Her mikvah is at night, so the days before it are over, though one more bedikah might have counted.
+        val mikvahNight = clock.classify(latest.at, latest.place).dayDate.takeIf { latest.type == EntryType.MIKVAH }
+        return dates.values.uncountedDays.filterTo(mutableSetOf()) {
+            then.isPast(it) || (mikvahNight != null && it < mikvahNight)
+        }
     }
 
     /** Whether she said she did not check on [date], where the setting asks her, and made none that counts since. */

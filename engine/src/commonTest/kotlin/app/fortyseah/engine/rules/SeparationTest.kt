@@ -13,6 +13,7 @@ import app.fortyseah.testing.days147
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.lateSunsetSeparation
+import app.fortyseah.testing.mikvahAhead
 import app.fortyseah.testing.mikvahDue
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
@@ -806,6 +807,23 @@ class SeparationTest {
             h.add(EntryType.SHAILAH, sunset(daySeven) + after)
             assertEquals(last, h.sevenDays(Presets.of(PresetId.OVADIA_YOSEF)).last(), "$after")
         }
+    }
+
+    @Test
+    fun aMikvahEndsTheDaysBeforeItThoughABedikahCouldStillCount() {
+        // Synthetic, R. Ovadia Yosef in June, when his hour after sunset is longer than the 72 minutes to nightfall: day
+        // 7's only bedikah is at 2 AM, and the mikvah at nightfall is a night early at once, not only by a later entry.
+        val daySeven = LocalDate(2026, 6, 22)
+        val h =
+            History().apply {
+                sighting("2026-06-10T10:00")
+                hefsek("2026-06-15T15:00")
+                listOf("2026-06-16T09:00", "2026-06-18T09:00", "2026-06-22T02:00").forEach { bedikah(it) }
+                mikvahAhead(daySeven)
+            }
+        val timeline = h.timeline("2026-06-01", "2026-06-30", Presets.of(PresetId.OVADIA_YOSEF))
+        assertEquals(daySeven.plusDays(1), timeline.lastOfSeven())
+        assertTrue(FlagKind.MIKVAH_EARLY in timeline.flagKinds())
     }
 
     @Test

@@ -35,7 +35,7 @@ bedikos of the seven clean days the app was not as they rule. Each ruling, with 
   |---|---|---|
   | General Sephardi | From day 2 on, in bein hashmashos, 13.5 seasonal minutes after sunset (`COUNTS_FROM_DAY_2_FOR_13_AND_A_HALF_MINUTES`) | Pischei Taharah 196:5, p. תפ; Toras Hataharah pp. רנה, רסג |
   | R. Ovadia Yosef | On every day, up to about an hour after sunset (`COUNTS_FOR_AN_HOUR`) | THK 13:37, p. קצו; TH 2, p. שלא |
-  | The others | Too late, as it was (`TOO_LATE`) | Their cells: a bedikah the count needs has to be before sunset. Where their sefarim are lenient after the fact it is on a condition: by a chacham's ruling (Chassidish), once she immersed or where there is need (Chabad), or where she would otherwise count again (General Ashkenazi, SSH 196:4 s.k. ט, who holds it is worth being stricter where only a day is lost). This rule goes by the time alone, so it does not have them |
+  | The others | Too late, as it was (`TOO_LATE`) | Their cells: a bedikah the count needs has to be before sunset. Where their sefarim are lenient after the fact it is on a condition: by a chacham's ruling (Chassidish), once she immersed or where there is need (Chabad), or where she would otherwise count again (General Ashkenazi, SSH 196:4 s.k. ט, who holds it is worth being stricter where only a day is lost). This rule goes by the day and the time alone, so it does not have them |
 
   - The bein hashmashos is the one a hefsek after sunset goes by (ADR 0150).
   - **Not on day 1 for General Sephardi.** Both sefarim are lenient on a day 7 where day 1 was checked in its time, and
