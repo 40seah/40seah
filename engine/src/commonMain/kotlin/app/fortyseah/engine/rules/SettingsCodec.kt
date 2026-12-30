@@ -349,11 +349,11 @@ object SettingsCodec {
     fun rows(settings: HalachicSettings): Map<String, String?> {
         if (!settings.isEditable) return mapOf(PRESET to settings.preset.key)
         // A rule her rav answered has no row of Custom's: his answer is stored apart, so taking it back leaves the base.
-        return encode(settings) + rules.filterNot { isHers(it, settings) }.associate { it.key to null }
+        return encode(settings) + rules.filterNot { isHerOwn(it, settings) }.associate { it.key to null }
     }
 
     /** Whether [rule] stands in [settings] as she set it on Custom, not as its base or her rav's answer has it. */
-    fun isHers(
+    fun isHerOwn(
         rule: Rule,
         settings: HalachicSettings,
     ): Boolean {

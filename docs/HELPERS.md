@@ -1681,7 +1681,7 @@ keep the exact moment.
   zmanim table.
 - `unlike`: the rules that two settings have differently.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
-- `isHers`: whether a rule stands as she set it on Custom, not as its base or her rav's answer has it.
+- `isHerOwn`: whether a rule stands as she set it on Custom, not as its base or her rav's answer has it.
 - `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule a question sets, what her rav may answer to
   it, the answers that still fit, and settings with his answers applied (ADR 0087).
 - `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
