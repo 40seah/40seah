@@ -4,11 +4,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextLayoutResult
@@ -39,6 +41,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.center
 import androidx.compose.ui.unit.toOffset
+import app.fortyseah.design.parts.BesideOrUnder
 import app.fortyseah.design.parts.BottomSheet
 import app.fortyseah.design.parts.Choices
 import app.fortyseah.design.parts.IconAction
@@ -108,10 +111,10 @@ internal fun CompassPage(
     val compass = model.phone.compass
     val heading = headingOf(compass.takeIf { hasMarks }, place, model.inFront)
     val isRough by remember(heading) { derivedStateOf { heading.value?.isRough == true } }
-    FlowRow(Modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically) {
-        Note(placeName(place))
-        if (hasMarks && compass != null) HeadingOfPhone(heading, isRough, Modifier.weight(1f))
-    }
+    BesideOrUnder(
+        Modifier.fillMaxWidth(),
+        trailing = { if (hasMarks && compass != null) HeadingOfPhone(heading, isRough) },
+    ) { Note(placeName(place)) }
     if (hasMarks) {
         Dial(facing, heading, hasCompass = compass != null)
         if (compass == null) Note(stringResource(Res.string.compass_none))
@@ -201,7 +204,7 @@ private fun Dial(
     val p = LocalPalette.current
     val marks = facing.marks.mapNotNull { mark -> facing.degreesOf(mark)?.let { mark to it } }.toMap()
     // Nothing is said of the drawing: the line under it and the rows say what it shows.
-    Canvas(Modifier.inView().wholeSquare(Sizes.Dial)) {
+    Canvas(Modifier.inView().wholeSquare(Sizes.Dial, under = Sizes.Touch + Space.Large)) {
         drawCircle(color(p.surface))
         drawCircle(color(p.border), size.minDimension / 2 - Sizes.Mark.toPx() / 2, style = Stroke(Sizes.Mark.toPx()))
         rotate(-shown) {
@@ -242,44 +245,49 @@ private fun Dial(
 }
 
 /**
- * At the end of the page's first line: the degrees of the phone's [heading], a mark of whether its compass seems right or
- * [isRough], and a question mark that opens why.
+ * The degrees of the phone's [heading], after a mark of whether its compass seems right or [isRough], and a question mark
+ * that opens why. It is as wide before the phone says and at any number, so that nothing moves as he turns.
  */
 @Composable
 private fun HeadingOfPhone(
     heading: State<Heading?>,
     isRough: Boolean,
-    modifier: Modifier,
-) = Row(
-    modifier.padding(end = Space.Small),
-    horizontalArrangement = Arrangement.spacedBy(Space.Small, Alignment.End),
-    verticalAlignment = Alignment.CenterVertically,
-) {
+) = Row(Modifier.padding(end = Space.Small), verticalAlignment = Alignment.CenterVertically) {
     val degrees by remember(heading) {
         var told: Int? = null
         derivedStateOf { heading.value?.let { steadyDegrees(told, it.degrees) }.also { told = it } }
     }
     var asksWhy by rememberSaveable { mutableStateOf(false) }
     val p = LocalPalette.current
+    val style = MaterialTheme.typography.titleLarge
+    val widest = rememberTextMeasurer().measure(degreesText(WIDEST), style).size.width
+    val compass = stringResource(Res.string.compass)
     val why = stringResource(Res.string.help_compass_phone_title)
-    degrees?.let {
-        val text = degreesText(it)
-        val sign = stringResource(if (isRough) Res.string.compass_looks_off else Res.string.compass_looks_right)
-        val said = "${stringResource(Res.string.compass)}, $text, $sign"
-        LineIconView(
-            if (isRough) LineIcon.WARNING else LineIcon.CHECK,
-            color(if (isRough) p.warning else p.textMuted),
-        )
+    val number = degrees?.let { degreesText(it) }
+    val (mark, ink, words) =
+        if (isRough) {
+            Triple(LineIcon.WARNING, p.warning, stringResource(Res.string.compass_looks_off))
+        } else {
+            Triple(LineIcon.CHECK, p.textMuted, stringResource(Res.string.compass_looks_right))
+        }
+    Row(
+        Modifier.clearAndSetSemantics { if (number != null) contentDescription = "$compass, $number, $words" },
+        horizontalArrangement = Arrangement.spacedBy(Space.Small),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (number == null) Spacer(Modifier.size(Sizes.Icon)) else LineIconView(mark, color(ink))
         Text(
-            text,
-            Modifier.clearAndSetSemantics { contentDescription = said },
+            number.orEmpty(),
+            Modifier.widthIn(min = with(LocalDensity.current) { widest.toDp() }),
             color = color(p.text),
-            style = MaterialTheme.typography.titleLarge,
+            style = style,
         )
     }
     IconAction(LineIcon.QUESTION, why, { asksWhy = true })
     if (asksWhy) BottomSheet({ asksWhy = false }, why) { Note(stringResource(Res.string.help_compass_phone)) }
 }
+
+private const val WIDEST = 359
 
 /** What stands for a mark on the dial, beside its name: the head of the arrow, or the dot. */
 @Composable

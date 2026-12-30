@@ -364,7 +364,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   foot itself.
 - `LocalPageHeight`: how much a page's body shows at once, for what has to be seen whole.
 - `wholeSquare`: a square as wide as there is room, up to the most given, and whole on its page: a QR code, the
-  camera's picture that one is read from, and the compass.
+  camera's picture that one is read from, and the compass, which leaves room for what is over it.
 - `PageHeader`: the top row of a page, Back, a large title and its `end`, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's

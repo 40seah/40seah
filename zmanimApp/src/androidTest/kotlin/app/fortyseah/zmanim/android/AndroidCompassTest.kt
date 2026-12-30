@@ -1,15 +1,9 @@
 package app.fortyseah.zmanim.android
 
-import android.hardware.GeomagneticField
-import android.hardware.SensorManager
 import android.view.Surface
-import app.fortyseah.places.Place
+import app.fortyseah.luach.ui.model.MagneticField
 import app.fortyseah.testing.PhoneTest
 import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.testing.TestPlaces.buenosAires
-import app.fortyseah.testing.TestPlaces.jerusalem
-import app.fortyseah.testing.TestPlaces.johannesburg
-import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestPlaces.melbourne
 import app.fortyseah.zmanim.FULL_CIRCLE
 import kotlin.math.cos
@@ -17,7 +11,7 @@ import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Which way Android's own arithmetic has the phone point, however he holds it, and when metal is near. */
+/** Which way Android's own arithmetic has the phone point, and the field it feels, however he holds it. */
 class AndroidCompassTest : PhoneTest() {
     /**
      * What the sensor says of a phone turned [heading] degrees clockwise from north and then lifted by its top [lifted]
@@ -79,69 +73,34 @@ class AndroidCompassTest : PhoneTest() {
         }
     }
 
-    /** What the magnet's sensor feels at [there] on a phone held as [rotation], with [metal] in microteslas beside it. */
-    private fun felt(
-        rotation: FloatArray,
-        there: GeomagneticField,
-        metal: Metal = Metal(),
-    ): FloatArray {
-        val ofPhone = FloatArray(9).also { SensorManager.getRotationMatrixFromVector(it, rotation) }
-        val horizontal = there.horizontalStrength / 1000
-        // Android's axes are east, north and up, and the earth's field dips down where its own is above 0.
-        val field = listOf(metal.east, horizontal + metal.north, metal.up - there.z / 1000)
-
-        fun along(axis: Int) = field.indices.sumOf { (ofPhone[3 * it + axis] * field[it]).toDouble() }
-        return FloatArray(3) { along(it).toFloat() }
-    }
-
-    private data class Metal(
-        val east: Float = 0f,
-        val north: Float = 0f,
-        val up: Float = 0f,
-    )
-
-    private fun Place.field() = GeomagneticField(latitude.toFloat(), longitude.toFloat(), 0f, DECEMBER_2026)
-
-    private fun assertDisturbed(
-        expected: Boolean,
-        metal: Metal,
-        place: Place = brooklyn,
-    ) {
-        for (heading in listOf(0.0, 90.0, 225.0)) {
-            for (lifted in listOf(0.0, 40.0, 90.0, 120.0)) {
-                val rotation = held(heading, lifted)
-                val isDisturbed = isDisturbed(felt(rotation, place.field(), metal), rotation, place.field())
-                assertEquals(expected, isDisturbed, "$metal at $place, $heading degrees, lifted $lifted")
+    @Test
+    fun theFieldThePhoneFeelsIsToldByEastNorthAndDownHoweverHeHoldsIt() {
+        for (place in listOf(brooklyn, melbourne)) {
+            val earth = place.magneticField(DECEMBER_2026).inMicroteslas()
+            // Metal at his east makes the field there other than the earth's.
+            val field = earth.copy(east = 30f)
+            for (heading in listOf(0.0, 90.0, 225.0)) {
+                for (lifted in listOf(0.0, 40.0, 90.0, 120.0)) {
+                    val rotation = held(heading, lifted)
+                    val told = fieldOf(felt(field, rotation), rotation)
+                    val how = "at $place, $heading degrees, lifted $lifted"
+                    assertEquals(field.east, told.east, 0.1f, "east $how")
+                    assertEquals(field.north, told.north, 0.1f, "north $how")
+                    assertEquals(field.down, told.down, 0.1f, "down $how")
+                }
             }
         }
     }
 
-    @Test
-    fun withNothingNearItTheCompassIsNotDisturbedNorthOrSouthOfTheEquator() {
-        for (place in listOf(brooklyn, jerusalem, london, melbourne, johannesburg, buenosAires)) {
-            assertDisturbed(false, Metal(), place)
-        }
+    /** What the magnet's sensor gives of [field] on a phone held as [rotation] says. */
+    private fun felt(
+        field: MagneticField,
+        rotation: FloatArray,
+    ): FloatArray {
+        val ofPhone = matrixOf(rotation)
+        val axes = listOf(field.east, field.north, -field.down)
+        return FloatArray(3) { axis -> axes.indices.map { ofPhone[3 * it + axis] * axes[it] }.sum() }
     }
-
-    @Test
-    fun theFewMicroteslasOfAnyRoomDoNotDisturbIt() {
-        for (few in listOf(-3f, 3f)) {
-            assertDisturbed(false, Metal(east = few))
-            assertDisturbed(false, Metal(north = few))
-            assertDisturbed(false, Metal(up = few))
-        }
-    }
-
-    @Test
-    fun metalThatMakesTheFieldAFifthWeakerOrStrongerDisturbsIt() {
-        for (some in listOf(-10f, 10f)) {
-            assertDisturbed(true, Metal(north = some))
-            assertDisturbed(true, Metal(up = some))
-        }
-    }
-
-    @Test
-    fun aMagnetAtItsSideDisturbsIt() = assertDisturbed(true, Metal(east = 45f))
 }
 
 private const val DECEMBER_2026 = 1_798_600_000_000

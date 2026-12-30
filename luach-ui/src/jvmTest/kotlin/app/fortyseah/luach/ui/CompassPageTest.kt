@@ -25,6 +25,7 @@ import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.pixelsOf
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
@@ -74,7 +75,7 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
         }
 
     /** What a screen reader says of the degrees at the top of the page. */
-    private fun AppScene.told() = icons().single { it.startsWith(string(Res.string.compass)) }
+    private fun AppScene.told() = icons().singleOrNull { it.startsWith(string(Res.string.compass)) }
 
     @Test
     fun theDegreesAtTheTopAreWhereThePhonePoints() =
@@ -102,6 +103,18 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
             render()
             assertEquals("Compass, 90°, Seems accurate", told())
             assertFalse(warning in texts(), "${texts()}")
+        }
+
+    @Test
+    fun theDialStandsStillWhateverTheNumberBesideALongName() =
+        onCompass(brooklyn.copy(label = "London, United Kingdom")) {
+            val downs =
+                listOf(9f, 99f, 199f).map {
+                    compass.turnTo(it)
+                    render()
+                    down("Yerushalayim")
+                }
+            assertEquals(1, downs.distinct().size, "$downs")
         }
 
     @Test
@@ -144,6 +157,10 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
             asPage = true,
             open = { it.settle(0) },
             check = { scene ->
+                assertTrue(
+                    scene.nodeNamed("Compass, 270°, Seems accurate").boundsInWindow.height > 0f,
+                    "the degrees too",
+                )
                 val dot = luachPalette(dark = false).warning
                 scene.render(SETTLING_FRAMES * FRAME_NANOS).usePixels { assertTrue(it.shows(dot)) }
             },
@@ -187,7 +204,11 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
             object : PhoneCompass {
                 override fun headings(place: Place) = emptyFlow<Heading>()
             }
-        onCompass { assertTrue(string(Res.string.compass_waiting) in texts(), "${texts()}") }
+        onCompass {
+            assertTrue(string(Res.string.compass_waiting) in texts(), "${texts()}")
+            assertNull(told(), "nothing says that it seems accurate")
+            assertTrue(string(Res.string.help_compass_phone_title) in icons(), "${icons()}")
+        }
     }
 
     @Test
@@ -225,18 +246,10 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
         onCompass {
             assertTrue(string(Res.string.compass_none) in texts(), "${texts()}")
             assertEquals(listOf("East · 90°"), directions("Mizrach"))
+            assertNull(told())
+            assertFalse(string(Res.string.help_compass_phone_title) in icons(), "${icons()}")
         }
     }
-
-    @Test
-    fun aRoughCompassSaysHowToSetIt() =
-        onCompass {
-            val rough = string(Res.string.compass_rough)
-            assertFalse(rough in texts())
-            compass.turnTo(10f, isRough = true)
-            render()
-            assertTrue(rough in texts(), "${texts()}")
-        }
 
     @Test
     fun thePhonesCompassIsReadOnlyWhileThePageIsOpenAndTheAppInFront() =
