@@ -165,4 +165,3 @@ fixture/156-custom-recount-a-missed-day-seven-starts-again-whatever-was-between 
 fixture/157-general-sephardi-a-bedikah-of-day-one-in-bein-hashmashos-is-too-late 16 055d0b9ced3bdbb04f7c575c66bcb48d612e84f71cd950293bdfee79a017a526
 fixture/158-chassidish-three-intervals-with-no-period-uproot-a-vest-kavua 17 64cc1b6af2e45693b96e070c16377ef2532b9bbc20dfdda1bbaf555fc17b7bd5
 fixture/159-custom-a-vest-kavua-is-kept-from-the-next-period-however-long-none-came 17 d97a9b55435e0ceed1a8fe0362f23d0ca011a382818a30c7dbbdbb776a03a5a6
-fixture/160-general-sephardi-ninety-days-of-pregnancy 17 4b81afa965cf5e305098a8b69d391778e54ca4bcdd930b34fb7552873adc5239

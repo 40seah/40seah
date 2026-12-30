@@ -1226,7 +1226,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### Fixed in code: Months counted from a 30th
 
-- `chassidish`: The months after a birth, and the three months of a pregnancy, are counted month by month, so from a 30th they end on the 29th once a month of 29 days came between, even where the last month has a 30th; the same for every preset but General Ashkenazi **(kept as it was, ADR 0105)**
+- `chassidish`: The months after a birth, and the three months of a pregnancy, are counted month by month, so from a 30th they end on the 29th once a month of 29 days came between, even where the last month has a 30th; the same for Chabad **(kept as it was, ADR 0105)**
   - Who holds it: No sefer found on a count from a 30th. After a birth, ending sooner cuts both ways: an older vest returns sooner, but a sighting on that day can already set a full vest kavua, which drops onah beinonis. In a pregnancy it is the lenient side, as vestos stop sooner
   - Who holds otherwise: Whether they end on the 30th where the last month has one: no sefer found on it
 - `general-ashkenazi`: Two full years after a birth end on the same Hebrew date, on the 30th where that month has one **(ADR 0150)**; a pregnancy is counted in days, not months (`vestos.in-pregnancy`)
@@ -1235,8 +1235,8 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `chabad`: As Chassidish **(ADR 0105; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish **(ADR 0105)**
-  - Who holds it: as Chassidish
+- `shulchan-aruch`: The months after a birth as Chassidish **(ADR 0105)**; a pregnancy is counted in days, not months (`vestos.in-pregnancy`)
+  - Who holds it: No sefer found on a count from a 30th
   - Who holds otherwise: as Chassidish
 
 ### `vestos.after-a-miscarriage`: A vest kavua after a miscarriage
@@ -1265,10 +1265,10 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `chabad`: From three months (`AT_THREE_MONTHS`), counted in Hebrew months, not ninety days
   - Who holds it: KDT 11:1, p. לז [181658:53] ("מעוברת שעברו עליה ג' חדשים והוכר עוברה": a vest kavua does not apply); Hendel p. 185 [85199:181] ("אחרי שלושת החודשים הראשונים - נחשבת ל'מסולקת-דמים'"); SA 189:33 to 34. How the three months are counted is open: TK n. 152, p. תרנב [26966:294], brings the Tzemach Tzedek (Shu"t EH 316:11), ninety days, and the Tosfos Yom Tov and the Gra, months, without deciding; the app counts three Hebrew months from the last mikvah
   - Who holds otherwise: Once the pregnancy is clear: Igros Moshe YD 3:52. A pregnant woman sets a vest: Bach 189:44
-- `shulchan-aruch`: After three full months, ninety days from the last mikvah night (`AFTER_90_DAYS`)
+- `shulchan-aruch`: After three full months, ninety days (`AFTER_90_DAYS`); that they go from the last mikvah night is **(inferred)**
   - Who holds it: SA 189:33, p. צו [119] ("מעוברת לאחר שלשה חדשים לעיבורה ... אינה קובעת וסת"); 189:34, p. צו [119] ("מעוברת משהוכר עוברה ... אינה חוששת לוסתה הראשון אפילו היה לה וסת קבוע") and 184:7, p. יב [35] ("משהוכר עוברה"), which Shach 184:17 and Taz 184:10 measure by 189:33; BY 189, p. עט [149282:114] ("וכמה הכרת העובר שלשה חדשים ומשמע דשלשה חדשים שלמים קאמר"); Derech Bas Ami p. נב [50957:68] ("דהיינו תשעים יום")
   - Who holds otherwise: Three Hebrew months, most often a day or two less (`AT_THREE_MONTHS`): as Chassidish. Once the pregnancy is clear: Igros Moshe YD 3:52. A pregnant woman sets a vest: the Ramban (Tur 189, p. פא [149282:116], "שקובעת בהן וסת"), as Machatzis Hashekel reads him (on Shach 189:73, p. צז [120]: "בימי עיבורה ומניקתה"); Bach 189:44, p. עט [149282:114] ("ונראה דהכי נקטינן לחומרא")
-- `ovadia-yosef`: After three full months, ninety days (`AFTER_90_DAYS`); before that "ראוי להחמיר" even when the pregnancy is known
+- `ovadia-yosef`: After three full months, ninety days (`AFTER_90_DAYS`); that they go from the last mikvah night is **(inferred)**; before that "ראוי להחמיר" even when the pregnancy is known
   - Who holds it: YT 184:10, pp. ק to קא [104 to 105] ("ובג' חודשים הראשונים אף שבזמן הזה תיכף שנכנסת להריון היא מסולקת דמים, ראוי להחמיר בדבר"); TH 1, 2:7, p. פו [136], and note ז, pp. פו to צא [136 to 141] ("וכן ראוי להחמיר", p. צא [141]); THK 2:10, p. לא [30] ("ראוי להחמיר"; it glosses the three months "(תשעים יום)")
   - Who holds otherwise: Three Hebrew months, most often a day or two less (`AT_THREE_MONTHS`): as Chassidish. Once the pregnancy is clear: Igros Moshe YD 3:52 (quoted in TH 1, 2:7 note ז, p. פח [138]); TH 1 p. צא [141] ("הדר הוא לכל חסידיו, והעלה להחמיר") and YT 184 note י, p. קא [105] ("חזר בו ... והעלה להחמיר") report that he later retracted
 - `mordechai-eliyahu`: After three full months from conception, ninety days from the last mikvah night (`AFTER_90_DAYS`)

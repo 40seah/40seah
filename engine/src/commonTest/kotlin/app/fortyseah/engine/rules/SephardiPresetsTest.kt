@@ -278,9 +278,7 @@ class SephardiPresetsTest {
         // One bedikah on the day of day 30 permits her under the root; R. Mordechai Eliyahu needs two (DTH 6:8).
         val h =
             History().apply {
-                sighting("2027-01-04T10:00")
-                hefsek("2027-01-08T16:00")
-                mikvah("2027-01-15T20:30")
+                cycle("2027-01-04T10:00")
                 bedikah("2027-02-02T08:00")
             }
         val once = assertNotNull(h.timeline("2027-02-01", "2027-02-03", root).onah("day of 2027-02-02"))
@@ -729,9 +727,7 @@ class SephardiPresetsTest {
     /** Synthetic: the last mikvah night is that of 8 Shevat 5787, 16 January 2027. */
     private fun earlyPregnancy() =
         History().apply {
-            sighting("2027-01-04T10:00")
-            hefsek("2027-01-08T16:00")
-            mikvah("2027-01-15T20:30")
+            cycle("2027-01-04T10:00")
             add(EntryType.PREGNANCY, "2027-02-20T12:00")
         }
 
@@ -742,6 +738,23 @@ class SephardiPresetsTest {
         listOf(root, roy, rme).forEach {
             assertNull(h.status("2027-04-15T12:00", it).vestosPausedBy, "${it.preset}")
             assertEquals(EntryType.PREGNANCY, h.status("2027-04-15T22:00", it).vestosPausedBy, "${it.preset}")
+        }
+    }
+
+    @Test
+    fun aPeriodWithinTheNinetyDaysIsKeptOnlyUntilTheyAreOver() {
+        // "וזה עד לג' חודשים לעבורה" (DT p. פד). One the day after them is kept on day 30, 15 May.
+        fun after(period: String) = earlyPregnancy().apply { sighting("${period}T10:00") }
+        listOf(root, roy, rme).forEach {
+            assertEquals(
+                emptyList(),
+                after("2027-04-15").timeline("2027-04-16", "2027-05-31", it).slots(),
+                "${it.preset}",
+            )
+            assertTrue(
+                "day of 2027-05-15" in after("2027-04-16").timeline("2027-04-16", "2027-05-31", it).slots(),
+                "${it.preset}",
+            )
         }
     }
 

@@ -915,7 +915,7 @@ enum class EarlyPregnancyBeinonis(
     /** Only the days of onah beinonis. */
     DAY_30,
 
-    /** Also days 60 and 90, until vestos stop at three months (DT p. פד). */
+    /** Also days 60 and 90, until vestos stop (DT p. פד). */
     DAYS_60_AND_90(60, 90),
 }
 
