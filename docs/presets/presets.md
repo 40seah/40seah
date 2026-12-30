@@ -765,13 +765,13 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 
 - `chassidish`: Days, onset to onset, both counted (`DAYS_ONSET_TO_ONSET`)
   - Who holds it: BB 8:7 (onset to onset, both counted; n. יא: "ולמעשה נוהגין לחשוב מספר הימים ולא העונות"); OH 189:6; Agurah; Megged 189:2 ("כמנהג העולם"); Chayei Halevi 189:7 to 8 ("מנהג העולם"); Rema 189:13 ("דהולכין תמיד אחר תחילת הראיה", end of the gloss, said of a dilug case); Noda BiYehuda Tinyana YD 83; Aruch Hashulchan 189:26
-  - Who holds otherwise: Onahs, from the end of the flow: SAH 184 s.k. 22, 189 s.k. 3, 36; Chabad (Kitzur Dinei Taharah 8:9). BB 8:7 n. י brings the Beis Shlomo YD II:16: the plain ruling is onset to onset, and a baal nefesh should also keep SAH's count as a stringency for himself, never as a leniency; and the Divrei Yoel OC 30:5, who concludes the plain ruling is from the onset. Onahs, not days: R. David Tevele (in Noda BiYehuda Tinyana YD 83; Pischei Teshuvah 189:9), as BB 8:7 n. יא brings him
+  - Who holds otherwise: Onahs, from the end of the flow: SAH 184 s.k. 22, 189 s.k. 3, 36; Chabad (Kitzur Dinei Taharah 8:9). BB 8:7 n. י brings the Beis Shlomo YD II:15: the plain ruling is onset to onset, and a baal nefesh should also keep SAH's count as a stringency for himself, never as a leniency; and the Divrei Yoel OC 30:5, who concludes the plain ruling is from the onset. Onahs, not days: R. David Tevele (in Noda BiYehuda Tinyana YD 83; Pischei Teshuvah 189:9), as BB 8:7 n. יא brings him
 - `general-ashkenazi`: Days, onset to onset, both counted (`DAYS_ONSET_TO_ONSET`)
   - Who holds it: SSH 184:1:8, p. שפ [387] ("הוא מתחילת ראי' לתחילת ראי'"); 189:2:7 to 8, p. שצג [400] (counting from the end too only "אא"כ רוצה להחמיר ע"ע"); by days and not onahs: pp. קיח to קיט [125 to 126]
   - Who holds otherwise: as Chassidish
 - `chabad`: Onahs, from the night after the hefsek through the onah the next period began, both counted (`ONAHS_FROM_END_OF_FLOW`), also when the hefsek was early in the day
-  - Who holds it: KDT 8:9, pp. כט to ל [181658:45 to 46] ("חישוב ההפלגה הוא מסוף ראייתה לתחילת ראייתה. סוף ראייתה הוא (בדרך כלל) ההפסק טהרה"; after 40 clean onahs she keeps the 41st; n. 11: SAH 189 s.k. 36); TK 24:46 to 47, pp. תרכ to תרכד [26966:262 to 266] (a hefsek before sunset and an onset at night 20 days later is 39 onahs, by day 40); SAH 189 s.k. 3; SAH 184 s.k. 22 ("מסוף ראיה לתחלת ראיה"; OCR only); Hendel p. 176 [85199:172] ("שהכל חשבון אחד"); Mivtza ("Begin counting from the night Onah after the HEFSEK TAHARAH ... Include the Onah upon which your NEW PERIOD begins"; website)
-  - Who holds otherwise: Days, onset to onset: SA 189:2 with Rema 189:13; BB 8:7; ROY; RME, and most poskim (TK 24:46). Both counts, as a stringency: some, in TK 24:47; the Beis Shlomo YD II:16, for a baal nefesh (BB 8:7 n. י)
+  - Who holds it: KDT 8:9, pp. כט to ל [181658:45 to 46] ("חישוב ההפלגה הוא מסוף ראייתה לתחילת ראייתה. סוף ראייתה הוא (בדרך כלל) ההפסק טהרה"; after 40 clean onahs she keeps the 41st; n. 11: SAH 189 s.k. 36); TK 24:46 to 47, pp. תרכ to תרכד [26966:262 to 266] (a hefsek before sunset and an onset at night 20 days later is 39 onahs, by day 40); SAH 189 s.k. 3; SAH 184 s.k. 22, p. לט [27194:43] ("מתחלת הנקיים שלה או מליל טבילתה שהכל חשבון אחד"); Hendel p. 176 [85199:172] ("שהכל חשבון אחד"); Mivtza ("Begin counting from the night Onah after the HEFSEK TAHARAH ... Include the Onah upon which your NEW PERIOD begins"; website)
+  - Who holds otherwise: Days, onset to onset: SA 189:2 with Rema 189:13; BB 8:7; ROY; RME, and most poskim (TK 24:46). Both counts, as a stringency: some, in TK 24:47; the Beis Shlomo YD II:15, for a baal nefesh (BB 8:7 n. י)
 - `shulchan-aruch`: Days, onset to onset, both counted (`DAYS_ONSET_TO_ONSET`)
   - Who holds it: SA 189:2 ("שתראה ארבע פעמים וביניהם שלשה זמנים שוין"); Rema 189:13 (the gloss starts on p. עב [95]), p. פ [103] ("דהולכין תמיד אחר תחילת הראיה וכן עיקר"); its example, Rema 189:13, p. עד to עו [97 to 99], counts both days: 1 Nissan to 20 Nissan is twenty, and "לט' באייר שהוא יום עשרים מראיית יום עשרים שראתה"; the Tur in the name of the Ramban, p. נד [149282:89] ("להפלגה משלשים ואחד לשלשים ואחד ... שניסן מלא ואייר חסר"), with the BY there ("ברורים הם ומסתבר טעמייהו"); for onset, BY 189, p. סא [149282:96], bringing the Raavad, Rashba and Rosh against the Ramban ("אינה חוששת אלא לעונה ראשונה של וסת בלבד"); Noda BiYehuda Tinyana YD 83 (PT 189:9, p. עב [95] to עה [98]: "חשבינן יום המופלג לפי מספרו"), days, not onahs
   - Who holds otherwise: Onahs, from the end of the flow: SAH 189 s.k. 3; Chabad. Onahs: the "gadol echad" in Noda BiYehuda
@@ -1046,7 +1046,7 @@ line on it.
   - Who holds it: SSH 189:4:3, p. שצד [401] ("וסת קבוע אינו נעקר אלא כשבדקה ביום הוסת ולא מצאה דם"). The app counts only a bedikah within the onah itself, as for Chassidish
   - Who holds otherwise: as Chassidish
 - `chabad`: As Chassidish (`NEEDS_BEDIKAH`) **(ADR 0147)**
-  - Who holds it: TK 24:62, pp. תרלא to תרלב [26966:273 to 274]; Hendel pp. 181 and 189 [85199:177 and 185], where one in the next onah counts too, if it shows that her period had not begun: the app counts only one within the onah itself, stricter
+  - Who holds it: TK 24:62 to 63, pp. תרלא to תרלב [26966:273 to 274] ("כל עקירת ווסת קבוע היא דווקא על ידי בדיקה"); Hendel pp. 181 and 189 [85199:177 and 185], where one in the next onah counts too, if it shows that her period had not begun: the app counts only one within the onah itself, stricter
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: As Chassidish (`NEEDS_BEDIKAH`) **(ADR 0147)**
   - Who holds it: Otzros HaHalacha p. 110 [60448:104], from SA 189:2 and 189:15; Or HaBayis 4:8, p. 50 [50542:65]; Heichalei Deah p. עח [625518:98]
@@ -1061,7 +1061,7 @@ line on it.
 ### Fixed in code: Uprooting a vest kavua
 
 - `chabad`: Three passes uproot a vest kavua with no rav, as for every preset (`FixedRules.uprootingMisses`, SA 189:2), each counted only as `vestos.kavua-uprooting` allows **(ADR 0147)**
-  - Who holds it: TK 24:62, pp. תרלא to תרלב [26966:273 to 274]; SA 189:2
+  - Who holds it: TK 24:62 to 63, pp. תרלא to תרלב [26966:273 to 274]; SA 189:2
   - Who holds otherwise: None found: KDT 8:11, p. לא [181658:47] ("במקרה שקבעה וסת, תשאל רב מורה הוראה"), is said of a woman who has set a vest, not of what uproots one
 
 ### `vestos.kavua-after-changes`: A vest kavua after three periods in a row not on it
@@ -1073,7 +1073,7 @@ line on it.
   - Who holds it: SSH 189:15:2, p. שצז [404] ("אם חזרה לראות ביום הוסת הראשון, חזרה לקביעותה בפעם אחת וצריך עקירה ג"פ, כיון שעדיין לא קבעה וסת אחר"). Whether three sooner ones uproot a longer vest he leaves open (189:14:7, "וצ"ע"), so it is kept, the stricter side
   - Who holds otherwise: as Chassidish
 - `chabad`: As Chassidish (`COMES_BACK`)
-  - Who holds it: SA 189:15, as Chassidish; not searched in the Chabad sefarim
+  - Who holds it: SA 189:15, as Chassidish; Hendel p. 181 [85199:177] ("אם הקבוע יחזור אפילו פעם אחת, יחזור להיות קבוע"). Of three sooner ones they do not speak; the stricter side
   - Who holds otherwise: as Chassidish
 - `mordechai-willig`: Gone for good, also when they all came sooner (`GONE`). One that passed three times with no other period at all still comes back with one. The three need no bedikah on its day. So for every kind of vest kavua; a period with bleeding again before the seven clean days are over is one, and for an interval the first period after a pause is neither on it nor off it **(inferred)**
   - Who holds it: AM p. קכו [125] ("ובלחם ושמלה פסק כן, דלא כשו"ע, וכן נראה מסברא, דאל"כ תצטרך לזכור וסתה הקבוע עשרות שנים לאחר שנעקר"); for sooner ones, p. קכז [126] ("נראה דוסת קבוע ארוך נעקר ע"י ג' הפלגות קצרות שאינן שוות ... וכ"נ לדינא לפי הלחם ושמלה הנ"ל, ודלא כהראב"ד") and p. קכח [127] ("אם שינתה ג"פ להפלגות קצרות, אע"פ שאינם שוות ... נעקר הוסת הקבוע"), where he brings Shevet Halevi 5:107 as leaning so; for a flow that began before the date and went on until it, p. קכח [127] ("ומסברא (הנ"ל) נראה להקל אף בקבוע"). Of any vest kavua, p. קכט [128] ("כל ששינתה ג"פ נעקר וסת קבוע, גם אם שינוי אחד לפחות וב' ליותר או להיפך"). The Ramban he follows speaks of a bedikah only for one who stopped seeing, p. קכו [125] ("הפסיקה ולא ראתה, משעבר עליה יום כ' ובדקה ולא ראתה")
@@ -1130,7 +1130,7 @@ line on it.
   - Who holds it: SSH 189:7:3, p. שצד [401] ("הוי ספק אם בחדש הבא חוששת לא' או אינו המשך הוסת"), and p. קיג [120]; for practice, Chayei Halevi in his name, YD 189 n. 48, p. קנט [637248:161] ("דלמעשה יש לחוש למ"ש הפרי דעה דיש לחוש לתחילת החודש")
   - Who holds otherwise: as Chassidish
 - `chabad`: It ends once she saw on the last day of a month, the 29th or the 30th, or going back on the 1st, and onah beinonis is kept again from that period (`ENDS`) **(ADR 0152)**. So it does when that day passed with no period, and when the next month has no such date, as after 29 Sivan **(inferred)**
-  - Who holds it: TK 24:91, p. תרמט [26966:291] ("נפקע ממנה כליל חשש זה ... וחוששת לעונה בינונית מראייתה האחרונה")
+  - Who holds it: TK 24:91, p. תרמט [26966:291] ("שנפקע ממנה כליל חשש זה ... הרי שחוששת לעונה בינונית מראייתה האחרונה")
   - Who holds otherwise: It goes on (`LECHUMRA`): Pri Deah and SSH, which he brings there (n. 146)
 - `shulchan-aruch`: As Chassidish (`LECHUMRA`) **(ADR 0152)**
   - Who holds it: Badei Hashulchan 189, in אוצר הלכה (Otzar Halacha, on hilchos niddah), p. רסג [602349:316], reads SA 189:7 so ("שמלשון השו"ע שכתב שחוששת כן לעולם משמע כדעת הפרי דעה שהוסת לא נעקר בסוף החודש"); the `mordechai-eliyahu` cell
@@ -1166,7 +1166,7 @@ line on it.
 ### Note: `chabad`
 
 KDT 8:11, p. לא [181658:47], sends a woman who has set a vest kavua to a rav ("במקרה שקבעה וסת, תשאל רב מורה הוראה");
-it does not speak of what uproots one, which is three misses, each with a bedikah (TK 24:62). The rarer kinds are set
+it does not speak of what uproots one, which is three misses, each with a bedikah (TK 24:62 to 63). The rarer kinds are set
 with a rav (KDT 8:16).
 
 ### Note: `ovadia-yosef`
@@ -1242,7 +1242,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
   - Who holds it: SSH 189:33:1, p. תא [408] ("לאחר ג' חדשים מלאים לעיבורה - שהוא צ' יום מליל טבילה האחרון שקודם העיבור"); 184:7:1, p. שפב [389]; p. ל [37] ("דבעינן חדשים מלאים שהם צ' יום")
   - Who holds otherwise: Three Hebrew months, most often a day or two less (`AT_THREE_MONTHS`): as Chassidish
 - `chabad`: From three months (`AT_THREE_MONTHS`), counted in Hebrew months, not ninety days
-  - Who holds it: KDT 11:1, p. לז [181658:53] ("מעוברת שעברו עליה ג' חדשים והוכר עוברה": a vest kavua does not apply); Hendel (from the 4th month; OCR only); SA 189:33 to 34. How the three months are counted is open: TK n. 152, p. תרנב [26966:294], brings the Tzemach Tzedek (Shu"t EH 316:11), ninety days, and the Tosfos Yom Tov and the Gra, months, without deciding; the app counts three Hebrew months from the last mikvah
+  - Who holds it: KDT 11:1, p. לז [181658:53] ("מעוברת שעברו עליה ג' חדשים והוכר עוברה": a vest kavua does not apply); Hendel p. 185 [85199:181] ("אחרי שלושת החודשים הראשונים - נחשבת ל'מסולקת-דמים'"); SA 189:33 to 34. How the three months are counted is open: TK n. 152, p. תרנב [26966:294], brings the Tzemach Tzedek (Shu"t EH 316:11), ninety days, and the Tosfos Yom Tov and the Gra, months, without deciding; the app counts three Hebrew months from the last mikvah
   - Who holds otherwise: Once the pregnancy is clear: Igros Moshe YD 3:52. A pregnant woman sets a vest: Bach 189:44
 - `shulchan-aruch`: From three months (`AT_THREE_MONTHS`)
   - Who holds it: SA 189:33, p. צו [119] ("מעוברת לאחר שלשה חדשים לעיבורה ... אינה קובעת וסת"); 189:34, p. צו [119] ("מעוברת משהוכר עוברה ... אינה חוששת לוסתה הראשון אפילו היה לה וסת קבוע") and 184:7, p. יב [35] ("משהוכר עוברה"), which Shach 184:17 and Taz 184:10 measure by 189:33; BY 189, p. עט [149282:114] ("וכמה הכרת העובר שלשה חדשים ומשמע דשלשה חדשים שלמים קאמר")
@@ -1287,7 +1287,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
   - Who holds it: SSH 189:33:5, p. תא [408] ("אך אינה קובעת לקולא, ואינה עוקרת וסת הקודם כל כ"ד חדש מהלידה"), nursing or not; 189:34:3 (there)
   - Who holds otherwise: as Chassidish
 - `chabad`: No vest kavua for 24 months, even if the child died or was weaned; a sighting then is kept once, like a vest that is not kavua (`EXEMPT_24_MONTHS`), counted in Hebrew months
-  - Who holds it: KDT 11:1 to 3, p. לז [181658:53] ("ומניקה כל כ"ד חודש", even if the child died or was weaned; a sighting then is kept once for its date, haflagah and onah beinonis; afterwards her vest from before returns); Hendel (24 months from the birth even if she does not nurse; OCR only); TK 24:99, p. תרנה [26966:297] (24 months from the birth; OCR only); SA 189:33
+  - Who holds it: KDT 11:1 to 3, p. לז [181658:53] ("ומניקה כל כ"ד חודש", even if the child died or was weaned; a sighting then is kept once for its date, haflagah and onah beinonis; afterwards her vest from before returns); Hendel p. 185 [85199:181]; TK 24:99, pp. תרנד to תרנה [26966:296 to 297] (24 months from the birth, "ואין זה משנה האם מניקה אכן בפועל או שכלל אינה מניקה"); SA 189:33
   - Who holds otherwise: Only while nursing in practice: ROY TH 2:8. A kavua can be set, valid within the 24 months: RME DT p. פה. Vestos resume: Igros Moshe YD 3:52
 - `shulchan-aruch`: No vest kavua for 24 months, even if the child died or was weaned; a sighting then is kept as an irregular period (`EXEMPT_24_MONTHS`)
   - Who holds it: SA 189:33, p. צו [119] ("ומניקה כל עשרים וארבעה חודש אחר לידת הולד אינה קובעת וסת אפילו מת הולד או גמלתו ... ומכל מקום חוששת לראיה שתראה כדרך שחוששת לוסת שאינו קבוע"); 189:34, pp. צו-צח [119, 121]; 184:7, p. יב [35] ("שהם כ"ד חדשים משנולד הולד")
