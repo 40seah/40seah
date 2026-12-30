@@ -8,6 +8,8 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.text.Spanned
 import android.text.TextPaint
@@ -19,7 +21,9 @@ import android.view.ViewGroup
 import android.widget.ListView
 import android.widget.TextView
 import androidx.core.view.children
+import androidx.core.view.drawToBitmap
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.platform.io.PlatformTestStorageRegistry
 import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.LuachTab
 import app.fortyseah.luach.ui.widget.Faces
@@ -41,6 +45,7 @@ import app.fortyseah.zmanim.android.widget.Drawing
 import app.fortyseah.zmanim.android.widget.HomeWidget
 import app.fortyseah.zmanim.android.widget.Spot
 import app.fortyseah.zmanim.android.widget.composed
+import app.fortyseah.zmanim.android.widget.cutCorners
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.test.AfterTest
@@ -334,12 +339,56 @@ abstract class WidgetPhoneTest(
 
     @Test
     fun thePickerNamesItInTheAppsLanguage() {
-        val provider = manager.installedProviders.single { it.provider == provider }
-        assertEquals(textIds, listOf(provider.activityInfo.labelRes, provider.descriptionRes))
+        assertEquals(textIds, listOf(info.activityInfo.labelRes, info.descriptionRes))
         inEveryLanguage { language -> assertEquals(textsIn[language], textIds.map(context::getString)) }
     }
 
     private val provider = ComponentName(context, "app.fortyseah.zmanim.android.widget.$name")
+
+    /** What the phone's list of widgets has of it. */
+    private val info get() = manager.installedProviders.single { it.provider == provider }
+
+    /** Writes what the pictures in `res` should be, so that they can be taken again: docker/README.md says how. */
+    @Test
+    fun thePickerShowsItAsItIsAtFirst() {
+        val id = info.previewImage
+        val file = "${context.resources.getResourceEntryName(id)}.webp"
+        val taken = mutableListOf<Bitmap>()
+        val kept = mutableListOf<Bitmap>()
+        inEveryLanguage { language ->
+            val folder = if (language == "en") "drawable-nodpi" else "drawable-$language-nodpi"
+            taken += pictureAtFirst(isRtl = language != "en")
+            PlatformTestStorageRegistry.getInstance().openOutputFile("$folder/$file").use {
+                taken.last().compress(Bitmap.CompressFormat.WEBP_LOSSY, QUALITY, it)
+            }
+            kept += BitmapFactory.decodeResource(context.resources, id)
+        }
+        // Once all are written.
+        assertEquals(taken.map { it.width to it.height }, kept.map { it.width to it.height })
+        for (picture in kept) {
+            val (right, foot) = picture.width - 1 to picture.height - 1
+            val corners = listOf(0 to 0, right to 0, 0 to foot, right to foot).map { (x, y) -> picture.getPixel(x, y) }
+            assertEquals(listOf(0, 0, 0, 0), corners)
+            assertEquals(1, kept.count(picture::sameAs), "one picture for two languages")
+        }
+    }
+
+    private fun pictureAtFirst(isRtl: Boolean): Bitmap {
+        val light = context.inLook(isDark = false)
+        val shown = told(MORNING, isRtl, context = light).shown(rooms.values.first().last(), light)
+        val radius = context.resources.getDimension(R.dimen.widget_corner_banner)
+        return onMain { shown.drawToBitmap().apply { cutCorners(radius) } }
+    }
+
+    /** The phone in its dark look or its light one. */
+    protected fun Context.inLook(isDark: Boolean): Context {
+        val night = if (isDark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        val look =
+            Configuration(resources.configuration).apply {
+                uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or night
+            }
+        return createConfigurationContext(look)
+    }
 
     /** Puts the widget on a home screen of the test's own. */
     protected fun put(size: SizeF = sizes.first()): Int {
@@ -367,6 +416,9 @@ abstract class WidgetPhoneTest(
 
     protected companion object {
         private const val HOST = 40
+
+        /** Of 100: more only makes the pictures larger. */
+        private const val QUALITY = 90
         const val MORNING = "2026-12-29T08:40"
         const val OVER = "2026-12-29T09:20"
 

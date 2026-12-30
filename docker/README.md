@@ -84,6 +84,18 @@ Notes:
   `40seah_before-after/`), and prints that folder. It fails when either tour is missing. A screen found in only
   one tour, or at different sizes, is listed in `missing.txt` in that folder.
 
+## The pictures of the widget picker
+
+The phone's list of widgets shows the zmanim app's by pictures in `zmanimApp/src/main/res/drawable*-nodpi`, one for each
+language. A phone test draws them. After a change to how a widget looks at first, take them again with the emulator on:
+
+```sh
+docker/dev.sh devicetest "-Pandroid.testInstrumentationRunnerArguments.tests_regex=.*thePickerShowsItAsItIsAtFirst.*"
+cp -r zmanimApp/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/*/drawable* zmanimApp/src/main/res/
+```
+
+The test fails when a picture is not of the right size, and takes them all the same.
+
 ## Reviewing a UI change
 
 The tour enters synthetic data (three made-up start dates and a place search). It takes about 5 minutes for three

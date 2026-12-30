@@ -9,6 +9,7 @@
     android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
     android:maxResizeHeight="240dp"
+    android:previewImage="@drawable/widget_shabbos_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
     android:targetCellHeight="2"

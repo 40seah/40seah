@@ -2,7 +2,6 @@ package app.fortyseah.zmanim.android
 
 import android.appwidget.AppWidgetHostView
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.drawable.ColorDrawable
 import android.os.Parcel
@@ -331,13 +330,7 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
     @Test
     fun itsColorsAreThePalettes() {
         for (isDark in listOf(false, true)) {
-            val night = if (isDark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
-            val phone =
-                context.createConfigurationContext(
-                    Configuration(context.resources.configuration).apply {
-                        uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or night
-                    },
-                )
+            val phone = context.inLook(isDark)
             val palette = luachPalette(isDark)
             val colors =
                 mapOf(

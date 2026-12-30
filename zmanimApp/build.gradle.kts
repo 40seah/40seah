@@ -24,8 +24,10 @@ abstract class AliasLanguages : Sync() {
 
 val aliasAndroidLanguages =
     tasks.register<AliasLanguages>("aliasAndroidLanguages") {
-        from("src/main/res/values-he") { into("values-iw") }
-        from("src/main/res/values-yi") { into("values-ji") }
+        for ((language, old) in listOf("he" to "iw", "yi" to "ji")) {
+            from("src/main/res/values-$language") { into("values-$old") }
+            from("src/main/res/drawable-$language-nodpi") { into("drawable-$old-nodpi") }
+        }
         into(folder)
     }
 
