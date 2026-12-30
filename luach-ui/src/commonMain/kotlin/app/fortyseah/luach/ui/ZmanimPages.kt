@@ -116,8 +116,8 @@ internal fun PresetQuestion(
     picture = { PictureIcon(SoftOutline.TWELVE, LineIcon.CLOCK) },
     progress,
     onBack,
-    onNext = model::endSetup,
-    onSkip = model::endSetup,
+    onNext = model::endQuestions,
+    onSkip = model::endQuestions,
 ) { PresetChoices(remember(model.revision) { model.shitos.preset }, onPick = model.shitos::pick) }
 
 /** Settings, Zmanim: the presets, then every zman with its shita and its time today. */

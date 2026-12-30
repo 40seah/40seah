@@ -121,6 +121,9 @@ object Sizes {
     /** The least height it takes on a short page, which then scrolls. */
     val ShowcaseFloor = 200.dp
 
+    /** The least height of the pictures of the home screen widgets, so that their text can still be read. */
+    val WidgetPicturesFloor = 400.dp
+
     /** The least height a screen that needs a phone's is laid out at in it: the smallest phone's, which has a month. */
     val ShowcasedScreen = 568.dp
 

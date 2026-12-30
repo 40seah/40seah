@@ -190,7 +190,6 @@
     <string name="offer_past_add">הוספת וסתות קודמות</string>
     <string name="offer_reminders_title">התזכורות כבויות</string>
     <string name="offer_reminders_body">הטלפון כבר לא מאפשר לתזכורות של האפליקציה להגיע.</string>
-    <string name="offer_dismiss">לא עכשיו</string>
     <string name="old_shailah_title">מה ענה הרב?</string>
     <string name="old_shailah_body">ל[שאלה](shailah) מ־%1$s עדיין אין תשובה, ולכן האפליקציה מציגה "אסורה".</string>
     <string name="old_shailah_waiting">עדיין ממתינה</string>
@@ -237,7 +236,6 @@
     <string name="welcome_other_phone">קבלת הלוח מטלפון אחר</string>
     <string name="sharing_ended">השיתוף הופסק בטלפון השני.</string>
     <string name="setup_later">אחר כך</string>
-    <string name="setup_done">סיום</string>
 
     <!-- Where are you? -->
     <string name="where_title_then">איפה הייתם?</string>
@@ -927,13 +925,6 @@
 
     <!-- Help, FAQ (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
-    <string name="settings_tour">סיור באפליקציה</string>
-    <string name="tour_offer_title">הכול מוכן</string>
-    <string name="tour_offer_line">רוצים סיור קצר באפליקציה? אפשר גם אחר כך, תחת "עזרה".</string>
-    <string name="tour_show">לסיור</string>
-    <string name="tour_pause">השהיה</string>
-    <string name="tour_play">הפעלה</string>
-    <string name="tour_again">הפעלה חוזרת</string>
     <string name="tour_today_title">המצב במבט אחד</string>
     <string name="tour_today_line">במסך היום רואים אם אסורה או מותרת, איזה יום היום ומה הלאה.</string>
     <string name="tour_record_title">רישום בהקשה אחת</string>

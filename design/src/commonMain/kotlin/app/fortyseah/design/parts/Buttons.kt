@@ -209,7 +209,7 @@ fun IconAction(
     val p = LocalPalette.current
     IconButton(
         onClick = onClick,
-        modifier = iconButton(description),
+        modifier = iconButton(description).showcased(description, onTap = onClick),
         colors =
             IconButtonDefaults.iconButtonColors(
                 containerColor = if (filled) color(p.surfaceMuted) else Color.Transparent,

@@ -291,4 +291,16 @@
 
     <!-- Settings: About -->
     <string name="about_learning">The schedules of Amud Yomi, Mishna Yomis and the Rambam are from Hebcal (hebcal.com), under the BSD license.</string>
+
+    <!-- The tour -->
+    <string name="tour_banner_title">See what matters now</string>
+    <string name="tour_banner_line">It is at the top of Today. Swipe the banner for what else the day has, such as Kiddush Levana.</string>
+    <string name="tour_tiles_title">Make the page yours</string>
+    <string name="tour_tiles_line">Tap Add for another zman or for daily learning. Hold a tile to move it, pin it to the top or remove it.</string>
+    <string name="tour_zman_title">Tap a zman for more</string>
+    <string name="tour_zman_line">See when it is by each shita, and have the phone alert you before it.</string>
+    <string name="tour_pull_title">Pull down for more</string>
+    <string name="tour_pull_line">Above Today are your alerts, sharing and the compass, which shows which way to face for davening and warns you when it may be off.</string>
+    <string name="tour_widgets_title">On your phone’s home screen too</string>
+    <string name="tour_widgets_line">The next zman, the day’s zmanim and Shabbos, as widgets. Hold an empty spot on your phone’s home screen, then tap Widgets.</string>
 </resources>

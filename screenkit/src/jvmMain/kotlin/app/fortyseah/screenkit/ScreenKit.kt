@@ -74,7 +74,9 @@ import kotlin.math.min
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.nanoseconds
 
@@ -352,17 +354,18 @@ abstract class ScreenshotTests(
     }
 
     /**
-     * Each of [pages] whole, or a scroll away, in the room a page gets in every window ([inEveryWindow]); then runs
-     * [check] on each drawing, given its name, window and font size.
+     * Each of [pages] whole, or a scroll away, in the room a page gets in every window ([inEveryWindow]), after what
+     * [open] does; then runs [check] on each drawing, given its name, window and font size.
      */
     protected fun wholeInEveryWindow(
         prefix: String,
         pages: Map<String, @Composable () -> Unit>,
+        open: (ImageComposeScene) -> Long = { 0 },
         check: (name: String, window: TestWindow, fontScale: Float, scene: ImageComposeScene) -> Unit =
             { _, _, _, _ -> },
     ) = inEveryWindow(prefix, pages) { name, window, fontScale, rtl, page ->
         val checked = { scene: ImageComposeScene -> check(name, window, fontScale, scene) }
-        drawnWhole(name, window, rtl, fontScale, asPage = true, check = checked, content = page)
+        drawnWhole(name, window, rtl, fontScale, asPage = true, open = open, check = checked, content = page)
     }
 
     /** Once what shows has settled, such as a sheet rising, taps [at] with a finger, then lets that settle too. */
@@ -643,6 +646,31 @@ fun ImageComposeScene.playUntil(
     }
     error("it played for $LONGEST_PLAY frames")
 }
+
+/** Fails unless the tour's picture called [name] plays for so long, until it offers [again], and then rests. */
+fun ImageComposeScene.assertPlaysAndRests(
+    name: String,
+    forSoLong: ClosedRange<Duration>,
+    again: StringResource,
+    each: () -> Unit = {},
+) {
+    val end = playUntil(each = each) { offers(again) }
+    assertTrue(end.nanoseconds in forSoLong, "$name plays for ${end.nanoseconds}")
+    settle(end)
+    assertFalse(hasInvalidations(), "$name is still moving")
+}
+
+/** Has the tour's picture called [name] settle with less motion, and fails if it has a button to play it. */
+fun ImageComposeScene.assertStandsStill(name: String) {
+    settle(0L)
+    assertEquals(emptyList(), heard(), "$name has no button to play it")
+}
+
+/** The frame of the one showcase on this scene. */
+fun ImageComposeScene.showcase(): SemanticsNode = placedNodes().single { it.tagged(SHOWCASE) }
+
+/** Whether a screen reader finds what [key] says on this scene, such as a button. */
+fun ImageComposeScene.offers(key: StringResource): Boolean = string(key) in heard()
 
 /** Far more frames than anything plays before it ends. */
 private const val LONGEST_PLAY = 1200

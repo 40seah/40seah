@@ -60,6 +60,7 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.at
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.findings
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
@@ -451,7 +452,7 @@ class TabsScreenshotTest : ScreenshotTests() {
             ReminderPhone(
                 hasNeverSleepingList = true,
                 canChooseLanguage = true,
-                memoryDriver = tourDriver,
+                memoryDriver = ::freshDriver,
                 homeIcon = HomeIcon.LETTERS,
             )
         val nowhere = AppModel(freshStore(clock), asksForLocation, clock)

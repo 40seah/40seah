@@ -17,7 +17,6 @@ import app.fortyseah.shell.AndroidApp
 import app.fortyseah.shell.AndroidReminders
 import app.fortyseah.shell.PhoneApp
 import app.fortyseah.shell.PhoneReminders
-import app.fortyseah.store.openDriver
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.PhoneFiles
 import app.fortyseah.ui.PhoneIcon
@@ -73,8 +72,6 @@ class AndroidPlatform(
         onFailed: (refused: Boolean) -> Unit,
         modifier: Modifier,
     ) = PhoneCamera(onRead, onFailed, modifier)
-
-    override val memoryDriver = { openDriver(app, name = null) }
 
     override val backupName: String? get() = "Google"
 

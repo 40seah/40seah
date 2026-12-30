@@ -39,6 +39,7 @@ import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.testing.inANewerFormat
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.res.Res
@@ -817,7 +818,7 @@ class PairingScreenshotTest : ScreenshotTests() {
 
     @Test
     fun backFromTheCodeStartsACalendarOfHisOwn() {
-        hisPlatform.memoryDriver = tourDriver
+        hisPlatform.memoryDriver = ::freshDriver
         drawingApp(newApp, waits = waits) {
             toTheCode()
             assertEquals(listOf(SetupStep.WELCOME, SetupStep.CODE), newApp.setup.stack)

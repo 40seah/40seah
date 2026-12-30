@@ -187,7 +187,6 @@
     <string name="offer_past_add">צולייגן פריערדיגע וסתות</string>
     <string name="offer_reminders_title">די דערמאנונגען זענען אויסגעשטעלט</string>
     <string name="offer_reminders_body">דער פאון לאזט מער נישט אדורך די דערמאנונגען פון די עפ.</string>
-    <string name="offer_dismiss">נישט יעצט</string>
     <string name="old_shailah_title">וואס האט דער רב געזאגט?</string>
     <string name="old_shailah_body">אויף אייער [שאלה](shailah) פון %1$s איז נאכנישט דא קיין תשובה, דערפאר ווייזט די עפ "אפגעשיידט".</string>
     <string name="old_shailah_waiting">מען ווארט נאך</string>
@@ -233,7 +232,6 @@
     <string name="welcome_other_phone">באקומען דעם קאלענדאר פון אן אנדערן פאון</string>
     <string name="sharing_ended">אויפן צווייטן פאון האט מען אויפגעהערט צו שעירן.</string>
     <string name="setup_later">שפעטער</string>
-    <string name="setup_done">פארטיג</string>
 
     <!-- Where are you? -->
     <string name="where_title_then">וואו זענט איר געווען?</string>
@@ -920,13 +918,6 @@
 
     <!-- Help, FAQ (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
-    <string name="settings_tour">א טור</string>
-    <string name="tour_offer_title">אלעס איז גרייט</string>
-    <string name="tour_offer_line">ווילט איר זעהן ווי אזוי די עפ ארבעט? עס איז אויך שפעטער דא, אונטער "הילף".</string>
-    <string name="tour_show">ווייזט מיר</string>
-    <string name="tour_pause">פאוז</string>
-    <string name="tour_play">שפילן</string>
-    <string name="tour_again">שפילן נאכאמאל</string>
     <string name="tour_today_title">זעהט וואו איר האלט</string>
     <string name="tour_today_line">היינט ווייזט צי איר זענט אפגעשיידט אדער מותר, וועלכער טאג עס איז, און וואס קומט דערנאך.</string>
     <string name="tour_record_title">פארשרייבט מיט איין דרוק</string>

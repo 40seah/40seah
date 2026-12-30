@@ -15,6 +15,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":design"))
+            api(project(":store"))
             implementation(libs.kotlinx.coroutines.core)
             // Navigation 3's NavDisplay draws an app's back stack (ADRs 0065 and 0099).
             implementation(libs.navigation3.ui)

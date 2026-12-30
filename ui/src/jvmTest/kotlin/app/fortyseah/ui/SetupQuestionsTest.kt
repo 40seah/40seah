@@ -34,6 +34,9 @@ import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.screenkit.whileInWindow
+import app.fortyseah.shell.res.offer_dismiss
+import app.fortyseah.shell.res.setup_done
+import app.fortyseah.shell.res.tour_show
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.boston
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -41,6 +44,7 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.testing.add
 import app.fortyseah.testing.degreesClock
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.restoreFrom
 import app.fortyseah.testing.sampleSighting
@@ -50,14 +54,11 @@ import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.minhag_switch_confirm
-import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_reminders_title
 import app.fortyseah.ui.res.preset_chabad
 import app.fortyseah.ui.res.settings_custom
-import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.times_approximate
-import app.fortyseah.ui.res.tour_show
 import app.fortyseah.ui.res.tour_today_title
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.SettingCard
@@ -85,6 +86,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The one list of questions, asked in setup and once after an update. The entries are synthetic. */
@@ -154,7 +156,7 @@ class SetupQuestionsTest {
 
     /** A new phone's app that has the tour, on the page after the last question. */
     private fun onFinish(): AppModel {
-        phone.memoryDriver = tourDriver
+        phone.memoryDriver = ::freshDriver
         return onWhere().apply {
             locations.chooseDefaultPlace(brooklyn)
             repeat(2) { nextStep() }
@@ -175,7 +177,7 @@ class SetupQuestionsTest {
         val model = onFinish()
         drawingApp(model) {
             render()
-            tap(string(Res.string.offer_dismiss))
+            tap(string(ShellRes.string.offer_dismiss))
             assertNull(model.setup.current)
             assertTrue(string(Res.string.status_permitted) in texts(), "${texts()}")
         }
@@ -187,7 +189,7 @@ class SetupQuestionsTest {
         val model = onFinish()
         drawingApp(model) {
             render()
-            tap(string(Res.string.tour_show))
+            tap(string(ShellRes.string.tour_show))
             assertEquals(listOf(SetupStep.TOUR), model.setup.stack)
             assertTrue(string(Res.string.tour_today_title) in texts(), "${texts()}")
             tap(string(DesignRes.string.skip))
@@ -209,14 +211,14 @@ class SetupQuestionsTest {
         val model = onFinish()
         drawingApp(model) {
             render()
-            doubleTap(string(Res.string.tour_show))
+            doubleTap(string(ShellRes.string.tour_show))
             TourPage.entries.dropLast(1).forEach { page ->
                 assertEquals(page, tourPage())
                 doubleTap(string(DesignRes.string.setup_continue))
             }
             assertEquals(TourPage.entries.last(), tourPage())
             assertEquals(SetupStep.TOUR, model.setup.current)
-            doubleTap(string(Res.string.setup_done))
+            doubleTap(string(ShellRes.string.setup_done))
             assertNull(model.setup.current)
         }
     }
@@ -226,7 +228,7 @@ class SetupQuestionsTest {
         val model = onFinish()
         drawingApp(model) {
             render()
-            tap(string(Res.string.tour_show))
+            tap(string(ShellRes.string.tour_show))
             tap(string(DesignRes.string.setup_continue))
             val page = tourPage()
             model.lockAfterAway(clock)
@@ -249,7 +251,7 @@ class SetupQuestionsTest {
 
     @Test
     fun aPhoneSetUpBeforeGetsTheTourOnceAfterWhatsNew() {
-        phone.memoryDriver = tourDriver
+        phone.memoryDriver = ::freshDriver
         for (remindersDue in listOf(true, false)) {
             fromBefore()
             store.settings.remove(PhoneValue.ASKED)
@@ -276,7 +278,7 @@ class SetupQuestionsTest {
 
     @Test
     fun aTourCutShortComesAgainAlone() {
-        phone.memoryDriver = tourDriver
+        phone.memoryDriver = ::freshDriver
         fromBefore()
         opened().apply {
             setup.sawWhatsNew()
@@ -296,7 +298,7 @@ class SetupQuestionsTest {
             val steps = SetupStep.entries.filter { it.over == null } - setOf(SetupStep.CODE, SetupStep.ICON)
             return steps.map(opened().setup::progress)
         }
-        phone.memoryDriver = tourDriver
+        phone.memoryDriver = ::freshDriver
         val afterThem = listOf(null, null)
         assertEquals(listOf(null) + (1..4).map { Progress(it, 4) } + afterThem, bars(language = true))
         assertEquals(listOf(null, null) + (1..3).map { Progress(it, 3) } + afterThem, bars(language = false))

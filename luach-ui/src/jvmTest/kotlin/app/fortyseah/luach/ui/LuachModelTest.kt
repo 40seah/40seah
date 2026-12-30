@@ -62,7 +62,7 @@ class LuachModelTest {
                 listOf("today-tiles-lift", "today-tiles-rearrange", "today-may-lead", "today-seen-cards") +
                 listOf("alerts", "alerts-asked", "alerts-never-sleeping") +
                 listOf("netz-by-height", "place-of-height", "height") +
-                listOf("compass-line", "compass-large"),
+                listOf("compass-line", "compass-large", "tour-waits"),
             LuachSetting.entries.map { it.key },
         )
 
@@ -98,15 +98,18 @@ class LuachModelTest {
 
     @Test
     fun wherePhonesHaveNoLanguageOfTheirOwnForAnAppItIsNotAsked() {
-        assertEquals(listOf(1, 2, 2, 3).map { Progress(it, 3) }, SetupStep.entries.map(app.open()::progress))
+        val questions = SetupStep.entries.filter { it <= SetupStep.PRESET }
+        assertEquals(listOf(1, 2, 2, 3).map { Progress(it, 3) }, questions.map(app.open()::progress))
         app.phone.canChooseLanguage = false
         val model = app.open()
         assertEquals(listOf(SetupStep.PLACE), model.steps.pages.toList())
         assertEquals(
             listOf(1, 1, 2).map { Progress(it, 2) },
-            (SetupStep.entries - SetupStep.LANGUAGE).map(model::progress),
+            (questions - SetupStep.LANGUAGE).map(model::progress),
         )
         assertNull(model.stepBack(SetupStep.PLACE))
+        model.endQuestions()
+        assertEquals(Progress(2, 2), model.progress(SetupStep.PRESET), "the last page is still sliding away")
     }
 
     @Test

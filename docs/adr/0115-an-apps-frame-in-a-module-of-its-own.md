@@ -2,7 +2,8 @@
 
 - Status: Accepted, amended by [0118](0118-a-card-holds-what-it-shows.md),
   [0132](0132-the-zmanim-app.md),
-  [0146](0146-setting-and-showing-notifications-is-in-the-shell-module.md)
+  [0146](0146-setting-and-showing-notifications-is-in-the-shell-module.md),
+  [0166](0166-the-zmanim-app-has-a-tour-on-the-frame-of-40seahs.md)
 - Date: 2026-12-27
 - Amends: [0039](0039-shared-modules-for-a-zmanim-app.md),
   [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md),

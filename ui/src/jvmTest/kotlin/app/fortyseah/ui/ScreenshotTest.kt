@@ -54,6 +54,7 @@ import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whereDrawn
 import app.fortyseah.screenkit.whileComposed
+import app.fortyseah.shell.res.offer_dismiss
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -76,7 +77,6 @@ import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
-import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
 import app.fortyseah.ui.res.offer_past_title
@@ -112,6 +112,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** The checks read ring pixels rather than compare whole images, which differ with each machine's fonts. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -505,7 +506,7 @@ class ScreenshotTest : ScreenshotTests() {
                 Res.string.offer_past_title,
                 Res.string.offer_past_body,
                 Res.string.offer_past_add,
-                Res.string.offer_dismiss,
+                ShellRes.string.offer_dismiss,
             )
         val state = today(states.getValue("1-permitted"))
         inEveryLanguage { tag, rtl ->

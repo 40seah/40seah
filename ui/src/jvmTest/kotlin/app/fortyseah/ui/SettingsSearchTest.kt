@@ -15,6 +15,7 @@ import app.fortyseah.shell.SettingsPage
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.setByRav
@@ -54,7 +55,7 @@ class SettingsSearchTest : ScreenshotTests() {
     private val phone =
         ReminderPhone(
             canChooseLanguage = true,
-            memoryDriver = tourDriver,
+            memoryDriver = ::freshDriver,
             canPickFiles = true,
             backupName = "Google",
             homeIcon = HomeIcon.RING,

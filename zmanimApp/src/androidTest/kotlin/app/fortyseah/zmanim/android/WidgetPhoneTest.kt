@@ -1,7 +1,6 @@
 package app.fortyseah.zmanim.android
 
 import android.app.Activity
-import android.app.Instrumentation
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
@@ -28,7 +27,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.children
 import androidx.core.view.drawToBitmap
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.platform.io.PlatformTestStorageRegistry
 import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.luach.ui.LuachModel
@@ -70,7 +68,6 @@ abstract class WidgetPhoneTest(
     private val widget: HomeWidget,
     vararg cells: String,
 ) : ZmanimPhoneTest() {
-    protected val instrumentation: Instrumentation = InstrumentationRegistry.getInstrumentation()
     protected val host by lazy { AppWidgetHost(context, HOST) }
     protected val manager: AppWidgetManager get() = context.getSystemService(AppWidgetManager::class.java)
 

@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.shell.SettingTarget
 import app.fortyseah.shell.res.settings_about
 import app.fortyseah.shell.res.settings_language
+import app.fortyseah.shell.res.settings_tour
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.custom_base
 import app.fortyseah.ui.res.minhag_changes
@@ -29,7 +30,6 @@ import app.fortyseah.ui.res.settings_rav
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.settings_terms
-import app.fortyseah.ui.res.settings_tour
 import app.fortyseah.ui.res.sharing_every
 import app.fortyseah.ui.res.sharing_server
 import app.fortyseah.ui.res.sharing_share
@@ -203,7 +203,7 @@ enum class CardKind(
     HOW_TO(Res.string.settings_how_to, LineIcon.QUESTION),
 
     /** Help: the tour of the main screens. */
-    TOUR(Res.string.settings_tour, LineIcon.PLAY),
+    TOUR(ShellRes.string.settings_tour, LineIcon.PLAY),
 
     /** Help: who rules what and where it is written, by minhag and by halacha (ADR 0158). */
     SOURCES(Res.string.settings_sources, LineIcon.BOOK),

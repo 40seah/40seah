@@ -1,6 +1,7 @@
 # The zmanim app's own rules
 
-Source: ADRs 0126, 0127, 0132, 0133, 0135, 0139, 0148, 0149, 0156, 0157, 0160 and 0165, PRIVACY.md "Zmanim & Jewish Calendar".
+Source: ADRs 0126, 0127, 0132, 0133, 0135, 0139, 0148, 0149, 0156, 0157, 0160, 0165 and 0166, PRIVACY.md
+"Zmanim & Jewish Calendar".
 `SharedModulesTest`, `PermissionsTest`, `LuachPaletteTest` and `ZmanNamesTest` check part of this.
 
 Zmanim & Jewish Calendar, "Zmanim" under its icon, shows the zmanim of a day and the Hebrew calendar. Its user is "he" in
@@ -32,6 +33,12 @@ code comments, documents and texts.
   to a rav (ADRs 0127 and 0132).
 - The app tells and does not rule: Help gives its sources, and a shita the library warns of is shown with that warning
   (ADR 0135).
+
+## Its tour
+
+- It plays the app's own pages on a made-up day (`TourDay`), and never reads, asks for or saves anything of his (ADR
+  0166). When a screen's steps change, so does the `TourPage` that plays them.
+- Its frame is `shell`'s, which 40seah's tour stands on too.
 
 ## Its home screen widgets
 

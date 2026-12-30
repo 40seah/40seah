@@ -19,6 +19,12 @@ class BackStack<P : Any>(
         if (open >= 0) opened.removeRange(open + 1, opened.size) else opened += page
     }
 
+    /** Leaves only [page], the new root: nothing that was open is gone back to. */
+    fun startOver(page: P) {
+        opened += page
+        opened.removeRange(0, opened.lastIndex)
+    }
+
     /** Closes [page] wherever it is, and nothing over it. The root stays. */
     fun close(page: P) {
         val open = opened.indexOf(page)

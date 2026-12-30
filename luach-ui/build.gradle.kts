@@ -24,11 +24,15 @@ kotlin {
 tasks.named("jvmTest") {
     // Not while 40seah's screens are drawn: together they come close to all the memory a worktree's container has.
     mustRunAfter(":ui:jvmTest")
-    // LuachPaletteTest reads the colors that the phone takes from the app's files.
+    // LuachPaletteTest reads the colors, and TourTest the widgets' pictures, that the phone takes from the app's files.
     inputs
-        .files(fileTree(rootDir.resolve("zmanimApp/src/main/res")) { include("values*/colors.xml") })
+        .files(
+            fileTree(rootDir.resolve("zmanimApp/src/main/res")) {
+                include("values*/colors.xml", "drawable-nodpi/widget_*_preview.webp")
+            },
+        )
         .withPathSensitivity(PathSensitivity.RELATIVE)
-        .withPropertyName("phoneColors")
+        .withPropertyName("phoneResources")
 }
 
 compose.resources {

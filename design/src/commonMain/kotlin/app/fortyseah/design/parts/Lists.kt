@@ -226,7 +226,7 @@ fun ListRow(
         }
     RowFrame(
         title,
-        tint.then(frame).then(modifier).press(onClick),
+        tint.then(frame).then(modifier).press(onClick, showcased = title),
         icon,
         detail,
         trailing = valueText,
@@ -320,7 +320,7 @@ fun FoldingRow(
 ) {
     if (more.isEmpty()) return RowFrame(title, detail = detail)
     val fold = rememberFold()
-    Column(Modifier.folds(fold).press(fold.turn, label = label, showcased = false)) {
+    Column(Modifier.folds(fold).press(fold.turn, label = label, showcased = null)) {
         // At the end, never under the title, and [more] under the whole row, so [label] keeps its place.
         RowFrame(title, detail = detail) {
             Box(Modifier.showcased(label, onTap = fold.turn)) { RowValue(label, strong = true) }
