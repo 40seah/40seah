@@ -84,6 +84,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_day_zmanim" />
         </receiver>
+        <receiver
+            android:name=".widget.ShabbosWidget"
+            android:exported="false"
+            android:label="@string/widget_shabbos">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_shabbos" />
+        </receiver>
         <!-- The widgets' own alarm, each minute while the phone is awake. -->
         <receiver
             android:name=".widget.MinuteReceiver"

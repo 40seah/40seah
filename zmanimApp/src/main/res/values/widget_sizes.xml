@@ -15,6 +15,10 @@
     <dimen name="widget_line">1dp</dimen>
     <dimen name="widget_foot">38dp</dimen>
     <dimen name="widget_icon">16dp</dimen>
+    <!-- Beside both a name and the time under it. -->
+    <dimen name="widget_icon_large">20dp</dimen>
+    <!-- How much is left of what has passed, on a sky. -->
+    <item name="widget_passed_alpha" type="dimen" format="float">0.78</item>
     <!-- The day's arc: small beside a name, or across the widget, as high as there is room up to the last. -->
     <dimen name="widget_arc_width">124dp</dimen>
     <dimen name="widget_arc_height">42dp</dimen>
@@ -43,6 +47,7 @@
     <dimen name="widget_text_time">16sp</dimen>
     <!-- So that the chip beside it has room. -->
     <dimen name="widget_figure_least">22dp</dimen>
+    <dimen name="widget_figure_rest">21sp</dimen>
     <dimen name="widget_figure_row">29sp</dimen>
     <dimen name="widget_figure_square">34sp</dimen>
     <dimen name="widget_figure_large">44sp</dimen>

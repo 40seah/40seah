@@ -97,7 +97,7 @@ internal class HomeWidgets(
 
     private companion object {
         const val MINUTE = "app.fortyseah.zmanim.action.MINUTE"
-        val WIDGETS = listOf(NextZmanWidget(), DayZmanimWidget())
+        val WIDGETS = listOf(NextZmanWidget(), DayZmanimWidget(), ShabbosWidget())
     }
 }
 

@@ -22,8 +22,8 @@ class NextZmanWidget : HomeWidget() {
         val size = spot.size
         val face = drawing.faces?.next ?: return drawing.message(size)
         return when {
-            size.height < ONE_ROW -> drawing.row(face, size)
-            size.width < NARROW -> drawing.square(face, size)
+            size.height < Drawing.ONE_ROW -> drawing.row(face, size)
+            size.width < Drawing.NARROW -> drawing.square(face, size)
             else -> drawing.large(face, size)
         }
     }
@@ -229,11 +229,6 @@ class NextZmanWidget : HomeWidget() {
     /** In dp, what a home screen gives a widget: which layout has room for its texts, and for what of them. */
     private companion object {
         const val NAME_LINES = 3
-
-        const val ONE_ROW = 110f
-
-        /** Of three cells, whose half is too little for a zman and its time. */
-        const val NARROW = 250f
 
         const val CHIP_UNDER = 70f
         const val CHIP_BESIDE = 330f

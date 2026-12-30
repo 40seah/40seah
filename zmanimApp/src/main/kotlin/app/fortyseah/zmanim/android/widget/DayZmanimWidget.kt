@@ -30,10 +30,8 @@ class DayZmanimWidget : HomeWidget() {
         val strip = SizeF(spot.size.width, dp(R.dimen.widget_head))
         val head = layout(R.layout.widget_day_head)
         val (width, height) = setInside(head, strip)
-        val date = Words(R.id.widget_date, face.date, R.dimen.widget_text_time, isBold = true)
-        // A place for two lines would leave a gap under a date that gets small enough for one.
-        val lines = if (wide(date, least = true) <= width) 1 else 2
-        val dates = listOf(date.copy(lines = lines), Words(R.id.widget_hebrew_date, face.hebrewDate))
+        val date = Words(R.id.widget_date, face.date, R.dimen.widget_text_time, isBold = true, lines = 2)
+        val dates = listOf(onOneLine(date, width), Words(R.id.widget_hebrew_date, face.hebrewDate))
         stack(head, dates, face.ink.text, width, height, isCentered = true)
         val beside = width - pixels(R.dimen.widget_arc_width) - pixels(R.dimen.widget_gap)
         val over = (pixels(R.dimen.widget_head) - pixels(R.dimen.widget_arc_height)) / 2

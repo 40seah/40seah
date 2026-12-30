@@ -27,7 +27,7 @@ internal data class Words(
     /** The text's own, or what holds a chip with it, at the foot of its place. */
     @param:IdRes val view: Int,
     val text: CharSequence,
-    /** Its size where it has room, as the style of [view] has it, and the least that its place is made for. */
+    /** Its size where it has room, no larger than the style of [view] has it, and the least its place is made for. */
     @param:DimenRes val size: Int = R.dimen.widget_text,
     @param:DimenRes val least: Int = R.dimen.widget_text_least,
     val isBold: Boolean = false,
@@ -56,6 +56,12 @@ internal fun Drawing.wide(
     words: Words,
     least: Boolean = false,
 ): Int = wide(words.text, paint(pixels(if (least) words.least else words.size), words.isBold))
+
+/** [words] on one line where their least size has room on it: a place for two would leave a gap under them. */
+internal fun Drawing.onOneLine(
+    words: Words,
+    width: Int,
+): Words = if (wide(words, least = true) <= width - words.start - words.end) words.copy(lines = 1) else words
 
 /** How wide [text] of [size] pixels is on one line. */
 internal fun wide(
@@ -112,9 +118,13 @@ internal fun Drawing.high(
 ): Int {
     val inside = (width - words.start - words.end).coerceAtLeast(1)
     val wanted = pixels(words.size)
-    val longest = longestWord(words.text, paint(wanted, words.isBold))
-    val most = if (longest <= inside) wanted else (wanted * inside / longest).toInt() - 1
-    val size = if (least) most.coerceAtMost(pixels(words.least)) else most
+    val paint = paint(wanted, words.isBold)
+    val longest = if (words.lines == 1) wide(words.text, paint).toFloat() else longestWord(words.text, paint)
+    val fitting = (wanted * inside / longest).toInt()
+    val floor = pixels(words.least)
+    // One more or less for the rounding, and never less than the least where that fits.
+    val most = if (longest <= inside) wanted else maxOf(fitting - 1, minOf(fitting + 1, floor))
+    val size = if (least) most.coerceAtMost(floor) else most
     val written = written(words.text, paint(size, words.isBold), inside)
     return written.getLineTop(written.lineCount.coerceAtMost(words.lines)) + words.more
 }
@@ -137,8 +147,7 @@ internal fun Drawing.stack(
     val most = words.map { high(it, width) }
     val least = words.map { high(it, width, least = true) }
     val room = height - under
-    val share = (room - least.sum()).toFloat() / (most.sum() - least.sum()).coerceAtLeast(1)
-    val high = most.zip(least) { a, b -> b + ((a - b) * share.coerceIn(0f, 1f)).toInt() }
+    val high = shares(most, least, room)
     var top = if (isCentered) ((room - high.sum()) / 2).coerceAtLeast(0) else 0
     for ((one, its) in words.zip(high)) {
         if (one == last) top = room - its
@@ -147,7 +156,17 @@ internal fun Drawing.stack(
     }
 }
 
-/** Puts [words] where [over] and [under] pixels are left free, by padding: Android 11 lets us set nothing else. */
+/** What each part of a widget gets of [room]: the [most] it wants, or its [least] and a share of what is left. */
+internal fun shares(
+    most: List<Int>,
+    least: List<Int>,
+    room: Int,
+): List<Int> {
+    val share = (room - least.sum()).toFloat() / (most.sum() - least.sum()).coerceAtLeast(1)
+    return most.zip(least) { a, b -> b + ((a - b) * share.coerceIn(0f, 1f)).toInt() }
+}
+
+/** Puts [words] where [over] and [under] pixels are left free. */
 private fun RemoteViews.place(
     words: Words,
     over: Int,
@@ -155,10 +174,22 @@ private fun RemoteViews.place(
     color: Int,
     isRtl: Boolean,
 ) {
-    val (left, right) = if (isRtl) words.end to words.start else words.start to words.end
-    setViewPadding(words.view, left, over, right, under)
+    place(words.view, words.start, over, words.end, under, isRtl)
     words.beside.forEach { setViewPadding(it, 0, over, 0, under) }
     if (!words.isChip) write(words, color)
+}
+
+/** Leaves so many pixels free around what [view] shows, by padding: Android 11 lets us set nothing else. */
+internal fun RemoteViews.place(
+    @IdRes view: Int,
+    start: Int,
+    over: Int,
+    end: Int,
+    under: Int,
+    isRtl: Boolean,
+) {
+    val (left, right) = if (isRtl) end to start else start to end
+    setViewPadding(view, left, over, right, under)
 }
 
 /**
@@ -176,18 +207,22 @@ internal fun RemoteViews.write(
     setContentDescription(words.view, words.said)
 }
 
-/** [figure] with its AM or PM small beside it if it is a time, struck through where it [isOver]. */
+/** [figure] with its day and its AM or PM [small] beside it if it is a time, struck through where it [isOver]. */
 internal fun figureText(
     figure: String,
     isOver: Boolean,
-): CharSequence =
-    SpannableString(figure).apply {
-        CLOCK.find(figure)?.let { time ->
+    small: Float = SmallMark.fontSize.value,
+): CharSequence {
+    val clock = CLOCK.find(figure)
+    // One word: were the small day on a line of its own at first, a text view would take the line for no higher than it.
+    return SpannableString(if (clock == null) figure else figure.replace(' ', '\u00A0')).apply {
+        clock?.let { time ->
             val marks = listOf(0 to time.range.first, time.range.last + 1 to length)
-            for ((from, to) in marks) if (from < to) style(RelativeSizeSpan(SmallMark.fontSize.value), from, to)
+            for ((from, to) in marks) if (from < to) style(RelativeSizeSpan(small), from, to)
         }
         if (isOver) style(StrikethroughSpan())
     }
+}
 
 /** [time], struck through where it [isOver]. */
 internal fun struckText(

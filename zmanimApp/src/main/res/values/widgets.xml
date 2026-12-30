@@ -5,4 +5,6 @@
     <string name="widget_next_about">The next zman, and how long is left</string>
     <string name="widget_day">The day\'s zmanim</string>
     <string name="widget_day_about">The zmanim you picked for Today</string>
+    <string name="widget_shabbos">Shabbos and Yom Tov</string>
+    <string name="widget_shabbos_about">The parsha, candle lighting, and when it ends</string>
 </resources>

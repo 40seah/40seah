@@ -1,0 +1,135 @@
+package app.fortyseah.zmanim.android
+
+import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
+import androidx.core.graphics.drawable.toBitmap
+import app.fortyseah.luach.ui.widget.RestFace
+import app.fortyseah.luach.ui.widget.skyPicture
+import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.zmanim.android.widget.ShabbosWidget
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** The widget of Shabbos and Yom Tov, as a home screen draws it. */
+class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2", "4x1", "4x2", SMALLEST) {
+    override val textIds = listOf(R.string.widget_shabbos, R.string.widget_shabbos_about)
+    override val textsIn =
+        mapOf(
+            "en" to listOf("Shabbos and Yom Tov", "The parsha, candle lighting, and when it ends"),
+            "he" to listOf("שבת ויום טוב", "הפרשה, הדלקת הנרות וזמן היציאה"),
+            "yi" to listOf("שבת און יום טוב", "די פרשה, ליכט צינדן, און ווען עס ענדיגט זיך"),
+        )
+
+    override val firstText = R.id.widget_title
+
+    private val Told.face: RestFace get() = checkNotNull(faces).rest
+
+    private fun View.has(id: Int) = all.any { it.id == id }
+
+    /** Also with the longest names there are, with days beside the times, once the candles are over, and with no times. */
+    override fun moments(
+        isRtl: Boolean,
+        context: Context,
+    ): List<Told> =
+        super.moments(isRtl, context) +
+            listOf(ACHAREI_KEDOSHIM, CHOL_HAMOED_SUKKOS, YOM_TOV, SHABBOS).map { told(it, isRtl, context = context) } +
+            told("2026-06-19T12:00", isRtl, place = tromso, context = context)
+
+    /** Also the candles before the end, and a picture before its text. */
+    override fun assertRunsFromTheStart(
+        room: View,
+        isRtl: Boolean,
+        at: String,
+    ) {
+        if (room.has(firstText)) super.assertRunsFromTheStart(room, isRtl, at)
+        val (candles, ends) =
+            listOf(R.id.widget_candles, R.id.widget_ends).map { room.findViewById<ViewGroup>(it).getChildAt(0) }
+        if (candles.has(R.id.widget_icon)) {
+            val icon = candles.findViewById<View>(R.id.widget_icon)
+            assertEquals(isRtl, icon.left > candles.width / 2, at)
+        }
+        val (from, to) = listOf(candles, ends).map { it.leftIn(room) }
+        if (from != to) assertEquals(isRtl, from > to, at)
+    }
+
+    @Test
+    fun itHasTheParshaTheCandlesAndTheEnd() =
+        inEveryLanguage { language ->
+            for (now in listOf(MORNING, FRIDAY_NIGHT, YOM_TOV, YOM_TOV_NEXT_TO_SHABBOS, CHOL_HAMOED_SUKKOS)) {
+                val told = told(now)
+                val face = told.face
+                val times = listOf(face.candles, face.ends).flatMap { listOf(it.name, it.time.replace(' ', '\u00A0')) }
+                for ((cells, sizes) in rooms) {
+                    for (size in sizes) {
+                        val expected = if (cells == SMALLEST) times else listOf(face.title) + times
+                        val at = "$now, $cells, $size in $language"
+                        assertEquals(expected.map { it.replace(marks, "") }, told.shown(size).said, at)
+                    }
+                }
+            }
+        }
+
+    @Test
+    fun besideEachOtherTheTwoTimesAreLevel() {
+        for (size in listOf("4x1", "4x2").flatMap(rooms::getValue)) {
+            val shown = told(MORNING).shown(size)
+            val (candles, end) =
+                listOf(R.id.widget_candles, R.id.widget_ends).map { id ->
+                    val holder = shown.findViewById<View>(id)
+                    holder.paddingTop + holder.findViewById<View>(R.id.widget_time).paddingTop
+                }
+            assertEquals(candles, end, "$size")
+        }
+    }
+
+    @Test
+    fun onShabbosItselfTheCandlesAreFaded() {
+        for (now in listOf(MORNING, FRIDAY_NIGHT, SHABBOS)) {
+            val told = told(now)
+            val isOver = now != MORNING
+            assertEquals(isOver, told.face.candlesAreOver)
+            for (size in sizes) {
+                val shown = told.shown(size)
+                val faded = shown.texts.filter { text -> text.upTo(shown).any { it.alpha < 1f } }.map { "${it.text}" }
+                val candles = told.face.candles.run { listOf(name, time) }
+                assertEquals(if (isOver) candles else emptyList(), faded, "$now, $size")
+                val said = shown.texts.mapNotNull { it.contentDescription }
+                assertEquals(listOfNotNull("${candles.last()}, Passed".takeIf { isOver }), said, "$now, $size")
+            }
+        }
+    }
+
+    @Test
+    fun itIsAlwaysInTheColorsOfSunset() {
+        for (now in listOf("2026-12-29T12:00", "2026-12-29T23:00")) {
+            val told = told(now)
+            for (size in sizes) {
+                val shown = told.shown(size)
+                val sky = shown.findViewById<ImageView>(R.id.widget_sky).drawable.toBitmap()
+                val sunset = skyPicture(null, IntSize(sky.width, sky.height), null, Density(context), isRtl = false)
+                assertTrue(sky.sameAs(sunset.asAndroidBitmap()), "$now, $size")
+                assertEquals(setOf(told.face.ink.text), shown.texts.map { it.currentTextColor }.toSet(), "$now, $size")
+            }
+        }
+    }
+
+    private companion object {
+        /** Not a size of its design, but one that he can make it. */
+        const val SMALLEST = "2x1"
+
+        const val FRIDAY_NIGHT = "2027-01-01T20:00"
+        const val SHABBOS = "2027-01-02T12:00"
+        const val ACHAREI_KEDOSHIM = "2028-05-05T12:00"
+        const val CHOL_HAMOED_SUKKOS = "2029-09-28T12:00"
+
+        /** Before the last days of Pesach, a Wednesday and a Thursday, and before a Thursday and a Friday. */
+        const val YOM_TOV = "2027-04-26T12:00"
+        const val YOM_TOV_NEXT_TO_SHABBOS = "2028-10-04T12:00"
+    }
+}

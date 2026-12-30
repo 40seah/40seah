@@ -32,6 +32,7 @@ import app.fortyseah.luach.ui.widget.NoPlaceFace
 import app.fortyseah.luach.ui.widget.iconPicture
 import app.fortyseah.luach.ui.widget.skyPicture
 import app.fortyseah.zmanim.AtAGlance
+import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.android.MainActivity
 import app.fortyseah.zmanim.android.R
 
@@ -74,18 +75,19 @@ internal class Drawing(
     }
 
     /**
-     * A widget of [size]: the sky, with the day's arc in [arc], and [content] over it. A tap opens Today. With a [card]
-     * [size] is only of the sky, a strip at the top of it.
+     * A widget of [size]: the sky of [today], or of sunset without one, with the day's arc in [arc], and [content] over
+     * it. A tap opens Today. With a [card] [size] is only of the sky, a strip at the top of it.
      */
     fun frame(
         size: SizeF,
         content: RemoteViews,
         arc: IntRect? = null,
         card: RemoteViews? = null,
+        today: Today? = glance?.today,
     ): RemoteViews {
         // A home screen may give no size before it has drawn the widget.
         val room = IntSize(pixels(size.width).coerceAtLeast(1), pixels(size.height).coerceAtLeast(1))
-        val sky = skyPicture(glance?.today, room, arc, density, isRtl).asAndroidBitmap()
+        val sky = skyPicture(today, room, arc, density, isRtl).asAndroidBitmap()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             sky.cutCorners(pixels(R.dimen.widget_corner).toFloat(), isWhole = card == null)
         }
@@ -141,10 +143,11 @@ internal class Drawing(
         @IdRes view: Int,
         icon: LineIcon?,
         color: Int? = null,
+        @DimenRes size: Int = R.dimen.widget_icon,
     ) {
         setViewVisibility(view, if (icon == null) View.GONE else View.VISIBLE)
         if (icon == null) return
-        val picture = iconPicture(icon, pixels(R.dimen.widget_icon), isRtl).asAndroidBitmap()
+        val picture = iconPicture(icon, pixels(size), isRtl).asAndroidBitmap()
         // Only its shape, never to change: a larger one is not kept with the rows of a list, which then fail.
         setImageViewBitmap(view, picture.copy(Bitmap.Config.ALPHA_8, false))
         color?.let { setImageViewColorFilter(view, it) }
@@ -192,6 +195,12 @@ internal class Drawing(
         /** In dp, how high and how wide a widget has room for wide edges. */
         const val TALL = 150f
         const val SLIM = 150f
+
+        /** Of one row of cells it is lower than this. */
+        const val ONE_ROW = 110f
+
+        /** Of three cells, whose half is too little for a zman and its time. */
+        const val NARROW = 250f
 
         /** Of four cells: it has room for more than one zman beside another, or for how long is left beside a time. */
         const val WIDE = 272f
