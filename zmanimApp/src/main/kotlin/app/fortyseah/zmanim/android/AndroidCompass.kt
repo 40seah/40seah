@@ -37,18 +37,18 @@ class AndroidCompass private constructor(
             val check = CompassCheck(earth.inMicroteslas())
             val listener =
                 object : SensorEventListener {
-                    private var magnet: FloatArray? = null
+                    private var lastFelt: FloatArray? = null
                     private var isUnset = false
 
                     override fun onSensorChanged(event: SensorEvent) {
                         if (event.sensor.type == Sensor.TYPE_MAGNETIC_FIELD) {
                             // Android uses the event's own array again for the next one.
-                            magnet = event.values.clone()
+                            lastFelt = event.values.clone()
                             isUnset = event.accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW
                             return
                         }
                         // Until the magnet has been felt, nothing is known of how far off the direction may be.
-                        val felt = magnet?.let { fieldOf(it, event.values) } ?: return
+                        val felt = lastFelt?.let { fieldOf(it, event.values) } ?: return
                         val turn = ContextCompat.getDisplayOrDefault(context).rotation
                         // The sensor goes by the earth's magnet, which is some degrees off true north.
                         val degrees = magneticDegrees(event.values, turn) + earth.declination
@@ -135,5 +135,5 @@ private const val FACES_THE_SKY = 8
 /** 60 degrees up. There the top and the back point the same way, but for a phone that also leans to a side. */
 private const val HELD_UP = 0.5f
 
-/** In a microtesla, which the sensor goes by. */
-internal const val NANOTESLAS = 1000
+/** So many are a microtesla, which the sensor goes by. */
+private const val NANOTESLAS = 1000

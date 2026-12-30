@@ -1,7 +1,7 @@
 # 0165. The compass says when it may be off
 
 - Status: Accepted
-- Date: 2026-12-30
+- Date: 2026-12-29
 - Amends: [0157](0157-a-compass-for-davening.md) (the page warned only when the phone did)
 
 ## Context

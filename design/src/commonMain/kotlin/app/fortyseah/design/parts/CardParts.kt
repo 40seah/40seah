@@ -77,7 +77,10 @@ fun CardPage(
 /** The height a page's body shows at once, for what has to be seen whole; none outside a page. */
 internal val LocalPageHeight = compositionLocalOf { Dp.Infinity }
 
-/** A square as wide as there is room, up to [widest], and whole on its page [under] what is over it there: a QR code. */
+/**
+ * A square as wide as there is room, up to [widest], and whole on its page, such as a QR code. What has to show over it at
+ * the same time, as over the compass, is [under] high.
+ */
 @Composable
 fun Modifier.wholeSquare(
     widest: Dp,
