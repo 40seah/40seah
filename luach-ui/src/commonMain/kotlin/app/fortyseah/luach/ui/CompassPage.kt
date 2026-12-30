@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -105,12 +104,16 @@ internal fun CompassPage(
 ) {
     val choice = remember(model.revision) { model.shitos.facing }
     val facing = remember(place, choice) { place.facing(choice) }
+    val hasMarks = facing.marks.isNotEmpty()
     val compass = model.phone.compass
-    Note(placeName(place))
-    if (facing.marks.isNotEmpty()) {
-        val heading = headingOf(compass, place, model.inFront)
-        val isRough by remember(heading) { derivedStateOf { heading.value?.isRough == true } }
-        Dial(facing, heading, isRough, hasCompass = compass != null)
+    val heading = headingOf(compass.takeIf { hasMarks }, place, model.inFront)
+    val isRough by remember(heading) { derivedStateOf { heading.value?.isRough == true } }
+    FlowRow(Modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically) {
+        Note(placeName(place))
+        if (hasMarks && compass != null) HeadingOfPhone(heading, isRough, Modifier.weight(1f))
+    }
+    if (hasMarks) {
+        Dial(facing, heading, hasCompass = compass != null)
         if (compass == null) Note(stringResource(Res.string.compass_none))
         if (isRough) Note(stringResource(Res.string.compass_rough), Modifier.sayChanges())
         Section(null) {
@@ -174,14 +177,13 @@ private fun headingOf(
         .collectAsState(null)
 
 /**
- * The dial of [facing], which turns under the phone's [heading], told over it; without one, north stays at the top. The
- * line under it says on which side the large mark is, or that a phone which [hasCompass] has not said yet.
+ * The dial of [facing], which turns under the phone's [heading]; without one, north stays at the top. The line under it
+ * says on which side the large mark is, or that a phone which [hasCompass] has not said yet.
  */
 @Composable
 private fun Dial(
     facing: Facing,
     heading: State<Heading?>,
-    isRough: Boolean,
     hasCompass: Boolean,
 ) = Column(Modifier.fillMaxWidth().padding(Space.Large), horizontalAlignment = Alignment.CenterHorizontally) {
     var turn by remember { mutableFloatStateOf(0f) }
@@ -198,7 +200,6 @@ private fun Dial(
         ).mapValues { (_, letter) -> measurer.measure(stringResource(letter), MaterialTheme.typography.titleMedium) }
     val p = LocalPalette.current
     val marks = facing.marks.mapNotNull { mark -> facing.degreesOf(mark)?.let { mark to it } }.toMap()
-    if (hasCompass) HeadingLine(heading, isRough)
     // Nothing is said of the drawing: the line under it and the rows say what it shows.
     Canvas(Modifier.inView().wholeSquare(Sizes.Dial)) {
         drawCircle(color(p.surface))
@@ -241,17 +242,18 @@ private fun Dial(
 }
 
 /**
- * Over the dial, at the end: the degrees of the phone's [heading], whether its compass seems right or [isRough], and a
- * question mark that opens why.
+ * At the end of the page's first line: the degrees of the phone's [heading], a mark of whether its compass seems right or
+ * [isRough], and a question mark that opens why.
  */
 @Composable
-private fun HeadingLine(
+private fun HeadingOfPhone(
     heading: State<Heading?>,
     isRough: Boolean,
-) = FlowRow(
-    Modifier.fillMaxWidth(),
+    modifier: Modifier,
+) = Row(
+    modifier.padding(end = Space.Small),
     horizontalArrangement = Arrangement.spacedBy(Space.Small, Alignment.End),
-    itemVerticalAlignment = Alignment.CenterVertically,
+    verticalAlignment = Alignment.CenterVertically,
 ) {
     val degrees by remember(heading) {
         var told: Int? = null
@@ -260,44 +262,24 @@ private fun HeadingLine(
     var asksWhy by rememberSaveable { mutableStateOf(false) }
     val p = LocalPalette.current
     val why = stringResource(Res.string.help_compass_phone_title)
-    if (degrees != null) {
-        Beside {
-            LineIconView(
-                if (isRough) LineIcon.WARNING else LineIcon.CHECK,
-                color(if (isRough) p.warning else p.textMuted),
-                size = Sizes.InlineIcon,
-            )
-            Text(
-                stringResource(if (isRough) Res.string.compass_looks_off else Res.string.compass_looks_right),
-                color = color(p.textMuted),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+    degrees?.let {
+        val text = degreesText(it)
+        val sign = stringResource(if (isRough) Res.string.compass_looks_off else Res.string.compass_looks_right)
+        val said = "${stringResource(Res.string.compass)}, $text, $sign"
+        LineIconView(
+            if (isRough) LineIcon.WARNING else LineIcon.CHECK,
+            color(if (isRough) p.warning else p.textMuted),
+        )
+        Text(
+            text,
+            Modifier.clearAndSetSemantics { contentDescription = said },
+            color = color(p.text),
+            style = MaterialTheme.typography.titleLarge,
+        )
     }
-    Beside {
-        degrees?.let {
-            val text = degreesText(it)
-            val said = "${stringResource(Res.string.compass)}, $text"
-            Text(
-                text,
-                Modifier.clearAndSetSemantics { contentDescription = said },
-                color = color(p.text),
-                style = MaterialTheme.typography.titleLarge,
-            )
-        }
-        IconAction(LineIcon.QUESTION, why, { asksWhy = true })
-    }
+    IconAction(LineIcon.QUESTION, why, { asksWhy = true })
     if (asksWhy) BottomSheet({ asksWhy = false }, why) { Note(stringResource(Res.string.help_compass_phone)) }
 }
-
-/** Things that stay on one line together. */
-@Composable
-private fun Beside(content: @Composable RowScope.() -> Unit) =
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Space.Small),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
 
 /** What stands for a mark on the dial, beside its name: the head of the arrow, or the dot. */
 @Composable

@@ -39,11 +39,12 @@ what most people do and lets the user choose another.
   while the page is open and in front, needs no permission, and nothing of it is kept. It is the way the top of the
   screen points, and once the phone is held up, the way its back does, since the top is then at the sky. Without one,
   the dial stands with north at its top and the directions are still told in degrees.
-- **The way the phone points now is told in whole degrees,** at the end of the line over the dial, by the same heading
-  the dial turns by (the owner, 29 December 2026). The number changes only 0.75 of a degree from the one shown, so it
+- **The way the phone points now is told in whole degrees,** at the top of the page beside the place, by the same
+  heading the dial turns by (the owner, 29 December 2026). The number changes only 0.75 of a degree from the one shown, so it
   does not flicker.
-- **The page warns when metal or a magnet disturbs the compass,** by the dial and beside the degrees, where it otherwise
-  says that the compass seems accurate. A question mark there opens the same answer as Help (the owner, 29 December 2026).
+- **The page warns when metal or a magnet disturbs the compass,** under the dial and by an exclamation mark
+  beside the degrees, where there is otherwise a check mark. A question mark there opens the same answer as Help (the
+  owner, 29 December 2026).
   Android's own report of its accuracy says only whether the compass is set, and stays high near metal. So the app also
   compares the field the phone feels with the earth's at the place (`GeomagneticField`), its level part and its part
   straight down. What is between the two is the least that the metal can be, and the app warns once that much could turn

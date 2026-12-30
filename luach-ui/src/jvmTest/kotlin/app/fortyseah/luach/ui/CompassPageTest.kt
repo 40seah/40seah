@@ -9,8 +9,6 @@ import app.fortyseah.luach.ui.res.compass_large
 import app.fortyseah.luach.ui.res.compass_large_by_place
 import app.fortyseah.luach.ui.res.compass_line
 import app.fortyseah.luach.ui.res.compass_line_shortest
-import app.fortyseah.luach.ui.res.compass_looks_off
-import app.fortyseah.luach.ui.res.compass_looks_right
 import app.fortyseah.luach.ui.res.compass_none
 import app.fortyseah.luach.ui.res.compass_right
 import app.fortyseah.luach.ui.res.compass_rough
@@ -75,33 +73,35 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
             assertTrue(string(Res.string.compass_ahead, "Mizrach") in texts(), "${texts()}")
         }
 
+    /** What a screen reader says of the degrees at the top of the page. */
+    private fun AppScene.told() = icons().single { it.startsWith(string(Res.string.compass)) }
+
     @Test
-    fun theDegreesOverTheDialAreWhereThePhonePoints() =
+    fun theDegreesAtTheTopAreWhereThePhonePoints() =
         onCompass {
-            fun told() = icons().filter { it.startsWith(string(Res.string.compass)) }
             compass.turnTo(127.2f)
             render()
-            assertEquals(listOf("Compass, 127°"), told())
+            assertEquals("Compass, 127°, Seems accurate", told())
             compass.turnTo(127.7f)
             render()
-            assertEquals(listOf("Compass, 127°"), told(), "it does not flicker")
+            assertEquals("Compass, 127°, Seems accurate", told(), "it does not flicker")
             compass.turnTo(359.9f)
             render()
-            assertEquals(listOf("Compass, 0°"), told())
+            assertEquals("Compass, 0°, Seems accurate", told())
         }
 
     @Test
-    fun besideTheDegreesItSaysWhetherTheCompassIsOffAsTheWarningDoes() =
+    fun theMarkBesideTheDegreesAndTheWarningSayTogetherThatTheCompassMayBeOff() =
         onCompass {
-            val signs = listOf(Res.string.compass_looks_right, Res.string.compass_looks_off, Res.string.compass_rough)
-
-            fun said() = signs.filter { string(it) in texts() }
-            compass.turnTo(90f, isRough = false)
-            render()
-            assertEquals(listOf(Res.string.compass_looks_right), said())
+            val warning = string(Res.string.compass_rough)
             compass.turnTo(90f, isRough = true)
             render()
-            assertEquals(listOf(Res.string.compass_looks_off, Res.string.compass_rough), said())
+            assertEquals("Compass, 90°, May be off", told())
+            assertTrue(warning in texts(), "${texts()}")
+            compass.turnTo(90f)
+            render()
+            assertEquals("Compass, 90°, Seems accurate", told())
+            assertFalse(warning in texts(), "${texts()}")
         }
 
     @Test
