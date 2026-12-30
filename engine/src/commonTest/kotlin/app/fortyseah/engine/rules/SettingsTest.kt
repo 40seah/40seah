@@ -116,7 +116,7 @@ class SettingsTest {
         )
     }
 
-    private val sephardi = PresetId.bases.filter { it.group == MinhagGroup.SEPHARDI }
+    private val sephardi = PresetId.under(MinhagGroup.SEPHARDI)
 
     @Test
     fun theChabadPresetHasTheBaalHaTanyasTimes() {
@@ -178,9 +178,14 @@ class SettingsTest {
 
     @Test
     fun aGroupOpensWithItsGeneralPresetAndAChildIsInItsRootsGroup() {
-        assertEquals(
-            listOf(PresetId.GENERAL_ASHKENAZI, PresetId.SHULCHAN_ARUCH),
-            PresetId.bases.distinctBy { it.group },
+        assertEquals<Map<MinhagGroup?, List<PresetId>>>(
+            mapOf(
+                MinhagGroup.ASHKENAZI to listOf(PresetId.GENERAL_ASHKENAZI, PresetId.MORDECHAI_WILLIG),
+                MinhagGroup.CHASSIDISH to listOf(PresetId.CHASSIDISH, PresetId.CHABAD),
+                MinhagGroup.SEPHARDI to
+                    listOf(PresetId.SHULCHAN_ARUCH, PresetId.OVADIA_YOSEF, PresetId.MORDECHAI_ELIYAHU),
+            ),
+            PresetId.bases.groupBy { it.group },
         )
         PresetId.bases.forEach { preset -> preset.root?.let { assertEquals(it.group, preset.group, preset.key) } }
         assertNull(PresetId.CUSTOM.group)

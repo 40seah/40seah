@@ -52,14 +52,20 @@ object ZmanimTable {
             stored(time.key)?.let { validOrNull { time.read(rules, it) } } ?: rules
         }
 
+    /** The calendar's times that [rules] and [other] have differently. */
+    fun unlike(
+        rules: TimeRules,
+        other: TimeRules,
+    ): List<CalendarTime> = CalendarTime.entries.filter { it.stored(rules) != it.stored(other) }
+
     /** The rows that give [rules] over [base]; a time of the base has none (null), so its row is removed. */
     fun rows(
         rules: TimeRules,
         base: TimeRules,
-    ): Map<String, String?> =
-        CalendarTime.entries.associate { time ->
-            time.key to time.stored(rules).takeIf { it != time.stored(base) }
-        }
+    ): Map<String, String?> {
+        val hers = unlike(rules, base)
+        return CalendarTime.entries.associate { time -> time.key to time.stored(rules).takeIf { time in hers } }
+    }
 
     /** The shitos of [zman] that its row's [stored] keys turn on, in the library's order; an unknown key is skipped. */
     fun shitos(

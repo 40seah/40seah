@@ -48,11 +48,10 @@ import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.minhag_times_title
+import app.fortyseah.ui.res.minhag_switch_confirm
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_reminders_title
 import app.fortyseah.ui.res.preset_chabad
-import app.fortyseah.ui.res.preset_general_ashkenazi
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.status_permitted
@@ -282,7 +281,7 @@ class SetupQuestionsTest {
     fun theBarHasAPartForEachQuestionAndNoneForWelcomeOrTheTour() {
         fun bars(language: Boolean): List<Progress?> {
             phone.canChooseLanguage = language
-            return (SetupStep.entries - setOf(SetupStep.ANOTHER_CITY, SetupStep.CODE)).map(opened().setup::progress)
+            return (SetupStep.entries.filter { it.over == null } - SetupStep.CODE).map(opened().setup::progress)
         }
         phone.memoryDriver = tourDriver
         val afterThem = listOf(null, null)
@@ -320,7 +319,7 @@ class SetupQuestionsTest {
     @Test
     fun tappingTheMinhagMarkedMakesItHerPick() =
         onMinhag { model ->
-            tap(string(Res.string.preset_general_ashkenazi))
+            pickMinhag(PresetId.GENERAL_ASHKENAZI)
             tap(string(DesignRes.string.skip))
             restoreAnOlderPick()
             assertEquals(PresetId.NEW_PHONE, model.settings.halachic().preset)
@@ -354,7 +353,7 @@ class SetupQuestionsTest {
     @Test
     fun skipLeavesTheMinhagSheMarked() =
         onMinhag { model ->
-            tap(string(Res.string.preset_chabad))
+            pickMinhag(PresetId.CHABAD)
             tap(string(DesignRes.string.skip))
             assertEquals(PresetId.CHABAD, model.settings.halachic().preset)
             assertEquals(SetupStep.WHERE, model.setup.current)
@@ -362,9 +361,9 @@ class SetupQuestionsTest {
 
     @Test
     fun aMinhagPickedInSetupIsTheOneSettingsMarks() {
-        onMinhag { tap(string(Res.string.preset_chabad)) }
+        onMinhag { pickMinhag(PresetId.CHABAD) }
         val marked =
-            nodesDrawn(content = { SettingCard(CardKind.MINHAG, opened(), phone) }) { node ->
+            nodesDrawn(content = { SettingCard(Card.Minhagim(MinhagGroup.CHASSIDISH), opened(), phone) }) { node ->
                 if (node.config.getOrNull(SemanticsProperties.Selected) == true) {
                     node.children.flatMap(::textsOf)
                 } else {
@@ -375,30 +374,30 @@ class SetupQuestionsTest {
     }
 
     @Test
-    fun theMinhagimStandUnderTheirGroupsWithCustomLastUnderNone() {
-        val groups = MinhagGroup.entries.map { string(it.title) }
-        val names = PresetId.entries.map { string(presetTitle(it)) }
-        val drawn = opened().textsOn(CardKind.MINHAG, phone).filter { it in groups + names }
-        val (ashkenazi, sephardi) = PresetId.bases.partition { it.group == MinhagGroup.ASHKENAZI }
-        val expected =
-            listOf(groups[0]) + ashkenazi.map { string(presetTitle(it)) } +
-                groups[1] + sephardi.map { string(presetTitle(it)) } + string(presetTitle(PresetId.CUSTOM))
-        assertEquals(expected, drawn)
-        val choices =
-            nodesDrawn(content = { SettingCard(CardKind.MINHAG, opened(), phone) }) {
-                listOfNotNull(it.config.getOrNull(SemanticsProperties.SelectableGroup))
-            }
-        assertEquals(1, choices.size, "one choice to a screen reader")
-    }
+    fun setupGoesBackToItsQuestionAfterAPick() =
+        onMinhag { model ->
+            tap(string(MinhagGroup.SEPHARDI.title))
+            assertEquals(SetupStep.MINHAG_GROUP, model.setup.current)
+            assertFalse(pressBack())
+            render()
+            assertEquals(SetupStep.MINHAG, model.setup.current)
+            assertEquals(PresetId.GENERAL_ASHKENAZI, model.settings.halachic().preset)
+            pickMinhag(PresetId.OVADIA_YOSEF)
+            assertEquals(SetupStep.MINHAG, model.setup.current)
+            assertTrue(string(presetTitle(PresetId.OVADIA_YOSEF)) in texts(), "on its group's row: ${texts()}")
+            assertEquals(PresetId.OVADIA_YOSEF, model.settings.halachic().preset)
+            tap(string(DesignRes.string.setup_continue))
+            assertEquals(SetupStep.WHERE, model.setup.current)
+        }
 
     @Test
-    fun noMinhagAsksToReplaceTimesOnANewPhone() =
+    fun setupPicksEveryMinhagWithNoQuestionAsked() =
         onMinhag { model ->
             PresetId.bases.forEach { preset ->
-                if (preset.group == MinhagGroup.SEPHARDI) scrollToFoot()
-                tap(string(presetTitle(preset)))
+                pickMinhag(preset)
+                assertEquals(SetupStep.MINHAG, model.setup.current, "$preset")
                 assertEquals(preset, model.settings.halachic().preset)
-                assertFalse(string(Res.string.minhag_times_title) in texts(), "$preset")
+                assertFalse(string(Res.string.minhag_switch_confirm) in texts(), "$preset")
             }
         }
 

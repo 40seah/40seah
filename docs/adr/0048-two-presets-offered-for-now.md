@@ -2,7 +2,8 @@
 
 - Status: Accepted; amends [0031](0031-booklet-rules-fixed-in-code.md),
   [0041](0041-presets-as-layers-bneh-beisecha.md) and [0044](0044-shulchan-aruch-and-sephardi-presets.md); amended by
-  [0085](0085-the-chabad-preset.md) and [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md)
+  [0085](0085-the-chabad-preset.md), [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md) and
+  [0161](0161-the-minhagim-open-by-group-and-a-switch-says-what-it-changes.md)
 - Date: 2026-12-16
 
 ## Context

@@ -217,20 +217,19 @@ private fun <T> ChoiceRows(
 ) = options.forEach { ChoiceRow(label(it), selected = it == selected, onClick = { onPick(it) }, note = note(it)) }
 
 /**
- * The [ChoiceRow]s of each [group] in a [Section] under its heading, in the order the groups come up; those of none
- * have no heading. Screen readers announce them all as one group.
+ * The [ChoiceRow]s of each [group] in a [Section] under its heading, in the order the groups come up. Screen readers
+ * announce them all as one group.
  */
 @Composable
 fun <T> GroupedChoices(
     options: List<T>,
     selected: T,
     label: @Composable (T) -> String,
-    group: @Composable (T) -> String?,
-    note: @Composable (T) -> String? = { null },
+    group: @Composable (T) -> String,
     onPick: (T) -> Unit,
 ) = Column(Modifier.selectableGroup()) {
     options.groupBy { group(it) }.forEach { (title, inside) ->
-        Section(title) { ChoiceRows(inside, selected, label, note, onPick) }
+        Section(title) { ChoiceRows(inside, selected, label, note = { null }, onPick) }
     }
 }
 

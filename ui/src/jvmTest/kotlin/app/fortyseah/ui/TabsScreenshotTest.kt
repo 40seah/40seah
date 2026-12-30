@@ -211,7 +211,6 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("calendar-large-text-$suffix", rtl, fontScale = LARGEST_FONT) { Calendar(model, null, both) }
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
         themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
-        themed("settings-minhag-$suffix", rtl) { SettingCard(CardKind.MINHAG, model, platform) }
         lightAndDark("settings-export-$suffix", rtl) { SettingCard(CardKind.EXPORT, model, platform) }
         lightAndDark("settings-shabbos-$suffix", rtl) { SettingCard(CardKind.SHABBOS, model, platform) }
         val keeps147 = sampleModel(now, days147())
@@ -222,15 +221,12 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
         themed("settings-bedikos-off-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, model, platform) }
         lightAndDark("settings-auto-save-$suffix", rtl) { SettingCard(CardKind.AUTO_SAVE, model, platform) }
-        themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(CardKind.MINHAG, model, platform) }
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in model.textsOn(CardKind.MINHAG, platform), "notice on Minhag card")
         ravShots(suffix, rtl)
         missedBedikahShots(suffix, rtl)
         dayEntryShots(suffix, rtl)
         model.settings.choosePreset(PresetId.CUSTOM)
-        model.pages.open(CardKind.CUSTOM)
-        themed("settings-custom-$suffix", rtl) { SettingCard(CardKind.CUSTOM, model, platform) }
         themed("settings-rule-$suffix", rtl) {
             SettingCard(Card.Rule("separation.mikvah-night-after-rest-day"), model, platform)
         }
@@ -368,6 +364,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         model.nextStep()
         themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform, now) }
         lightAndDark("setup-minhag-$suffix", rtl) { FirstRun(SetupStep.MINHAG, model, platform, now) }
+        lightAndDark("setup-minhag-group-$suffix", rtl) { FirstRun(SetupStep.MINHAG_GROUP, model, platform, now) }
         model.platform = asksForLocation
         val where = @Composable { FirstRun(SetupStep.WHERE, model, asksForLocation, now) }
         lightAndDark("setup-where-$suffix", rtl, content = where)

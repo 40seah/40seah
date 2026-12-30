@@ -1,7 +1,8 @@
 # 0108. Settings are found by typing a name
 
 - Status: Accepted,
-  amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md) and [0121](0121-kosherkotlin-first.md)
+  amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md) and [0121](0121-kosherkotlin-first.md),
+  amended by [0161](0161-the-minhagim-open-by-group-and-a-switch-says-what-it-changes.md)
 - Date: 2026-12-26
 
 ## Context

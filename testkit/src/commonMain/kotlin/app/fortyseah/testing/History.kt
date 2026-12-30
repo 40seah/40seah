@@ -334,11 +334,8 @@ fun customVestos(
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
 
 /** The rules of these settings that [other]'s have another value for, by key, as they are stored. */
-fun HalachicSettings.rulesUnlike(other: HalachicSettings): Map<String, String> {
-    val theirs = SettingsCodec.encode(other)
-    return (SettingsCodec.encode(this) - SettingsCodec.PRESET - SettingsCodec.BASE)
-        .filter { (key, value) -> theirs[key] != value }
-}
+fun HalachicSettings.rulesUnlike(other: HalachicSettings): Map<String, String> =
+    SettingsCodec.unlike(this, other).associate { it.key to it.value(this) }
 
 /** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them. */
 fun HalachicSettings.uprootedByPasses(): HalachicSettings =

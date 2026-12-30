@@ -54,9 +54,9 @@ enum class PresetId(
     val root: PresetId? = null,
 ) {
     GENERAL_ASHKENAZI("general-ashkenazi", MinhagGroup.ASHKENAZI),
-    CHASSIDISH("chassidish", MinhagGroup.ASHKENAZI),
-    CHABAD("chabad", MinhagGroup.ASHKENAZI),
     MORDECHAI_WILLIG("mordechai-willig", MinhagGroup.ASHKENAZI, GENERAL_ASHKENAZI),
+    CHASSIDISH("chassidish", MinhagGroup.CHASSIDISH),
+    CHABAD("chabad", MinhagGroup.CHASSIDISH),
     SHULCHAN_ARUCH("shulchan-aruch", MinhagGroup.SEPHARDI),
     OVADIA_YOSEF("ovadia-yosef", MinhagGroup.SEPHARDI, SHULCHAN_ARUCH),
     MORDECHAI_ELIYAHU("mordechai-eliyahu", MinhagGroup.SEPHARDI, SHULCHAN_ARUCH),
@@ -72,6 +72,9 @@ enum class PresetId(
 
         /** The named presets, which Custom can start from. */
         val bases: List<PresetId> get() = entries - CUSTOM
+
+        /** The presets listed under [group], its general one first. */
+        fun under(group: MinhagGroup): List<PresetId> = entries.filter { it.group == group }
 
         /** The preset Chassidish replaced (ADR 0028). Phones, backups and exports may still hold its key. */
         private const val STANDARD_ASHKENAZI = "standard-ashkenazi"

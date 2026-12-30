@@ -3,7 +3,8 @@
 - Status: Accepted, amended by [0144](0144-one-set-of-groups-and-one-baal-hatanya-for-both-apps.md),
   amended by [0145](0145-a-preset-by-rav-willig-under-general-ashkenazi.md),
   [0147](0147-each-minhag-follows-its-own-sefer.md),
-  [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md) and
+  [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md),
+  [0161](0161-the-minhagim-open-by-group-and-a-switch-says-what-it-changes.md) and
   [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md)
 - Date: 2026-12-28
 - Amends: [0012](0012-storage-and-change-log.md) (a row older than any change),

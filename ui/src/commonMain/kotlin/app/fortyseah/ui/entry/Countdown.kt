@@ -209,7 +209,7 @@ internal fun CountdownArea(
             val delete = stringResource(DesignRes.string.delete)
             val ask =
                 askFirst<StoredEntry>(
-                    stringResource(Res.string.delete_title),
+                    { stringResource(Res.string.delete_title) },
                     delete,
                     { entryLines(it, entryDay, mikvahNights) + stringResource(Res.string.delete_note) },
                 ) { actions.deleteEditing() }

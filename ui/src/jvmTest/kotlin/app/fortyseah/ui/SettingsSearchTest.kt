@@ -18,6 +18,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.custom_base
 import app.fortyseah.ui.res.minhag_rule_searched
 import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
@@ -25,13 +26,16 @@ import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_export
 import app.fortyseah.ui.res.settings_how_to
+import app.fortyseah.ui.res.settings_minhag
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.groupTitle
+import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.searchableSettings
 import app.fortyseah.ui.settings.settingsFound
+import app.fortyseah.zmanim.MinhagGroup
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
@@ -114,6 +118,27 @@ class SettingsSearchTest : ScreenshotTests() {
                     }.map { it.title.key }
             assertEquals(emptyList(), missing, "under $preset")
         }
+
+    @Test
+    fun aMinhagIsFoundByNameAndNeverSwitched() {
+        val name = string(presetTitle(PresetId.OVADIA_YOSEF))
+        val before = model.settings.halachic()
+        searching("ovadia") {
+            assertTrue(string(Res.string.settings_minhag) in texts(), "says where it is: ${texts()}")
+            tap(name)
+            assertEquals(Page.Setting(Card.Minhagim(MinhagGroup.SEPHARDI)), model.pages.stack.last())
+        }
+        assertEquals(before, model.settings.halachic())
+    }
+
+    @Test
+    fun basedOnIsFoundOnlyUnderCustom() {
+        val basedOn = string(Res.string.custom_base)
+        model.settings.choosePreset(PresetId.CHASSIDISH)
+        assertFalse(basedOn in titles(basedOn))
+        model.settings.choosePreset(PresetId.CUSTOM)
+        assertTrue(basedOn in titles(basedOn))
+    }
 
     @Test
     fun aRuleOpensItsOwnCardUnderCustomAndTheMinhagCardUnderAPreset() {
@@ -233,7 +258,11 @@ class SettingsSearchTest : ScreenshotTests() {
             mapOf("found" to { Found(stringResource(groupTitle(SettingsCodec.rules.first().group))) }),
         )
         listOf("en" to "vest", "he" to "וסת", "yi" to "וסת").forEach { (language, query) ->
-            inLanguage(language) { suffix, rtl -> lightAndDark("settings-search-$suffix", rtl) { Found(query) } }
+            inLanguage(language) { suffix, rtl ->
+                lightAndDark("settings-search-$suffix", rtl) { Found(query) }
+                val minhag = string(presetTitle(PresetId.OVADIA_YOSEF))
+                lightAndDark("settings-search-minhag-$suffix", rtl) { Found(minhag) }
+            }
         }
     }
 }

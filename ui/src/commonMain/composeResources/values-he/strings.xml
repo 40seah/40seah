@@ -149,7 +149,7 @@
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">מותאם אישית</string>
     <string name="preset_general_ashkenazi">אשכנזי כללי</string>
-    <string name="preset_chassidish">חסידי</string>
+    <string name="preset_chassidish">חסידי כללי</string>
     <string name="preset_chabad">חב״ד</string>
     <string name="preset_mordechai_willig">הרב מרדכי וויליג</string>
     <string name="preset_shulchan_aruch">ספרדי כללי</string>
@@ -159,8 +159,8 @@
     <string name="testing_notice_title">גרסת ניסוי</string>
     <string name="testing_notice_body">הגדרות המנהג עדיין לא נבדקו על ידי רב. כדאי לשאול את הרב לפני שמסתמכים עליהן.</string>
     <string name="minhag_rule_searched">את "%1$s" אפשר לשנות תחת מותאם אישית.</string>
-    <string name="custom_base">נקודת התחלה</string>
-    <string name="custom_base_note">ההגדרות המותאמות אישית מתחילות מהערכים של המנהג המסומן כאן. כדאי לשאול את הרב לפני שמשנים כלל.</string>
+    <string name="custom_base">על בסיס</string>
+    <string name="custom_base_note">ההגדרות המותאמות אישית זהות למנהג שעליו הן מבוססות, חוץ ממה שמשנים. לפני שינוי של כלל כדאי לשאול את הרב.</string>
     <string name="custom_based_on">על בסיס מנהג %1$s</string>
     <string name="custom_reset">איפוס למנהג %1$s</string>
     <string name="custom_reset_title">לאפס את ההגדרות המותאמות אישית?</string>
@@ -338,9 +338,9 @@
     <string name="option_leap_month_added_short">נוסף עליהם</string>
     <string name="rule_vestos_after_a_miscarriage">וסת קבוע אחר הפלה</string>
     <string name="rule_vestos_after_a_miscarriage_short">וסת קבוע אחר הפלה</string>
-    <string name="option_kavua_at_once">לוסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה</string>
+    <string name="option_kavua_at_once">לווסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה</string>
     <string name="option_kavua_at_once_short">חוששים מיד</string>
-    <string name="option_like_a_birth_after_40_days">עד יום 40 מליל הטבילה, לוסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה; אחר כך, כמו אחר לידה</string>
+    <string name="option_like_a_birth_after_40_days">עד יום 40 מליל הטבילה, לווסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה; אחר כך, כמו אחר לידה</string>
     <string name="option_like_a_birth_after_40_days_short">לפי יום 40</string>
     <string name="option_no_kavua">אינה קובעת וסת בתוכם</string>
     <string name="option_no_kavua_short">אין וסת קבוע</string>
@@ -430,7 +430,7 @@
     <string name="option_only_where_she_is_short">לפי המקום</string>
     <string name="option_ended_in_both_places">עונה שנוסעים בה נמשכת עד שהסתיימה בשני המקומות</string>
     <string name="option_ended_in_both_places_short">עד הסוף בשני המקומות</string>
-    <string name="option_ended_in_both_kavua_and_beinonis">עונה שנוסעים בה נמשכת עד שהסתיימה בשני המקומות, רק לוסת קבוע ולעונה בינונית</string>
+    <string name="option_ended_in_both_kavua_and_beinonis">עונה שנוסעים בה נמשכת עד שהסתיימה בשני המקומות, רק לווסת קבוע ולעונה בינונית</string>
     <string name="option_ended_in_both_kavua_and_beinonis_short">רק קבוע ובינונית</string>
     <string name="option_cut_short_or_interval">עונה שהתקצרה בגלל הנסיעה נמשכת עד שהסתיימה בשני המקומות, והפלגה היא גם לפי מקום הראייה האחרונה</string>
     <string name="option_cut_short_or_interval_short">אם התקצרה, והפלגה</string>
@@ -838,10 +838,24 @@
     <string name="zman_candle_lighting_note">לפני שבת ויום טוב עושים את הפסק הטהרה עד זמן זה, והתזכורת לשבת נקבעת לפיו. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_custom_title">לעבור למותאם אישית?</string>
     <string name="zman_custom_text">המנהג שלך יעבור למותאם אישית על בסיס מנהג %1$s, ורק הזמן הזה ישתנה. כדאי לשאול את הרב קודם.</string>
+    <string name="zman_custom_lost">הכללים ששיניתם קודם תחת מותאם אישית יימחקו.</string>
     <string name="zman_custom_confirm">מעבר למותאם אישית</string>
-    <string name="minhag_times_title">להחליף את הזמנים שלך?</string>
     <string name="minhag_times_text">למנהג הזה יש זמנים משלו. בחירה בו מחליפה את אלה, והזמנים שלך לא יחזרו:</string>
-    <string name="minhag_times_line">%1$s: %2$s במקום %3$s</string>
+    <string name="minhag_switch_title">לעבור למנהג %1$s?</string>
+    <plurals name="minhag_switch_rules">
+        <item quantity="one">כלל אחד ישתנה.</item>
+        <item quantity="two">שני כללים ישתנו.</item>
+        <item quantity="other">%1$d כללים ישתנו.</item>
+    </plurals>
+    <string name="minhag_switch_more">לרשימת הכללים</string>
+    <string name="minhag_switch_kept">הכללים ששיניתם נשמרים תחת מותאם אישית, אם תרצו לחזור אליו.</string>
+    <string name="minhag_switch_confirm">מעבר</string>
+    <string name="minhag_switch_to">מעבר למנהג %1$s</string>
+    <string name="minhag_changes">מה משתנה</string>
+    <string name="minhag_change">%1$s במקום %2$s</string>
+    <string name="minhag_change_now">עכשיו: %1$s</string>
+    <string name="minhag_change_then">אחרי המעבר: %1$s</string>
+    <string name="minhag_change_moot">נקבע לפי כלל אחר</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">מצב האישה מתחילת הווסת ועד הטבילה ב[מקווה](mikvah). כל הזמן הזה בני הזוג אסורים זה לזה ושומרים את ההרחקות. בלוח, האדום מסמן את הימים עד סוף היום הראשון שאפשר לעשות בו [הפסק טהרה](hefsek), ומסגרת אדומה מסמנת את הימים שאחריו, עד שעושים אותו. גם ב[שבעה נקיים](seven_clean_days) היא עדיין נדה.</string>
     <string name="term_sighting">ראיית דם שמתחילה את הווסת. מרגע זה היא [נדה](niddah), והאפליקציה סופרת ממנה את הימים ואת [הווסתות](vestos), ולכן רושמים אותה עם השעה שבה נראתה.</string>
@@ -997,7 +1011,7 @@
     <string name="how_to_past_periods_4">אם נשאלתם על הטבילה, ענו, והקישו על "שמירה"</string>
 
     <string name="how_to_minhag">הגדרת המנהג</string>
-    <string name="how_to_minhag_1">בהגדרות, פתחו את "מנהג" ובחרו את שלכם</string>
+    <string name="how_to_minhag_1">בהגדרות, פתחו את "מנהג", אחר כך אשכנזי, חסידי או ספרדי, ובחרו את שלכם</string>
     <string name="how_to_minhag_2">כדי לשנות כללים בודדים, בחרו "מותאם אישית: הערכים שלך"</string>
     <string name="how_to_minhag_2_detail">בפעם הראשונה זה מתחיל מהמנהג שהיה לכם. שאלו את ה[רב](rav) לפני שמשנים כלל.</string>
 

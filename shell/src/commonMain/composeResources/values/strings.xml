@@ -18,7 +18,6 @@
 
     <!-- Settings that every app has, and About -->
     <string name="settings_language">Language</string>
-    <string name="settings_replace">Replace</string>
     <string name="section_help">Help</string>
     <string name="settings_about">About</string>
     <string name="about_version">Version</string>

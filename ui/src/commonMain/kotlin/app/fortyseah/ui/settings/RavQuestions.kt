@@ -40,7 +40,7 @@ internal fun RavQuestionsPage(model: AppModel) {
     var asking by remember { mutableStateOf<RavQuestion?>(null) }
     val takeBack =
         askFirst<RavQuestion>(
-            stringResource(Res.string.rav_take_back_title),
+            { stringResource(Res.string.rav_take_back_title) },
             stringResource(Res.string.rav_take_back_confirm),
             { listOf(stringResource(Res.string.rav_take_back_text)) },
         ) { model.settings.answerRav(it, null) }
