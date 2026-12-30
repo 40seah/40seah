@@ -164,7 +164,8 @@ class SharingScreenshotTest : ScreenshotTests() {
         val timed = { line: SharingLine, sentAt: Instant?, says: List<String> ->
             SharingStatus(line, dot = false, sentAt, tried = at) to says
         }
-        val both = "Update the app on both phones"
+        val updateOther = "Update the app on the other phone"
+        val updateThis = "Update the app on this phone"
         return listOf(
             plain(
                 SharingLine.NOT_RECEIVED,
@@ -172,9 +173,10 @@ class SharingScreenshotTest : ScreenshotTests() {
             ),
             plain(SharingLine.STOPPED_THERE, "The other phone stopped showing your calendar."),
             plain(SharingLine.ENDING, "Sharing will end when this phone is online."),
-            plain(SharingLine.UPDATE_BOTH, both),
-            timed(SharingLine.UPDATE_BOTH, at, listOf(both, "$updated\n$checked")),
-            plain(SharingLine.UPDATE_THIS, "Update the app on this phone"),
+            plain(SharingLine.UPDATE_OTHER, updateOther),
+            timed(SharingLine.UPDATE_OTHER, null, listOf(updateOther, checked)),
+            plain(SharingLine.UPDATE_THIS, updateThis),
+            timed(SharingLine.UPDATE_THIS, null, listOf(updateThis, checked)),
             plain(SharingLine.SET_UP_AGAIN, "Sharing has to be set up again. Stop sharing, then share again."),
             plain(SharingLine.TOO_BIG, "This calendar is too big to share."),
             plain(SharingLine.SENDING, "Sending your latest changes"),

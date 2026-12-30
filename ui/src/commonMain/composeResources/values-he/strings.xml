@@ -716,7 +716,6 @@
     <string name="sharing_camera_refused">כדי לסרוק את הקוד, יש לאשר את המצלמה בהגדרות הטלפון.</string>
     <string name="sharing_camera_failed">המצלמה לא נפתחה. יש לנסות שוב.</string>
     <string name="sharing_not_a_code">זה לא קוד שיתוף.</string>
-    <string name="sharing_update_both_first">יש לעדכן קודם את האפליקציה בשני הטלפונים.</string>
     <string name="sharing_other_server">בטלפון השני מוגדר שרת סנכרון אחר. יש להגדיר קודם אותו שרת בשני הטלפונים.</string>
     <string name="sharing_answered_hers">מישהו אחר כבר השתמש בקוד הזה. יש להציג קוד חדש בטלפון השני.</string>
     <string name="sharing_answered_his">מישהו אחר כבר השתמש בקוד הזה. יש להציג קוד חדש.</string>
@@ -737,7 +736,7 @@
     <string name="sharing_status_not_received">הטלפון השני לא קיבל את הלוח שלך. יש להציג בו קוד חדש, ואז לשתף שוב.</string>
     <string name="sharing_status_stopped_there">הטלפון השני הפסיק להציג את הלוח שלך.</string>
     <string name="sharing_status_ending">השיתוף יסתיים כשהטלפון הזה יהיה מחובר לאינטרנט.</string>
-    <string name="sharing_status_update_both">יש לעדכן את האפליקציה בשני הטלפונים</string>
+    <string name="sharing_status_update_other">יש לעדכן את האפליקציה בטלפון השני</string>
     <string name="sharing_status_update_this">יש לעדכן את האפליקציה בטלפון הזה</string>
     <string name="sharing_status_set_up_again">צריך להגדיר את השיתוף מחדש. יש להפסיק את השיתוף ואז לשתף שוב.</string>
     <string name="sharing_status_too_big">הלוח הזה גדול מדי לשיתוף.</string>
