@@ -15,9 +15,9 @@ internal val REMINDERS =
         renew = "app.fortyseah.action.REBUILD_REMINDERS",
         button = "app.fortyseah.action.BEDIKAH_DONE",
         channel = "reminders",
-        icon = R.drawable.ic_stat_reminder,
+        icon = { it.homeIcon.onReminders },
         color = R.color.notification,
         isPrivate = true,
         leavesWhenOver = false,
-        open = { it.toFront(MainActivity::class.java) },
+        open = { it.toFront(FortySeahActivity::class.java) },
     )

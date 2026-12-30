@@ -668,12 +668,28 @@
     <string name="discreet_on">הסתרת הפרטים גם כשהטלפון פתוח</string>
     <string name="discreet_text">טקסט חלופי משלך</string>
 
-    <!-- App lock and backup -->
+    <!-- App lock -->
     <string name="settings_app_lock">נעילת האפליקציה</string>
     <string name="app_lock_explain">מבקשת טביעת אצבע, זיהוי פנים או נעילת מסך כשהאפליקציה נפתחת, ואחרי דקה מחוץ לאפליקציה. ברשימת האפליקציות האחרונות התוכן שלה לא מוצג.</string>
     <string name="app_lock_on">נעילת האפליקציה</string>
     <string name="app_lock_unavailable">יש להגדיר קודם נעילת מסך בטלפון.</string>
     <string name="lock_unlock">ביטול נעילה</string>
+
+    <!-- The app icon -->
+    <string name="settings_app_icon">סמל האפליקציה</string>
+    <string name="icon_explain">התמונה של האפליקציה בטלפון. היא מופיעה גם בתזכורות.</string>
+    <string name="icon_ring">טבעת</string>
+    <string name="icon_notebook">מחברת</string>
+    <string name="icon_page">דף</string>
+    <string name="icon_check">סימן וי</string>
+    <string name="icon_disc">עיגול</string>
+    <string name="icon_letters">מ׳</string>
+    <string name="icon_store">כמו בחנות האפליקציות</string>
+    <string name="icon_title">להחליף את הסמל?</string>
+    <string name="icon_closes">האפליקציה תיסגר. אפשר לפתוח אותה שוב מהסמל החדש.</string>
+    <string name="icon_confirm">החלפה</string>
+
+    <!-- Backup -->
     <string name="settings_backup">גיבוי</string>
     <string name="backup_explain">פעם ביום הרישומים והגדרות המנהג נשמרים בחשבון Google שלך, מוצפנים מקצה לקצה באמצעות נעילת המסך של הטלפון. טלפון שלא יכול להצפין את הגיבוי לא מגובה. ההתראות, נעילת האפליקציה ושאר ההגדרות של הטלפון הזה אף פעם לא נכללות בגיבוי. בטלפון חדש, הרישומים והגדרות המנהג חוזרים כשמשחזרים את האפליקציה.</string>
     <string name="backup_on">גיבוי ב־%1$s</string>
@@ -1079,6 +1095,7 @@
     <string name="search_shabbos">יום טוב חג שקט</string>
     <string name="search_discreet">פרטיות סוד נוסח</string>
     <string name="search_app_lock">סיסמה קוד טביעת אצבע פנים אבטחה</string>
+    <string name="search_app_icon">אייקון לוגו תמונה מסך הבית הסתרה דיסקרטי</string>
     <string name="search_backup">גוגל אפל ענן שחזור</string>
     <string name="search_sharing">בעל בעלי סנכרון טלפון שני הפסקה שרת</string>
     <string name="search_export">שמירה קובץ עותק סיסמה טלפון חדש ייבוא יבוא</string>

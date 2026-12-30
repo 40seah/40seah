@@ -11,6 +11,7 @@ import app.fortyseah.shell.res.settings_language
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.custom_base
 import app.fortyseah.ui.res.minhag_changes
+import app.fortyseah.ui.res.settings_app_icon
 import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_backup
@@ -180,6 +181,7 @@ enum class CardKind(
     SHABBOS(Res.string.settings_shabbos, LineIcon.SUNSET),
     DISCREET(Res.string.settings_discreet, LineIcon.EYE_OFF),
     APP_LOCK(Res.string.settings_app_lock, LineIcon.LOCK),
+    APP_ICON(Res.string.settings_app_icon, LineIcon.APP_ICON),
     BACKUP(Res.string.settings_backup, LineIcon.CLOUD),
 
     SHARING(Res.string.sharing_title, LineIcon.PEOPLE),

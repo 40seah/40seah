@@ -172,8 +172,8 @@ internal fun HeaderRow(
 }
 
 /**
- * One option of a choice, in a [Section], with a radio button at the end; the whole row is the touch target. After it
- * may come an [end] with a tap of its own, such as to remove the option.
+ * One option of a choice, in a [Section], with a radio button at the end; the whole row is the touch target. It may
+ * [start] with a picture of the option, and have an [end] with a tap of its own, such as to remove it.
  */
 @Composable
 fun ChoiceRow(
@@ -182,6 +182,7 @@ fun ChoiceRow(
     onClick: () -> Unit,
     note: String? = null,
     enabled: Boolean = true,
+    start: (@Composable () -> Unit)? = null,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
@@ -190,6 +191,7 @@ fun ChoiceRow(
         Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
         detail = note,
         enabled = enabled,
+        start = start,
     ) {
         RadioButton(
             selected = selected,
@@ -203,7 +205,7 @@ fun ChoiceRow(
 
 /**
  * One [ChoiceRow] per option in a [ChoiceSection], the [selected] one marked; each may have a muted [note] under
- * its [label].
+ * its [label] and a [picture] before it.
  */
 @Composable
 fun <T> Choices(
@@ -212,8 +214,9 @@ fun <T> Choices(
     label: @Composable (T) -> String,
     title: String? = null,
     note: @Composable (T) -> String? = { null },
+    picture: (@Composable (T) -> Unit)? = null,
     onPick: (T) -> Unit,
-) = ChoiceSection(title) { ChoiceRows(options, selected, label, note, onPick) }
+) = ChoiceSection(title) { ChoiceRows(options, selected, label, note, onPick, picture) }
 
 @Composable
 private fun <T> ChoiceRows(
@@ -222,7 +225,16 @@ private fun <T> ChoiceRows(
     label: @Composable (T) -> String,
     note: @Composable (T) -> String?,
     onPick: (T) -> Unit,
-) = options.forEach { ChoiceRow(label(it), selected = it == selected, onClick = { onPick(it) }, note = note(it)) }
+    picture: (@Composable (T) -> Unit)? = null,
+) = options.forEach { option ->
+    ChoiceRow(
+        label(option),
+        selected = option == selected,
+        onClick = { onPick(option) },
+        note = note(option),
+        start = picture?.let { { it(option) } },
+    )
+}
 
 /**
  * The [ChoiceRow]s of each [group] in a [Section] under its heading, in the order the groups come up. Screen readers

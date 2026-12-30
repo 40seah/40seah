@@ -274,8 +274,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
-- `AppMark`: the app icon on its raised, rounded tile at any size, as on Welcome and the picture of a locked phone.
-- `AppIcon`: the app icon alone, cut to a shape, from the layers of Android's launcher icon, which the build copies from
+- `AppMark`: one of the app's icons on its raised, rounded tile at any size, as on Welcome, the picture of a locked phone
+  and the App icon card.
+- `AppIcon`: one of the app's icons alone, cut to a shape, from the layers of Android's launcher icon, which the build copies from
   androidApp.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
@@ -369,8 +370,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
   Back goes back one page.
-- `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
-  list.
+- `Choices`: one of a few options, each a row with a radio button, an optional note and an optional `picture` at its
+  start. Use it for any pick-one list.
 - `GroupedChoices`: `Choices` under a heading for each group, such as the zmanim app's presets.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
   rows. `ChoiceRow` takes an `end` of its own after the radio button, such as to remove the option.
@@ -930,12 +931,17 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Platform`, `NoPlatform`: everything 40seah asks of the phone, and a phone that supplies nothing (desktop, tests). A
   screen takes the one part it uses, not `Platform`.
-- `PhoneBackup`, `PhoneFiles`, `PhoneScanner`, `PhoneLock`: the parts only 40seah uses. The rest are `PhoneLocator`,
+- `PhoneBackup`, `PhoneFiles`, `PhoneScanner`, `PhoneLock`, `PhoneIcon`: the parts only 40seah uses. The rest are `PhoneLocator`,
   `PhoneDisplay`, `PhoneLanguage`, `PhoneReminders` and `PhoneApp`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
 - `Tab`, `label`, `icon`: the four tabs, each with its name and icon.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/HomeIcon.kt`
+
+- `HomeIcon`: the icons she can pick for the app, each with its name, its drawing and what the phone knows it by. A new
+  one is a value here and what ADR 0167 lists.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PhoneSettings.kt`
 
@@ -2067,7 +2073,7 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `PhoneAlarms`, `replace`, `show`, `exactAllowed`: an app's alarms, set in place of the last ones, and the notifications
   they show.
-- `AlarmStyle`: an app's own names for its alarms, its notifications' icon and color, whether a locked phone hides their
+- `AlarmStyle`: an app's own names for its alarms, its notifications' icon, read as each one shows, and color, whether a locked phone hides their
   words, and whether one leaves by itself once it is over. 40seah's is `REMINDERS`, beside `ReminderReceiver`, and the
   zmanim app's `ALERTS`, beside `AlertReceiver`.
 
@@ -2321,7 +2327,7 @@ every such test.
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/ReminderPhone.kt`
 
 - `ReminderPhone`: a phone that may let reminders come, stop an app left unopened, keep a list as Samsung does, and let
-  an app choose its language.
+  an app choose its language and its icon.
 - `everyReminderOn`, `everyReminderOff`: her notification settings with every kind turned on, or off.
 
 ### `screenkit/src/jvmMain/kotlin/app/fortyseah/screenkit/Contrast.kt`

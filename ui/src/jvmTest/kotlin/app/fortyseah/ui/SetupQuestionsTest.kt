@@ -281,7 +281,8 @@ class SetupQuestionsTest {
     fun theBarHasAPartForEachQuestionAndNoneForWelcomeOrTheTour() {
         fun bars(language: Boolean): List<Progress?> {
             phone.canChooseLanguage = language
-            return (SetupStep.entries.filter { it.over == null } - SetupStep.CODE).map(opened().setup::progress)
+            val steps = SetupStep.entries.filter { it.over == null } - setOf(SetupStep.CODE, SetupStep.ICON)
+            return steps.map(opened().setup::progress)
         }
         phone.memoryDriver = tourDriver
         val afterThem = listOf(null, null)

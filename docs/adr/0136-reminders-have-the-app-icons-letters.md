@@ -1,6 +1,6 @@
 # 0136. Reminders have the app icon's letters
 
-- Status: Accepted
+- Status: Accepted, amended by [0167](0167-a-plain-icon-on-the-phone-and-a-choice-of-seven.md) (a reminder has the icon she has)
 - Date: 2026-12-28
 - Amends: [0134](0134-the-app-icon-is-forty-in-hebrew.md) and
   [0015](0015-calendar-settings-first-run-and-reminders.md) (the notification icon)

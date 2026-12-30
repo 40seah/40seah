@@ -30,7 +30,7 @@ class PhoneAlarmsTest : PhoneTest() {
                 renew = "app.fortyseah.shell.test.RENEW",
                 button = null,
                 channel = channel,
-                icon = android.R.drawable.ic_popup_reminder,
+                icon = { android.R.drawable.ic_popup_reminder },
                 color = android.R.color.black,
                 isPrivate = false,
                 leavesWhenOver = false,

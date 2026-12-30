@@ -26,6 +26,7 @@ import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.SetupStep
 import app.fortyseah.ui.calendar.DayTimes
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.parts.AppMark
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.rememberHalachic
@@ -43,6 +44,7 @@ import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_other_phone
 import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
+import app.fortyseah.ui.settings.AppIconChoices
 import app.fortyseah.ui.settings.CodeToScan
 import app.fortyseah.ui.settings.MinhagChoices
 import app.fortyseah.ui.settings.MinhagimOf
@@ -77,7 +79,7 @@ fun FirstRun(
                 model,
                 stringResource(Res.string.app_name),
                 stringResource(Res.string.welcome_line),
-                picture = { SoftShape(SoftOutline.TWELVE) { AppMark() } },
+                picture = { SoftShape(SoftOutline.TWELVE) { AppMark(HomeIcon.LETTERS) } },
                 button = Res.string.welcome_start,
                 centered = true,
             ) {
@@ -163,6 +165,16 @@ fun FirstRun(
             ) { CodeToScan(model) }
         }
 
+        SetupStep.ICON -> {
+            Question(
+                step,
+                model,
+                stringResource(CardKind.APP_ICON.title),
+                stringResource(DesignRes.string.setup_later_in_settings),
+                picture = null,
+            ) { AppIconChoices(model, platform) }
+        }
+
         SetupStep.REMINDERS -> {
             val allowed = model.rememberNotificationsAllowed(platform)
             Question(
@@ -170,7 +182,7 @@ fun FirstRun(
                 model,
                 stringResource(Res.string.section_reminders),
                 stringResource(Res.string.notif_about),
-                picture = { LockedReminder() },
+                picture = { LockedReminder(platform.homeIcon ?: HomeIcon.LETTERS) },
                 button = if (allowed) DesignRes.string.setup_continue else Res.string.setup_later,
             ) {
                 ReminderAccess(model, platform)

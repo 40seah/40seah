@@ -60,10 +60,10 @@ compose.resources {
     publicResClass = false
 }
 
-// AppMark draws the layers of Android's launcher icon, so the app shows the icon the phone does (ADR 0134).
+// AppMark draws the layers of Android's launcher icons, so the app shows the icon the phone does (ADRs 0134 and 0167).
 tasks.named<Sync>("aliasLanguageResources") {
     from(rootDir.resolve("androidApp/src/main/res/drawable")) {
-        include("ic_launcher_background.xml", "ic_launcher_foreground.xml")
+        include("ic_launcher_background.xml", "ic_launcher_*foreground.xml")
         into("drawable")
     }
 }

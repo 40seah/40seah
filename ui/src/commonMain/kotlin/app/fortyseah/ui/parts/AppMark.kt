@@ -15,28 +15,32 @@ import androidx.compose.ui.unit.Dp
 import app.fortyseah.design.parts.raised
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.Sizes
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.ic_launcher_background
-import app.fortyseah.ui.res.ic_launcher_foreground
 import org.jetbrains.compose.resources.painterResource
 
-/** The app icon on its rounded tile, the same on both pages, at any [size]; raised, as anything on the page is. */
+/** An [icon] of the app on its rounded tile at any [size]; raised, as anything on the page is. */
 @Composable
-fun AppMark(size: Dp = Sizes.AppMark) {
+fun AppMark(
+    icon: HomeIcon,
+    size: Dp = Sizes.AppMark,
+) {
     val corner = Corner.AppMark * (size / Sizes.AppMark)
     // Inside the tile's hairline, or the icon's own cream shows past it at the corners.
     Box(Modifier.raised(RoundedCornerShape(corner)).padding(Sizes.Line)) {
-        AppIcon(size - Sizes.Line * 2, RoundedCornerShape(corner - Sizes.Line))
+        AppIcon(icon, size - Sizes.Line * 2, RoundedCornerShape(corner - Sizes.Line))
     }
 }
 
-/** The app icon cut to [shape], from the layers of Android's launcher icon; a full square is the iPhone's image. */
+/** The app's [icon] cut to [shape], from the layers of Android's launcher icon; a full square is the iPhone's image. */
 @Composable
 internal fun AppIcon(
+    icon: HomeIcon,
     size: Dp,
     shape: Shape,
 ) = Box(Modifier.size(size).clip(shape), Alignment.Center) {
-    listOf(Res.drawable.ic_launcher_background, Res.drawable.ic_launcher_foreground).forEach { layer ->
+    listOf(Res.drawable.ic_launcher_background, icon.drawing).forEach { layer ->
         Image(painterResource(layer), contentDescription = null, Modifier.requiredSize(size * LAYER_TO_ICON))
     }
 }

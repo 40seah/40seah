@@ -38,6 +38,9 @@ enum class SetupStep(
 
     /** The code that brings another phone's calendar, for a phone whose user asked for one on [WELCOME]. */
     CODE(1),
+
+    /** On an iPhone, which starts on the store's icon (ADR 0167). */
+    ICON(2),
     REMINDERS(2),
 
     /** The end of a first run, which offers the tour. */
@@ -123,6 +126,8 @@ class SetupModel internal constructor(
             SetupStep.MINHAG -> !fromAnotherPhone
 
             SetupStep.CODE -> fromAnotherPhone
+
+            SetupStep.ICON -> !fromAnotherPhone && offers(CardKind.APP_ICON) && !core.platform.closesForIcon
 
             SetupStep.REMINDERS -> !fromAnotherPhone && (newBefore || remindersMayStop())
 

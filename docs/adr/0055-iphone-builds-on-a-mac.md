@@ -2,6 +2,7 @@
 
 - Status: Accepted, amended by [0056](0056-iphone-signing-devices-and-versions-in-project-yml.md)
   and [0134](0134-the-app-icon-is-forty-in-hebrew.md) (the icon)
+  and [0167](0167-a-plain-icon-on-the-phone-and-a-choice-of-seven.md) (the icons she can pick)
 - Date: 2026-12-16
 - Amends: [0052](0052-docker-development-environment.md)
 

@@ -111,15 +111,20 @@ For each upload:
 App Store screenshots are 1206 × 2622, as the iPhone 18 Pro simulator saves them (Cmd-S), with no alpha channel:
 `magick shot.png -alpha off shot.png`.
 
-The app icon, `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, is Android's, drawn at 1024 px with no
-transparency (ADR 0134). After a change to `androidApp/src/main/res/drawable/ic_launcher_*.xml`, draw it again, on
-Linux with ImageMagick:
+The iPhone's icons, in `iosApp/iosApp/Assets.xcassets`, are Android's, drawn at 1024 px with no transparency (ADRs 0134
+and 0167). After a change to `androidApp/src/main/res/drawable/ic_launcher_*.xml`, draw them again, on Linux with
+ImageMagick:
 
 ```sh
-docker/dev.sh gradle :ui:jvmTest --tests "*LauncherIconTest" --rerun
-magick ui/build/screenshots/app-icon.png -alpha off -strip \
-  iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+docker/dev.sh gradle :ui:jvmChecksTest --tests "*LauncherIconTest" --rerun
+for image in ui/build/screenshots/icon-*.png; do
+  icon=$(basename "$image" .png | sed 's/^icon-//; s/^LettersIcon$/AppIcon/')
+  magick "$image" -alpha off -strip "iosApp/iosApp/Assets.xcassets/$icon.appiconset/$icon.png"
+done
 ```
+
+Google Play's icon is uploaded in the Play Console, apart from the app: it stays the מ׳, though the app starts with the
+ring on the phone.
 
 ## Branches
 

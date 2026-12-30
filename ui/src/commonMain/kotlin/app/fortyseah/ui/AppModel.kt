@@ -194,6 +194,8 @@ class AppModel(
         when (kind) {
             CardKind.LANGUAGE -> platform.canChooseLanguage
 
+            CardKind.APP_ICON -> platform.homeIcon != null
+
             CardKind.BACKUP -> canEdit && platform.backupName != null
 
             CardKind.EXPORT -> records.canExport()

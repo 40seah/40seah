@@ -12,7 +12,7 @@ import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.rememberFlag
 import kotlinx.coroutines.CoroutineScope
 
-class MainActivity : AppActivity<AndroidPlatform>() {
+class FortySeahActivity : AppActivity<AndroidPlatform>() {
     override val model get() = (application as FortySeahApplication).model
 
     override fun givePhone(scope: CoroutineScope) = AndroidPlatform(this, model, scope).also { model.platform = it }

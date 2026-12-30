@@ -18,15 +18,16 @@ import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.parts.AppMark
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notify_public
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 
-/** A locked phone with a reminder, by the app's icon. Silent to a screen reader: the page's note says the same. */
+/** A locked phone with a reminder, by the app's [icon]. Silent to a screen reader: the page's note says the same. */
 @Composable
-internal fun LockedReminder() {
+internal fun LockedReminder(icon: HomeIcon) {
     val p = LocalPalette.current
     Column(
         Modifier
@@ -38,6 +39,6 @@ internal fun LockedReminder() {
         Alignment.CenterHorizontally,
     ) {
         OneLine(timeText(LocalTime(16, 3)), MaterialTheme.typography.headlineMedium, color(p.text))
-        RowsCard { RowFrame(stringResource(Res.string.notify_public), start = { AppMark(Sizes.IconTile) }) }
+        RowsCard { RowFrame(stringResource(Res.string.notify_public), start = { AppMark(icon, Sizes.IconTile) }) }
     }
 }

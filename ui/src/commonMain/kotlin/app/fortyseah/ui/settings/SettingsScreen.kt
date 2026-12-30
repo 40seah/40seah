@@ -120,6 +120,7 @@ fun SettingsScreen(
         }
         Section(stringResource(Res.string.section_privacy)) {
             Opens(CardKind.APP_LOCK, onOff(model.rememberFlag(Flag.APP_LOCK)))
+            model.rememberHomeIcon(platform)?.let { Opens(CardKind.APP_ICON, stringResource(it.title)) }
             if (model.offers(CardKind.BACKUP)) {
                 // While backup is on, the row says when it last ran; otherwise On or Off.
                 val record = remember(revision) { platform.backupRecord() }
@@ -284,6 +285,10 @@ fun SettingCard(
 
             CardKind.APP_LOCK -> {
                 AppLockChoices(model, platform)
+            }
+
+            CardKind.APP_ICON -> {
+                AppIconChoices(model, platform)
             }
 
             CardKind.BACKUP -> {
