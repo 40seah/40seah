@@ -345,6 +345,16 @@ class NextZmanWidgetTest : ZmanimPhoneTest() {
     }
 
     @Test
+    fun aScreenReaderHearsThatTheZmanBeforeHasPassed() {
+        val told = told(MORNING)
+        val passed = assertNotNull(told.face.passed)
+        for (size in SIZES.filterKeys { it in LARGE }.values.flatten()) {
+            val said = told.shown(size).findViewById<View>(R.id.widget_passed_name).contentDescription
+            assertEquals("${passed.name} ${passed.time}, Passed", said, "$size")
+        }
+    }
+
+    @Test
     fun wherePhoneIsLateItDoesNotSayHowLongIsLeft() {
         val told = told(MORNING, showsTimeLeft = false)
         for (size in SIZES.values.flatten()) assertFalse(told.face.chip in told.shown(size).said, "$size")
@@ -449,9 +459,9 @@ class NextZmanWidgetTest : ZmanimPhoneTest() {
         }
     }
 
-    /** The app plans ahead, and so draws the widgets anew, or [change] would fail. */
+    /** Which draws the widgets anew. Without it [change] fails. */
     @Test
-    fun aHeightLearnedOrGoneByIsDrawnAtOnce() {
+    fun aHeightLearnedOrGoneByHasTheAppPlanAhead() {
         val byHeight = app.model.shitos.byHeight
         try {
             // Whichever height the app keeps already, one of the two is new.

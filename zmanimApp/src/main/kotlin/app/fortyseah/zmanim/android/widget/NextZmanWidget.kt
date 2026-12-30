@@ -179,7 +179,9 @@ class NextZmanWidget : HomeWidget() {
         views.setIcon(R.id.widget_after_icon, face.after?.icon, color)
         if (passed == null) views.setViewVisibility(R.id.widget_passed, View.GONE)
         if (after == null) views.setViewVisibility(R.id.widget_after, View.GONE)
-        val words = listOfNotNull(passed?.let { Words(R.id.widget_passed_name, zmanText(it), lines = 2) }, after)
+        val before =
+            passed?.let { Words(R.id.widget_passed_name, zmanText(it), lines = 2, said = saidOfPassed(it)) }
+        val words = listOfNotNull(before, after)
         words.forEach { views.write(it, color) }
         return pixels(R.dimen.widget_foot) + pixels(R.dimen.widget_line)
     }

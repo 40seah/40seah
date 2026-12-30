@@ -28,6 +28,7 @@ import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.theme.SkyInk
 import app.fortyseah.luach.ui.widget.Faces
 import app.fortyseah.luach.ui.widget.NoPlaceFace
+import app.fortyseah.luach.ui.widget.ZmanLine
 import app.fortyseah.luach.ui.widget.iconPicture
 import app.fortyseah.luach.ui.widget.skyPicture
 import app.fortyseah.zmanim.AtAGlance
@@ -143,6 +144,9 @@ internal class Drawing(
         time: String,
         isOver: Boolean,
     ): String? = faces?.takeIf { isOver }?.let { "$time, ${it.over}" }
+
+    /** What a screen reader says of [zman], which has passed, as it does not say that it is faded. */
+    fun saidOfPassed(zman: ZmanLine): String? = faces?.let { "${zman.name} ${zman.time}, ${it.passed}" }
 
     companion object {
         /** In dp, how high and how wide a widget has room for wide edges. */

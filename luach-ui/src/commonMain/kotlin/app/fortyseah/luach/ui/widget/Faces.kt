@@ -1,6 +1,7 @@
 package app.fortyseah.luach.ui.widget
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.res.value_passed
 import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.parshaText
@@ -44,6 +45,7 @@ import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.text.timeOrDash
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.design.res.Res as DesignRes
 
 /** A zman as a widget has it: by its short name, with its time, or a dash where the sun gives none. */
 data class ZmanLine(
@@ -109,6 +111,8 @@ class Faces(
     val rest: RestFace,
     /** What a screen reader says of a time struck through, as over by his shita alone. */
     val over: String,
+    /** What a screen reader says of a time that has passed. */
+    val passed: String,
 )
 
 /** Every widget's words, with the app's own names of the zmanim; null before he chose a city. */
@@ -125,6 +129,7 @@ fun faces(
             dayFace(glance, place.timeZone),
             restFace(glance.rest, place.timeZone),
             over = stringResource(Res.string.tile_over),
+            passed = stringResource(DesignRes.string.value_passed),
         )
     }
 }

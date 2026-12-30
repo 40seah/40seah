@@ -73,7 +73,7 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_next_zman" />
         </receiver>
-        <!-- The widgets' own alarm, each minute while the screen is on. -->
+        <!-- The widgets' own alarm, each minute while the phone is awake. -->
         <receiver
             android:name=".widget.MinuteReceiver"
             android:exported="false" />

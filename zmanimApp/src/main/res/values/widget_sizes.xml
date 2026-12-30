@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The sizes of the home screen widgets' layouts, which cannot read Tokens.kt. A text has its size here where there is
-     room, and gets smaller until it fits. Its least is in dp: with the phone's largest text 12 sp is twice as high, and
-     would be cut in the smallest widgets. -->
+<!-- The sizes of the home screen widgets' layouts, which cannot read Tokens.kt. A text gets smaller until it fits. Its
+     least is in dp: with the phone's largest text 12 sp is twice as high, and would be cut in the smallest widgets. -->
 <resources>
     <dimen name="widget_side">16dp</dimen>
     <dimen name="widget_side_slim">12dp</dimen>
@@ -11,6 +10,8 @@
     <dimen name="widget_gap_small">6dp</dimen>
     <dimen name="widget_chip_side">10dp</dimen>
     <dimen name="widget_chip_edge">4dp</dimen>
+    <!-- More than half of any chip's height, so that its ends are round. -->
+    <dimen name="widget_chip_corner">99dp</dimen>
     <dimen name="widget_line">1dp</dimen>
     <dimen name="widget_foot">38dp</dimen>
     <dimen name="widget_icon">16dp</dimen>

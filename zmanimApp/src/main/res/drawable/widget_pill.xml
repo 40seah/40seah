@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- White, to be tinted. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <corners android:radius="99dp" />
+    <corners android:radius="@dimen/widget_chip_corner" />
     <solid android:color="@android:color/white" />
 </shape>
