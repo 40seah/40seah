@@ -721,7 +721,7 @@
     <string name="sharing_status_not_received">דער צווייטער פאון האט נישט באקומען אייער קאלענדאר. ווייזט דארט א נייעם קאד, און שעירט נאכאמאל.</string>
     <string name="sharing_status_stopped_there">דער צווייטער פאון האט אויפגעהערט צו ווייזן אייער קאלענדאר.</string>
     <string name="sharing_status_ending">דאס שעירן וועט זיך ענדיגן ווען דער פאון האט אינטערנעט.</string>
-    <string name="sharing_status_update_both">מאכט אן אפדעיט פון דער עפ אויף ביידע פאונס</string>
+    <string name="sharing_status_update_other">מאכט אן אפדעיט פון דער עפ אויפן צווייטן פאון</string>
     <string name="sharing_status_update_this">מאכט אן אפדעיט פון דער עפ אויף דעם פאון</string>
     <string name="sharing_status_set_up_again">מען דארף נאכאמאל אויפשטעלן דאס שעירן. הערט אויף צו שעירן, און שעירט נאכאמאל.</string>
     <string name="sharing_status_too_big">דער קאלענדאר איז צו גרויס צו שעירן.</string>

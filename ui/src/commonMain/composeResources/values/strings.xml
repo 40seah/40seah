@@ -729,7 +729,7 @@
     <string name="sharing_status_not_received">The other phone did not get your calendar. Show a new code there, then share again.</string>
     <string name="sharing_status_stopped_there">The other phone stopped showing your calendar.</string>
     <string name="sharing_status_ending">Sharing will end when this phone is online.</string>
-    <string name="sharing_status_update_both">Update the app on both phones</string>
+    <string name="sharing_status_update_other">Update the app on the other phone</string>
     <string name="sharing_status_update_this">Update the app on this phone</string>
     <string name="sharing_status_set_up_again">Sharing has to be set up again. Stop sharing, then share again.</string>
     <string name="sharing_status_too_big">This calendar is too big to share.</string>

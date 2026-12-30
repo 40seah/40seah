@@ -727,13 +727,13 @@ class SharingTest {
             val receipt = assertNotNull(couple.sending.receipt)
             couple.answerByHand(receipt.copy(rules = Engine.RULES_NUMBER + 1))
             couple.herSharing.sync()
-            assertEquals(SharingLine.UPDATE_BOTH to true, hers.lineAndDot)
+            assertEquals(SharingLine.UPDATE_THIS to true, hers.lineAndDot)
             couple.sheAdds()
             couple.herSharing.sync()
             couple.hisSharing.sync()
             couple.sendByHand(number = 3, rules = Engine.RULES_NUMBER + 1)
             couple.hisSharing.sync()
-            assertEquals(SharingLine.UPDATE_BOTH to true, his.lineAndDot)
+            assertEquals(SharingLine.UPDATE_THIS to true, his.lineAndDot)
             assertEquals(3, couple.showing.number)
         }
 

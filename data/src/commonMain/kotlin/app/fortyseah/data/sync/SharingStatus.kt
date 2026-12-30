@@ -23,7 +23,7 @@ enum class SharingLine {
     OFF,
 
     // On either phone.
-    UPDATE_BOTH,
+    UPDATE_OTHER,
     UPDATE_THIS,
 
     // On the phone that shares.
@@ -83,6 +83,10 @@ internal fun ShareState.status(
         .copy(tried = lastTry?.at?.asTime(), went = lastTry?.went != false)
 }
 
+/** The phone with the older app is the one to update, since the rules number only goes up. */
+private fun toUpdate(theirRules: Int) =
+    if (theirRules > Engine.RULES_NUMBER) SharingLine.UPDATE_THIS else SharingLine.UPDATE_OTHER
+
 private fun Sending.status(
     log: Long,
     now: Long,
@@ -90,8 +94,8 @@ private fun Sending.status(
     val silent = silentSince != null && now - silentSince >= DAY
     return when {
         stoppedThere -> SharingStatus(SharingLine.STOPPED_THERE, dot = true)
-        receipt != null && receipt.rules != Engine.RULES_NUMBER -> SharingStatus(SharingLine.UPDATE_BOTH, dot = true)
         receiptUnreadable -> SharingStatus(SharingLine.UPDATE_THIS, dot = true)
+        receipt != null && receipt.rules != Engine.RULES_NUMBER -> SharingStatus(toUpdate(receipt.rules), dot = true)
         withoutKey || (otherChecksum && sentAgain) -> SharingStatus(SharingLine.SET_UP_AGAIN, dot = true)
         tooBig -> SharingStatus(SharingLine.TOO_BIG, dot = true)
         waits(log, now) && failed != null -> SharingStatus(SharingLine.WAITING, dot = true, why = failed)
@@ -109,7 +113,7 @@ private fun Showing.status(): SharingStatus {
         withoutKey -> SharingStatus(SharingLine.SHOW_AGAIN, dot = true)
         unreadable -> SharingStatus(SharingLine.UPDATE_THIS, dot = true)
         noFile != null -> SharingStatus(SharingLine.MAY_BE_OLD, dot = noFile.days > 0 || failed != null, at = updated)
-        theirRules != Engine.RULES_NUMBER -> SharingStatus(SharingLine.UPDATE_BOTH, dot = true, at = updated)
+        theirRules != Engine.RULES_NUMBER -> SharingStatus(toUpdate(theirRules), dot = true, at = updated)
         failed != null -> SharingStatus(SharingLine.CHECK_FAILED, dot = true, updated, failed)
         nothingNew -> SharingStatus(SharingLine.NO_CHANGES, dot = false)
         else -> SharingStatus(SharingLine.UPDATED, dot = false)
