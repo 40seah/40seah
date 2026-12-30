@@ -114,7 +114,7 @@ private fun Showing.status(): SharingStatus {
         withoutKey -> SharingStatus(SharingLine.SHOW_AGAIN, dot = true)
         unreadable -> SharingStatus(SharingLine.UPDATE_THIS, dot = true)
         noFile != null -> SharingStatus(SharingLine.MAY_BE_OLD, dot = noFile.days > 0 || failed != null, at = updated)
-        theirRules != Engine.RULES_NUMBER -> SharingStatus(toUpdate(theirRules), dot = true, at = updated)
+        theirRules != Engine.RULES_NUMBER -> SharingStatus(toUpdate(theirRules), dot = true)
         failed != null -> SharingStatus(SharingLine.CHECK_FAILED, dot = true, updated, failed)
         nothingNew -> SharingStatus(SharingLine.NO_CHANGES, dot = false)
         else -> SharingStatus(SharingLine.UPDATED, dot = false)

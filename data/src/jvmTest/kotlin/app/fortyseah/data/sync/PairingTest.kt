@@ -144,7 +144,7 @@ class PairingTest {
         runTest {
             val code = base64Url.decode(ShareCode(JcaPhoneCrypto.newKeyPair().publicKey, "").encode())
             code[0] = 2
-            assertEquals(ShareResult.UPDATE_BOTH, couple.herSharing.share(base64Url.encode(code)))
+            assertEquals(ShareResult.UPDATE_THIS, couple.herSharing.share(base64Url.encode(code)))
             assertNothingWasSent()
         }
 

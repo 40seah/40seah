@@ -712,7 +712,6 @@
     <string name="sharing_camera_refused">ערלויבט די קאמערע אין די סעטינגס פון פאון צו סקענען דעם קאד.</string>
     <string name="sharing_camera_failed">די קאמערע האט זיך נישט געעפנט. פרובירט נאכאמאל.</string>
     <string name="sharing_not_a_code">דאס איז נישט קיין קאד פאר שעירן.</string>
-    <string name="sharing_update_both_first">מאכט ערשט אן אפדעיט פון דער עפ אויף ביידע פאונס.</string>
     <string name="sharing_other_server">דער צווייטער פאון ניצט אן אנדערן סינק סערווער. שטעלט ערשט דעם זעלבן אויף ביידע פאונס.</string>
     <string name="sharing_answered_hers">איינער אן אנדערער האט שוין גענוצט דעם קאד. ווייזט א נייעם קאד אויפן צווייטן פאון.</string>
     <string name="sharing_answered_his">איינער אן אנדערער האט שוין גענוצט דעם קאד. ווייזט א נייעם קאד.</string>

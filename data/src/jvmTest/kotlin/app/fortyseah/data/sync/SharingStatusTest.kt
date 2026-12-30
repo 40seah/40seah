@@ -84,7 +84,7 @@ class SharingStatusTest {
         for ((other, line) in listOf(-1 to SharingLine.UPDATE_OTHER, 1 to SharingLine.UPDATE_THIS)) {
             val rules = Engine.RULES_NUMBER + other
             check(matched.copy(receipt = receipt.copy(rules = rules)), line, dot = true)
-            check(shown.copy(theirRules = rules), line, dot = true, at = sent)
+            check(shown.copy(theirRules = rules), line, dot = true)
         }
     }
 
@@ -250,7 +250,7 @@ class SharingStatusTest {
         his(SharingLine.SHOW_AGAIN) { copy(keyLost = false) }
         his(SharingLine.UPDATE_THIS) { copy(unreadable = false) }
         his(SharingLine.MAY_BE_OLD, sent) { copy(noFile = null) }
-        his(SharingLine.UPDATE_OTHER, sent) { copy(theirRules = Engine.RULES_NUMBER) }
+        his(SharingLine.UPDATE_OTHER) { copy(theirRules = Engine.RULES_NUMBER) }
         his(SharingLine.CHECK_FAILED, sent, Failure.NO_ANSWER) { copy(failed = null) }
         check(his, SharingLine.NO_CHANGES, dot = false)
         check(his.copy(nothingNew = false), SharingLine.UPDATED, dot = false)
