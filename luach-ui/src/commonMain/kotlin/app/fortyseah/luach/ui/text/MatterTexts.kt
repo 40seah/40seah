@@ -75,7 +75,7 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 internal class MatterWords(
     val eyebrow: String,
     val title: String,
-    /** Its short name, for a small widget. */
+    /** Its name for a small widget: short, and never one that beside the time would say something else. */
     val short: String,
     /** The one thing to read: a time, or else the words of [figure]; neither where the sun gives no time. */
     val at: Instant? = null,
@@ -191,13 +191,16 @@ private fun fastWords(
                 listOfNotNull(dawn, until?.let { stringResource(Res.string.fast_ends_at, timeText(it, tz)) }),
             )
         }
+    // Short too, it says which end of the fast the time is.
+    val name = stringResource(if (fast.hasBegun) Res.string.fast_ends else Res.string.fast_begins)
     return MatterWords(
         holidayText(fast.day).orEmpty(),
-        stringResource(if (fast.hasBegun) Res.string.fast_ends else Res.string.fast_begins),
-        stringResource(Res.string.fast),
+        name,
+        name,
         at = fast.at,
         chip = chipText(fast.left),
         lines = listOfNotNull(if (fast.at == null) noTimeText(today.sun) else null, line),
+        hint = stringResource(Res.string.fast),
     )
 }
 
@@ -226,10 +229,12 @@ private fun chanukahWords(
 ) = MatterWords(
     stringResource(Res.string.chanukah_night, night.night.toString()),
     stringResource(Res.string.chanukah_candles),
-    stringResource(Res.string.chanukah),
+    // "Chanukah" with a time would say when Chanukah begins.
+    stringResource(Res.string.chanukah_candles),
     at = night.candles.at,
     chip = chipText(night.away, night.isTimeToLight),
     lines = if (night.candles.at == null) emptyList() else listOf(howText(night.candles.how(lighting))),
+    hint = stringResource(Res.string.chanukah),
 )
 
 @Composable
@@ -251,12 +256,14 @@ private fun kiddushLevanaWords(
 ): MatterWords {
     val name = stringResource(Res.string.kiddush_levana)
     return if (month.isLast) {
+        val until = zmanName(LuachZman.LATEST_KIDDUSH_LEVANA.title)
         MatterWords(
             stringResource(Res.string.kiddush_levana_last),
-            zmanName(LuachZman.LATEST_KIDDUSH_LEVANA.title),
-            name,
+            until,
+            until,
             at = month.span.until,
             chip = chipText(month.left),
+            hint = name,
         )
     } else {
         MatterWords(

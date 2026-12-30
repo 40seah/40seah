@@ -7,4 +7,6 @@
     <color name="widget_next_row">#FF1A2850</color>
     <color name="widget_accent">#FF8AB4FF</color>
     <color name="widget_on_accent">#FF070D1C</color>
+    <color name="widget_caution">#FF3A2508</color>
+    <color name="widget_on_caution">#FFFFD9A8</color>
 </resources>

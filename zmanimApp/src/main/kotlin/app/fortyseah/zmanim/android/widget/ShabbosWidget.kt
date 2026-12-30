@@ -7,8 +7,8 @@ import androidx.annotation.DimenRes
 import androidx.annotation.IdRes
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.SmallMark
+import app.fortyseah.luach.ui.widget.FaceRest
 import app.fortyseah.luach.ui.widget.RestFace
-import app.fortyseah.luach.ui.widget.RestTime
 import app.fortyseah.zmanim.android.R
 
 /** The Shabbos or Yom Tov that is on or comes next: its name, candle lighting and its end, on the sky of sunset. */
@@ -45,8 +45,9 @@ class ShabbosWidget : HomeWidget() {
             row.forEachIndexed { i, time ->
                 val start = (content.look.columns - row.size + i) * (content.column + pixels(R.dimen.widget_gap))
                 val line = layout(R.layout.widget_rest_row)
-                stack(line, listOf(time.name, time.time), ink, content.column, room, isCentered = true)
-                line.setIcon(R.id.widget_icon, time.icon, ink, R.dimen.widget_icon_large)
+                val its = if (time.isPassed) face.ink.muted else ink
+                stack(line, listOf(time.name, time.time), its, content.column, room, isCentered = true)
+                line.setIcon(R.id.widget_icon, time.icon, its, R.dimen.widget_icon_large)
                 views.addView(time.holder, line)
                 views.place(time.holder, start, top, width - start - content.column, height - top - room, isRtl)
             }
@@ -94,6 +95,7 @@ class ShabbosWidget : HomeWidget() {
         val icon: LineIcon?,
         val name: Words,
         val time: Words,
+        val isPassed: Boolean,
     )
 
     /** All that is written, in a [width], and each time in a [column]. */
@@ -122,10 +124,9 @@ class ShabbosWidget : HomeWidget() {
                 lines = 2,
                 end = if (look.title == TitleAt.BEFORE) width - column else 0,
             )
-        val candles = if (face.candlesAreOver) R.id.widget_candles_passed else R.id.widget_candles
         val times =
             listOf(
-                time(candles, face.candles, look, column, isPassed = face.candlesAreOver),
+                time(R.id.widget_candles, face.candles, look, column, isPassed = face.candlesAreOver),
                 time(R.id.widget_ends, face.ends, look, column),
             )
         return Content(look, width, column, title.takeIf { look.title != TitleAt.NOWHERE }, times)
@@ -133,7 +134,7 @@ class ShabbosWidget : HomeWidget() {
 
     private fun Drawing.time(
         @IdRes holder: Int,
-        rest: RestTime,
+        rest: FaceRest,
         look: Look,
         width: Int,
         isPassed: Boolean = false,
@@ -148,11 +149,8 @@ class ShabbosWidget : HomeWidget() {
         val mark = if (isSmall || look.figure == R.dimen.widget_figure_row) SmallMark.fontSize.value else MARK
         val day =
             when {
-                // What is before the time is then only the mark that a line from the right has there, and is not seen.
                 isAfterName || rest.day == null -> null
-
                 isSmall -> pixels(R.dimen.widget_text_least)
-
                 else -> most(R.dimen.widget_text)
             }
         return Time(
@@ -161,12 +159,14 @@ class ShabbosWidget : HomeWidget() {
             onFewestLines(Words(R.id.widget_name, name, lines = 3, start = start), width),
             Words(
                 R.id.widget_time,
-                figureText(time, isOver = false, mark, day),
+                day?.let { dayText(time, it) } ?: time,
                 look.figure,
                 isBold = true,
+                mark = mark,
                 start = start,
                 said = said(time, isPassed = isPassed),
             ),
+            isPassed,
         )
     }
 

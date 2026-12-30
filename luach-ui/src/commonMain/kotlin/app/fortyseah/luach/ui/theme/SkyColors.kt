@@ -8,6 +8,8 @@ import app.fortyseah.zmanim.Sky
 /** What is written on a sky, and on a chip on it: each a whole color, as Android takes them. */
 data class SkyInk(
     val text: Int,
+    /** Of what has passed. */
+    val muted: Int,
     val chip: Int,
     val onChip: Int,
 )
@@ -16,8 +18,9 @@ data class SkyInk(
 internal class SkyColors(
     val top: Int,
     val foot: Int,
-    /** Its text and lines, and those of a zman that is over by his shita alone. */
+    /** Its text and lines, those of what has passed, and those of a zman that is over by his shita alone. */
     val ink: Int,
+    val muted: Int,
     val caution: Int,
 ) {
     /** The ground of a chip of [ink] on it. */
@@ -33,22 +36,24 @@ internal class SkyColors(
         text: Int,
         chip: Int,
         onChip: Int,
-    ) = SkyInk(color(text).toArgb(), color(chip).toArgb(), color(onChip).toArgb())
+    ) = SkyInk(color(text).toArgb(), color(muted).toArgb(), color(chip).toArgb(), color(onChip).toArgb())
 }
 
 private const val PAPER = 0xFFFFFF
 private const val NIGHT_INK = 0x0D1B2E
+private const val NIGHT_MUTED = 0xD5DAE6
+private const val DAY_MUTED = 0x24344A
 private const val DAY_CAUTION = 0x4A1B00
 
 private fun light(
     top: Int,
     foot: Int,
-) = SkyColors(top, foot, NIGHT_INK, DAY_CAUTION)
+) = SkyColors(top, foot, NIGHT_INK, DAY_MUTED, DAY_CAUTION)
 
 private fun dark(
     top: Int,
     foot: Int,
-) = SkyColors(top, foot, PAPER, luachPalette(dark = true).onCaution)
+) = SkyColors(top, foot, PAPER, NIGHT_MUTED, luachPalette(dark = true).onCaution)
 
 internal val SKY: Map<Sky, SkyColors> =
     mapOf(

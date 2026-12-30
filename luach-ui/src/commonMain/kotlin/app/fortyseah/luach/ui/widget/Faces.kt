@@ -2,6 +2,7 @@ package app.fortyseah.luach.ui.widget
 
 import androidx.compose.runtime.Composable
 import app.fortyseah.design.res.value_passed
+import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.parshaText
@@ -50,7 +51,7 @@ import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
 /** A zman as a widget has it: by its short name, with its time, or a dash where the sun gives none. */
-data class ZmanLine(
+data class FaceLine(
     val icon: LineIcon,
     val name: String,
     val time: String,
@@ -68,8 +69,9 @@ data class NextFace(
     /** Over by his shita alone: [figure] is struck through, and [line] says until when it is still open. */
     val isOver: Boolean,
     val line: String?,
-    val passed: ZmanLine?,
-    val after: ZmanLine?,
+    /** The zman before it: its time says that it has passed, as it could be read as the one still to come. */
+    val passed: FaceLine?,
+    val after: FaceLine?,
     /** [after] is over by his shita alone, so its time has passed. */
     val afterIsOver: Boolean,
     val ink: SkyInk,
@@ -78,7 +80,7 @@ data class NextFace(
 data class DayRow(
     /** The zman's own, which stays the same from day to day. */
     val key: String,
-    val line: ZmanLine,
+    val line: FaceLine,
     /** It is the next of his list, which need not be the banner's, and [chip] says how far it is. */
     val isNext: Boolean,
     val isPassed: Boolean,
@@ -100,8 +102,8 @@ data class DayFace(
 )
 
 /** Candle lighting or the end: a [line] with the day of a Yom Tov in its time, and the [day] and the [time] apart. */
-data class RestTime(
-    val line: ZmanLine,
+data class FaceRest(
+    val line: FaceLine,
     val day: String?,
     val time: String,
 )
@@ -109,9 +111,9 @@ data class RestTime(
 /** What the widget of Shabbos and Yom Tov says, always on the sky of sunset. */
 data class RestFace(
     val title: String,
-    val candles: RestTime,
+    val candles: FaceRest,
     val candlesAreOver: Boolean,
-    val ends: RestTime,
+    val ends: FaceRest,
     val ink: SkyInk,
 )
 
@@ -163,6 +165,7 @@ private fun nextFace(
     val today = glance.today
     val matter = today.cards[today.leader].matter
     val words = matterWords(matter, today, place, chanukah)
+    val hasPassed = stringResource(DesignRes.string.value_passed)
     return NextFace(
         words = words.title,
         short = words.short,
@@ -171,7 +174,14 @@ private fun nextFace(
         chip = words.chip,
         isOver = words.isOver,
         line = words.stillOpen ?: words.lines.firstOrNull(),
-        passed = glance.passed?.let { zmanLine(it, place.timeZone) },
+        passed =
+            glance.passed
+                ?.let {
+                    zmanLine(
+                        it,
+                        place.timeZone,
+                    )
+                }?.run { copy(time = dateLineText(time, hasPassed)) },
         after = glance.after?.let { zmanLine(it, place.timeZone) },
         afterIsOver = glance.after?.state == ZmanState.CAUTION,
         ink = SKY.getValue(today.sky).inks(words.isOver),
@@ -209,8 +219,8 @@ private fun restTime(
     at: Instant?,
     plainShabbos: Boolean,
     tz: TimeZone,
-    line: @Composable (time: String) -> ZmanLine,
-) = RestTime(line(restTimeText(at, plainShabbos, tz)), restDayText(at, plainShabbos, tz), timeOrDash(at, tz))
+    line: @Composable (time: String) -> FaceLine,
+) = FaceRest(line(restTimeText(at, plainShabbos, tz)), restDayText(at, plainShabbos, tz), timeOrDash(at, tz))
 
 @Composable
 private fun restFace(
@@ -228,7 +238,7 @@ private fun restFace(
         title = parsha?.let { parshaText(it) } ?: holidayText(first).orEmpty(),
         candles = restTime(candles.at, plainShabbos, tz) { zmanLine(candles, it) },
         candlesAreOver = candles.state == ZmanState.PASSED,
-        ends = restTime(end, plainShabbos, tz) { ZmanLine(LineIcon.STARS, ends, it) },
+        ends = restTime(end, plainShabbos, tz) { FaceLine(LineIcon.STARS, ends, it) },
         ink = SKY.getValue(Sky.SUNSET).inks(),
     )
 }
@@ -237,7 +247,7 @@ private fun restFace(
 private fun zmanLine(
     zman: ZmanFact,
     tz: TimeZone,
-): ZmanLine {
+): FaceLine {
     val at = zman.at
     return zmanLine(zman, if (at != null && zman.isDaysAway) weekdayTimeText(at, tz) else timeOrDash(at, tz))
 }
@@ -246,7 +256,7 @@ private fun zmanLine(
 private fun zmanLine(
     zman: ZmanFact,
     time: String,
-) = ZmanLine(zman.zman.icon, shortZmanName(zman.zman.title), time)
+) = FaceLine(zman.zman.icon, shortZmanName(zman.zman.title), time)
 
 /** The picture the app has of it elsewhere, on a tile or on the calendar. */
 private val Matter.icon: LineIcon?

@@ -18,34 +18,36 @@ import android.text.style.StrikethroughSpan
 import android.util.SizeF
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
+import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.children
 import androidx.core.view.drawToBitmap
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.platform.io.PlatformTestStorageRegistry
+import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.LuachTab
+import app.fortyseah.luach.ui.widget.FaceLine
 import app.fortyseah.luach.ui.widget.Faces
-import app.fortyseah.luach.ui.widget.ZmanLine
-import app.fortyseah.luach.ui.widget.faces
-import app.fortyseah.luach.ui.widget.noPlaceFace
+import app.fortyseah.luach.ui.widget.skyPicture
 import app.fortyseah.places.Place
-import app.fortyseah.store.Store
-import app.fortyseah.store.openDriver
 import app.fortyseah.testing.LEADING_MATTERS
-import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.testing.at
 import app.fortyseah.zmanim.AtAGlance
 import app.fortyseah.zmanim.Authority
+import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.android.widget.Drawing
 import app.fortyseah.zmanim.android.widget.HomeWidget
 import app.fortyseah.zmanim.android.widget.Spot
-import app.fortyseah.zmanim.android.widget.composed
 import app.fortyseah.zmanim.android.widget.cutCorners
+import app.fortyseah.zmanim.android.widget.drawing
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.test.AfterTest
@@ -76,21 +78,14 @@ abstract class WidgetPhoneTest(
     protected abstract val textIds: List<Int>
     protected abstract val textsIn: Map<String, List<String>>
 
-    protected fun model(
-        now: String,
-        place: Place? = brooklyn,
-    ): LuachModel {
-        val clock = TestClock(brooklyn.at(now))
-        return LuachModel(Store(openDriver(context, name = null), clock), clock).apply { place?.let(::pickPlace) }
-    }
-
     /** What the widget says and draws from at one moment. */
     protected class Told internal constructor(
         internal val drawing: Drawing,
-        val glance: AtAGlance?,
-        val faces: Faces?,
-        val noPlace: String,
-    )
+    ) {
+        val glance: AtAGlance? get() = drawing.glance
+        val faces: Faces? get() = drawing.faces
+        val noPlace: String get() = drawing.noPlace.text
+    }
 
     protected fun told(
         now: String,
@@ -101,13 +96,7 @@ abstract class WidgetPhoneTest(
         context: Context = this.context,
     ): Told =
         onMain {
-            val model = model(now, place).apply(change)
-            val glance = place?.let { model.atAGlance(model.now(), it) }
-            composed(context, uses24HourClock = false) {
-                val faces = faces(glance, place, model.shitos.chanukah)
-                val noPlace = noPlaceFace()
-                Told(Drawing(context, glance, faces, noPlace, isRtl, showsTimeLeft), glance, faces, noPlace.text)
-            }
+            Told(drawing(context, model(now, place).apply(change), uses24HourClock = false, isRtl, showsTimeLeft))
         }
 
     protected fun Told.views(size: SizeF) = widget.views(drawing, Spot(id = 0, nth = 0, size))
@@ -163,11 +152,13 @@ abstract class WidgetPhoneTest(
             .orEmpty()
             .flatMap { it.all }
 
+    protected fun View.has(id: Int): Boolean = all.any { it.id == id }
+
     protected val View.texts: List<TextView> get() = all.filterIsInstance<TextView>()
 
     protected val View.said: List<String> get() = texts.map { "${it.text}".replace(marks, "") }
 
-    protected val ZmanLine.said get() = "$name $time".replace(marks, "")
+    protected val FaceLine.said get() = "$name $time".replace(marks, "")
 
     protected val TextView.struck: String
         get() =
@@ -197,10 +188,10 @@ abstract class WidgetPhoneTest(
 
     @Test
     fun nothingIsCut() =
-        inEveryLanguage { language ->
+        inEveryLanguage { language, isRtl ->
             atEveryTextSize { scale, scaled ->
                 val cut =
-                    moments(isRtl = language != "en", scaled).flatMap { told ->
+                    moments(isRtl, scaled).flatMap { told ->
                         sizes.flatMap { size ->
                             told.shown(size, scaled).cuts().map { "$it in $size" }
                         }
@@ -209,10 +200,29 @@ abstract class WidgetPhoneTest(
             }
         }
 
+    /** This widget, and each row of its list, which is laid out by itself. */
+    private val View.parts: List<View> get() = listOf(this) + all.filterIsInstance<ListView>().flatMap { it.rows }
+
     /** What cannot be read whole in this widget, and why. */
-    protected fun View.cuts(): List<String> {
-        val parts = listOf(this) + all.filterIsInstance<ListView>().flatMap { it.rows }
-        return parts.flatMap { part -> part.texts.mapNotNull { it.cut(part) } }
+    protected fun View.cuts(): List<String> = parts.flatMap { part -> part.texts.mapNotNull { it.cut(part) } }
+
+    /** Its sky is that of [today], or of sunset without one, with no arc on it. */
+    protected fun View.hasPlainSky(today: Today?): Boolean {
+        val sky = findViewById<ImageView>(R.id.widget_sky).drawable.toBitmap()
+        val plain = skyPicture(today, IntSize(sky.width, sky.height), null, Density(context), isRtl = false)
+        return sky.sameAs(plain.asAndroidBitmap())
+    }
+
+    @Test
+    fun whereThePhoneIsLateItDoesNotSayHowLongIsLeft() {
+        val told = told(MORNING, showsTimeLeft = false)
+        val left = checkNotNull(told.faces).run { listOfNotNull(next.chip) + day.rows.mapNotNull { it.chip } }
+        assertTrue(left.isNotEmpty())
+        for (size in sizes) {
+            val texts = told.shown(size).parts.flatMap { it.texts }
+            val said = texts.flatMap { listOfNotNull(it.text, it.contentDescription) }
+            assertEquals(emptyList(), said.filter { text -> left.any { it in text } }, "$size")
+        }
     }
 
     /** Why the text cannot be read whole in [room]; null when it can. */
@@ -238,10 +248,10 @@ abstract class WidgetPhoneTest(
         return why?.let { "'$text' $it" }
     }
 
-    /** The size of the smallest of its letters, but for the AM or PM that follows a clock time. */
+    /** The size of the smallest of its letters, also of an AM or PM. */
     private val TextView.sizeRead: Float
         get() {
-            val unread = listOf(MARK, marks).flatMap { it.findAll(text) }.flatMap { it.range }.toSet()
+            val unread = marks.findAll(text).flatMap { it.range }.toSet()
             return text.indices.filter { it !in unread }.minOfOrNull { sizeAt(it) } ?: textSize
         }
 
@@ -263,11 +273,10 @@ abstract class WidgetPhoneTest(
 
     @Test
     fun aHebrewAppOnAnEnglishPhoneRunsFromTheRight() =
-        inEveryLanguage { language ->
+        inEveryLanguage { language, isRtl ->
             // The home screen draws it, and is in the phone's own language.
             val configuration = Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) }
             val homeScreen = context.createConfigurationContext(configuration)
-            val isRtl = language != "en"
             for (size in sizes) {
                 val room = told(MORNING, isRtl).shown(size, homeScreen)
                 assertRunsFromTheStart(room, isRtl, "$size in $language")
@@ -340,7 +349,7 @@ abstract class WidgetPhoneTest(
     @Test
     fun thePickerNamesItInTheAppsLanguage() {
         assertEquals(textIds, listOf(info.activityInfo.labelRes, info.descriptionRes))
-        inEveryLanguage { language -> assertEquals(textsIn[language], textIds.map(context::getString)) }
+        inEveryLanguage { language, _ -> assertEquals(textsIn[language], textIds.map(context::getString)) }
     }
 
     private val provider = ComponentName(context, "app.fortyseah.zmanim.android.widget.$name")
@@ -355,9 +364,9 @@ abstract class WidgetPhoneTest(
         val file = "${context.resources.getResourceEntryName(id)}.webp"
         val taken = mutableListOf<Bitmap>()
         val kept = mutableListOf<Bitmap>()
-        inEveryLanguage { language ->
-            val folder = if (language == "en") "drawable-nodpi" else "drawable-$language-nodpi"
-            taken += pictureAtFirst(isRtl = language != "en")
+        inEveryLanguage { language, isRtl ->
+            val folder = if (language == ENGLISH) "drawable-nodpi" else "drawable-$language-nodpi"
+            taken += pictureAtFirst(isRtl)
             PlatformTestStorageRegistry.getInstance().openOutputFile("$folder/$file").use {
                 taken.last().compress(Bitmap.CompressFormat.WEBP_LOSSY, QUALITY, it)
             }
@@ -366,18 +375,20 @@ abstract class WidgetPhoneTest(
         // Once all are written.
         assertEquals(taken.map { it.width to it.height }, kept.map { it.width to it.height })
         for (picture in kept) {
-            val (right, foot) = picture.width - 1 to picture.height - 1
-            val corners = listOf(0 to 0, right to 0, 0 to foot, right to foot).map { (x, y) -> picture.getPixel(x, y) }
-            assertEquals(listOf(0, 0, 0, 0), corners)
+            assertEquals(listOf(0, 0, 0, 0), picture.corners)
             assertEquals(1, kept.count(picture::sameAs), "one picture for two languages")
         }
     }
+
+    /** The pixels in its corners, the upper two first. */
+    protected val Bitmap.corners: List<Int>
+        get() = listOf(0, height - 1).flatMap { y -> listOf(0, width - 1).map { x -> getPixel(x, y) } }
 
     private fun pictureAtFirst(isRtl: Boolean): Bitmap {
         val light = context.inLook(isDark = false)
         val shown = told(MORNING, isRtl, context = light).shown(rooms.values.first().last(), light)
         val radius = context.resources.getDimension(R.dimen.widget_corner_banner)
-        return onMain { shown.drawToBitmap().apply { cutCorners(radius) } }
+        return onMain { shown.drawToBitmap().apply { cutCorners(radius, isWhole = true) } }
     }
 
     /** The phone in its dark look or its light one. */
@@ -394,13 +405,13 @@ abstract class WidgetPhoneTest(
     protected fun put(size: SizeF = sizes.first()): Int {
         shell("appwidget grantbind --package ${context.packageName} --user 0")
         val id = host.allocateAppWidgetId()
-        val options =
-            Bundle().apply {
-                putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(size))
-            }
-        assertTrue(manager.bindAppWidgetIdIfAllowed(id, provider, options))
+        assertTrue(manager.bindAppWidgetIdIfAllowed(id, provider, options(size)))
         return id
     }
+
+    /** What a home screen tells of a widget that it shows in [size]. */
+    protected fun options(size: SizeF) =
+        Bundle().apply { putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(size)) }
 
     @AfterTest
     fun takeAway() {
@@ -424,9 +435,6 @@ abstract class WidgetPhoneTest(
 
         /** What sets apart the parts of a line that runs both ways. */
         val marks = Regex("[\u200E\u200F\u202A-\u202E\u2066-\u2069]")
-
-        /** What marks a clock time as before or after noon, in any language. */
-        private val MARK = Regex("""(?<=\d:\d\d)[ \u00A0]\S+""")
 
         /** By Android's own table for a phone held upright and on its side, and the design's. */
         private val ROOMS =

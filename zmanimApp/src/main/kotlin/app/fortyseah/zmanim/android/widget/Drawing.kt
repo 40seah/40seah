@@ -24,24 +24,28 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.widget.RemoteViewsCompat
 import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
-import androidx.core.widget.RemoteViewsCompat.setTextViewMaxWidth
 import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.theme.SkyInk
 import app.fortyseah.luach.ui.widget.Faces
 import app.fortyseah.luach.ui.widget.NoPlaceFace
+import app.fortyseah.luach.ui.widget.faces
 import app.fortyseah.luach.ui.widget.iconPicture
+import app.fortyseah.luach.ui.widget.noPlaceFace
 import app.fortyseah.luach.ui.widget.skyPicture
 import app.fortyseah.zmanim.AtAGlance
 import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.android.MainActivity
 import app.fortyseah.zmanim.android.R
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /** What one redraw draws from, and the pieces every widget is built of. [faces] is null before he chose a city. */
 internal class Drawing(
     private val context: Context,
-    private val glance: AtAGlance?,
+    val glance: AtAGlance?,
     val faces: Faces?,
-    private val noPlace: NoPlaceFace,
+    val noPlace: NoPlaceFace,
     val isRtl: Boolean,
     /** Off where the phone may tell the next minute late, as "in 42 min" would then be wrong. */
     val showsTimeLeft: Boolean,
@@ -87,10 +91,15 @@ internal class Drawing(
     ): RemoteViews {
         // A home screen may give no size before it has drawn the widget.
         val room = IntSize(pixels(size.width).coerceAtLeast(1), pixels(size.height).coerceAtLeast(1))
-        val sky = skyPicture(today, room, arc, density, isRtl).asAndroidBitmap()
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            sky.cutCorners(pixels(R.dimen.widget_corner).toFloat(), isWhole = card == null)
-        }
+        val hasCorners = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+        val scale = sqrt(skyMost.toFloat() / room.width / room.height).coerceAtMost(1f)
+
+        fun Int.scaled() = (this * scale).roundToInt().coerceAtLeast(1)
+        // The view stretches it. A plain sky is the same all along each line, so one pixel of it is enough.
+        val drawn = IntSize(if (arc == null && !hasCorners) 1 else room.width.scaled(), room.height.scaled())
+        val place = arc?.run { IntRect(left.scaled(), top.scaled(), right.scaled(), bottom.scaled()) }
+        val sky = skyPicture(today, drawn, place, Density(density.density * scale), isRtl).asAndroidBitmap()
+        if (hasCorners) sky.cutCorners(pixels(R.dimen.widget_corner) * scale, isWhole = card == null)
         return (card ?: layout(R.layout.widget_frame)).apply {
             val direction = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             setInt(android.R.id.background, "setLayoutDirection", direction)
@@ -100,6 +109,12 @@ internal class Drawing(
             setOnClickPendingIntent(android.R.id.background, openToday)
         }
     }
+
+    /**
+     * How many pixels a sky may have. Android refuses a widget whose pictures, in up to four sizes at once, have more
+     * than one and a half screens of them.
+     */
+    private val skyMost: Int = context.resources.displayMetrics.run { widthPixels * heightPixels / 3 }
 
     private val openToday: PendingIntent by lazy {
         PendingIntent.getActivity(context, ON_TODAY, MainActivity.onToday(context), PendingIntent.FLAG_IMMUTABLE)
@@ -113,7 +128,8 @@ internal class Drawing(
     ) {
         val items = RemoteViewsCompat.RemoteCollectionItems.Builder().setHasStableIds(true)
         rows.forEach { (key, row) -> items.addItem(key.hashCode().toLong(), row) }
-        items.setViewTypeCount(2)
+        // The looks of a row: plain, passed, and over by his shita.
+        items.setViewTypeCount(3)
         RemoteViewsCompat.setRemoteAdapter(context, this, id, view, items.build())
         // A tap on a row never reaches what the list is in.
         setPendingIntentTemplate(view, openToday)
@@ -153,34 +169,36 @@ internal class Drawing(
         color?.let { setImageViewColorFilter(view, it) }
     }
 
-    /**
-     * Puts a chip with [text] into [holder], with a mark if it [warns] and has room for one. Gives its width: what it
-     * wants, but at most [most] pixels.
-     */
-    fun RemoteViews.addChip(
-        @IdRes holder: Int,
+    /** A chip with [text] in up to [size] pixels, no wider than [most], with a mark if it [warns] and has room for one. */
+    fun chip(
         text: String,
-        ink: SkyInk,
         most: Int,
         warns: Boolean,
-    ): Int {
-        val words = Words(holder, text)
+        size: Int = most(R.dimen.widget_text),
+    ): Chip {
         val edges = 2 * pixels(R.dimen.widget_chip_side)
         val mark = pixels(R.dimen.widget_icon) + pixels(R.dimen.widget_gap_small)
-        val hasMark = warns && wide(words, least = true) + edges + mark <= most
+        val hasMark = warns && wide(text, pixels(R.dimen.widget_text_least)) + edges + mark <= most
         val beside = if (hasMark) edges + mark else edges
-        val width = (wide(words) + beside).coerceAtMost(most)
-        val chip = layout(R.layout.widget_chip)
-        chip.setImageViewColorFilter(R.id.widget_pill, ink.chip)
-        chip.setIcon(R.id.widget_warning, LineIcon.WARNING.takeIf { hasMark }, ink.onChip)
-        chip.setTextViewText(R.id.widget_left, text)
-        chip.setTextColor(R.id.widget_left, ink.onChip)
-        chip.setTextViewMaxWidth(R.id.widget_left, width - beside)
-        addView(holder, chip)
-        return width
+        val floor = pixels(R.dimen.widget_text_floor)
+        val its = (size downTo floor).firstOrNull { wide(text, it) + beside <= most } ?: floor
+        return Chip(text, its, wide(text, its) + beside, hasMark)
     }
 
-    /** What a screen reader says of [text] and what it would miss: struck through, faded, how long is [left]; or null. */
+    /** Puts [chip] into [holder]. */
+    fun RemoteViews.addChip(
+        @IdRes holder: Int,
+        chip: Chip,
+        ink: SkyInk,
+    ) {
+        val views = layout(R.layout.widget_chip)
+        views.setImageViewColorFilter(R.id.widget_pill, ink.chip)
+        views.setIcon(R.id.widget_warning, LineIcon.WARNING.takeIf { chip.hasMark }, ink.onChip)
+        views.write(Words(R.id.widget_left, chip.text, exact = chip.size), ink.onChip)
+        addView(holder, views)
+    }
+
+    /** What a screen reader says of [text] and what it would miss: struck through, paler, how long is [left]; or null. */
     fun said(
         text: String,
         isOver: Boolean = false,
@@ -213,10 +231,40 @@ internal class Drawing(
     }
 }
 
+/** What [model] says now, in the look of [context]. On the main thread, as the model is. */
+internal fun drawing(
+    context: Context,
+    model: LuachModel,
+    uses24HourClock: Boolean,
+    isRtl: Boolean,
+    showsTimeLeft: Boolean,
+): Drawing {
+    val place = model.locations.place
+    val glance = place?.let { model.atAGlance(model.now(), it) }
+    return composed(context, uses24HourClock) {
+        Drawing(
+            context,
+            glance,
+            faces = faces(glance, place, model.shitos.chanukah),
+            noPlace = noPlaceFace(),
+            isRtl,
+            showsTimeLeft,
+        )
+    }
+}
+
+/** How long is left, in [size] pixels on a pill that is [width] pixels wide with all that is on it. */
+internal class Chip(
+    val text: String,
+    val size: Int,
+    val width: Int,
+    val hasMark: Boolean,
+)
+
 /** Clears what is outside of corners of [radius] pixels, or of the upper two if it is not the [isWhole] widget. */
 internal fun Bitmap.cutCorners(
     radius: Float,
-    isWhole: Boolean = true,
+    isWhole: Boolean,
 ) {
     val foot = if (isWhole) height.toFloat() else height + radius
     val outside =

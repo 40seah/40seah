@@ -3,8 +3,17 @@ package app.fortyseah.zmanim.android
 import android.content.ComponentCallbacks
 import android.content.res.Configuration
 import app.fortyseah.design.phone.AndroidLanguage
+import app.fortyseah.design.text.APP_LANGUAGES
+import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.design.text.appLanguageOf
+import app.fortyseah.luach.ui.LuachModel
+import app.fortyseah.places.Place
+import app.fortyseah.store.Store
+import app.fortyseah.store.openDriver
 import app.fortyseah.testing.PhoneTest
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.at
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -26,15 +35,24 @@ abstract class ZmanimPhoneTest : PhoneTest() {
         runBlocking { planning.join() }
     }
 
+    /** The screens' model of an app that was just installed, at the time [now] in Brooklyn. */
+    protected fun model(
+        now: String,
+        place: Place? = brooklyn,
+    ): LuachModel {
+        val clock = TestClock(brooklyn.at(now))
+        return LuachModel(Store(openDriver(context, name = null), clock), clock).apply { place?.let(::pickPlace) }
+    }
+
     /** Runs [test] with the app in each of its languages, on a phone that can choose one (Android 13). */
-    protected fun inEveryLanguage(test: (language: String) -> Unit) {
+    protected fun inEveryLanguage(test: (language: String, isRtl: Boolean) -> Unit) {
         val phone = AndroidLanguage(context)
         assumeTrue(phone.canChooseLanguage)
         val before = phone.language
         try {
-            for (language in listOf("en", "he", "yi")) {
+            for (language in APP_LANGUAGES) {
                 phone.choose(language)
-                test(language)
+                test(language, language != ENGLISH)
             }
         } finally {
             phone.choose(before)

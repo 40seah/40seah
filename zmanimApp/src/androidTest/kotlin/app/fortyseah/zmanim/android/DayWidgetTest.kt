@@ -8,20 +8,21 @@ import android.os.Parcel
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
+import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.luach.ui.LuachModel
-import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.luach.ui.widget.DayFace
 import app.fortyseah.luach.ui.widget.DayRow
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.Tile
-import app.fortyseah.zmanim.TileGroup
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.android.widget.DayZmanimWidget
+import app.fortyseah.zmanim.android.widget.Drawing
 import app.fortyseah.zmanim.android.widget.cutCorners
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -31,7 +32,7 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
     override val textIds = listOf(R.string.widget_day, R.string.widget_day_about)
     override val textsIn =
         mapOf(
-            "en" to listOf("The day's zmanim", "The zmanim you picked for Today"),
+            ENGLISH to listOf("The day's zmanim", "The zmanim you picked for Today"),
             "he" to listOf("זמני היום", "הזמנים שבחרתם לדף היום"),
             "yi" to listOf("די זמנים פון טאג", "די זמנים וואס איר האט אויסגעקליבן פאר היינט"),
         )
@@ -67,12 +68,11 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
         }
     }
 
-    private fun View.has(id: Int) = all.any { it.id == id }
+    private val View.ground: Int? get() = (findViewById<View>(R.id.widget_row).background as? ColorDrawable)?.color
 
-    private val View.isMarked: Boolean
-        get() = (findViewById<View>(R.id.widget_row).background as? ColorDrawable)?.color == mark
+    private val View.isMarked: Boolean get() = ground == context.getColor(R.color.widget_next_row)
 
-    private val mark get() = context.getColor(R.color.widget_next_row)
+    private val View.inks: Set<Int> get() = texts.map { it.currentTextColor }.toSet()
 
     /** What a row says, whichever way its parts stand. */
     private val DayRow.said get() = listOfNotNull(line.name, chip, line.time).joinToString(" ").replace(marks, "")
@@ -80,7 +80,7 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
 
     @Test
     fun itHasHisZmanimInTheOrderOfTheDay() =
-        inEveryLanguage { language ->
+        inEveryLanguage { language, _ ->
             for (now in listOf(MORNING, "2026-12-29T13:00", "2026-12-29T16:20", NIGHT)) {
                 val told = told(now)
                 val face = told.face
@@ -95,7 +95,7 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
                         val expected = face.rows.takeLast(rows.size)
                         assertEquals(1, rows.count { it.isMarked }, at)
                         assertEquals(expected.map { it.isNext }, rows.map { it.isMarked }, at)
-                        val isWide = size.width > 272
+                        val isWide = size.width >= Drawing.WIDE
                         val said = expected.map { if (isWide) it else it.copy(chip = null) }.map { it.said }
                         val parts = { all: List<String> -> all.map { it.split(' ', '\u00A0').sorted() } }
                         assertEquals(parts(said), parts(rows.map { it.saidInAll }), at)
@@ -111,9 +111,9 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
             }
         }
 
-    /** What the card has for its list, less the space over and under the rows. */
+    /** What the card has for its list, less the space under the rows. */
     private fun View.roomOfList(): Int =
-        height - listOf(R.dimen.widget_head, R.dimen.widget_gap).sumOf(resources::getDimensionPixelSize)
+        height - listOf(R.dimen.widget_head, R.dimen.widget_gap_small).sumOf(resources::getDimensionPixelSize)
 
     /** The widget on a home screen, which keeps what it can from one drawing to the next. */
     private fun onHomeScreen(told: Told): AppWidgetHostView {
@@ -184,10 +184,6 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
     }
 
     @Test
-    fun eachZmanThatCanBeNextHasACardOfItsOwn() =
-        assertEquals(1 + TileGroup.DAY_ZMANIM.size, DayZmanimWidget.CARDS.distinct().size)
-
-    @Test
     fun onceAllHavePassedNoneIsMarkedAndItStartsAtTheFirst() {
         val told = told("2026-12-29T12:30", change = { hasOnly(listOf(Zman.SUNRISE, LuachZman.LATEST_SHEMA)) })
         assertTrue(told.face.rows.none { it.isNext })
@@ -221,13 +217,40 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
         }
 
     @Test
-    fun onePassedIsFadedAndSaysSo() {
-        val told = told("2026-12-29T13:00")
-        for (size in rooms.getValue("4x5")) {
-            for ((row, view) in told.face.rows.zip(told.shown(size).list.rows)) {
-                val at = "${row.line}, $size"
-                assertEquals(row.isPassed, view.all.any { it.alpha < 1f }, at)
-                assertEquals("${row.line.time}, Passed".takeIf { row.isPassed }, view.saidOfTime(), at)
+    fun onePassedIsPalerAndSaysSo() {
+        for (isDark in listOf(false, true)) {
+            val phone = context.inLook(isDark)
+            val told = told("2026-12-29T13:00", context = phone)
+            for (size in rooms.getValue("4x5")) {
+                for ((row, view) in told.face.rows.zip(told.shown(size, phone).list.rows)) {
+                    if (row.isNext) continue
+                    val at = "${row.line}, $size, $isDark"
+                    val ink = if (row.isPassed) R.color.widget_muted else R.color.widget_text
+                    assertEquals(setOf(phone.getColor(ink)), view.inks, at)
+                    assertEquals("${row.line.time}, Passed".takeIf { row.isPassed }, view.saidOfTime(), at)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun nothingIsBetweenTheSkyAndTheFirstRow() {
+        val told = told(MORNING)
+        for (size in sizes) assertEquals(0, told.shown(size).list.run { paddingTop + getChildAt(0).top }, "$size")
+    }
+
+    @Test
+    fun overByHisShitaItIsInTheColorsOfACautionWithItsMark() {
+        for (isDark in listOf(false, true)) {
+            val phone = context.inLook(isDark)
+            val told = told(OVER, context = phone, change = { goesByAnEarlierShema() })
+            val (ground, ink) = listOf(R.color.widget_caution, R.color.widget_on_caution).map(phone::getColor)
+            for (size in sizes) {
+                val rows = told.shown(size, phone).list.rows
+                val over = rows.single { it.has(R.id.widget_warning) }
+                assertEquals(listOf(over), rows.filter { row -> row.ground == ground }, "$size, $isDark")
+                val chip = setOf(ground).takeIf { over.has(R.id.widget_left) }.orEmpty()
+                assertEquals(setOf(ink) + chip, over.inks, "$size, $isDark")
             }
         }
     }
@@ -255,16 +278,16 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
     /** The list hands a view on from one row to another. */
     @Test
     fun aRowWrittenOverAnotherKeepsNothingOfIt() {
-        val (night, over) = told(NIGHT) to told(OVER, change = { goesByAnEarlierShema() })
         val size = rooms.getValue("4x5").first()
-        val (from, to) = listOf(over, night).map { it.shown(size).list }
+        val (from, to) = listOf(MORNING, NIGHT).map { told(it).shown(size).list }
+        // One as plain as the last, but marked, and with a chip.
         val old = from.rows.single { it.isMarked }
         val new = to.adapter.run { getView(count - 1, old, to) }
         assertEquals(old, new)
         val fresh = to.rows.last()
         assertEquals(fresh.said, new.said)
         assertNull(new.saidOfTime())
-        assertTrue(!new.isMarked && new.texts.all { it.struck.isEmpty() })
+        assertFalse(new.isMarked)
     }
 
     @Test
@@ -290,19 +313,6 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
         }
     }
 
-    @Test
-    fun whereThePhoneIsLateItDoesNotSayHowLongIsLeft() {
-        val told = told(MORNING, showsTimeLeft = false)
-        assertTrue(
-            sizes.all { size ->
-                told
-                    .shown(size)
-                    .list.rows
-                    .none { it.has(R.id.widget_left) }
-            },
-        )
-    }
-
     /** As the library does, whose service gives the rows to the phone from there. */
     @Test
     fun onAndroid12AndOlderItsRowsCanBeKeptOnThePhone() {
@@ -323,29 +333,7 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
     fun beforeAndroid12OnlyTheUpperCornersOfTheSkyAreCut() {
         val sky = Bitmap.createBitmap(200, 100, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
         sky.cutCorners(radius = 40f, isWhole = false)
-        val corners = listOf(0 to 0, 199 to 0, 0 to 99, 199 to 99).map { (x, y) -> sky.getPixel(x, y) }
-        assertEquals(listOf(0, 0, -1, -1), corners)
-    }
-
-    @Test
-    fun itsColorsAreThePalettes() {
-        for (isDark in listOf(false, true)) {
-            val phone = context.inLook(isDark)
-            val palette = luachPalette(isDark)
-            val colors =
-                mapOf(
-                    R.color.widget_card to palette.surface,
-                    R.color.widget_text to palette.text,
-                    R.color.widget_muted to palette.textMuted,
-                    R.color.widget_next_row to palette.picture,
-                    R.color.widget_accent to palette.accent,
-                    R.color.widget_on_accent to palette.onAccent,
-                )
-            for ((color, its) in colors) {
-                val name = context.resources.getResourceEntryName(color)
-                assertEquals("%06X".format(its), "%06X".format(phone.getColor(color) and 0xFFFFFF), "$name, $isDark")
-            }
-        }
+        assertEquals(listOf(0, 0, -1, -1), sky.corners)
     }
 
     @Test

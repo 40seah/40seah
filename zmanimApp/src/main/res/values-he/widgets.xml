@@ -6,5 +6,5 @@
     <string name="widget_day">זמני היום</string>
     <string name="widget_day_about">הזמנים שבחרתם לדף היום</string>
     <string name="widget_shabbos">שבת ויום טוב</string>
-    <string name="widget_shabbos_about">הפרשה, הדלקת הנרות וזמן היציאה</string>
+    <string name="widget_shabbos_about">הפרשה, הדלקת נרות וזמן צאת השבת והחג</string>
 </resources>

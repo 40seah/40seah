@@ -31,7 +31,7 @@ class ComposedTest : ZmanimPhoneTest() {
                 "he" to listOf("בעוד 42\u00A0דק׳", "ספירת העומר"),
                 "yi" to listOf("אין 42\u00A0מינוט", "ספירת העומר"),
             )
-        inEveryLanguage { language ->
+        inEveryLanguage { language, _ ->
             val given = read { listOf(leftText(42.minutes, isShort = true), stringResource(AlertOf.OfOmer.title)) }
             assertEquals(texts[language], given)
             assertEquals(language, read { appLanguageOf(LocalLocale.current.language) })

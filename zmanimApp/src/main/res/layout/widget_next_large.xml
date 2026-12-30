@@ -11,7 +11,7 @@
 
     <TextView
         android:id="@+id/widget_figure"
-        style="@style/WidgetText.Large" />
+        style="@style/WidgetRowText.Filling.Bold" />
 
     <LinearLayout
         android:id="@+id/widget_chip_beside"
@@ -32,11 +32,9 @@
 
         <ImageView
             android:id="@+id/widget_divider"
+            style="@style/WidgetDivider"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/widget_line"
-            android:alpha="0.25"
-            android:importantForAccessibility="no"
-            android:src="@android:color/white" />
+            android:layout_height="@dimen/widget_line" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -46,50 +44,29 @@
 
             <LinearLayout
                 android:id="@+id/widget_passed"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="@dimen/widget_gap"
-                android:alpha="@dimen/widget_passed_alpha"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                style="@style/WidgetHalf"
+                android:layout_marginEnd="@dimen/widget_gap">
 
                 <ImageView
                     android:id="@+id/widget_passed_icon"
-                    android:layout_width="@dimen/widget_icon"
-                    android:layout_height="@dimen/widget_icon"
-                    android:layout_marginEnd="@dimen/widget_gap_small"
-                    android:importantForAccessibility="no" />
+                    style="@style/WidgetIcon" />
 
                 <TextView
                     android:id="@+id/widget_passed_name"
-                    style="@style/WidgetText"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:gravity="center_vertical" />
+                    style="@style/WidgetText.Beside" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/widget_after"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                style="@style/WidgetHalf">
 
                 <ImageView
                     android:id="@+id/widget_after_icon"
-                    android:layout_width="@dimen/widget_icon"
-                    android:layout_height="@dimen/widget_icon"
-                    android:layout_marginEnd="@dimen/widget_gap_small"
-                    android:importantForAccessibility="no" />
+                    style="@style/WidgetIcon" />
 
                 <TextView
                     android:id="@+id/widget_after_name"
-                    style="@style/WidgetText"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:gravity="center_vertical" />
+                    style="@style/WidgetText.Beside" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
 import androidx.core.widget.RemoteViewsCompat.setTextViewMaxWidth
+import app.fortyseah.design.theme.SmallMark
 import app.fortyseah.luach.ui.widget.NextFace
 import app.fortyseah.zmanim.android.R
 
@@ -43,14 +44,21 @@ class NextZmanWidget : HomeWidget() {
         val (holder, other) =
             listOf(R.id.widget_chip_under, R.id.widget_chip_beside).run { if (isUnder) this else reversed() }
         views.setViewVisibility(other, View.GONE)
-        val chip = addChip(views, holder, face, if (isUnder) room else room / 2)
-        val width = if (isUnder || chip == 0) room else room - chip - gap
-        val words =
-            listOfNotNull(
+        val texts =
+            listOf(
                 Words(R.id.widget_name, face.short, lines = NAME_LINES),
                 figure(face, R.dimen.widget_figure_row),
-                chipUnder(face).takeIf { isUnder && chip > 0 },
             )
+
+        fun beside(chip: Chip?): Pair<List<Words>, Int> =
+            when {
+                chip == null -> texts to room
+                isUnder -> texts + under(chip) to room
+                else -> texts to room - chip.width - gap
+            }
+        val chip = chip(face, if (isUnder) room else room / 2, height, ::beside)
+        val (words, width) = beside(chip)
+        addChip(views, holder, face, chip)
         stack(views, words, face.ink.text, width, height, isCentered = true)
         return frame(size, views)
     }
@@ -101,8 +109,7 @@ class NextZmanWidget : HomeWidget() {
                 start = if (face.icon == null) 0 else picture,
                 beside = listOf(R.id.widget_icon),
             )
-        val hasChip = addChip(views, R.id.widget_chip_under, face, width) > 0
-        val words = listOfNotNull(name, figure(face, R.dimen.widget_figure_square), chipUnder(face).takeIf { hasChip })
+        val texts = listOf(name, figure(face, R.dimen.widget_figure_square))
         val after =
             after(face)?.copy(
                 lines = 3,
@@ -111,7 +118,9 @@ class NextZmanWidget : HomeWidget() {
                 beside = listOf(R.id.widget_after_icon),
             )
         views.setIcon(R.id.widget_after_icon, face.after?.icon, face.ink.text)
-        stack(views, words, face.ink.text, width, height, last = after)
+        val chip = chip(face, width, height) { listOfNotNull(name, texts.last(), under(it), after) to width }
+        addChip(views, R.id.widget_chip_under, face, chip)
+        stack(views, texts + listOfNotNull(chip?.let { under(it) }), face.ink.text, width, height, last = after)
         return frame(size, views)
     }
 
@@ -123,20 +132,23 @@ class NextZmanWidget : HomeWidget() {
         val views = layout(R.layout.widget_next_large)
         val (width, height) = setInside(views, size)
         val gap = pixels(R.dimen.widget_gap)
-        val chip = addChip(views, R.id.widget_chip_beside, face, width / 2)
         val name = Words(R.id.widget_name, face.words, R.dimen.widget_text_title, lines = NAME_LINES)
-        val others =
+        if (face.line == null) views.setViewVisibility(R.id.widget_line, View.GONE)
+        val foot = addFoot(views, face, width)
+
+        fun others(chip: Chip?) =
             listOfNotNull(
                 figure(face, R.dimen.widget_figure_large)
                     .copy(
                         least = R.dimen.widget_figure_least,
-                        end = if (chip == 0) 0 else chip + gap,
+                        end = if (chip == null) 0 else chip.width + gap,
                         beside = listOf(R.id.widget_chip_beside),
                     ),
                 face.line?.let { Words(R.id.widget_line, it, lines = 2) },
             )
-        if (face.line == null) views.setViewVisibility(R.id.widget_line, View.GONE)
-        val foot = addFoot(views, face, size)
+        val chip = chip(face, width / 2, height - foot) { listOf(name) + others(it) to width }
+        addChip(views, R.id.widget_chip_beside, face, chip)
+        val others = others(chip)
 
         val free = height - foot - (others + name).sumOf { high(it, width) }
         val arc = pixels(R.dimen.widget_arc_height)
@@ -166,26 +178,30 @@ class NextZmanWidget : HomeWidget() {
         return frame(size, views, place)
     }
 
-    /** The zman that has passed and the one after it, each in its half. Gives how high the foot is, with its line. */
+    /**
+     * The zman that has passed, where its half of [width] has room for it with the word that it has, and the one after it.
+     * Gives how high the foot is, with its line.
+     */
     private fun Drawing.addFoot(
         views: RemoteViews,
         face: NextFace,
-        size: SizeF,
+        width: Int,
     ): Int {
-        val color = face.ink.text
-        val passed = face.passed?.takeIf { size.width >= Drawing.WIDE }
+        val (text, muted) = face.ink.run { text to muted }
+        val picture = pixels(R.dimen.widget_icon) + pixels(R.dimen.widget_gap_small)
+        val half = (width - pixels(R.dimen.widget_gap)) / 2 - picture
+        val passed =
+            face.passed
+                ?.let { Words(R.id.widget_passed_name, nameAndTime(it), lines = 2) }
+                ?.takeIf { fits(it, pixels(it.least), half) }
         val after = after(face)
-        views.setImageViewColorFilter(R.id.widget_divider, color)
-        views.setIcon(R.id.widget_passed_icon, passed?.icon, color)
-        views.setIcon(R.id.widget_after_icon, face.after?.icon, color)
+        views.setImageViewColorFilter(R.id.widget_divider, text)
+        views.setIcon(R.id.widget_passed_icon, face.passed?.icon.takeIf { passed != null }, muted)
+        views.setIcon(R.id.widget_after_icon, face.after?.icon, text)
         if (passed == null) views.setViewVisibility(R.id.widget_passed, View.GONE)
         if (after == null) views.setViewVisibility(R.id.widget_after, View.GONE)
-        val before =
-            passed?.let {
-                Words(R.id.widget_passed_name, zmanText(it), lines = 2, said = said(it.said, isPassed = true))
-            }
-        val words = listOfNotNull(before, after)
-        words.forEach { views.write(it, color) }
+        passed?.let { views.write(it, muted) }
+        after?.let { views.write(it, text) }
         return pixels(R.dimen.widget_foot) + pixels(R.dimen.widget_line)
     }
 
@@ -194,9 +210,10 @@ class NextZmanWidget : HomeWidget() {
         @DimenRes size: Int,
     ) = Words(
         R.id.widget_figure,
-        figureText(face.figure, face.isOver),
+        struckText(face.figure, face.isOver),
         size,
         isBold = true,
+        mark = SmallMark.fontSize.value,
         said = said(face.figure, face.isOver),
     )
 
@@ -204,27 +221,50 @@ class NextZmanWidget : HomeWidget() {
         face.after?.let {
             Words(
                 R.id.widget_after_name,
-                zmanText(it, face.afterIsOver),
+                nameAndTime(it, face.afterIsOver),
                 lines = 2,
                 said = said(it.said, face.afterIsOver),
             )
         }
 
-    /** How long is left, in [holder]. Gives how many pixels wide it is, at most [most]; none where it does not say. */
+    /**
+     * How long is left, no wider than [most]; null where it does not say. Its text is no larger than the name gets, the
+     * first of the texts that stand [beside] it, or with it, in a width and a [height].
+     */
+    private fun Drawing.chip(
+        face: NextFace,
+        most: Int,
+        height: Int,
+        beside: (Chip) -> Pair<List<Words>, Int>,
+    ): Chip? {
+        val text = face.chip?.takeIf { showsTimeLeft } ?: return null
+        val wanted = chip(text, most, warns = face.isOver)
+        val (texts, width) = beside(wanted)
+        // It gives way with the others first.
+        val words = texts.map { if (it.isChip) it.copy(exact = null) else it }
+        val sizes = words.zip(sizes(words, width, height)).filter { (one) -> one == words.first() || one.isChip }
+        return chip(text, most, warns = face.isOver, size = minOf(wanted.size, sizes.minOf { it.second }))
+    }
+
+    /** Puts [chip] into [holder], or takes that away without one. */
     private fun Drawing.addChip(
         views: RemoteViews,
         @IdRes holder: Int,
         face: NextFace,
-        most: Int,
-    ): Int {
-        val text = face.chip?.takeIf { showsTimeLeft }
-        if (text == null) views.setViewVisibility(holder, View.GONE)
-        return text?.let { views.addChip(holder, it, face.ink, most, warns = face.isOver) } ?: 0
+        chip: Chip?,
+    ) {
+        if (chip == null) views.setViewVisibility(holder, View.GONE) else views.addChip(holder, chip, face.ink)
     }
 
-    /** The chip as one of the texts under each other, where it [has][addChip] one. */
-    private fun Drawing.chipUnder(face: NextFace) =
-        Words(R.id.widget_chip_under, face.chip.orEmpty(), more = 3 * pixels(R.dimen.widget_chip_edge), isChip = true)
+    /** [chip] as one of the texts under each other. */
+    private fun Drawing.under(chip: Chip) =
+        Words(
+            R.id.widget_chip_under,
+            chip.text,
+            exact = chip.size,
+            more = 3 * pixels(R.dimen.widget_chip_edge),
+            isChip = true,
+        )
 
     /** In dp, what a home screen gives a widget: which layout has room for its texts, and for what of them. */
     private companion object {

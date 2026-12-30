@@ -4,14 +4,9 @@ import android.content.Context
 import android.util.SizeF
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.IntSize
-import androidx.core.graphics.drawable.toBitmap
+import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.luach.ui.widget.RestFace
-import app.fortyseah.luach.ui.widget.skyPicture
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestPlaces.tromso
@@ -27,16 +22,14 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
     override val textIds = listOf(R.string.widget_shabbos, R.string.widget_shabbos_about)
     override val textsIn =
         mapOf(
-            "en" to listOf("Shabbos and Yom Tov", "The parsha, candle lighting, and when it ends"),
-            "he" to listOf("שבת ויום טוב", "הפרשה, הדלקת הנרות וזמן היציאה"),
+            ENGLISH to listOf("Shabbos and Yom Tov", "The parsha, hadlakas neiros, and when it ends"),
+            "he" to listOf("שבת ויום טוב", "הפרשה, הדלקת נרות וזמן צאת השבת והחג"),
             "yi" to listOf("שבת און יום טוב", "די פרשה, ליכט צינדן, און ווען עס ענדיגט זיך"),
         )
 
     override val firstText = R.id.widget_title
 
     private val Told.face: RestFace get() = checkNotNull(faces).rest
-
-    private fun View.has(id: Int) = all.any { it.id == id }
 
     /** Also with the longest names there are, with days beside the times, once the candles are over, and with no times. */
     override fun moments(
@@ -56,7 +49,7 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
     ) {
         if (room.has(firstText)) super.assertRunsFromTheStart(room, isRtl, at)
         val (candles, ends) =
-            listOf(R.id.widget_candles, R.id.widget_ends).map { room.findViewById<ViewGroup>(it).getChildAt(0) }
+            room.holders().map { it.getChildAt(0) }
         if (candles.has(R.id.widget_icon)) {
             val icon = candles.findViewById<View>(R.id.widget_icon)
             assertEquals(isRtl, icon.left > candles.width / 2, at)
@@ -67,7 +60,7 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
 
     @Test
     fun itHasTheParshaTheCandlesAndTheEnd() =
-        inEveryLanguage { language ->
+        inEveryLanguage { language, _ ->
             for (now in listOf(MORNING, FRIDAY_NIGHT, YOM_TOV, YOM_TOV_NEXT_TO_SHABBOS, CHOL_HAMOED_SUKKOS)) {
                 val told = told(now)
                 val face = told.face
@@ -83,18 +76,15 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
             }
         }
 
-    /** The place of candle lighting, lit or not, and that of the end. */
-    private fun View.holders(): List<ViewGroup> =
-        listOf(R.id.widget_candles, R.id.widget_candles_passed, R.id.widget_ends)
-            .map { findViewById<ViewGroup>(it) }
-            .filter { it.childCount > 0 }
+    /** The place of candle lighting and that of the end. */
+    private fun View.holders(): List<ViewGroup> = listOf(R.id.widget_candles, R.id.widget_ends).map { findViewById(it) }
 
     @Test
     fun theTwoTimesAreOfOneSizeAndLevelBesideEachOther() {
         val lines = mutableSetOf<List<Int>>()
-        inEveryLanguage { language ->
+        inEveryLanguage { language, isRtl ->
             atEveryTextSize { scale, scaled ->
-                for (told in moments(isRtl = language != "en", scaled).filter { it.faces != null }) {
+                for (told in moments(isRtl, scaled).filter { it.faces != null }) {
                     for (size in sizes) {
                         val at = "${told.face.ends.line.time} in $size in $language at $scale"
                         val holders = told.shown(size, scaled).holders()
@@ -113,11 +103,11 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
 
     @Test
     fun theDayOfATimeIsNeverTooSmallToRead() =
-        inEveryLanguage { language ->
+        inEveryLanguage { language, isRtl ->
             atEveryTextSize { scale, scaled ->
                 val least = scaled.resources.getDimensionPixelSize(R.dimen.widget_text_least)
                 for ((now, place) in listOf(YOM_TOV to brooklyn, SHAVUOS to london)) {
-                    val told = told(now, isRtl = language != "en", place = place, context = scaled)
+                    val told = told(now, isRtl, place = place, context = scaled)
                     val days = listOf(told.face.candles, told.face.ends).map { checkNotNull(it.day) }
                     for (size in sizes + NARROWEST) {
                         for ((day, holder) in days.zip(told.shown(size, scaled).holders())) {
@@ -138,9 +128,9 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
 
     @Test
     fun theTitleGivesWayBeforeTheDayOfATimeDoes() =
-        inEveryLanguage { language ->
+        inEveryLanguage { language, isRtl ->
             atEveryTextSize { scale, scaled ->
-                val told = told(YOM_TOV, isRtl = language != "en", context = scaled)
+                val told = told(YOM_TOV, isRtl, context = scaled)
                 for (size in listOf(NARROWEST, THREE_CELLS_ON_ITS_SIDE)) {
                     val shown = told.shown(size, scaled)
                     val at = "$size in $language at $scale"
@@ -162,18 +152,20 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
     }
 
     @Test
-    fun onShabbosItselfTheCandlesAreFaded() {
+    fun onShabbosItselfTheCandlesArePaler() {
         for (now in listOf(MORNING, FRIDAY_NIGHT, SHABBOS)) {
             val told = told(now)
             val isOver = now != MORNING
             assertEquals(isOver, told.face.candlesAreOver)
             for (size in sizes) {
                 val shown = told.shown(size)
-                val faded = shown.texts.filter { text -> text.upTo(shown).any { it.alpha < 1f } }.map { "${it.text}" }
+                val inks = told.face.ink
+                assertTrue(inks.muted != inks.text)
+                val paler = shown.texts.filter { it.currentTextColor == inks.muted }.map { "${it.text}" }
                 val candles =
                     told.face.candles.line
                         .run { listOf(name, time) }
-                assertEquals(if (isOver) candles else emptyList(), faded, "$now, $size")
+                assertEquals(if (isOver) candles else emptyList(), paler, "$now, $size")
                 val said = shown.texts.mapNotNull { it.contentDescription }
                 assertEquals(listOfNotNull("${candles.last()}, Passed".takeIf { isOver }), said, "$now, $size")
             }
@@ -186,9 +178,7 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
             val told = told(now)
             for (size in sizes) {
                 val shown = told.shown(size)
-                val sky = shown.findViewById<ImageView>(R.id.widget_sky).drawable.toBitmap()
-                val sunset = skyPicture(null, IntSize(sky.width, sky.height), null, Density(context), isRtl = false)
-                assertTrue(sky.sameAs(sunset.asAndroidBitmap()), "$now, $size")
+                assertTrue(shown.hasPlainSky(null), "$now, $size")
                 assertEquals(setOf(told.face.ink.text), shown.texts.map { it.currentTextColor }.toSet(), "$now, $size")
             }
         }

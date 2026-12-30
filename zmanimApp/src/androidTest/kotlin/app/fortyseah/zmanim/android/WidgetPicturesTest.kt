@@ -7,14 +7,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import app.fortyseah.design.theme.LineIcon
-import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.widget.iconPicture
 import app.fortyseah.luach.ui.widget.skyPicture
-import app.fortyseah.store.Store
-import app.fortyseah.store.openDriver
-import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.testing.at
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -25,14 +20,7 @@ class WidgetPicturesTest : ZmanimPhoneTest() {
     private val arc = IntRect(100, 100, 500, 300)
 
     private fun sky(arc: IntRect?): Bitmap {
-        val clock = TestClock(brooklyn.at("2026-12-29T08:40"))
-        val today =
-            onMain {
-                LuachModel(
-                    Store(openDriver(context, name = null), clock),
-                    clock,
-                ).today(clock.time, brooklyn, setOf())
-            }
+        val today = onMain { model("2026-12-29T08:40").run { atAGlance(now(), brooklyn).today } }
         return skyPicture(today, size, arc, Density(context), isRtl = false).asAndroidBitmap()
     }
 

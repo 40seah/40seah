@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A pill, tinted, under its words, whose size it takes. It stays as large when they get smaller to fit. -->
+<!-- A pill, tinted, under its words, whose size it takes. -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content">
@@ -27,17 +27,11 @@
 
         <ImageView
             android:id="@+id/widget_warning"
-            android:layout_width="@dimen/widget_icon"
-            android:layout_height="@dimen/widget_icon"
-            android:layout_marginEnd="@dimen/widget_gap_small"
-            android:importantForAccessibility="no" />
+            style="@style/WidgetIcon" />
 
         <TextView
             android:id="@+id/widget_left"
-            style="@style/WidgetText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textAlignment="gravity" />
+            style="@style/WidgetRowText"
+            android:maxLines="1" />
     </LinearLayout>
 </RelativeLayout>

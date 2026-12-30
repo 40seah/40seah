@@ -7,10 +7,7 @@
 
     <ImageView
         android:id="@+id/widget_icon"
-        android:layout_width="@dimen/widget_icon"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="center" />
+        style="@style/WidgetIcon.Filling" />
 
     <TextView
         android:id="@+id/widget_name"
@@ -18,21 +15,13 @@
 
     <TextView
         android:id="@+id/widget_figure"
-        style="@style/WidgetText.Square" />
+        style="@style/WidgetRowText.Filling.Bold" />
 
-    <LinearLayout
-        android:id="@+id/widget_chip_under"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="bottom"
-        android:orientation="horizontal" />
+    <include layout="@layout/widget_chip_under" />
 
     <ImageView
         android:id="@+id/widget_after_icon"
-        android:layout_width="@dimen/widget_icon"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="center" />
+        style="@style/WidgetIcon.Filling" />
 
     <TextView
         android:id="@+id/widget_after_name"

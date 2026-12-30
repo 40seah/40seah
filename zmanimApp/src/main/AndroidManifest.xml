@@ -9,8 +9,9 @@
     <!-- To show the alerts he sets before a zman. Asked when he saves his first. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- To ring at the exact minute, as an alert after the zman is no use. The first is Android's for calendar apps; on
-         Android 12 only the second does it, and he can turn it off. -->
+    <!-- To ring at the exact minute, as an alert after the zman is no use, and to draw the home screen widgets anew each
+         minute. The first is Android's for calendar apps; on Android 12 only the second does it, and he can turn it
+         off. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"

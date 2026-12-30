@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.weekdayTimeText
+import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.TestApp
@@ -13,10 +14,17 @@ import app.fortyseah.luach.ui.named
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.card_over
 import app.fortyseah.luach.ui.res.chametz
+import app.fortyseah.luach.ui.res.chanukah
+import app.fortyseah.luach.ui.res.chanukah_candles
+import app.fortyseah.luach.ui.res.fast
+import app.fortyseah.luach.ui.res.fast_begins
+import app.fortyseah.luach.ui.res.fast_ends
+import app.fortyseah.luach.ui.res.kiddush_levana
 import app.fortyseah.luach.ui.res.shabbos_ends_name
 import app.fortyseah.luach.ui.res.tile_over
 import app.fortyseah.luach.ui.res.widget_no_place
 import app.fortyseah.luach.ui.res.yom_tov_ends_name
+import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.text.matterWords
 import app.fortyseah.luach.ui.theme.CAUTION_CHIP
 import app.fortyseah.luach.ui.theme.SKY
@@ -38,10 +46,12 @@ import app.fortyseah.zmanim.Chametz
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.ComingRest
 import app.fortyseah.zmanim.Fast
+import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.OmerCount
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.Sky
 import app.fortyseah.zmanim.Zman
+import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.zman_none
 import app.fortyseah.zmanim.ui.text.noTimeText
 import kotlinx.datetime.LocalDate
@@ -106,15 +116,48 @@ class FacesTest : ScreenshotTests(::luachPalette) {
             }
         }
 
+    /** The short name has the matter's time beside it alone, as in the smallest widgets. */
+    @Test
+    fun aShortNameSaysWhatItsTimeIs() =
+        inEveryLanguage { language, _ ->
+            fun name(now: String) = model(now).faces().next.short
+            val (before, during) = name("2027-03-21T21:15") to name("2027-03-22T11:00")
+            assertEquals(string(Res.string.fast_begins) to string(Res.string.fast_ends), before to during, language)
+            val lastMoon = read { OwnZmanNames { zmanName(LuachZman.LATEST_KIDDUSH_LEVANA.title) } }
+            assertEquals(lastMoon, name("2027-01-21T18:40"), language)
+            assertEquals(string(Res.string.chanukah_candles), name("2026-12-07T18:30"), language)
+        }
+
+    /** The names beside the banner's dots, where no time is. */
+    @Test
+    fun theBannerNamesEachOfThemWithoutItsTime() =
+        inEveryLanguage { language, _ ->
+            val names =
+                mapOf(
+                    "2027-03-21T21:15" to Res.string.fast,
+                    "2027-03-22T11:00" to Res.string.fast,
+                    "2027-01-21T18:40" to Res.string.kiddush_levana,
+                    "2026-12-07T18:30" to Res.string.chanukah,
+                    // Both of its deadlines at once.
+                    "2027-04-21T09:20" to Res.string.chametz,
+                )
+            for ((now, name) in names) {
+                val today = model(now).glance().today
+                val matter = today.cards[today.leader].matter
+                val hint = read { matterWords(matter, today, brooklyn, ChanukahLighting.NIGHTFALL).hint }
+                assertEquals(string(name), hint, "$now in $language")
+            }
+        }
+
     @Test
     fun besideTheNextZmanStandTheOneBeforeItAndTheOneAfter() {
         val face = model("2026-12-29T10:00").faces().next
-        val line = ZmanLine(assertNotNull(face.icon), face.short, face.figure)
+        val line = FaceLine(assertNotNull(face.icon), face.short, face.figure)
         val expected =
             listOf(
-                ZmanLine(LineIcon.SCROLL, "Shema", "9:38\u00A0AM"),
-                ZmanLine(LineIcon.GLOSSARY, "Tefillah", "10:25\u00A0AM"),
-                ZmanLine(LineIcon.NOON, "Chatzos", "11:57\u00A0AM"),
+                FaceLine(LineIcon.SCROLL, "Shema", "9:38\u00A0AM · Passed"),
+                FaceLine(LineIcon.GLOSSARY, "Tefillah", "10:25\u00A0AM"),
+                FaceLine(LineIcon.NOON, "Chatzos", "11:57\u00A0AM"),
             )
         assertEquals(expected, listOf(face.passed, line, face.after))
         assertEquals("Sof zman tefillah", face.words)
@@ -184,15 +227,6 @@ class FacesTest : ScreenshotTests(::luachPalette) {
         val expected = listOf(eating to false, eating to true, burning to false)
         assertEquals(expected.map { (name, isOver) -> Triple(name, name, isOver) }, names)
     }
-
-    @Test
-    fun theBannerNamesBothDeadlinesOfErevPesachAtOnce() =
-        inEveryLanguage { language, _ ->
-            val today = model("2027-04-21T09:20").glance().today
-            val matter = assertIs<Chametz>(today.cards[today.leader].matter)
-            val hint = read { matterWords(matter, today, brooklyn, ChanukahLighting.NIGHTFALL).hint }
-            assertEquals(string(Res.string.chametz), hint, language)
-        }
 
     @Test
     fun theZmanAfterTheCandlesSaysWhenItIsOverByHisShita() {

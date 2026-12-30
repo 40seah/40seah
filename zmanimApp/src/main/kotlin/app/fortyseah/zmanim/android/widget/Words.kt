@@ -10,7 +10,6 @@ import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.style.AbsoluteSizeSpan
-import android.text.style.RelativeSizeSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
@@ -19,8 +18,7 @@ import android.widget.RemoteViews
 import androidx.annotation.DimenRes
 import androidx.annotation.IdRes
 import androidx.core.widget.RemoteViewsCompat.setTextViewMaxLines
-import app.fortyseah.design.theme.SmallMark
-import app.fortyseah.luach.ui.widget.ZmanLine
+import app.fortyseah.luach.ui.widget.FaceLine
 import app.fortyseah.zmanim.android.R
 import kotlin.math.ceil
 
@@ -34,6 +32,8 @@ internal data class Words(
     @param:DimenRes val least: Int = R.dimen.widget_text_least,
     /** In pixels, the size it is written in whatever room it has, by a [view] that does not make it fit by itself. */
     val exact: Int? = null,
+    /** Of a time, how large its AM or PM is beside it. It is never too small to read, however small the time gets. */
+    val mark: Float? = null,
     val isBold: Boolean = false,
     val lines: Int = 1,
     /** What is left free before and after it, and over it, or in all by a chip, in pixels. */
@@ -55,11 +55,22 @@ private fun paint(
     typeface = Typeface.create("sans-serif-medium", if (isBold) Typeface.BOLD else Typeface.NORMAL)
 }
 
-/** How wide [words] are on one line, in pixels, with all the room they want or with the [least] they need. */
-internal fun Drawing.wide(
+/** What is written of [words] in [size] pixels: a time with its AM or PM. */
+private fun Drawing.textIn(
     words: Words,
-    least: Boolean = false,
-): Int = wide(words.text, paint(pixels(if (least) words.least else words.size), words.isBold))
+    size: Int,
+): CharSequence {
+    val after = words.mark?.let { CLOCK.find(words.text) }?.run { range.last + 1 }
+    if (words.mark == null || after == null || after == words.text.length) return words.text
+    val mark = (size * words.mark).toInt().coerceAtLeast(minOf(size, pixels(R.dimen.widget_text_least)))
+    return SpannableString(words.text).apply { style(AbsoluteSizeSpan(mark), after) }
+}
+
+/** How wide [words] are on one line, in pixels, with all the room they want. */
+internal fun Drawing.wide(words: Words): Int {
+    val size = pixels(words.size)
+    return wide(textIn(words, size), paint(size, words.isBold))
+}
 
 /** [words] on no more lines than their least size needs: a place for more would leave a gap under them. */
 internal fun Drawing.onFewestLines(
@@ -82,11 +93,27 @@ internal fun Drawing.largest(
     width: Int,
 ): Int? = (most(words.size) downTo least).firstOrNull { fits(words, it, width) }
 
-private fun fits(
+/** [words] of [size] pixels take no more than their lines in [width], and none of them is broken. */
+internal fun Drawing.fits(
     words: Words,
     size: Int,
     width: Int,
-): Boolean = fits(words.text, size, (width - words.start - words.end).coerceAtLeast(1), words.lines, words.isBold)
+): Boolean = fits(textIn(words, size), size, words.inside(width), words.lines, words.isBold)
+
+/** What is left for the text itself in a [width]. */
+private fun Words.inside(width: Int): Int = (width - start - end).coerceAtLeast(1)
+
+/** The size in pixels of [words] in a place [width] wide and [high]: as large as fits, by the steps of a text view. */
+private fun Drawing.sizeIn(
+    words: Words,
+    width: Int,
+    high: Int,
+): Int {
+    val floor = pixels(R.dimen.widget_text_floor)
+    val steps = floor..most(words.size) step pixels(R.dimen.widget_text_step)
+    return steps.reversed().firstOrNull { fits(words, it, width) && high(words.copy(exact = it), width) <= high }
+        ?: floor
+}
 
 /** How wide [text] of [size] pixels is on one line. */
 internal fun wide(
@@ -142,18 +169,40 @@ internal fun Drawing.high(
     width: Int,
     least: Boolean = false,
 ): Int {
-    val inside = (width - words.start - words.end).coerceAtLeast(1)
-    val wanted = pixels(words.size)
-    val longest = longestWord(words.text, paint(wanted, words.isBold))
-    val most = if (longest <= inside) wanted else (wanted * inside / longest).toInt() - 1
-    val size = words.exact ?: if (least) most.coerceAtMost(pixels(words.least)) else most
-    val written = written(words.text, paint(size, words.isBold), inside)
+    val inside = words.inside(width)
+
+    fun most(): Int {
+        val wanted = pixels(words.size)
+        val longest = longestWord(textIn(words, wanted), paint(wanted, words.isBold))
+        return if (longest <= inside) wanted else (wanted * inside / longest).toInt() - 1
+    }
+    val size = words.exact ?: if (least) most().coerceAtMost(pixels(words.least)) else most()
+    val written = written(textIn(words, size), paint(size, words.isBold), inside)
     return written.getLineTop(written.lineCount.coerceAtMost(words.lines)) + words.more
 }
 
+/** How high each of [words] is under the others in [room]. What it is short of takes from each a share over its least. */
+private fun Drawing.shares(
+    words: List<Words>,
+    width: Int,
+    room: Int,
+): List<Int> {
+    val most = words.map { high(it, width) }
+    val least = words.map { high(it, width, least = true) }
+    val share = (room - least.sum()).toFloat() / (most.sum() - least.sum()).coerceAtLeast(1)
+    return most.zip(least) { a, b -> b + ((a - b) * share.coerceIn(0f, 1f)).toInt() }
+}
+
+/** The size in pixels that each of [words] gets from [stack] in [room]. */
+internal fun Drawing.sizes(
+    words: List<Words>,
+    width: Int,
+    room: Int,
+): List<Int> = words.zip(shares(words, width, room)) { one, its -> sizeIn(one, width, its) }
+
 /**
- * Writes [all] under each other, from the top or in the middle, and [last] over the lowest [under] pixels. What is short
- * of room takes from each a share of what it has over its least, and each text gets smaller until it fits its place.
+ * Writes [all] under each other, from the top or in the middle, and [last] over the lowest [under] pixels. Each text
+ * gets smaller until it fits its place.
  */
 internal fun Drawing.stack(
     views: RemoteViews,
@@ -166,17 +215,25 @@ internal fun Drawing.stack(
     under: Int = 0,
 ) {
     val words = all + listOfNotNull(last)
-    val most = words.map { high(it, width) }
-    val least = words.map { high(it, width, least = true) }
     val room = height - under
-    val share = (room - least.sum()).toFloat() / (most.sum() - least.sum()).coerceAtLeast(1)
-    val high = most.zip(least) { a, b -> b + ((a - b) * share.coerceIn(0f, 1f)).toInt() }
+    val high = shares(words, width, room)
     var top = if (isCentered) ((room - high.sum()) / 2).coerceAtLeast(0) else 0
     for ((one, its) in words.zip(high)) {
         if (one == last) top = room - its
-        views.place(one, if (one.isChip) top else top + one.more, height - top - its, color, isRtl)
+        views.place(sized(one, width, its), if (one.isChip) top else top + one.more, height - top - its, color, isRtl)
         top += its
     }
+}
+
+/** [words] as they are written in a place [width] wide and [high]: the view does not make one with a mark fit by itself. */
+private fun Drawing.sized(
+    words: Words,
+    width: Int,
+    high: Int,
+): Words {
+    if (words.mark == null) return words
+    val size = words.exact ?: sizeIn(words, width, high)
+    return words.copy(text = textIn(words, size), exact = size)
 }
 
 /** Puts [words] where [over] and [under] pixels are left free. */
@@ -221,24 +278,12 @@ internal fun RemoteViews.write(
     setContentDescription(words.view, words.said)
 }
 
-/**
- * [figure] with its AM or PM, a [mark] of so large a share, beside it if it is a time, struck through where it [isOver].
- * The [day] before a time has so many pixels however small the time gets.
- */
-internal fun figureText(
-    figure: String,
-    isOver: Boolean,
-    mark: Float = SmallMark.fontSize.value,
-    day: Int? = null,
+/** [time], with a day before it of so many pixels, however small the time gets. */
+internal fun dayText(
+    time: String,
+    day: Int,
 ): CharSequence =
-    SpannableString(figure).apply {
-        CLOCK.find(figure)?.range?.let { time ->
-            val before = day?.let { AbsoluteSizeSpan(it) } ?: RelativeSizeSpan(mark)
-            if (time.first > 0) style(before, to = time.first)
-            if (time.last + 1 < length) style(RelativeSizeSpan(mark), time.last + 1)
-        }
-        if (isOver) style(StrikethroughSpan())
-    }
+    SpannableString(time).apply { CLOCK.find(time)?.let { style(AbsoluteSizeSpan(day), to = it.range.first) } }
 
 /** [time], struck through where it [isOver]. */
 internal fun struckText(
@@ -247,11 +292,11 @@ internal fun struckText(
 ): CharSequence = SpannableString(time).apply { if (isOver) style(StrikethroughSpan()) }
 
 /** What a screen reader says of a name and its time. */
-internal val ZmanLine.said: String get() = "$name $time"
+internal val FaceLine.said: String get() = "$name $time"
 
 /** The name of [zman] and its time, which stands out, and is struck through where it [isOver]. */
-internal fun zmanText(
-    zman: ZmanLine,
+internal fun nameAndTime(
+    zman: FaceLine,
     isOver: Boolean = false,
     /** What is between the two. */
     gap: Char = ' ',

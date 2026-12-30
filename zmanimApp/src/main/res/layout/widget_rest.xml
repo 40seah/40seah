@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- See widget_next_row.xml. Candles that were lit have a faded place of their own, as before Android 12 the app's code
-     cannot fade it. -->
+<!-- See widget_next_row.xml. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_all"
     android:layout_width="match_parent"
@@ -8,19 +7,12 @@
 
     <TextView
         android:id="@+id/widget_title"
-        style="@style/WidgetRowText.Filling"
-        android:textStyle="bold" />
+        style="@style/WidgetRowText.Filling.Bold" />
 
     <FrameLayout
         android:id="@+id/widget_candles"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
-
-    <FrameLayout
-        android:id="@+id/widget_candles_passed"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:alpha="@dimen/widget_passed_alpha" />
 
     <FrameLayout
         android:id="@+id/widget_ends"

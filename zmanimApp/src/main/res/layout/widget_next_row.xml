@@ -19,14 +19,9 @@
 
         <TextView
             android:id="@+id/widget_figure"
-            style="@style/WidgetText.Row" />
+            style="@style/WidgetRowText.Filling.Bold" />
 
-        <LinearLayout
-            android:id="@+id/widget_chip_under"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="bottom"
-            android:orientation="horizontal" />
+        <include layout="@layout/widget_chip_under" />
     </FrameLayout>
 
     <FrameLayout
@@ -45,12 +40,10 @@
 
         <ImageView
             android:id="@+id/widget_divider"
+            style="@style/WidgetDivider"
             android:layout_width="@dimen/widget_line"
             android:layout_height="@dimen/widget_foot"
-            android:layout_marginEnd="@dimen/widget_gap"
-            android:alpha="0.25"
-            android:importantForAccessibility="no"
-            android:src="@android:color/white" />
+            android:layout_marginEnd="@dimen/widget_gap" />
 
         <FrameLayout
             android:layout_width="wrap_content"

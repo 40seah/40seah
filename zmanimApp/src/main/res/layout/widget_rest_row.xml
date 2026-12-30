@@ -6,10 +6,8 @@
 
     <ImageView
         android:id="@+id/widget_icon"
-        android:layout_width="@dimen/widget_icon_large"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="center" />
+        style="@style/WidgetIcon.Filling"
+        android:layout_width="@dimen/widget_icon_large" />
 
     <TextView
         android:id="@+id/widget_name"
@@ -17,6 +15,5 @@
 
     <TextView
         android:id="@+id/widget_time"
-        style="@style/WidgetRowText.Filling"
-        android:textStyle="bold" />
+        style="@style/WidgetRowText.Filling.Bold" />
 </FrameLayout>

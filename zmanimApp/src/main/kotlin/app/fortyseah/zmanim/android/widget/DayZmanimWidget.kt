@@ -62,7 +62,7 @@ class DayZmanimWidget : HomeWidget() {
         val withChip = chipHigh(rows.first().line.time, look, width)
         val high = inside.map { it.coerceAtLeast(withChip) }
 
-        val foot = 2 * pixels(R.dimen.widget_gap_small) + pixels(R.dimen.widget_list_foot)
+        val foot = pixels(R.dimen.widget_gap_small) + pixels(R.dimen.widget_list_foot)
         val room = pixels(size.height) - pixels(R.dimen.widget_head) - foot
         val each = (room - high.sum()) / rows.size / 2
         val edge =
@@ -92,11 +92,19 @@ class DayZmanimWidget : HomeWidget() {
         /** How long is left, where only a screen reader says it. */
         left: String?,
     ): RemoteViews {
-        val views = layout(if (row.isPassed) R.layout.widget_day_row_passed else R.layout.widget_day_row)
+        val (layout, ground) =
+            when {
+                row.isOver -> R.layout.widget_day_row_over to R.color.widget_caution
+                row.isPassed -> R.layout.widget_day_row_passed to 0
+                else -> R.layout.widget_day_row to if (row.isNext) R.color.widget_next_row else 0
+            }
+        val views = layout(layout)
         // On the row's outermost view: Android looks for it nowhere else.
-        views.setOnClickFillInIntent(if (row.isPassed) R.id.widget_row_passed else R.id.widget_row, Intent())
-        views.setInt(R.id.widget_row, "setBackgroundResource", if (row.isNext) R.color.widget_next_row else 0)
+        val outermost = if (layout == R.layout.widget_day_row) R.id.widget_row else R.id.widget_row_themed
+        views.setOnClickFillInIntent(outermost, Intent())
+        views.setInt(R.id.widget_row, "setBackgroundResource", ground)
         views.setIcon(R.id.widget_icon, row.line.icon.takeIf { look.hasIcon })
+        views.setIcon(R.id.widget_warning, LineIcon.WARNING.takeIf { row.isOver })
         views.setIcon(R.id.widget_coming, LineIcon.COMING_DAY.takeIf { row.isOfAnotherDay })
         views.setContentDescription(R.id.widget_coming, comingDay)
 
@@ -130,7 +138,7 @@ class DayZmanimWidget : HomeWidget() {
 
         fun text(row: DayRow): CharSequence =
             when {
-                isUnder -> zmanText(row.line, row.isOver, gap = '\n')
+                isUnder -> nameAndTime(row.line, row.isOver, gap = '\n')
                 row.isNext -> mediumText(row.line.name)
                 else -> row.line.name
             }
@@ -177,11 +185,12 @@ class DayZmanimWidget : HomeWidget() {
         look: Look,
         width: Int,
     ): Int {
-        val icons = listOf(look.hasIcon, row.isOfAnotherDay).count { it } * pixels(R.dimen.widget_icon)
+        val icons = listOf(look.hasIcon, row.isOfAnotherDay, row.isOver).count { it }
         val chip = row.chip?.let { wide(it, chipSize(look)) + 2 * pixels(R.dimen.widget_chip_side) }
         val time = if (look.isUnder) null else wide(row.line.time, look.size)
-        val gaps = listOf(look.hasIcon, row.isOfAnotherDay, chip != null, time != null).count { it }
-        return width - icons - (chip ?: 0) - (time ?: 0) - gaps * pixels(R.dimen.widget_row_gap)
+        val gaps = icons + listOfNotNull(chip, time).size
+        val between = icons * pixels(R.dimen.widget_icon) + gaps * pixels(R.dimen.widget_row_gap)
+        return width - between - (chip ?: 0) - (time ?: 0)
     }
 
     private fun Drawing.chipHigh(

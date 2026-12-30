@@ -20,9 +20,9 @@ class PermissionsTest {
         assertEquals(listOf("INTERNET"), names(removed))
     }
 
-    /** Jetpack Glance would bring WorkManager's permissions, one for the network among them (ADR 0160). */
+    /** By its name alone: Jetpack Glance would bring WorkManager's permissions, one for the network (ADR 0160). */
     @Test
-    fun noLibraryOfAWidgetAsksForMore() {
+    fun theWidgetsHaveOnlyTheLibraryThatAsksForNothing() {
         val modules = Regex("""module = "([^"]+)"""").findAll(SourceScan.file("gradle/libs.versions.toml").readText())
         val widgets = Regex("glance|remoteviews|appwidget|androidx\\.work")
         val found = modules.map { it.groupValues[1] }.filter(widgets::containsMatchIn).toList()

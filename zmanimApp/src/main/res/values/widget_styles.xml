@@ -27,28 +27,17 @@
         <item name="android:textSize">@dimen/widget_text_time</item>
         <item name="android:textStyle">bold</item>
     </style>
-    <!-- The one thing to read. -->
-    <style name="WidgetText.Row">
-        <item name="android:autoSizeMaxTextSize">@dimen/widget_figure_row</item>
-        <item name="android:textSize">@dimen/widget_figure_row</item>
-        <item name="android:textStyle">bold</item>
+    <!-- Beside its picture, in what is left of the line. -->
+    <style name="WidgetText.Beside">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center_vertical</item>
     </style>
-    <style name="WidgetText.Square">
-        <item name="android:autoSizeMaxTextSize">@dimen/widget_figure_square</item>
-        <item name="android:textSize">@dimen/widget_figure_square</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-    <style name="WidgetText.Large">
-        <item name="android:autoSizeMaxTextSize">@dimen/widget_figure_large</item>
-        <item name="android:textSize">@dimen/widget_figure_large</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-    <!-- A text whose size the app's code gives: two times of one size, or a row of a list. The list writes a row over
-         another, and a text that had got smaller by itself would stay so. -->
+    <!-- A text whose size the app's code gives: one with a small AM or PM, two times of one size, a chip, or a row of a
+         list. The list writes a row over another, and a text that had got smaller by itself would stay so. -->
     <style name="WidgetRowText">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/widget_text</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:textAlignment">viewStart</item>
@@ -58,17 +47,68 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
     </style>
+    <style name="WidgetRowText.Filling.Bold">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <!-- A picture before its text. -->
+    <style name="WidgetIcon">
+        <item name="android:layout_width">@dimen/widget_icon</item>
+        <item name="android:layout_height">@dimen/widget_icon</item>
+        <item name="android:layout_marginEnd">@dimen/widget_gap_small</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <!-- Over a text that leaves it its place: see widget_next_row.xml. -->
+    <style name="WidgetIcon.Filling">
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_marginEnd">0dp</item>
+        <item name="android:scaleType">center</item>
+    </style>
+    <style name="WidgetDivider">
+        <item name="android:alpha">0.25</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:src">@android:color/white</item>
+    </style>
+    <!-- One of the two zmanim at the foot of a large widget. -->
+    <style name="WidgetHalf">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <!-- The colors of a row of the day's list, which are the phone's to turn dark. Before Android 12 the app's code cannot
+         set such a color, so each look of a row has a layout with a theme of its own. -->
+    <attr name="widgetInk" format="color" />
+    <attr name="widgetMuted" format="color" />
+    <attr name="widgetAccent" format="color" />
+    <attr name="widgetOnAccent" format="color" />
+    <style name="WidgetRow">
+        <item name="widgetInk">@color/widget_text</item>
+        <item name="widgetMuted">@color/widget_muted</item>
+        <item name="widgetAccent">@color/widget_accent</item>
+        <item name="widgetOnAccent">@color/widget_on_accent</item>
+    </style>
+    <style name="WidgetRow.Passed">
+        <item name="widgetInk">@color/widget_muted</item>
+    </style>
+    <!-- Over by his shita alone. -->
+    <style name="WidgetRow.Over">
+        <item name="widgetInk">@color/widget_on_caution</item>
+        <item name="widgetMuted">@color/widget_on_caution</item>
+        <item name="widgetAccent">@color/widget_on_caution</item>
+        <item name="widgetOnAccent">@color/widget_caution</item>
+    </style>
     <style name="WidgetRowIcon">
         <item name="android:layout_width">@dimen/widget_icon</item>
         <item name="android:layout_height">@dimen/widget_icon</item>
-        <item name="android:tint">@color/widget_muted</item>
+        <item name="android:tint">?attr/widgetMuted</item>
     </style>
-    <!-- No higher than its rows, so that a tap under the last is on the widget. -->
+    <!-- No higher than its rows, so that a tap under the last is on the widget. The first row is next to the sky. -->
     <style name="WidgetList">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginBottom">@dimen/widget_list_foot</item>
-        <item name="android:paddingTop">@dimen/widget_gap_small</item>
         <item name="android:paddingBottom">@dimen/widget_gap_small</item>
         <item name="android:clipToPadding">false</item>
         <item name="android:divider">@null</item>

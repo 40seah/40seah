@@ -37,9 +37,6 @@ import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.luach.ui.model.SkyOpening
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.chametz
-import app.fortyseah.luach.ui.res.chanukah
-import app.fortyseah.luach.ui.res.fast
 import app.fortyseah.luach.ui.res.tile_over
 import app.fortyseah.luach.ui.text.chipText
 import app.fortyseah.luach.ui.text.matterWords

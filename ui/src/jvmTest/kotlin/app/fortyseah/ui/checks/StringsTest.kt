@@ -96,6 +96,14 @@ class StringsTest {
         }
     }
 
+    /** A home screen widget and a tile of Today, named by two texts, as only the phone reads the first. */
+    @Test
+    fun theNextZmanHasOneNameOnTheHomeScreenAndOnToday() =
+        (listOf(ENGLISH) + TRANSLATIONS).forEach { language ->
+            val texts = texts(language)
+            assertEquals(texts.getValue("tile_next_zman"), texts.getValue("widget_next"), language)
+        }
+
     @Test
     fun aTextWithAPlaceForAValueIsNeverShownWithoutOne() {
         val needsAValue = texts(ENGLISH).filterValues { "%1$" in it }.keys

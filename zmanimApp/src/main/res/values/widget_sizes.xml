@@ -17,8 +17,6 @@
     <dimen name="widget_icon">16dp</dimen>
     <!-- Beside both a name and the time under it. -->
     <dimen name="widget_icon_large">20dp</dimen>
-    <!-- How much is left of what has passed, on a sky. -->
-    <item name="widget_passed_alpha" type="dimen" format="float">0.78</item>
     <!-- The day's arc: small beside a name, or across the widget, as high as there is room up to the last. -->
     <dimen name="widget_arc_width">124dp</dimen>
     <dimen name="widget_arc_height">42dp</dimen>
@@ -38,7 +36,8 @@
     <dimen name="widget_list_foot">12dp</dimen>
 
     <dimen name="widget_text_least">12dp</dimen>
-    <!-- Only for Android, which takes no least size over the size itself, as 13 sp is with the phone's smallest text. -->
+    <!-- Not for a text to be read in: Android takes no least size over the size itself, as 13 sp is with the phone's
+         smallest text, and a room may be lower than any in its own table of them. -->
     <dimen name="widget_text_floor">8dp</dimen>
     <dimen name="widget_text_step">1dp</dimen>
     <dimen name="widget_text">13sp</dimen>
