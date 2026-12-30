@@ -41,7 +41,7 @@ then.
   the pregnancy itself was never entered. Where that mikvah was not entered they go from the period itself, which is the
   stricter side. Bleeding in the two weeks before the entry was already in the pregnancy, and is not that period.
 - **One answer to when she was with child.** The three intervals of ADR 0168 go by the same months, in every minhag. So
-  they uproot no vest where she bled only days before the pregnancy was entered, as Bneh Beisecha 22:8 has it.
+  they uproot no vest where she bled only days before the pregnancy, or its end, was entered, as Bneh Beisecha 22:8 has it.
 - **What ADR 0168 inferred.** That a pregnancy does not uproot an interval is now from a sefer for General Ashkenazi and
   the Sephardi minhagim, and still inferred for Chabad. That Chabad's three intervals are three times as many onahs is
   from TK 24:47 and 24:62 together. That only the first of the three days needs a bedikah is still inferred. The Bach
@@ -61,7 +61,7 @@ Every page is in its cell of `docs/presets/presets.md`. `VestRecord.missCountsOn
 - Where a period off a vest kavua is kept beside it (`STRAY_KEPT`), a vest that stands again also means no onah beinonis
   after such a period, as for any vest kavua. The app kept it while it took the vest as uprooted.
 - In every minhag, Chassidish and Chabad too, three intervals with no period leave a vest kavua as it was where she bled
-  only in the two weeks before the pregnancy was entered.
+  only in the two weeks before the pregnancy was entered, or before a birth or a miscarriage where it was not.
 - `Engine.RULES_NUMBER` goes up to 18, so a couple who share have to update both phones, and the release's notes have to
   say what changes in entries already saved.
 - The texts of Mekoros call only the points still inferred the app's own reading.

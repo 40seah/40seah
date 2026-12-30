@@ -1128,10 +1128,12 @@ class KavuaTest {
         assertFalse(h.isSetAsideBy("2027-11-20T10:00", ashkenazi.uprootedByPasses()))
         // Nor do three intervals uproot one, in any minhag.
         PresetId.bases.map { Presets.of(it).uprootedByPasses() }.forEach { settings ->
-            val interval = fourWeeksWithAHefsek().apply { sighting("2027-07-20T10:00") }
-            assertTrue(interval.isSetAsideBy("2027-07-25T10:00", settings, KavuaKind.HAFLAGAH))
-            interval.add(EntryType.PREGNANCY, "2027-07-25T10:00")
-            assertFalse(interval.isSetAsideBy("2027-07-25T10:00", settings, KavuaKind.HAFLAGAH))
+            listOf(EntryType.PREGNANCY, EntryType.MISCARRIAGE, EntryType.BIRTH).forEach { entered ->
+                val interval = fourWeeksWithAHefsek().apply { sighting("2027-07-20T10:00") }
+                assertTrue(interval.isSetAsideBy("2027-07-25T10:00", settings, KavuaKind.HAFLAGAH))
+                interval.add(entered, "2027-07-25T10:00")
+                assertFalse(interval.isSetAsideBy("2027-07-25T10:00", settings, KavuaKind.HAFLAGAH), "$entered")
+            }
         }
     }
 
