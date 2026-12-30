@@ -18,7 +18,7 @@ internal class IosIcon(
     override val homeIcon: HomeIcon?
         get() =
             if (app.supportsAlternateIcons) {
-                HomeIcon.entries.first { it.onIphone == app.alternateIconName }
+                HomeIcon.entries.firstOrNull { it.onIphone == app.alternateIconName } ?: HomeIcon.LETTERS
             } else {
                 null
             }

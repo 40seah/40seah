@@ -33,7 +33,7 @@ app's icons to be similar, so there the app cannot start with another: the owner
   starts on the מ׳. A new phone's setup asks before its question on reminders (`SetupStep.ICON`), and iOS says itself
   that the icon changed. Whoever has the app already is not asked, and finds it in Settings and in Help, FAQ.
 - **A reminder has the icon she has.** On Android it is the same drawing in one color (`onReminders`), read as each
-  reminder shows. An iPhone does so by itself.
+  reminder shows; the letters' file is now `ic_stat_letters.xml`. An iPhone does so by itself.
 - **Welcome keeps the מ׳,** which she has just seen in the store. The picture of a locked phone in setup has her icon.
 
 ## Consequences
