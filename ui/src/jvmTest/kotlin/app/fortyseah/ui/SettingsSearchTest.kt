@@ -15,6 +15,7 @@ import app.fortyseah.shell.SettingsPage
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.TestClock
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.res.Res
@@ -51,7 +52,13 @@ class SettingsSearchTest : ScreenshotTests() {
 
     /** A phone with every card there is. */
     private val phone =
-        ReminderPhone(canChooseLanguage = true, memoryDriver = tourDriver, canPickFiles = true, backupName = "Google")
+        ReminderPhone(
+            canChooseLanguage = true,
+            memoryDriver = tourDriver,
+            canPickFiles = true,
+            backupName = "Google",
+            homeIcon = HomeIcon.RING,
+        )
     private val model = appOn(couple.herPhone, couple.clock, phone)
 
     /** The titles that typing [query] finds in the language the test is in. */

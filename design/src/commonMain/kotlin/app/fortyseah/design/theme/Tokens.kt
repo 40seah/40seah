@@ -47,7 +47,7 @@ object Corner {
     /** The calendar's month sheet. */
     val Sheet = 20.dp
 
-    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon; a tile of another size scales it. */
+    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon. */
     val AppMark = 22.dp
 
     /** A large tile; smaller ones have [Card]. */

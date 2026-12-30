@@ -45,6 +45,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.restoreFrom
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Flag
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
@@ -116,6 +117,17 @@ class SetupQuestionsTest {
         model.nextStep()
         assertNull(model.setup.current)
         assertAsksNothing()
+    }
+
+    @Test
+    fun anIphoneSetUpBeforeThereWasAChoiceOfIconsIsNotAskedForOne() {
+        phone.homeIcon = HomeIcon.LETTERS
+        phone.pausesWhenUnused = null
+        fromBefore()
+        val model = opened()
+        model.setup.sawWhatsNew()
+        model.setup.askNew()
+        assertNull(model.setup.current)
     }
 
     @Test
@@ -281,7 +293,8 @@ class SetupQuestionsTest {
     fun theBarHasAPartForEachQuestionAndNoneForWelcomeOrTheTour() {
         fun bars(language: Boolean): List<Progress?> {
             phone.canChooseLanguage = language
-            return (SetupStep.entries.filter { it.over == null } - SetupStep.CODE).map(opened().setup::progress)
+            val steps = SetupStep.entries.filter { it.over == null } - setOf(SetupStep.CODE, SetupStep.ICON)
+            return steps.map(opened().setup::progress)
         }
         phone.memoryDriver = tourDriver
         val afterThem = listOf(null, null)

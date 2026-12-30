@@ -26,11 +26,13 @@ import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.SetupStep
 import app.fortyseah.ui.calendar.DayTimes
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.parts.AppMark
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
+import app.fortyseah.ui.res.icon_explain
 import app.fortyseah.ui.res.notif_about
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.section_reminders
@@ -43,6 +45,7 @@ import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_other_phone
 import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
+import app.fortyseah.ui.settings.AppIconChoices
 import app.fortyseah.ui.settings.CodeToScan
 import app.fortyseah.ui.settings.MinhagChoices
 import app.fortyseah.ui.settings.MinhagimOf
@@ -163,6 +166,19 @@ fun FirstRun(
             ) { CodeToScan(model) }
         }
 
+        SetupStep.ICON -> {
+            Question(
+                step,
+                model,
+                stringResource(CardKind.APP_ICON.title),
+                stringResource(Res.string.icon_explain),
+                picture = null,
+            ) {
+                AppIconChoices(model, platform)
+                Note(stringResource(DesignRes.string.setup_later_in_settings))
+            }
+        }
+
         SetupStep.REMINDERS -> {
             val allowed = model.rememberNotificationsAllowed(platform)
             Question(
@@ -170,7 +186,7 @@ fun FirstRun(
                 model,
                 stringResource(Res.string.section_reminders),
                 stringResource(Res.string.notif_about),
-                picture = { LockedReminder() },
+                picture = { LockedReminder(platform.homeIcon ?: HomeIcon.LETTERS) },
                 button = if (allowed) DesignRes.string.setup_continue else Res.string.setup_later,
             ) {
                 ReminderAccess(model, platform)

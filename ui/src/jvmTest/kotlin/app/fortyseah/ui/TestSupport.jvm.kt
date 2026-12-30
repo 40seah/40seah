@@ -87,8 +87,15 @@ fun AppModel.pastFirstRun() =
     apply {
         if (calendar.place() == null) locations.chooseDefaultPlace(brooklyn)
         setup.askNew()
-        while (setup.current != null) nextStep()
+        finishSetup()
     }
+
+/** Goes through what is left of setup, of a calendar of its own or [fromAnotherPhone], and gives its steps in order. */
+fun AppModel.finishSetup(fromAnotherPhone: Boolean = false): List<SetupStep> =
+    generateSequence(setup.current) { step ->
+        setup.nextStep(step, fromAnotherPhone)
+        setup.current
+    }.toList()
 
 /** The app as it starts on a [phone] in use, a minute after the last save in [store]. */
 fun startedLater(

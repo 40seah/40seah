@@ -20,6 +20,7 @@ import app.fortyseah.shell.PhoneReminders
 import app.fortyseah.store.openDriver
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.PhoneFiles
+import app.fortyseah.ui.PhoneIcon
 import app.fortyseah.ui.PhoneLock
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.BackupRecord
@@ -42,6 +43,7 @@ class AndroidPlatform(
     PhoneLanguage by AndroidLanguage(activity),
     PhoneFiles by AndroidFiles(activity, scope),
     PhoneLock by AndroidLock(activity),
+    PhoneIcon by AndroidIcon(activity),
     PhoneApp by AndroidApp(activity),
     PhoneReminders by AndroidReminders(
         activity,

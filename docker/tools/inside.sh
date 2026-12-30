@@ -10,7 +10,6 @@ case ${APP:-40seah} in
   *) echo "APP is 40seah or zmanim, not $APP" >&2; exit 2 ;;
 esac
 export APP_ID
-ACTIVITY=$APP_ID/$APP_ID.android.MainActivity
 PIN=1234
 # compose.yaml mounts /run/phone as a tmpfs, so these files go with the container's emulator.
 SERIAL_FILE=/run/phone/serial
@@ -207,7 +206,9 @@ emulator_start() {
   echo "emulator $ANDROID_SERIAL is booted"
 }
 
-launch_app() { adb shell am start -W -n "$ACTIVITY" >/dev/null; }
+# The activity its icon opens, which with 40seah is another for each icon she can pick (ADR 0167).
+app_activity() { adb exec-out cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$APP_ID" | tail -1; }
+launch_app() { adb shell am start -W -n "$(app_activity)" >/dev/null; }
 restart_app() {
   adb shell am force-stop "$APP_ID"
   launch_app
@@ -317,7 +318,7 @@ bench_run() {
   check_name "${1:-}" "$usage"
   [ $# -le 2 ] || usage "$usage"
   as_root
-  BENCH_DIR=$(out_dir "bench/$1") ACTIVITY=$ACTIVITY "$WORKTREE/docker/tools/bench.sh" "${@:2}"
+  BENCH_DIR=$(out_dir "bench/$1") "$WORKTREE/docker/tools/bench.sh" "${@:2}"
 }
 
 compare_tours() {
@@ -454,7 +455,8 @@ case $cmd in
         adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
       restart:) restart_app ;;
       pid:) app_pid ;;
-      *) usage "app reset en|he|yi | app restart | app pid" ;;
+      activity:) app_activity ;;
+      *) usage "app reset en|he|yi | app restart | app pid | app activity" ;;
     esac
     ;;
   tour) tour_run "$@" ;;

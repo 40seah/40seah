@@ -81,6 +81,7 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | פרייטאג | פרייטיק |
 | נאכנישט | נאך נישט |
 | עפ (the app, plural עפס) | אפליקאציע |
+| סירקל (the shape) | קרייז |
 | קאמערע | |
 | טיים זאון (a time zone) | |
 | פאון (the phone, plural פאונס) | טעלעפאן, טעלעפאנען, פאונען |

@@ -38,6 +38,9 @@ enum class SetupStep(
 
     /** The code that brings another phone's calendar, for a phone whose user asked for one on [WELCOME]. */
     CODE(1),
+
+    /** On a new iPhone, which starts on the store's icon (ADR 0167). */
+    ICON(2),
     REMINDERS(2),
 
     /** The end of a first run, which offers the tour. */
@@ -124,6 +127,8 @@ class SetupModel internal constructor(
 
             SetupStep.CODE -> fromAnotherPhone
 
+            SetupStep.ICON -> newBefore && !fromAnotherPhone && iconIsForSetup()
+
             SetupStep.REMINDERS -> !fromAnotherPhone && (newBefore || remindersMayStop())
 
             SetupStep.FINISH -> askedBefore == 0 && offers(CardKind.TOUR)
@@ -133,6 +138,9 @@ class SetupModel internal constructor(
             // One over another is never a step of its own: [openMinhagGroup] and [changeCity] open them.
             else -> step.over == null
         }
+
+    /** Not on Android, which starts on a plain icon, and would close the app in the middle of setup. */
+    private fun iconIsForSetup(): Boolean = offers(CardKind.APP_ICON) && !core.platform.closesForIcon
 
     /** Reminders come here now, but not once Android pauses the app. */
     private fun remindersMayStop(): Boolean =

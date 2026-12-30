@@ -19,6 +19,7 @@ import app.fortyseah.testing.MemoryRelay
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
 import app.fortyseah.ui.calendar.TintKey
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.model.tint
@@ -156,7 +157,12 @@ class HowToScreenshotTest : ScreenshotTests() {
 
     @Test
     fun aPictureIsSilentAndTakesNoTaps() {
-        val pictures = listOf<@Composable () -> Unit>({ TodayPicture() }, { WeeksPicture() }, { LockedReminder() })
+        val pictures =
+            listOf<@Composable () -> Unit>(
+                { TodayPicture() },
+                { WeeksPicture() },
+                { LockedReminder(HomeIcon.LETTERS) },
+            )
         pictures.forEach { picture ->
             val heard =
                 nodesDrawn(content = picture) { node ->
