@@ -1,28 +1,15 @@
 package app.fortyseah.luach.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import app.fortyseah.design.parts.PictureIcon
 import app.fortyseah.design.parts.Section
-import app.fortyseah.design.parts.SoftOutline
 import app.fortyseah.design.parts.TabFrame
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.text.zmanName
-import app.fortyseah.design.theme.LineIcon
-import app.fortyseah.design.theme.LocalPalette
-import app.fortyseah.design.theme.Space
-import app.fortyseah.design.theme.color
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.res.zman_may_lead
 import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.text.title
@@ -164,22 +151,5 @@ private fun TabPage(
     LuachTab.TODAY -> TodayTab(model, place, now, modifier)
     LuachTab.ZMANIM -> ZmanimTab(model, place, now, modifier)
     LuachTab.LUACH -> CalendarTab(model, place, now, modifier)
-    LuachTab.SIDDUR -> SiddurTab(modifier)
     LuachTab.SETTINGS -> SettingsTab(model, modifier)
 }
-
-/** The siddur's place among the tabs, until it is built. */
-@Composable
-private fun SiddurTab(modifier: Modifier) =
-    Column(
-        modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(Space.Large, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        PictureIcon(SoftOutline.TWELVE, LineIcon.BOOK)
-        Text(
-            stringResource(Res.string.siddur_soon),
-            color = color(LocalPalette.current.textMuted),
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
