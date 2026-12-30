@@ -7,9 +7,9 @@
 
     <TextView
         android:id="@+id/widget_date"
-        style="@style/WidgetText.Time" />
+        style="@style/WidgetText.Filling.Bold" />
 
     <TextView
         android:id="@+id/widget_hebrew_date"
-        style="@style/WidgetText" />
+        style="@style/WidgetText.Filling" />
 </FrameLayout>

@@ -31,7 +31,7 @@
 
         <TextView
             android:id="@+id/widget_left"
-            style="@style/WidgetRowText"
+            style="@style/WidgetText"
             android:maxLines="1" />
     </LinearLayout>
 </RelativeLayout>

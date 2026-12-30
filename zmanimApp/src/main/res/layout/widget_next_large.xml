@@ -7,11 +7,11 @@
 
     <TextView
         android:id="@+id/widget_name"
-        style="@style/WidgetText.Title" />
+        style="@style/WidgetText.Filling" />
 
     <TextView
         android:id="@+id/widget_figure"
-        style="@style/WidgetRowText.Filling.Bold" />
+        style="@style/WidgetText.Filling.Bold" />
 
     <LinearLayout
         android:id="@+id/widget_chip_beside"
@@ -22,7 +22,7 @@
 
     <TextView
         android:id="@+id/widget_line"
-        style="@style/WidgetText" />
+        style="@style/WidgetText.Filling" />
 
     <LinearLayout
         android:layout_width="match_parent"

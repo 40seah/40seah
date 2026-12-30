@@ -188,9 +188,9 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
         for (size in sizes) {
             val room = told.shown(size)
             for ((picture, text) in pictures) {
-                val (its, texts) = listOf(picture, text).map { room.findViewById<View>(it)?.middleIn(room) }
-                if (its == null) continue
-                assertTrue(abs(its - assertNotNull(texts)) <= told.drawing.pixels(1f), "$size: $its, $texts")
+                val its = room.all.find { it.id == picture }?.middleIn(room) ?: continue
+                val texts = room.findViewById<TextView>(text).written(room).centerY()
+                assertTrue(abs(its - texts) <= told.drawing.pixels(1f), "$size: $its, $texts")
             }
         }
     }

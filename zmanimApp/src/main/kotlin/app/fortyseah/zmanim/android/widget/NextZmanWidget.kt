@@ -231,6 +231,7 @@ class NextZmanWidget : HomeWidget() {
         val (text, muted) = face.ink.run { text to muted }
         val picture = pixels(R.dimen.widget_icon) + pixels(R.dimen.widget_gap_small)
         val half = (width - pixels(R.dimen.widget_gap)) / 2 - picture
+        val foot = pixels(R.dimen.widget_foot)
         val after = after(face)
         val passed =
             face.passed
@@ -244,9 +245,9 @@ class NextZmanWidget : HomeWidget() {
         views.setIcon(R.id.widget_after_icon, face.after?.icon, text)
         if (passed == null) views.setViewVisibility(R.id.widget_passed, View.GONE)
         if (after == null) views.setViewVisibility(R.id.widget_after, View.GONE)
-        passed?.let { views.write(it, muted) }
-        after?.let { views.write(it, text) }
-        return pixels(R.dimen.widget_foot) + pixels(R.dimen.widget_line)
+        passed?.let { views.write(sized(it, half, foot), muted) }
+        after?.let { views.write(sized(it, if (passed == null) width - picture else half, foot), text) }
+        return foot + pixels(R.dimen.widget_line)
     }
 
     private fun Drawing.figure(

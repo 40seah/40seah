@@ -28,6 +28,8 @@
     <!-- The day's list: the strip of sky over it, what is left free around a row and between its parts, and how much over
          and under each row's text, at least where all of them then fit, or as a rule, or at most. -->
     <dimen name="widget_head">58dp</dimen>
+    <!-- So that a Hebrew date of two lines and the one under it have room. -->
+    <dimen name="widget_head_edge">4dp</dimen>
     <dimen name="widget_row_gap">8dp</dimen>
     <dimen name="widget_row_least">3dp</dimen>
     <dimen name="widget_row">5dp</dimen>
@@ -36,8 +38,7 @@
     <dimen name="widget_list_foot">12dp</dimen>
 
     <dimen name="widget_text_least">12dp</dimen>
-    <!-- Not for a text to be read in: Android takes no least size over the size itself, as 13 sp is with the phone's
-         smallest text, and a room may be lower than any in its own table of them. -->
+    <!-- Not for a text to be read in: a room may be lower than any in Android's own table of them. -->
     <dimen name="widget_text_floor">8dp</dimen>
     <dimen name="widget_text_step">1dp</dimen>
     <dimen name="widget_text">13sp</dimen>

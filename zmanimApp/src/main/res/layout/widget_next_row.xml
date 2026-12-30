@@ -15,11 +15,11 @@
 
         <TextView
             android:id="@+id/widget_name"
-            style="@style/WidgetText" />
+            style="@style/WidgetText.Filling" />
 
         <TextView
             android:id="@+id/widget_figure"
-            style="@style/WidgetRowText.Filling.Bold" />
+            style="@style/WidgetText.Filling.Bold" />
 
         <include layout="@layout/widget_chip_under" />
     </FrameLayout>
@@ -51,12 +51,12 @@
 
             <TextView
                 android:id="@+id/widget_after_name"
-                style="@style/WidgetText"
+                style="@style/WidgetText.Filling"
                 android:layout_width="wrap_content" />
 
             <TextView
                 android:id="@+id/widget_after_time"
-                style="@style/WidgetText.Time"
+                style="@style/WidgetText.Filling.Bold"
                 android:layout_width="wrap_content" />
         </FrameLayout>
     </LinearLayout>

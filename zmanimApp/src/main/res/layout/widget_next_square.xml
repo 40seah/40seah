@@ -11,11 +11,11 @@
 
     <TextView
         android:id="@+id/widget_name"
-        style="@style/WidgetText.Name" />
+        style="@style/WidgetText.Filling" />
 
     <TextView
         android:id="@+id/widget_figure"
-        style="@style/WidgetRowText.Filling.Bold" />
+        style="@style/WidgetText.Filling.Bold" />
 
     <include layout="@layout/widget_chip_under" />
 
@@ -25,5 +25,5 @@
 
     <TextView
         android:id="@+id/widget_after_name"
-        style="@style/WidgetText" />
+        style="@style/WidgetText.Filling" />
 </FrameLayout>

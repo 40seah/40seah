@@ -71,11 +71,12 @@ internal class Drawing(
     fun setInside(
         views: RemoteViews,
         size: SizeF,
+        @DimenRes edge: Int = if (size.height < TALL) R.dimen.widget_edge_low else R.dimen.widget_edge,
     ): IntSize {
         val side = pixels(if (size.width < SLIM) R.dimen.widget_side_slim else R.dimen.widget_side)
-        val edge = pixels(if (size.height < TALL) R.dimen.widget_edge_low else R.dimen.widget_edge)
-        views.setViewPadding(R.id.widget_all, side, edge, side, edge)
-        return IntSize(pixels(size.width) - 2 * side, pixels(size.height) - 2 * edge)
+        val over = pixels(edge)
+        views.setViewPadding(R.id.widget_all, side, over, side, over)
+        return IntSize(pixels(size.width) - 2 * side, pixels(size.height) - 2 * over)
     }
 
     /**

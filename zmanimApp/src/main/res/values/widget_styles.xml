@@ -1,53 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- A text of a widget: as large as fits up to its style's size, and at the start of its line in either direction. -->
+    <!-- A text of a widget. The app's code gives its size: one that makes itself fit would be tiny for good on a home screen
+         that tells of more room than it gives, or in a list, which writes a row over another. -->
     <style name="WidgetText">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:autoSizeTextType">uniform</item>
-        <item name="android:autoSizeMinTextSize">@dimen/widget_text_floor</item>
-        <item name="android:autoSizeStepGranularity">@dimen/widget_text_step</item>
-        <item name="android:autoSizeMaxTextSize">@dimen/widget_text</item>
-        <item name="android:textSize">@dimen/widget_text</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:includeFontPadding">false</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:textAlignment">viewStart</item>
-    </style>
-    <style name="WidgetText.Name">
-        <item name="android:autoSizeMaxTextSize">@dimen/widget_text_name</item>
-        <item name="android:textSize">@dimen/widget_text_name</item>
-    </style>
-    <style name="WidgetText.Title">
-        <item name="android:autoSizeMaxTextSize">@dimen/widget_text_title</item>
-        <item name="android:textSize">@dimen/widget_text_title</item>
-    </style>
-    <style name="WidgetText.Time">
-        <item name="android:autoSizeMaxTextSize">@dimen/widget_text_time</item>
-        <item name="android:textSize">@dimen/widget_text_time</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-    <!-- Beside its picture, in what is left of the line. -->
-    <style name="WidgetText.Beside">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:gravity">center_vertical</item>
-    </style>
-    <!-- A text whose size the app's code gives: one with a small AM or PM, two times of one size, a chip, or a row of a
-         list. The list writes a row over another, and a text that had got smaller by itself would stay so. -->
-    <style name="WidgetRowText">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
+    <!-- Beside its picture, in what is left of the line. -->
+    <style name="WidgetText.Beside">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
     <!-- One that fills what it is in: see widget_next_row.xml. -->
-    <style name="WidgetRowText.Filling">
+    <style name="WidgetText.Filling">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
     </style>
-    <style name="WidgetRowText.Filling.Bold">
+    <style name="WidgetText.Filling.Bold">
         <item name="android:textStyle">bold</item>
     </style>
     <!-- A picture before its text. -->

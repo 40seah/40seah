@@ -11,9 +11,9 @@
 
     <TextView
         android:id="@+id/widget_name"
-        style="@style/WidgetRowText.Filling" />
+        style="@style/WidgetText.Filling" />
 
     <TextView
         android:id="@+id/widget_time"
-        style="@style/WidgetRowText.Filling.Bold" />
+        style="@style/WidgetText.Filling.Bold" />
 </FrameLayout>

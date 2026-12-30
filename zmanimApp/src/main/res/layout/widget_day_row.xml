@@ -17,15 +17,13 @@
 
     <TextView
         android:id="@+id/widget_name"
-        style="@style/WidgetRowText"
-        android:layout_width="0dp"
-        android:layout_weight="1"
+        style="@style/WidgetText.Beside"
         android:fontFamily="sans-serif"
         android:textColor="?attr/widgetInk" />
 
     <TextView
         android:id="@+id/widget_left"
-        style="@style/WidgetRowText"
+        style="@style/WidgetText"
         android:layout_marginStart="@dimen/widget_row_gap"
         android:background="@drawable/widget_pill"
         android:backgroundTint="?attr/widgetAccent"
@@ -47,7 +45,7 @@
 
     <TextView
         android:id="@+id/widget_time"
-        style="@style/WidgetRowText"
+        style="@style/WidgetText"
         android:layout_marginStart="@dimen/widget_row_gap"
         android:textColor="?attr/widgetInk" />
 </LinearLayout>

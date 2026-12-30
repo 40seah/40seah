@@ -27,10 +27,10 @@ internal data class Words(
     /** The text's own, or what holds a chip with it, at the foot of its place. */
     @param:IdRes val view: Int,
     val text: CharSequence,
-    /** Its size where it has room, as the style of [view] has it, and the least that its place is made for. */
+    /** Its size where it has room, and the least that its place is made for. */
     @param:DimenRes val size: Int = R.dimen.widget_text,
     @param:DimenRes val least: Int = R.dimen.widget_text_least,
-    /** In pixels, the size it is written in whatever room it has, by a [view] that does not make it fit by itself. */
+    /** In pixels, the size it is written in whatever room it has. */
     val exact: Int? = null,
     /** Of a time, how large its AM or PM is beside it. It is never too small to read, however small the time gets. */
     val mark: Float? = null,
@@ -186,7 +186,10 @@ internal fun Drawing.high(
     return written.getLineTop(written.lineCount.coerceAtMost(words.lines)) + words.more
 }
 
-/** How high each of [words] is under the others in [room]. What it is short of takes from each a share over its least. */
+/**
+ * How high each of [words] is under the others in [room]. What it is short of takes from each a share over its least,
+ * and in one too low for that, a share of all it has.
+ */
 internal fun Drawing.shares(
     words: List<Words>,
     width: Int,
@@ -194,8 +197,10 @@ internal fun Drawing.shares(
 ): List<Int> {
     val most = words.map { high(it, width) }
     val least = words.map { high(it, width, least = true) }
-    val share = (room - least.sum()).toFloat() / (most.sum() - least.sum()).coerceAtLeast(1)
-    return most.zip(least) { a, b -> b + ((a - b) * share.coerceIn(0f, 1f)).toInt() }
+    val needed = least.sum()
+    if (room < needed) return least.map { it * room / needed }
+    val share = (room - needed).toFloat() / (most.sum() - needed).coerceAtLeast(1)
+    return most.zip(least) { a, b -> b + ((a - b) * share.coerceAtMost(1f)).toInt() }
 }
 
 /**
@@ -218,23 +223,26 @@ internal fun Drawing.stack(
     var top = if (isCentered) ((room - high.sum()) / 2).coerceAtLeast(0) else 0
     for ((one, its) in words.zip(high)) {
         if (one == last) top = room - its
-        views.place(sized(one, width, its), if (one.isChip) top else top + one.more, height - top - its, color, isRtl)
+        val written = if (one.isChip) one else sized(one, width, its.coerceAtMost(height - top))
+        views.place(written, if (one.isChip) top else top + one.more, height - top - its, color, isRtl)
         top += its
     }
 }
 
-/** [words] as they are written in a place [width] wide and [high]: the view does not make one with a mark fit by itself. */
-private fun Drawing.sized(
+/** [words] as they are written in a place [width] wide and [high]. */
+internal fun Drawing.sized(
     words: Words,
     width: Int,
     high: Int,
 ): Words {
-    if (words.mark == null) return words
     val size = words.exact ?: sizeIn(words, width, high)
     return words.copy(text = textIn(words, size), exact = size)
 }
 
-/** Puts [words] where [over] and [under] pixels are left free. */
+/**
+ * Puts [words] where [over] pixels are left free, and what is not a text also [under] it. A text would be cut there on a
+ * home screen that gives less room than it tells of.
+ */
 private fun RemoteViews.place(
     words: Words,
     over: Int,
@@ -242,7 +250,7 @@ private fun RemoteViews.place(
     color: Int,
     isRtl: Boolean,
 ) {
-    place(words.view, words.start, over, words.end, under, isRtl)
+    place(words.view, words.start, over, words.end, if (words.isChip) under else 0, isRtl)
     words.beside.forEach { setViewPadding(it, 0, over, 0, under) }
     if (!words.isChip) write(words, color)
 }

@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Rect
 import android.os.Bundle
 import android.text.Spanned
 import android.text.TextPaint
@@ -49,6 +50,7 @@ import app.fortyseah.zmanim.android.widget.Spot
 import app.fortyseah.zmanim.android.widget.cutCorners
 import app.fortyseah.zmanim.android.widget.drawing
 import java.util.Locale
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -106,12 +108,19 @@ abstract class WidgetPhoneTest(
     protected fun Told.shown(
         size: SizeF,
         context: Context = this@WidgetPhoneTest.context,
+    ): View = shownIn(size, size, context)
+
+    /** The widget for [size], in a [room] of another. */
+    private fun Told.shownIn(
+        size: SizeF,
+        room: SizeF,
+        context: Context = this@WidgetPhoneTest.context,
     ): View =
         onMain {
             // Nothing else is given the rows of a list.
-            val room = AppWidgetHostView(context)
-            room.addView(views(size).apply(context, room))
-            room.layOut(size)
+            val host = AppWidgetHostView(context)
+            host.addView(views(size).apply(context, host))
+            host.layOut(room)
         }
 
     protected fun <T : View> T.layOut(size: SizeF): T {
@@ -201,6 +210,26 @@ abstract class WidgetPhoneTest(
             }
         }
 
+    /** As the launcher of a Pixel does until it starts again: 109 dp of height for a room of 103. */
+    @Test
+    fun whereTheRoomIsLowerThanToldNoTextGetsSmaller() {
+        for (told in moments(isRtl = false, context)) {
+            for (size in sizes) {
+                val (whole, lower) =
+                    listOf(
+                        size,
+                        SizeF(size.width, size.height - 6),
+                    ).map { told.shownIn(size, it).texts }
+                assertEquals(
+                    whole.map { "${it.text}" to it.textSize },
+                    lower.map { "${it.text}" to it.textSize },
+                    "$size",
+                )
+                assertEquals(emptyList(), lower.filter { it.paddingBottom > 0 }.map { "${it.text}" }, "cut in $size")
+            }
+        }
+    }
+
     /** This widget, and each row of its list, which is laid out by itself. */
     private val View.parts: List<View> get() = listOf(this) + all.filterIsInstance<ListView>().flatMap { it.rows }
 
@@ -268,9 +297,10 @@ abstract class WidgetPhoneTest(
         val ends = each.map { lines.getLineEnd(it) }
         val inner = width - compoundPaddingLeft - compoundPaddingRight
         val high = height - compoundPaddingTop - compoundPaddingBottom
-        // With the phone's smallest text it is smaller from the start; a text steps by whole dp.
+        // With the phone's smallest text it is smaller from the start; in the lowest rooms it gives way by up to a dp.
         val (most, step) = listOf(R.dimen.widget_text, R.dimen.widget_text_step).map(resources::getDimension)
         val least = minOf(resources.getDimension(R.dimen.widget_text_least), most - step)
+        val next = room.texts.firstOrNull { it !== this && Rect.intersects(it.written(room), written(room)) }
         val why =
             when {
                 upTo(room).any { it.runsOut } -> "runs out"
@@ -279,9 +309,24 @@ abstract class WidgetPhoneTest(
                 each.any { lines.getLineMax(it) > inner + 1 } -> "is too wide"
                 ends.dropLast(1).any { !text[it - 1].isWhitespace() } -> "breaks inside a word"
                 sizeRead < least -> "is too small"
+                next != null -> "is over '${next.text}'"
                 else -> null
             }
         return why?.let { "'$text' $it" }
+    }
+
+    /** Where in [room] its lines are. */
+    protected fun TextView.written(room: View): Rect {
+        val lines = checkNotNull(layout) { "$text was never laid out" }
+        val each = 0 until lines.lineCount
+        val left = leftIn(room) + compoundPaddingLeft
+        val top = upTo(room).sumOf { it.top } + compoundPaddingTop
+        return Rect(
+            left + each.minOf { ceil(lines.getLineLeft(it)).toInt() },
+            top,
+            left + each.maxOf { lines.getLineRight(it).toInt() },
+            top + lines.height,
+        )
     }
 
     /** The size of the smallest of its letters, also of an AM or PM. */

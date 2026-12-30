@@ -7,6 +7,6 @@
 
     <TextView
         android:id="@+id/widget_message"
-        style="@style/WidgetText.Time"
+        style="@style/WidgetText.Filling.Bold"
         android:textAlignment="center" />
 </FrameLayout>

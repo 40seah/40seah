@@ -28,7 +28,7 @@ class DayZmanimWidget : HomeWidget() {
     ): RemoteViews {
         val strip = SizeF(spot.size.width, dp(R.dimen.widget_head))
         val head = layout(R.layout.widget_day_head)
-        val (width, height) = setInside(head, strip)
+        val (width, height) = setInside(head, strip, R.dimen.widget_head_edge)
         val date = Words(R.id.widget_date, face.date, R.dimen.widget_text_time, isBold = true, lines = 2)
         val hebrewDate = Words(R.id.widget_hebrew_date, face.hebrewDate)
         val beside = width - pixels(R.dimen.widget_arc_width) - pixels(R.dimen.widget_gap)
