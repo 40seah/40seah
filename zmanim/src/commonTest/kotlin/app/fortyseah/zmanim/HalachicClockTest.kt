@@ -320,15 +320,15 @@ class HalachicClockTest {
     }
 
     @Test
-    fun threeQuartersOfAMilIsAsLongAsTheDayMakesItAndNoneWhereTheSunDoesNotSet() {
-        // TH 2, p. רפז: thirteen and a half seasonal minutes, each a sixtieth of a twelfth of the day.
+    fun seasonalMinutesAfterSunsetAreAsLongAsTheDayMakesThemAndNoneWhereTheSunDoesNotSet() {
+        // TH 2, p. רפז: each a sixtieth of a twelfth of the day, as KosherKotlin has thirteen and a half of them.
         listOf(LocalDate(2026, 12, 21), LocalDate(2027, 6, 21)).forEach { date ->
             val day = clock.boundaries(date, brooklyn)
             val length = (day.sunset - day.sunrise) / 12 * (13.5 / 60)
-            val end = checkNotNull(clock.threeQuartersOfAMilAfterSunset(date, brooklyn))
+            val end = checkNotNull(clock.seasonalMinutesAfterSunset(13.5, date, brooklyn))
             assertTrue((end - day.sunset - length).absoluteValue < 1.seconds, "$date")
         }
-        assertNull(clock.threeQuartersOfAMilAfterSunset(LocalDate(2027, 6, 21), TestPlaces.tromso))
+        assertNull(clock.seasonalMinutesAfterSunset(13.5, LocalDate(2027, 6, 21), TestPlaces.tromso))
     }
 
     @Test

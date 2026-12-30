@@ -181,6 +181,7 @@ class SephardiPresetsTest {
             setOf(
                 "separation.yom-tov-for-a-visitor",
                 "separation.hefsek-after-sunset",
+                "separation.bedikah-after-sunset",
                 "vestos.onah-after-travel",
                 "vestos.long-cycles",
                 "vestos.yom-hachodesh-after-new-flow",
@@ -194,6 +195,7 @@ class SephardiPresetsTest {
         assertEquals(
             setOf(
                 "separation.hefsek-earliest-day",
+                "separation.bedikah-after-sunset",
                 "separation.missed-bedikah-day",
                 "vestos.onah-after-travel",
                 "vestos.onah-before-beinonis",

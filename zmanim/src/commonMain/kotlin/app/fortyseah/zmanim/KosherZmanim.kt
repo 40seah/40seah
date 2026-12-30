@@ -9,6 +9,7 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
 import io.github.kdroidfilter.kosherkotlin.util.GeoLocation
 import kotlinx.datetime.LocalDate
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -128,6 +129,13 @@ class KosherZmanim(
         date: LocalDate,
         place: Place,
     ): Instant? = shita.time(calendarFor(date, place)).momentOfOccurrence
+
+    /** So many seasonal [minutes] after the sunset of [date]; null where the sun does not set. */
+    internal fun seasonalMinutesAfterSunset(
+        minutes: Double,
+        date: LocalDate,
+        place: Place,
+    ): Instant? = calendarFor(date, place).getZmanisBasedOffset(minutes.minutes / 1.hours)
 
     /** When the evening's sun is as far down as at the first dawn, 16.1°; null where it does not go so far. */
     internal fun dusk(

@@ -68,12 +68,10 @@ internal class TimelineCalculator(
         // The bedikah entries in time order, with where each was recorded.
         val bedikahEntries = entries.filter { it.isBedikah }.sortedBy { it.at }
         // The onah of the latest entry she made, estimates for the days ahead left out: a kavua's onah after it is
-        // projected, not yet passed, and a day of the seven before its day is over.
-        val entered =
-            entries
-                .filter { !it.deleted && !it.estimated }
-                .maxOfOrNull { clock.classify(it.at, it.place).slot }
-        val bedikos = SevenDayBedikos(clock, sep, entries, entered, flags)
+        // projected, not yet passed.
+        val made = entries.filter { !it.deleted && !it.estimated }
+        val entered = made.maxOfOrNull { clock.classify(it.at, it.place).slot }
+        val bedikos = SevenDayBedikos(clock, sep, entries, made.maxByOrNull { it.at }, flags)
         val items =
             entries
                 .asSequence()
@@ -171,6 +169,7 @@ internal class TimelineCalculator(
                     .filterNot { record.sources[it].keptOnce }
                     .map { VestStart(record.sources[it].slot, record.sources.daysAt(it)) },
             bedikahDates = bedikos.dates,
+            firstDays = bedikos.firstDays,
             entryDays = walk.entryDays,
         )
     }

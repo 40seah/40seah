@@ -126,6 +126,9 @@ object SettingsCodec {
             hefsek.choice<BedikahFrom>("bedikah-from", {
                 it.bedikahFrom
             }, { r, v -> r.copy(bedikahFrom = v) }, RavQuestion.BEDIKAH_BEFORE_SUNRISE, { BedikahFrom.SUNRISE }),
+            hefsek.choice<BedikahAfterSunset>("bedikah-after-sunset", {
+                it.bedikahAfterSunset
+            }, { r, v -> r.copy(bedikahAfterSunset = v) }),
             hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
                 it.missedBedikahDay
             }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY, { own ->

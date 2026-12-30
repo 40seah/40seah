@@ -344,6 +344,14 @@
     <string name="rule_vestos_findings_set_a_vest_short">ג׳ מאל בלוט ביי בדיקה</string>
     <string name="rule_separation_bedikah_from">פון ווען א בדיקה ציילט פאר איר טאג</string>
     <string name="rule_separation_bedikah_from_short">א בדיקה ציילט</string>
+    <string name="rule_separation_bedikah_after_sunset">א בדיקה נאך שקיעה, פארן טאג וואס האט זיך געענדיגט</string>
+    <string name="rule_separation_bedikah_after_sunset_short">בדיקה נאך שקיעה</string>
+    <string name="option_too_late">צו שפעט, זי ציילט נישט</string>
+    <string name="option_too_late_short">צו שפעט</string>
+    <string name="option_counts_from_day_2_for_13_and_a_half_minutes">בדיעבד ציילט זי פון טאג 2 פון די זיבן ריינע טעג און ווייטער, ביז 13.5 מינוט זמניות נאך שקיעה</string>
+    <string name="option_counts_from_day_2_for_13_and_a_half_minutes_short">ביז 13.5 מינוט</string>
+    <string name="option_counts_for_an_hour">בדיעבד ציילט זי, ביז א שעה זמנית נאך שקיעה</string>
+    <string name="option_counts_for_an_hour_short">ביז א שעה</string>
     <string name="option_sunrise">פון נץ החמה</string>
     <string name="option_dawn">פון עלות השחר</string>
     <string name="rule_separation_missed_bedikah_day">טאג א׳ אדער ז׳ אן א בדיקה</string>
@@ -352,6 +360,8 @@
     <string name="option_add_a_day_short">מען לייגט צו א טאג</string>
     <string name="option_add_a_day_if_checked_between">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, לייגט מען צו א טאג. ביי טאג ז׳, אויב קיין בדיקה איז נישט פארשריבן אין די טעג דערצווישן, ציילט איר איבער</string>
     <string name="option_add_a_day_if_checked_between_short">1 טאג אדער 7</string>
+    <string name="option_add_a_day_at_most_5_days_between">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, לייגט מען צו א טאג. ביי טאג ז׳, אויב מער ווי פינף טעג נאכאנאנד איז קיין בדיקה נישט פארשריבן, ציילט איר איבער</string>
+    <string name="option_add_a_day_at_most_5_days_between_short">נאך 7 אויב 6 פעלן</string>
     <string name="status_bedikah_missing_asked">קיין בדיקה נישט פארשריבן אויף טאג %1$s · זענט איר בודק געווען?</string>
     <string name="bedikah_before_sunrise">%1$s · פאר נץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · פאר עלות השחר</string>
@@ -392,6 +402,8 @@
     <string name="missing_bedikah_note">קיין בדיקה איז נישט פארשריבן פאר יענעם טאג. ביז איר ענטפערט, רעכנט די עפ אז עס איז געווען.</string>
     <string name="missing_bedikah_from_sunrise">ענטפערט יא נאר פאר א בדיקה צווישן נץ החמה און שקיעה.</string>
     <string name="missing_bedikah_from_dawn">ענטפערט יא נאר פאר א בדיקה צווישן עלות השחר און שקיעה.</string>
+    <string name="missing_bedikah_from_sunrise_until">ענטפערט יא נאר פאר א בדיקה פון נץ החמה ביז %1$s.</string>
+    <string name="missing_bedikah_from_dawn_until">ענטפערט יא נאר פאר א בדיקה פון עלות השחר ביז %1$s.</string>
     <string name="missing_bedikah_moves">אויב נישט, רוקט זיך ליל טבילה.</string>
     <string name="missing_bedikah_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="missing_bedikah_recount_by_other_days">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי, לויט די בדיקות וואס זענען פארשריבן. אויב איר זענט בודק געווען אן אנדערן טאג און עס איז נישט פארשריבן, שרייבט עס קודם אריין, ווייל עס קען דאס טוישן.</string>
@@ -954,7 +966,7 @@
     <string name="how_to_bedikos_1">אין סעטינגס, עפנט "בדיקות" און שטעלט אן "דערמאנונגען"</string>
     <string name="how_to_bedikos_1_detail">טאג 1 און טאג 7 זענען שוין אנגעצייכנט. צייכנט אן נאך אויב איר מאכט. דאס דארף מען נאר איין מאל.</string>
     <string name="how_to_bedikos_2">אין די זיבן ריינע טעג, דריקט אויף די בדיקה אויף היינט</string>
-    <string name="how_to_bedikos_2_detail">עס ווערט געסעיווט אז איר זענט בודק געווען אין יענעם מאמענט. נאך שקיעה ווערט עס געסעיווט אויף די געווענליכע צייט פון יענעם טאג.</string>
+    <string name="how_to_bedikos_2_detail">עס ווערט געסעיווט אז איר זענט בודק געווען אין יענעם מאמענט. ווען איר צייט איז שוין אדורך ווערט עס געסעיווט אויף די געווענליכע צייט פון יענעם טאג.</string>
     <string name="how_to_bedikos_3">פאר א פריערדיגן טאג, דריקט "די וואך" אונטער זיי</string>
     <string name="how_to_bedikos_3_detail">דארט קען מען אויך פארשרייבן א ספק אין א בדיקה: דריקט דערנעבן אויף "שאלה".</string>
 

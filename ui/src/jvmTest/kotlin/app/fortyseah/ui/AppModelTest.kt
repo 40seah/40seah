@@ -140,7 +140,7 @@ class AppModelTest {
             todayLines()
                 .none { it is StatusLine.BedikahMissing },
         )
-        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.timing?.afterSunset == true })
+        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.timing?.tooLate == true })
     }
 
     @Test
@@ -1397,7 +1397,7 @@ class AppModelTest {
         fun assertMarked(vararg marks: Boolean) {
             val week = model.bedikos.bedikahDays(now).last()
             for (ticks in listOf(todayTicks(), week.ticks, card(6))) {
-                assertEquals(marks.toList(), ticks.map { it.fact?.timing?.afterSunset == true })
+                assertEquals(marks.toList(), ticks.map { it.fact?.timing?.tooLate == true })
                 assertTrue(ticks.all { it.state == TickState.DONE })
             }
         }
@@ -1417,6 +1417,29 @@ class AppModelTest {
         model.bedikos.checkOff(BedikahSlot.OfDay(2), sunday)
         assertTrue(model.waiting.at < model.calendar.sunset(sunday, brooklyn))
         assertEquals(listOf(TickState.OPEN, TickState.DONE), card(6).map { it.state })
+    }
+
+    @Test
+    fun aBedikahThatStillCountsAfterSunsetIsSavedAtItsOwnTime() {
+        // Synthetic: ten minutes after the sunset of Tuesday Dec 8, day 5, which both Sephardi presets still count.
+        store.add(sampleSeparation())
+        val tuesday = LocalDate(2026, 12, 8)
+        now = model.calendar.sunset(tuesday, brooklyn) + 10.minutes
+        for (preset in listOf(PresetId.SHULCHAN_ARUCH, PresetId.OVADIA_YOSEF)) {
+            model.settings.choosePreset(preset)
+            // The count line is of Wednesday already, so Today says which day the bedikos are of.
+            assertEquals(tuesday, assertNotNull(model.calendar.today(now)).endedDay?.date, preset.key)
+            model.bedikos.checkOff(BedikahSlot.OfDay(2), tuesday)
+            assertEquals(now, model.waiting.at, preset.key)
+            store.entries.delete(model.waiting.id)
+            model.bedikos.askAboutBedikah(model.bedikos.bedikahDays(now).last())
+            assertEquals(Known to now, model.entry.draft?.run { asked to at }, preset.key)
+            model.entry.cancel()
+            model.entry.press(Action.SIGHTING)
+            model.entry.pickType(EntryType.BEDIKAH)
+            assertEquals(Known to now, model.entry.draft?.run { asked to at }, preset.key)
+            model.entry.cancel()
+        }
     }
 
     @Test

@@ -23,7 +23,7 @@ data class BedikahTick(
     val slot: BedikahSlot,
     val state: TickState,
     val entry: StoredEntry? = null,
-    /** When checked off after that day's sunset or before its bedikah may begin: a quiet hint, to fix the time. */
+    /** When checked off too late for that day or before its bedikah may begin: a quiet hint, to fix the time. */
     val fact: BedikahFact? = null,
     /** Done in its onah, not after it: that is all the onah asks for. */
     val inOnah: Boolean = false,

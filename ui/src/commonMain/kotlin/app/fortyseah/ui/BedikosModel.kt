@@ -80,7 +80,7 @@ class BedikosModel internal constructor(
 
     /**
      * Saves the bedikah [slot] of [date] ([Snapshot.bedikahDay] when null) as done: now, or at its usual time once
-     * that day's sunset is past. The reminder's Done button does the same.
+     * none counts for that day. The reminder's Done button does the same.
      */
     fun checkOff(
         slot: BedikahSlot,

@@ -14,6 +14,7 @@ class GeneralAshkenaziPresetTest {
             mapOf(
                 "separation.vest-onah-on-mikvah-night" to "stays-apart",
                 "separation.sighting-after-sunset" to "later-day",
+                "separation.missed-bedikah-day" to "add-a-day-if-checked-between",
                 "separation.day-31-on-mikvah-night" to "kept-after-night-onset",
                 "vestos.onah-after-travel" to "cut-short-or-interval",
                 "vestos.bedikah-blood" to "with-the-flow-after",
