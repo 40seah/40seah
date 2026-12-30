@@ -728,7 +728,6 @@
     <string name="sharing_camera_refused">ערלויבט די קאמערע אין די סעטינגס פון פאון צו סקענען דעם קאד.</string>
     <string name="sharing_camera_failed">די קאמערע האט זיך נישט געעפנט. פרובירט נאכאמאל.</string>
     <string name="sharing_not_a_code">דאס איז נישט קיין קאד פאר שעירן.</string>
-    <string name="sharing_update_both_first">מאכט ערשט אן אפדעיט פון דער עפ אויף ביידע פאונס.</string>
     <string name="sharing_other_server">דער צווייטער פאון ניצט אן אנדערן סינק סערווער. שטעלט ערשט דעם זעלבן אויף ביידע פאונס.</string>
     <string name="sharing_answered_hers">איינער אן אנדערער האט שוין גענוצט דעם קאד. ווייזט א נייעם קאד אויפן צווייטן פאון.</string>
     <string name="sharing_answered_his">איינער אן אנדערער האט שוין גענוצט דעם קאד. ווייזט א נייעם קאד.</string>
@@ -749,7 +748,7 @@
     <string name="sharing_status_not_received">דער צווייטער פאון האט נישט באקומען אייער קאלענדאר. ווייזט דארט א נייעם קאד, און שעירט נאכאמאל.</string>
     <string name="sharing_status_stopped_there">דער צווייטער פאון האט אויפגעהערט צו ווייזן אייער קאלענדאר.</string>
     <string name="sharing_status_ending">דאס שעירן וועט זיך ענדיגן ווען דער פאון האט אינטערנעט.</string>
-    <string name="sharing_status_update_both">מאכט אן אפדעיט פון דער עפ אויף ביידע פאונס</string>
+    <string name="sharing_status_update_other">מאכט אן אפדעיט פון דער עפ אויפן צווייטן פאון</string>
     <string name="sharing_status_update_this">מאכט אן אפדעיט פון דער עפ אויף דעם פאון</string>
     <string name="sharing_status_set_up_again">מען דארף נאכאמאל אויפשטעלן דאס שעירן. הערט אויף צו שעירן, און שעירט נאכאמאל.</string>
     <string name="sharing_status_too_big">דער קאלענדאר איז צו גרויס צו שעירן.</string>

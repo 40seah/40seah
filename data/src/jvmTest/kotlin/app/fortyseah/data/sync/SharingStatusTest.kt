@@ -10,7 +10,10 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/** The two tables of the Sharing page, a test for each row in their order: the line, the dot and the time. */
+/**
+ * The two tables of the Sharing page: the line, the dot and the time. A row both phones have is tested once, and
+ * [theFirstRowThatAppliesWins] holds their order.
+ */
 class SharingStatusTest {
     private val sent = Instant.parse("2026-12-14T12:00:00Z")
     private val sentAt = sent.toEpochMilliseconds()
@@ -74,15 +77,16 @@ class SharingStatusTest {
     }
 
     @Test
-    fun herRulesNumberIsAnother() {
-        for (other in listOf(-1, 1)) {
-            val rules = Engine.RULES_NUMBER + other
-            check(matched.copy(receipt = receipt.copy(rules = rules)), SharingLine.UPDATE_BOTH, dot = true)
-        }
-    }
+    fun sheCannotReadHisReceipt() = check(matched.copy(receiptUnreadable = true), SharingLine.UPDATE_THIS, dot = true)
 
     @Test
-    fun sheCannotReadHisReceipt() = check(matched.copy(receiptUnreadable = true), SharingLine.UPDATE_THIS, dot = true)
+    fun thePhoneWithTheLowerRulesNumberIsTheOneToUpdate() {
+        for ((other, line) in listOf(-1 to SharingLine.UPDATE_OTHER, 1 to SharingLine.UPDATE_THIS)) {
+            val rules = Engine.RULES_NUMBER + other
+            check(matched.copy(receipt = receipt.copy(rules = rules)), line, dot = true)
+            check(shown.copy(theirRules = rules), line, dot = true)
+        }
+    }
 
     @Test
     fun herSharingHasToBeSetUpAgain() {
@@ -165,10 +169,6 @@ class SharingStatusTest {
     }
 
     @Test
-    fun hisRulesNumberIsAnother() =
-        check(shown.copy(theirRules = Engine.RULES_NUMBER + 1), SharingLine.UPDATE_BOTH, dot = true, at = sent)
-
-    @Test
     fun hisLastCheckFailed() {
         for (why in Failure.entries) {
             check(shown.copy(failed = why), SharingLine.CHECK_FAILED, dot = true, at = sent, why = why)
@@ -197,7 +197,7 @@ class SharingStatusTest {
     @Test
     fun theFirstRowThatAppliesWins() {
         // Everything at once, and then without the first of them, one row after another.
-        val other = receipt.copy(rules = Engine.RULES_NUMBER + 1, checksum = "other")
+        val other = receipt.copy(rules = Engine.RULES_NUMBER - 1, checksum = "other")
         var hers =
             matched.copy(
                 stoppedThere = true,
@@ -218,9 +218,9 @@ class SharingStatusTest {
             hers = hers.without()
         }
         hers(SharingLine.STOPPED_THERE) { copy(stoppedThere = false) }
-        hers(SharingLine.UPDATE_BOTH) { copy(receipt = waitingForHim.receipt, silentSince = sentAt) }
-        hers(SharingLine.UPDATE_THIS) { copy(receiptUnreadable = false) }
         hers(SharingLine.SET_UP_AGAIN) { copy(keyLost = false) }
+        hers(SharingLine.UPDATE_THIS) { copy(receiptUnreadable = false) }
+        hers(SharingLine.UPDATE_OTHER) { copy(receipt = waitingForHim.receipt, silentSince = sentAt) }
         hers(SharingLine.TOO_BIG) { copy(tooBig = false) }
         hers(SharingLine.WAITING, Failure.NO_ANSWER) { copy(sentLog = LOG) }
         hers(SharingLine.NOT_CHECKED, Failure.NO_ANSWER) { copy(failed = null) }
@@ -232,7 +232,7 @@ class SharingStatusTest {
                 keyLost = true,
                 unreadable = true,
                 noFile = CountedDays(1, sentAt),
-                theirRules = Engine.RULES_NUMBER + 1,
+                theirRules = Engine.RULES_NUMBER - 1,
                 failed = Failure.NO_ANSWER,
                 nothingNew = true,
             )
@@ -250,7 +250,7 @@ class SharingStatusTest {
         his(SharingLine.SHOW_AGAIN) { copy(keyLost = false) }
         his(SharingLine.UPDATE_THIS) { copy(unreadable = false) }
         his(SharingLine.MAY_BE_OLD, sent) { copy(noFile = null) }
-        his(SharingLine.UPDATE_BOTH, sent) { copy(theirRules = Engine.RULES_NUMBER) }
+        his(SharingLine.UPDATE_OTHER) { copy(theirRules = Engine.RULES_NUMBER) }
         his(SharingLine.CHECK_FAILED, sent, Failure.NO_ANSWER) { copy(failed = null) }
         check(his, SharingLine.NO_CHANGES, dot = false)
         check(his.copy(nothingNew = false), SharingLine.UPDATED, dot = false)

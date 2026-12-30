@@ -14,7 +14,7 @@ internal suspend fun SharingWork.share(scanned: String): ShareResult {
         try {
             ShareCode.decode(scanned) ?: return ShareResult.NOT_A_CODE
         } catch (e: NewerDataException) {
-            return ShareResult.UPDATE_BOTH
+            return ShareResult.UPDATE_THIS
         }
     if (state.server.isNotEmpty() && state.server != code.relay) return ShareResult.OTHER_SERVER
     beginTry()

@@ -136,6 +136,7 @@ internal data class Sending(
     val sentAgain: Boolean = false,
     override val failed: Failure? = null,
     val tooBig: Boolean = false,
+    /** One came after [receipt] that this version cannot read. */
     val receiptUnreadable: Boolean = false,
     override val keyLost: Boolean = false,
     override val keyBusy: CountedDays? = null,
