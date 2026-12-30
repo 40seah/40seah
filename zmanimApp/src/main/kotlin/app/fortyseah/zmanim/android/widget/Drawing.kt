@@ -18,17 +18,17 @@ import androidx.annotation.IdRes
 import androidx.annotation.LayoutRes
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.core.widget.RemoteViewsCompat
 import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
 import androidx.core.widget.RemoteViewsCompat.setTextViewMaxWidth
-import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.theme.SkyInk
 import app.fortyseah.luach.ui.widget.Faces
 import app.fortyseah.luach.ui.widget.NoPlaceFace
-import app.fortyseah.luach.ui.widget.ZmanLine
 import app.fortyseah.luach.ui.widget.iconPicture
 import app.fortyseah.luach.ui.widget.skyPicture
 import app.fortyseah.zmanim.AtAGlance
@@ -53,6 +53,11 @@ internal class Drawing(
         @DimenRes size: Int,
     ): Int = context.resources.getDimensionPixelSize(size)
 
+    /** The same in dp, as a home screen gives the size of a widget. */
+    fun dp(
+        @DimenRes size: Int,
+    ): Float = context.resources.getDimension(size) / density.density
+
     fun layout(
         @LayoutRes layout: Int,
     ) = RemoteViews(context.packageName, layout)
@@ -68,17 +73,23 @@ internal class Drawing(
         return IntSize(pixels(size.width) - 2 * side, pixels(size.height) - 2 * edge)
     }
 
-    /** A widget of [size]: the sky, with the day's arc in [arc], and [content] over it. A tap opens Today. */
+    /**
+     * A widget of [size]: the sky, with the day's arc in [arc], and [content] over it. A tap opens Today. With a [card]
+     * [size] is only of the sky, a strip at the top of it.
+     */
     fun frame(
         size: SizeF,
         content: RemoteViews,
         arc: IntRect? = null,
+        card: RemoteViews? = null,
     ): RemoteViews {
         // A home screen may give no size before it has drawn the widget.
         val room = IntSize(pixels(size.width).coerceAtLeast(1), pixels(size.height).coerceAtLeast(1))
         val sky = skyPicture(glance?.today, room, arc, density, isRtl).asAndroidBitmap()
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) sky.cutCorners(with(density) { Corner.Banner.toPx() })
-        return layout(R.layout.widget_frame).apply {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            sky.cutCorners(pixels(R.dimen.widget_corner).toFloat(), isWhole = card == null)
+        }
+        return (card ?: layout(R.layout.widget_frame)).apply {
             val direction = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             setInt(android.R.id.background, "setLayoutDirection", direction)
             setImageViewBitmap(R.id.widget_sky, sky)
@@ -92,6 +103,30 @@ internal class Drawing(
         PendingIntent.getActivity(context, ON_TODAY, MainActivity.onToday(context), PendingIntent.FLAG_IMMUTABLE)
     }
 
+    /** Fills the list [view] of the widget [id] with [rows], each with what tells it from the others. */
+    fun RemoteViews.setRows(
+        @IdRes view: Int,
+        id: Int,
+        rows: List<Pair<String, RemoteViews>>,
+    ) {
+        val items = RemoteViewsCompat.RemoteCollectionItems.Builder().setHasStableIds(true)
+        rows.forEach { (key, row) -> items.addItem(key.hashCode().toLong(), row) }
+        items.setViewTypeCount(2)
+        RemoteViewsCompat.setRemoteAdapter(context, this, id, view, items.build())
+        // A tap on a row never reaches what the list is in.
+        setPendingIntentTemplate(view, openToday)
+    }
+
+    /** The place of the small arc [top] pixels down, at the end of a widget of [size]. */
+    fun arcAtEnd(
+        size: SizeF,
+        top: Int,
+    ): IntRect {
+        val (side, width) = pixels(R.dimen.widget_side) to pixels(R.dimen.widget_arc_width)
+        val left = if (isRtl) side else pixels(size.width) - side - width
+        return IntRect(IntOffset(left, top), IntSize(width, pixels(R.dimen.widget_arc_height)))
+    }
+
     /** What every widget of [size] says before he chose a city. */
     fun message(size: SizeF): RemoteViews {
         val views = layout(R.layout.widget_message)
@@ -101,15 +136,18 @@ internal class Drawing(
         return frame(size, views)
     }
 
-    /** Shows [icon] in [color], or no picture without one. */
+    /** Shows [icon] in [color], or in the layout's own, or no picture without one. */
     fun RemoteViews.setIcon(
         @IdRes view: Int,
         icon: LineIcon?,
-        color: Int,
+        color: Int? = null,
     ) {
-        if (icon == null) return setViewVisibility(view, View.GONE)
-        setImageViewBitmap(view, iconPicture(icon, pixels(R.dimen.widget_icon), isRtl).asAndroidBitmap())
-        setImageViewColorFilter(view, color)
+        setViewVisibility(view, if (icon == null) View.GONE else View.VISIBLE)
+        if (icon == null) return
+        val picture = iconPicture(icon, pixels(R.dimen.widget_icon), isRtl).asAndroidBitmap()
+        // Only its shape, never to change: a larger one is not kept with the rows of a list, which then fail.
+        setImageViewBitmap(view, picture.copy(Bitmap.Config.ALPHA_8, false))
+        color?.let { setImageViewColorFilter(view, it) }
     }
 
     /**
@@ -139,30 +177,35 @@ internal class Drawing(
         return width
     }
 
-    /** What a screen reader says of a time that [isOver], as it does not say that it is struck through; else null. */
-    fun saidOfOver(
-        time: String,
-        isOver: Boolean,
-    ): String? = faces?.takeIf { isOver }?.let { "$time, ${it.over}" }
-
-    /** What a screen reader says of [zman], which has passed, as it does not say that it is faded. */
-    fun saidOfPassed(zman: ZmanLine): String? = faces?.let { "${zman.name} ${zman.time}, ${it.passed}" }
+    /** What a screen reader says of [text], as it does not say what is struck through or faded; null if neither is so. */
+    fun said(
+        text: String,
+        isOver: Boolean = false,
+        isPassed: Boolean = false,
+    ): String? = faces?.run { over.takeIf { isOver } ?: passed.takeIf { isPassed } }?.let { "$text, $it" }
 
     companion object {
         /** In dp, how high and how wide a widget has room for wide edges. */
         const val TALL = 150f
         const val SLIM = 150f
 
+        /** Of four cells: it has room for more than one zman beside another, or for how long is left beside a time. */
+        const val WIDE = 272f
+
         /** The code of the pending tap, which is 0 for an alert's. */
         private const val ON_TODAY = 1
     }
 }
 
-/** Clears what is outside of corners of [radius] pixels. */
-internal fun Bitmap.cutCorners(radius: Float) {
+/** Clears what is outside of corners of [radius] pixels, or of the upper two if it is not the [isWhole] widget. */
+internal fun Bitmap.cutCorners(
+    radius: Float,
+    isWhole: Boolean = true,
+) {
+    val foot = if (isWhole) height.toFloat() else height + radius
     val outside =
         Path().apply {
-            addRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), radius, radius, Path.Direction.CW)
+            addRoundRect(RectF(0f, 0f, width.toFloat(), foot), radius, radius, Path.Direction.CW)
             toggleInverseFillType()
         }
     val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }

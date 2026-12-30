@@ -3,7 +3,7 @@ package app.fortyseah.luach.ui.theme
 import app.fortyseah.design.model.Palette
 
 /** This app's own colors, blue on white and on a night sky, light and dark. */
-internal fun luachPalette(dark: Boolean): Palette = if (dark) DARK else LIGHT
+fun luachPalette(dark: Boolean): Palette = if (dark) DARK else LIGHT
 
 private val LIGHT =
     Palette(

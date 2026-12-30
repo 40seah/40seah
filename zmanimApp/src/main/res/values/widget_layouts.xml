@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Other names of the day's card. A home screen starts it anew when the name changes: see DayZmanimWidget. -->
+<resources>
+    <item name="widget_day_2" type="layout">@layout/widget_day</item>
+    <item name="widget_day_3" type="layout">@layout/widget_day</item>
+    <item name="widget_day_4" type="layout">@layout/widget_day</item>
+    <item name="widget_day_5" type="layout">@layout/widget_day</item>
+    <item name="widget_day_6" type="layout">@layout/widget_day</item>
+    <item name="widget_day_7" type="layout">@layout/widget_day</item>
+    <item name="widget_day_8" type="layout">@layout/widget_day</item>
+</resources>

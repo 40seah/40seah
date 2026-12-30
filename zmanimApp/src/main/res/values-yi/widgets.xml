@@ -3,4 +3,6 @@
 <resources>
     <string name="widget_next">קומענדיגער זמן</string>
     <string name="widget_next_about">דער קומענדיגער זמן, און וויפיל צייט ס׳איז נאך דא</string>
+    <string name="widget_day">די זמנים פון טאג</string>
+    <string name="widget_day_about">די זמנים וואס איר האט אויסגעקליבן פאר היינט</string>
 </resources>

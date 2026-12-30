@@ -1073,7 +1073,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/theme/LuachPalette.kt`
 
-- `luachPalette`: the zmanim app's colors, light and dark, where 40seah's are `Palette.of`.
+- `luachPalette`: the zmanim app's colors, light and dark, where 40seah's are `Palette.of`. The home screen widgets'
+  `colors.xml` repeats those that turn dark with the phone.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/theme/SkyColors.kt`
 

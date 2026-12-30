@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A zman of the day's list. Where its time has no room at the end, the name has it under itself. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/widget_icon"
+        style="@style/WidgetRowIcon"
+        android:layout_marginEnd="@dimen/widget_row_gap"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/widget_name"
+        style="@style/WidgetRowText"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:fontFamily="sans-serif" />
+
+    <TextView
+        android:id="@+id/widget_left"
+        style="@style/WidgetRowText"
+        android:layout_marginStart="@dimen/widget_row_gap"
+        android:background="@drawable/widget_pill"
+        android:backgroundTint="@color/widget_accent"
+        android:maxLines="1"
+        android:paddingHorizontal="@dimen/widget_chip_side"
+        android:paddingVertical="@dimen/widget_chip_edge"
+        android:textColor="@color/widget_on_accent" />
+
+    <ImageView
+        android:id="@+id/widget_coming"
+        style="@style/WidgetRowIcon"
+        android:layout_marginStart="@dimen/widget_row_gap" />
+
+    <TextView
+        android:id="@+id/widget_time"
+        style="@style/WidgetRowText"
+        android:layout_marginStart="@dimen/widget_row_gap" />
+</LinearLayout>

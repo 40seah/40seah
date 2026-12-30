@@ -19,7 +19,18 @@
     <dimen name="widget_arc_width">124dp</dimen>
     <dimen name="widget_arc_height">42dp</dimen>
     <dimen name="widget_arc_most">112dp</dimen>
-    <dimen name="widget_corner">0dp</dimen>
+    <!-- Before Android 12, the banner's; from then on the phone's own (values-v31). -->
+    <dimen name="widget_corner">28dp</dimen>
+
+    <!-- The day's list: the strip of sky over it, what is left free around a row and between its parts, and how much over
+         and under each row's text, at least where all of them then fit, or as a rule, or at most. -->
+    <dimen name="widget_head">58dp</dimen>
+    <dimen name="widget_row_gap">8dp</dimen>
+    <dimen name="widget_row_least">3dp</dimen>
+    <dimen name="widget_row">5dp</dimen>
+    <dimen name="widget_row_most">9dp</dimen>
+    <!-- Before Android 12 the list is not cut at the card's lower corners, so it ends over them. -->
+    <dimen name="widget_list_foot">12dp</dimen>
 
     <dimen name="widget_text_least">12dp</dimen>
     <!-- Only for Android, which takes no least size over the size itself, as 13 sp is with the phone's smallest text. -->

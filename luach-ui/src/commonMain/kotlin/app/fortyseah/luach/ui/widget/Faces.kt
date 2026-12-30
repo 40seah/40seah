@@ -74,6 +74,8 @@ data class NextFace(
 )
 
 data class DayRow(
+    /** The zman's own, which stays the same from day to day. */
+    val key: String,
     val line: ZmanLine,
     /** It is the next of his list, which need not be the banner's, and [chip] says how far it is. */
     val isNext: Boolean,
@@ -180,6 +182,7 @@ private fun dayFace(
         rows =
             glance.zmanim.map {
                 DayRow(
+                    it.zman.key,
                     zmanLine(it, tz),
                     isNext = it == glance.next,
                     isPassed = it.state == ZmanState.PASSED,

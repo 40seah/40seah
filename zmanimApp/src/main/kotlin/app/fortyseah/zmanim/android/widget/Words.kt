@@ -12,6 +12,7 @@ import android.text.TextPaint
 import android.text.style.RelativeSizeSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
+import android.text.style.TypefaceSpan
 import android.widget.RemoteViews
 import androidx.annotation.DimenRes
 import androidx.annotation.IdRes
@@ -42,17 +43,66 @@ internal data class Words(
     val isChip: Boolean = false,
 )
 
-private fun Words.paint(size: Int) =
-    TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = size.toFloat()
-        typeface = Typeface.create("sans-serif-medium", if (isBold) Typeface.BOLD else Typeface.NORMAL)
-    }
+private fun paint(
+    size: Int,
+    isBold: Boolean = false,
+) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+    textSize = size.toFloat()
+    typeface = Typeface.create("sans-serif-medium", if (isBold) Typeface.BOLD else Typeface.NORMAL)
+}
 
 /** How wide [words] are on one line, in pixels, with all the room they want or with the [least] they need. */
 internal fun Drawing.wide(
     words: Words,
     least: Boolean = false,
-): Int = ceil(Layout.getDesiredWidth(words.text, words.paint(pixels(if (least) words.least else words.size)))).toInt()
+): Int = wide(words.text, paint(pixels(if (least) words.least else words.size), words.isBold))
+
+/** How wide [text] of [size] pixels is on one line. */
+internal fun wide(
+    text: CharSequence,
+    size: Int,
+): Int = wide(text, paint(size))
+
+private fun wide(
+    text: CharSequence,
+    paint: TextPaint,
+): Int = ceil(Layout.getDesiredWidth(text, paint)).toInt()
+
+/** The width of the longest word, which a text view breaks in a narrower place before it makes the text smaller. */
+private fun longestWord(
+    text: CharSequence,
+    paint: TextPaint,
+): Float = WORD.findAll(text).maxOf { Layout.getDesiredWidth(text, it.range.first, it.range.last + 1, paint) }
+
+private fun written(
+    text: CharSequence,
+    paint: TextPaint,
+    width: Int,
+): StaticLayout =
+    StaticLayout.Builder
+        .obtain(text, 0, text.length, paint, width)
+        .setIncludePad(false)
+        // As a text view has it: Hebrew letters are higher than the font's own.
+        .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) setUseLineSpacingFromFallbacks(true) }
+        .build()
+
+/** [text] of [size] pixels takes no more than [lines] in [width], and none of its words is broken. */
+internal fun fits(
+    text: CharSequence,
+    size: Int,
+    width: Int,
+    lines: Int,
+): Boolean {
+    val paint = paint(size)
+    return longestWord(text, paint) <= width && written(text, paint, width).lineCount <= lines
+}
+
+/** How high [text] of [size] pixels is in [width]. */
+internal fun high(
+    text: CharSequence,
+    size: Int,
+    width: Int,
+): Int = written(text, paint(size), width.coerceAtLeast(1)).height
 
 /** How high the place of [words] is in [width] pixels, with all the room they want or with the [least] they need. */
 internal fun Drawing.high(
@@ -62,20 +112,10 @@ internal fun Drawing.high(
 ): Int {
     val inside = (width - words.start - words.end).coerceAtLeast(1)
     val wanted = pixels(words.size)
-    // Any larger, and the longest word would be broken, which a text view does before it gets smaller.
-    val longest =
-        WORD.findAll(words.text).maxOf { word ->
-            Layout.getDesiredWidth(words.text, word.range.first, word.range.last + 1, words.paint(wanted))
-        }
+    val longest = longestWord(words.text, paint(wanted, words.isBold))
     val most = if (longest <= inside) wanted else (wanted * inside / longest).toInt() - 1
     val size = if (least) most.coerceAtMost(pixels(words.least)) else most
-    val written =
-        StaticLayout.Builder
-            .obtain(words.text, 0, words.text.length, words.paint(size), inside)
-            .setIncludePad(false)
-            // As a text view has it: Hebrew letters are higher than the font's own.
-            .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) setUseLineSpacingFromFallbacks(true) }
-            .build()
+    val written = written(words.text, paint(size, words.isBold), inside)
     return written.getLineTop(written.lineCount.coerceAtMost(words.lines)) + words.more
 }
 
@@ -121,15 +161,19 @@ private fun RemoteViews.place(
     if (!words.isChip) write(words, color)
 }
 
-/** Writes [words] where the layout has them, in no more lines than would break a word to fill them. */
+/**
+ * Writes [words] where the layout has them, in no more lines than would break a word to fill them. Without a [color]
+ * they keep the layout's own, which turns dark with the phone.
+ */
 internal fun RemoteViews.write(
     words: Words,
-    color: Int,
+    color: Int? = null,
 ) {
     setTextViewText(words.view, words.text)
-    setTextColor(words.view, color)
-    setTextViewMaxLines(words.view, words.lines.coerceAtMost(words.text.count { it == ' ' } + 1))
-    words.said?.let { setContentDescription(words.view, it) }
+    color?.let { setTextColor(words.view, it) }
+    setTextViewMaxLines(words.view, words.lines.coerceAtMost(WORD.findAll(words.text).count()))
+    // Also none, as a row of a list is written over another.
+    setContentDescription(words.view, words.said)
 }
 
 /** [figure] with its AM or PM small beside it if it is a time, struck through where it [isOver]. */
@@ -151,17 +195,26 @@ internal fun struckText(
     isOver: Boolean,
 ): CharSequence = SpannableString(time).apply { if (isOver) style(StrikethroughSpan()) }
 
+/** What a screen reader says of a name and its time. */
+internal val ZmanLine.said: String get() = "$name $time"
+
 /** The name of [zman] and its time, which stands out, and is struck through where it [isOver]. */
 internal fun zmanText(
     zman: ZmanLine,
     isOver: Boolean = false,
+    /** What is between the two. */
+    gap: Char = ' ',
 ): CharSequence {
-    val name = "${zman.name} "
+    val name = "${zman.name}$gap"
     return SpannableString(name + zman.time).apply {
         style(StyleSpan(Typeface.BOLD), name.length)
         if (isOver) style(StrikethroughSpan(), name.length)
     }
 }
+
+/** [text] in the weight that stands out a little beside the regular one. */
+internal fun mediumText(text: String): CharSequence =
+    SpannableString(text).apply { style(TypefaceSpan("sans-serif-medium")) }
 
 private fun Spannable.style(
     span: Any,
@@ -169,5 +222,5 @@ private fun Spannable.style(
     to: Int = length,
 ) = setSpan(span, from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 
-private val WORD = Regex("[^ ]+")
+private val WORD = Regex("[^ \\n]+")
 private val CLOCK = Regex("""\d+:\d\d""")

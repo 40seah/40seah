@@ -43,4 +43,33 @@
         <item name="android:textSize">@dimen/widget_figure_large</item>
         <item name="android:textStyle">bold</item>
     </style>
+    <!-- A text in a row of a list, whose size the app's code gives. The list writes a row over another, and a text that
+         had got smaller by itself would stay so. -->
+    <style name="WidgetRowText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/widget_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+    <style name="WidgetRowIcon">
+        <item name="android:layout_width">@dimen/widget_icon</item>
+        <item name="android:layout_height">@dimen/widget_icon</item>
+        <item name="android:tint">@color/widget_muted</item>
+    </style>
+    <!-- No higher than its rows, so that a tap under the last is on the widget. -->
+    <style name="WidgetList">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">@dimen/widget_list_foot</item>
+        <item name="android:paddingTop">@dimen/widget_gap_small</item>
+        <item name="android:paddingBottom">@dimen/widget_gap_small</item>
+        <item name="android:clipToPadding">false</item>
+        <item name="android:divider">@null</item>
+        <item name="android:dividerHeight">0dp</item>
+        <item name="android:listSelector">@android:color/transparent</item>
+        <item name="android:scrollbars">none</item>
+        <item name="android:visibility">gone</item>
+    </style>
 </resources>

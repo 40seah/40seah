@@ -3,4 +3,6 @@
 <resources>
     <string name="widget_next">הזמן הבא</string>
     <string name="widget_next_about">הזמן הבא וכמה זמן נשאר</string>
+    <string name="widget_day">זמני היום</string>
+    <string name="widget_day_about">הזמנים שבחרתם לדף היום</string>
 </resources>

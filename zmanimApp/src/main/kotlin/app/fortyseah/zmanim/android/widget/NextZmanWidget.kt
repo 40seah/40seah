@@ -17,8 +17,9 @@ import app.fortyseah.zmanim.android.R
 class NextZmanWidget : HomeWidget() {
     override fun views(
         drawing: Drawing,
-        size: SizeF,
+        spot: Spot,
     ): RemoteViews {
+        val size = spot.size
         val face = drawing.faces?.next ?: return drawing.message(size)
         return when {
             size.height < ONE_ROW -> drawing.row(face, size)
@@ -61,7 +62,7 @@ class NextZmanWidget : HomeWidget() {
         size: SizeF,
         height: Int,
     ): Int {
-        val after = face.after?.takeIf { size.width >= WIDE }
+        val after = face.after?.takeIf { size.width >= Drawing.WIDE }
         if (after == null) {
             views.setViewVisibility(R.id.widget_after, View.GONE)
             return 0
@@ -72,7 +73,7 @@ class NextZmanWidget : HomeWidget() {
                 struckText(after.time, face.afterIsOver),
                 R.dimen.widget_text_time,
                 isBold = true,
-                said = saidOfOver(after.time, face.afterIsOver),
+                said = said(after.time, face.afterIsOver),
             )
         val words = listOf(Words(R.id.widget_after_name, after.name, lines = 2), time)
         val width = words.maxOf(::wide).coerceAtMost(pixels(size.width * AFTER_SHARE))
@@ -155,7 +156,7 @@ class NextZmanWidget : HomeWidget() {
                 }
 
                 isBeside -> {
-                    IntRect(IntOffset(if (isRtl) side else side + width - wide, top), IntSize(wide, arc))
+                    arcAtEnd(size, top)
                 }
 
                 else -> {
@@ -172,7 +173,7 @@ class NextZmanWidget : HomeWidget() {
         size: SizeF,
     ): Int {
         val color = face.ink.text
-        val passed = face.passed?.takeIf { size.width >= WIDE }
+        val passed = face.passed?.takeIf { size.width >= Drawing.WIDE }
         val after = after(face)
         views.setImageViewColorFilter(R.id.widget_divider, color)
         views.setIcon(R.id.widget_passed_icon, passed?.icon, color)
@@ -180,7 +181,9 @@ class NextZmanWidget : HomeWidget() {
         if (passed == null) views.setViewVisibility(R.id.widget_passed, View.GONE)
         if (after == null) views.setViewVisibility(R.id.widget_after, View.GONE)
         val before =
-            passed?.let { Words(R.id.widget_passed_name, zmanText(it), lines = 2, said = saidOfPassed(it)) }
+            passed?.let {
+                Words(R.id.widget_passed_name, zmanText(it), lines = 2, said = said(it.said, isPassed = true))
+            }
         val words = listOfNotNull(before, after)
         words.forEach { views.write(it, color) }
         return pixels(R.dimen.widget_foot) + pixels(R.dimen.widget_line)
@@ -194,7 +197,7 @@ class NextZmanWidget : HomeWidget() {
         figureText(face.figure, face.isOver),
         size,
         isBold = true,
-        said = saidOfOver(face.figure, face.isOver),
+        said = said(face.figure, face.isOver),
     )
 
     private fun Drawing.after(face: NextFace): Words? =
@@ -203,7 +206,7 @@ class NextZmanWidget : HomeWidget() {
                 R.id.widget_after_name,
                 zmanText(it, face.afterIsOver),
                 lines = 2,
-                said = saidOfOver("${it.name} ${it.time}", face.afterIsOver),
+                said = said(it.said, face.afterIsOver),
             )
         }
 
@@ -231,9 +234,6 @@ class NextZmanWidget : HomeWidget() {
 
         /** Of three cells, whose half is too little for a zman and its time. */
         const val NARROW = 250f
-
-        /** For the zman after it in a row, and the one before it at the foot. */
-        const val WIDE = 272f
 
         const val CHIP_UNDER = 70f
         const val CHIP_BESIDE = 330f

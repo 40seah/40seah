@@ -1,0 +1,218 @@
+package app.fortyseah.zmanim.android.widget
+
+import android.content.Intent
+import android.util.SizeF
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
+import androidx.annotation.DimenRes
+import androidx.annotation.IdRes
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.luach.ui.widget.DayFace
+import app.fortyseah.luach.ui.widget.DayRow
+import app.fortyseah.zmanim.android.R
+
+/** The zmanim he picked for Today: a list on a card, under the date on a strip of the sky. */
+class DayZmanimWidget : HomeWidget() {
+    override fun views(
+        drawing: Drawing,
+        spot: Spot,
+    ): RemoteViews {
+        val face = drawing.faces?.day ?: return drawing.message(spot.size)
+        return drawing.day(face, spot)
+    }
+
+    private fun Drawing.day(
+        face: DayFace,
+        spot: Spot,
+    ): RemoteViews {
+        val strip = SizeF(spot.size.width, dp(R.dimen.widget_head))
+        val head = layout(R.layout.widget_day_head)
+        val (width, height) = setInside(head, strip)
+        val date = Words(R.id.widget_date, face.date, R.dimen.widget_text_time, isBold = true)
+        // A place for two lines would leave a gap under a date that gets small enough for one.
+        val lines = if (wide(date, least = true) <= width) 1 else 2
+        val dates = listOf(date.copy(lines = lines), Words(R.id.widget_hebrew_date, face.hebrewDate))
+        stack(head, dates, face.ink.text, width, height, isCentered = true)
+        val beside = width - pixels(R.dimen.widget_arc_width) - pixels(R.dimen.widget_gap)
+        val over = (pixels(R.dimen.widget_head) - pixels(R.dimen.widget_arc_height)) / 2
+        val arc = arcAtEnd(strip, over).takeIf { dates.all { wide(it) <= beside } }
+
+        // Once another zman is next it is a new list, which starts from that one, wherever he had scrolled to.
+        val card = layout(CARDS[(1 + face.rows.indexOfFirst { it.isNext }) % CARDS.size])
+        val list = LISTS[spot.nth % LISTS.size]
+        LISTS.forEach { card.setViewVisibility(it, if (it == list) View.VISIBLE else View.GONE) }
+        card.setRows(list, spot.id, rows(face, spot.size, width))
+        return frame(strip, head, arc, card)
+    }
+
+    /**
+     * The rows from the next zman on, with those before it that there is still room for in [size]. A home screen shows a
+     * new list from its first row, so had it all that passed, the next one would be out of sight.
+     */
+    internal fun Drawing.rows(
+        face: DayFace,
+        size: SizeF,
+        width: Int,
+    ): List<Pair<String, RemoteViews>> {
+        val hasChip = showsTimeLeft && size.width >= Drawing.WIDE
+        val rows = if (hasChip) face.rows else face.rows.map { it.copy(chip = null) }
+        val look = look(rows, width, hasIcon = size.width >= Drawing.SLIM)
+        val inside = rows.map { high(it, look, width) }
+        // As high as the one with a chip, which would else stand out from the rest.
+        val withChip = chipHigh(rows.first().line.time, look, width)
+        val high = inside.map { it.coerceAtLeast(withChip) }
+
+        val foot = 2 * pixels(R.dimen.widget_gap_small) + pixels(R.dimen.widget_list_foot)
+        val room = pixels(size.height) - pixels(R.dimen.widget_head) - foot
+        val each = (room - high.sum()) / rows.size / 2
+        val edge =
+            if (each < pixels(R.dimen.widget_row_least)) {
+                pixels(R.dimen.widget_row)
+            } else {
+                each.coerceAtMost(pixels(R.dimen.widget_row_most))
+            }
+        val full = rows.indices.firstOrNull { from -> high.drop(from).sumOf { it + 2 * edge } <= room }
+        val start = rows.indexOfFirst { it.isNext }.coerceIn(0, full ?: rows.lastIndex)
+
+        val side = (pixels(size.width) - width) / 2
+        return rows.indices.drop(start).map { i ->
+            val views = row(rows[i], look, face.comingDay)
+            val free = 2 * edge + high[i] - inside[i]
+            views.setViewPadding(R.id.widget_row, side, free / 2, side, free - free / 2)
+            rows[i].key to views
+        }
+    }
+
+    /** The list writes a row over another, so what a row does not have is also taken away. */
+    private fun Drawing.row(
+        row: DayRow,
+        look: Look,
+        comingDay: String,
+    ): RemoteViews {
+        val views = layout(if (row.isPassed) R.layout.widget_day_row_passed else R.layout.widget_day_row)
+        // On the row's outermost view: Android looks for it nowhere else.
+        views.setOnClickFillInIntent(if (row.isPassed) R.id.widget_row_passed else R.id.widget_row, Intent())
+        views.setInt(R.id.widget_row, "setBackgroundResource", if (row.isNext) R.color.widget_next_row else 0)
+        views.setIcon(R.id.widget_icon, row.line.icon.takeIf { look.hasIcon })
+        views.setIcon(R.id.widget_coming, LineIcon.COMING_DAY.takeIf { row.isOfAnotherDay })
+        views.setContentDescription(R.id.widget_coming, comingDay)
+
+        val spoken = if (look.isUnder) row.line.said else row.line.time
+        val said = said(spoken, row.isOver, row.isPassed)
+        val name = Words(R.id.widget_name, look.text(row), lines = look.lines, said = said.takeIf { look.isUnder })
+        val time = Words(R.id.widget_time, struckText(row.line.time, row.isOver), said = said)
+        views.writeRow(R.id.widget_name, name, look.size)
+        views.writeRow(R.id.widget_time, time.takeIf { !look.isUnder }, look.size)
+        views.writeRow(R.id.widget_left, row.chip?.let { Words(R.id.widget_left, it) }, chipSize(look))
+        return views
+    }
+
+    private fun RemoteViews.writeRow(
+        @IdRes view: Int,
+        words: Words?,
+        size: Int,
+    ) {
+        setViewVisibility(view, if (words == null) View.GONE else View.VISIBLE)
+        if (words == null) return
+        write(words)
+        setTextViewTextSize(view, TypedValue.COMPLEX_UNIT_PX, size.toFloat())
+    }
+
+    /** How the rows of a list are written: with text of [size] pixels, and the time under its name or at the end. */
+    private class Look(
+        val size: Int,
+        val isUnder: Boolean,
+        val hasIcon: Boolean,
+    ) {
+        val lines = if (isUnder) 3 else 2
+
+        fun text(row: DayRow): CharSequence =
+            when {
+                isUnder -> zmanText(row.line, row.isOver, gap = '\n')
+                row.isNext -> mediumText(row.line.name)
+                else -> row.line.name
+            }
+    }
+
+    /** The largest text with which all [rows] fit in [width]. The time is under the name if it is much larger so. */
+    private fun Drawing.look(
+        rows: List<DayRow>,
+        width: Int,
+        hasIcon: Boolean,
+    ): Look {
+        fun largest(
+            isUnder: Boolean,
+            @DimenRes least: Int,
+        ) = (pixels(R.dimen.widget_text_name) downTo pixels(least) step pixels(R.dimen.widget_text_step))
+            .map { Look(it, isUnder, hasIcon) }
+            .firstOrNull { look -> rows.all { fits(it, look, width) } }
+
+        val floor = R.dimen.widget_text_floor
+        val under = largest(isUnder = true, floor) ?: Look(pixels(floor), isUnder = true, hasIcon)
+        val beside = largest(isUnder = false, R.dimen.widget_text_least)
+        return beside?.takeIf { it.size >= under.size * MUCH_LARGER } ?: under
+    }
+
+    private fun Drawing.fits(
+        row: DayRow,
+        look: Look,
+        width: Int,
+    ) = fits(look.text(row), look.size, textWidth(row, look, width), look.lines)
+
+    /** How high [row] is, without what is free over and under it. */
+    private fun Drawing.high(
+        row: DayRow,
+        look: Look,
+        width: Int,
+    ): Int {
+        val text = high(look.text(row), look.size, textWidth(row, look, width))
+        return maxOf(text, row.chip?.let { chipHigh(it, look, width) } ?: 0)
+    }
+
+    /** What the other parts of [row] leave of [width] to its name. */
+    private fun Drawing.textWidth(
+        row: DayRow,
+        look: Look,
+        width: Int,
+    ): Int {
+        val icons = listOf(look.hasIcon, row.isOfAnotherDay).count { it } * pixels(R.dimen.widget_icon)
+        val chip = row.chip?.let { wide(it, chipSize(look)) + 2 * pixels(R.dimen.widget_chip_side) }
+        val time = if (look.isUnder) null else wide(row.line.time, look.size)
+        val gaps = listOf(look.hasIcon, row.isOfAnotherDay, chip != null, time != null).count { it }
+        return width - icons - (chip ?: 0) - (time ?: 0) - gaps * pixels(R.dimen.widget_row_gap)
+    }
+
+    private fun Drawing.chipHigh(
+        text: String,
+        look: Look,
+        width: Int,
+    ) = high(text, chipSize(look), width) + 2 * pixels(R.dimen.widget_chip_edge)
+
+    private fun Drawing.chipSize(look: Look): Int =
+        (look.size * CHIP_SHARE).toInt().coerceAtLeast(minOf(look.size, pixels(R.dimen.widget_text_least)))
+
+    private companion object {
+        /** Before Android 13 a list has one set of rows for all sizes it is shown in, so each size has its own list. */
+        val LISTS = listOf(R.id.widget_list_1, R.id.widget_list_2, R.id.widget_list_3, R.id.widget_list_4)
+
+        /** One layout under many names. A home screen keeps what it shows, with his scrolling, until the name is another. */
+        val CARDS =
+            listOf(
+                R.layout.widget_day,
+                R.layout.widget_day_2,
+                R.layout.widget_day_3,
+                R.layout.widget_day_4,
+                R.layout.widget_day_5,
+                R.layout.widget_day_6,
+                R.layout.widget_day_7,
+                R.layout.widget_day_8,
+            )
+
+        /** A chip's text by the row's. */
+        const val CHIP_SHARE = 0.8f
+
+        /** Below this share of the size it would have over its time, a name has the time under it. */
+        const val MUCH_LARGER = 0.75f
+    }
+}

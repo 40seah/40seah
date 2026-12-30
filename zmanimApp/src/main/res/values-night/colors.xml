@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#FF070D1C</color>
+    <color name="widget_card">#FF111B33</color>
+    <color name="widget_text">#FFEAF0FB</color>
+    <color name="widget_muted">#FFA8B6D1</color>
+    <color name="widget_next_row">#FF1A2850</color>
+    <color name="widget_accent">#FF8AB4FF</color>
+    <color name="widget_on_accent">#FF070D1C</color>
 </resources>

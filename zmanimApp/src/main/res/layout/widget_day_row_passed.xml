@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row that has passed: faded here, as before Android 12 the app's code cannot do it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_row_passed"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:alpha="0.65">
+
+    <include layout="@layout/widget_day_row" />
+</FrameLayout>

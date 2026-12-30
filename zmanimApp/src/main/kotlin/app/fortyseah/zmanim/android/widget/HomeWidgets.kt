@@ -52,10 +52,11 @@ internal class HomeWidgets(
     /** Draws the widget [id], unless he has just taken it away, which the library does not allow for. */
     private fun AppWidgetManager.draw(
         id: Int,
-        views: (SizeF) -> RemoteViews,
+        views: (Spot) -> RemoteViews,
     ) {
+        var nth = 0
         try {
-            updateAppWidget(id) { views(it.toSizeF()) }
+            updateAppWidget(id) { views(Spot(id, nth++, it.toSizeF())) }
         } catch (failure: RuntimeException) {
             if (getAppWidgetInfo(id) != null) throw failure
         }
@@ -96,16 +97,24 @@ internal class HomeWidgets(
 
     private companion object {
         const val MINUTE = "app.fortyseah.zmanim.action.MINUTE"
-        val WIDGETS = listOf<HomeWidget>(NextZmanWidget())
+        val WIDGETS = listOf(NextZmanWidget(), DayZmanimWidget())
     }
 }
 
+/** Where a widget is drawn: the [id] it has on his home screen, which shows it in one of some sizes, this the [nth]. */
+internal class Spot(
+    val id: Int,
+    val nth: Int,
+    /** In dp. */
+    val size: SizeF,
+)
+
 /** One of the app's widgets. Its class's name never changes, as the phone keeps it. */
 abstract class HomeWidget : AppWidgetProvider() {
-    /** How it looks in a room of [size], in dp. */
+    /** How it looks in [spot]. */
     internal abstract fun views(
         drawing: Drawing,
-        size: SizeF,
+        spot: Spot,
     ): RemoteViews
 
     override fun onUpdate(
