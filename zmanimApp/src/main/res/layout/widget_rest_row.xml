@@ -13,14 +13,10 @@
 
     <TextView
         android:id="@+id/widget_name"
-        style="@style/WidgetRowText"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        style="@style/WidgetRowText.Filling" />
 
     <TextView
         android:id="@+id/widget_time"
-        style="@style/WidgetRowText"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        style="@style/WidgetRowText.Filling"
         android:textStyle="bold" />
 </FrameLayout>

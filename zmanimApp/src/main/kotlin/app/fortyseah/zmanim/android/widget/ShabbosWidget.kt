@@ -84,7 +84,7 @@ class ShabbosWidget : HomeWidget() {
             }
         val hasIcons = size.width >= Drawing.SLIM && (title != TitleAt.NOWHERE || !isLow)
         val figure = if (isWide && !isOneRow) R.dimen.widget_figure_row else R.dimen.widget_figure_rest
-        val titles = if (title == TitleAt.OVER) listOf(title, TitleAt.NOWHERE) else listOf(title)
+        val titles = listOf(title, TitleAt.NOWHERE).distinct()
         return titles.flatMap { at -> DayAt.entries.map { Look(at, it, isWide, hasIcons, figure) } }
     }
 

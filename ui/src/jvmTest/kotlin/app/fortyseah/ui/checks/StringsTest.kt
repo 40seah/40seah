@@ -18,13 +18,15 @@ import app.fortyseah.design.text.ENGLISH as ENGLISH_CODE
 
 /** Every text exists in English and Hebrew, and all but those of Mekoros in Yiddish, in one module, in ADR 0066's words. */
 class StringsTest {
-    /** Every resource file of [language] in every module with text, strings.xml and any others beside it. */
-    private fun files(language: String): List<File> =
-        SourceScan.screenModules.flatMap { module ->
-            File(module, "src/commonMain/composeResources/$language")
-                .listFiles { f -> f.extension == "xml" }!!
-                .sortedBy { it.name }
-        }
+    /** Every resource file of [language] with text in it: each module's, and what each Android app tells the phone. */
+    private fun files(language: String): List<File> {
+        val folders =
+            SourceScan.screenModules.map { File(it, "src/commonMain/composeResources/$language") } +
+                SourceScan.androidManifests.map { it.resolveSibling("res/$language") }
+        return folders
+            .flatMap { folder -> folder.listFiles { f -> f.extension == "xml" }.orEmpty().sortedBy { it.name } }
+            .filter { entries(listOf(it)).isNotEmpty() }
+    }
 
     /** All of [language]'s text, every file joined. */
     private fun text(language: String): String = text(files(language))

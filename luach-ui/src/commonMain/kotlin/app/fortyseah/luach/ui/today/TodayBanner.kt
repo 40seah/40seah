@@ -81,7 +81,7 @@ internal fun TodayBanner(
     val played = rememberSaveable { mutableStateOf<Long?>(null) }
     Banner(
         today.cards.map {
-            val name = matterWords(it.matter, today, place, chanukah).short
+            val name = matterWords(it.matter, today, place, chanukah).hint
             BannerPage(it.coming, name, it.level == CardLevel.ANNOUNCED, opens(it.matter))
         },
         today.leader,

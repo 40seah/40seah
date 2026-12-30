@@ -139,9 +139,15 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
     @Test
     fun theTitleGivesWayBeforeTheDayOfATimeDoes() =
         inEveryLanguage { language ->
-            val shown = told(YOM_TOV, isRtl = language != "en").shown(NARROWEST)
-            if (language == "yi") assertFalse(shown.has(R.id.widget_title))
-            assertEquals(emptyList(), shown.cuts(), language)
+            atEveryTextSize { scale, scaled ->
+                val told = told(YOM_TOV, isRtl = language != "en", context = scaled)
+                for (size in listOf(NARROWEST, THREE_CELLS_ON_ITS_SIDE)) {
+                    val shown = told.shown(size, scaled)
+                    val at = "$size in $language at $scale"
+                    if (language == "yi" && scale == 1f) assertFalse(shown.has(R.id.widget_title), at)
+                    assertEquals(emptyList(), shown.cuts(), at)
+                }
+            }
         }
 
     private val TextView.plain: String get() = "$text".replace('\u00A0', ' ')
@@ -206,6 +212,9 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
 
         /** The narrowest that he can make it, and too low for all of it. */
         val NARROWEST = SizeF(110f, 118f)
+
+        /** One row of three cells on a phone held on its side: wide enough for a title before the times, but low. */
+        val THREE_CELLS_ON_ITS_SIDE = SizeF(411f, 51f)
 
         /** All that is said, as one text. */
         fun oneLine(texts: List<String>) = texts.joinToString(" ").replace(marks, "").replace('\u00A0', ' ')

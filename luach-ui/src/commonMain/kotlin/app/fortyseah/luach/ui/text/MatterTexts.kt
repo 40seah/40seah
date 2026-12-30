@@ -75,7 +75,7 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 internal class MatterWords(
     val eyebrow: String,
     val title: String,
-    /** Its short name, for the hint beside the banner's dots and, but for [Chametz], a small widget. */
+    /** Its short name, for a small widget. */
     val short: String,
     /** The one thing to read: a time, or else the words of [figure]; neither where the sun gives no time. */
     val at: Instant? = null,
@@ -86,6 +86,8 @@ internal class MatterWords(
     val isOver: Boolean = false,
     val lines: List<String> = emptyList(),
     val stillOpen: String? = null,
+    /** Its name beside the banner's dots. */
+    val hint: String = short,
 )
 
 @Composable
@@ -127,6 +129,7 @@ private fun zmanWords(
     zman: ZmanFact,
     tz: TimeZone,
     line: String? = null,
+    hint: String = short,
 ) = MatterWords(
     eyebrow,
     zmanName(zman.zman.title),
@@ -136,6 +139,7 @@ private fun zmanWords(
     isOver = zman.state == ZmanState.CAUTION,
     lines = listOfNotNull(line),
     stillOpen = zman.openBy?.let { openText(it, tz) },
+    hint = hint,
 )
 
 @Composable
@@ -154,18 +158,22 @@ private fun nextWords(
     )
 }
 
-/** Of the deadline that is over first: the banner alone has both. */
+/** Of the deadline that is over first, by its own name. The banner alone has both, so its hint is of the two. */
 @Composable
 private fun chametzWords(
     chametz: Chametz,
     today: Today,
     tz: TimeZone,
-) = zmanWords(
-    holidayText(today.day).orEmpty(),
-    stringResource(Res.string.chametz),
-    chametz.soonest ?: chametz.deadlines.last().first,
-    tz,
-)
+): MatterWords {
+    val zman = chametz.soonest ?: chametz.deadlines.last().first
+    return zmanWords(
+        holidayText(today.day).orEmpty(),
+        shortZmanName(zman.zman.title),
+        zman,
+        tz,
+        hint = stringResource(Res.string.chametz),
+    )
+}
 
 @Composable
 private fun fastWords(

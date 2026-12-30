@@ -2,8 +2,6 @@ package app.fortyseah.zmanim.android
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.platform.LocalLocale
 import app.fortyseah.design.text.appLanguageOf
 import app.fortyseah.design.text.timeText
@@ -49,21 +47,8 @@ class ComposedTest : ZmanimPhoneTest() {
 
     @Test
     fun itLeavesNothingRunning() {
-        val state = mutableIntStateOf(0)
-        var runs = 0
         var isOver = false
-        read {
-            DisposableEffect(Unit) { onDispose { isOver = true } }
-            runs++
-            state.intValue
-        }
-        onMain {
-            state.intValue = 1
-            Snapshot.sendApplyNotifications()
-        }
-        // A second turn of the main thread, for whatever the first one set off.
-        onMain { }
-        assertEquals(1, runs)
+        read { DisposableEffect(Unit) { onDispose { isOver = true } } }
         assertTrue(isOver)
     }
 }

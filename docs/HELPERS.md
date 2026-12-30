@@ -1321,6 +1321,11 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `skyPicture`: the sky of a `Today`, with the banner's arc if it has a place, as a picture for a widget.
 - `iconPicture`: a `LineIcon` in white as a picture, to be tinted where it is shown.
 
+### `zmanimApp/src/main/kotlin/app/fortyseah/zmanim/android/widget/Composed.kt`
+
+- `composed`: what a composable gives, read once with no screen open, such as `faces`. For Android's own drawing, which
+  no screen shows; a test on the JVM has `:screenkit`'s.
+
 ## Places, zmanim, engine and storage
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Dates.kt`
@@ -2527,6 +2532,7 @@ a change to one app does not draw the other's screens again (ADR 0133).
 - `files`: every file under a folder, leaving out build output and hidden folders, as Gradle's input trees do.
 - `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.
 - `mainFolders`: a module's source sets that ship (`commonMain`, `jvmMain`, Android's `main`).
+- `androidManifests`: each Android app's manifest, beside its folder of resources.
 - `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text, found by their
   `composeResources` folder, and each one's folder for its own package, as its build file's `namespace` names it.
 - `repeated`: what occurs more than once in a list, such as a text key in two modules.

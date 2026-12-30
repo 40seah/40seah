@@ -53,6 +53,11 @@
         <item name="android:includeFontPadding">false</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
+    <!-- One that fills what it is in: see widget_next_row.xml. -->
+    <style name="WidgetRowText.Filling">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+    </style>
     <style name="WidgetRowIcon">
         <item name="android:layout_width">@dimen/widget_icon</item>
         <item name="android:layout_height">@dimen/widget_icon</item>

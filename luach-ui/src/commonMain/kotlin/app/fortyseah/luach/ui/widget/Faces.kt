@@ -165,8 +165,7 @@ private fun nextFace(
     val words = matterWords(matter, today, place, chanukah)
     return NextFace(
         words = words.title,
-        // The banner has both deadlines beside its hint; here the time is of the one alone.
-        short = if (matter is Chametz) words.title else words.short,
+        short = words.short,
         icon = matter.icon,
         figure = words.figure ?: timeOrDash(words.at, place.timeZone),
         chip = words.chip,
