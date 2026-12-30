@@ -136,6 +136,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `playing`: the even clock of a drawing that plays through once and times its own parts, such as the confetti or the
   sun's way over the zmanim app's banner.
 - `fadingColor`: a color that fades to its new value as a status changes, at once when animations are off.
+- `Modifier.pulsing`: swells what needs a look a few times once it is on, such as a banner's new name or the compass's
+  degrees; not at all when animations are off.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Lists.kt`
 
@@ -720,6 +722,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `locations`: 40seah's `LocationKeeper`. `ownPlaceNeeded` says that her place has to be asked for once setup is over,
   and `placeNeeded` that no screen can be drawn before it is.
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
+- `WEBSITE`: the app's own website, which About links to.
 - `changelogs`: 40seah's changelogs for What's new, from the app's files, with the repository's for the whole list.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ShitosKeeper.kt`
@@ -1759,7 +1762,8 @@ keep the exact moment.
   plus one line here, built from its topic's section, in the order the Custom page lists it. Its options come from
   the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, with a `_short` one
   beside each too long for one line of the Custom list (docs/rules/40seah.md), and its row in docs/presets/presets.md,
-  with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
+  with a cell for every root preset, and its texts in `mekoros.xml`, in English and Hebrew, for each minhag with a cell
+  (`MekorosTextTest`); a new topic also needs a `group_` string. A time is not a rule: it goes in the
   zmanim table.
 - `unlike`: the rules that two settings have differently.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
@@ -1799,6 +1803,7 @@ keep the exact moment.
 
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `Pause.stopsDatesOn`: whether a pause stops a vest kavua of a date or a weekday on an onah.
+- `nothingSeenAfter`: whether nothing was seen after a period through an onah, and she was not with child meanwhile.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 - `daysTo`, `onsetOf`, `onsetBefore`, `cycleAt`: the days from a source to an onah, where its period or the one before
   began, and the days from there. `cycleForKavuaAt`: the cycles that count three in a row.
@@ -2135,7 +2140,8 @@ multiplatform module has (root `build.gradle.kts`).
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/About.kt`
 
 - `AboutChoices`: Settings' About card: the version, What's new, the source, the privacy policy, the license and the
-  app's own way to report a problem, with room for more. 40seah's `AboutCard` puts the pool under it.
+  app's own way to report a problem, with room for its own links and more. 40seah's `AboutCard` adds its
+  website and puts the pool under it.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AndroidApp.kt`
 
@@ -2579,6 +2585,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `goByHeightOf`: has it go by a town and its height.
 - `onScreen`: that app on screen while a test works it.
 - `named`: draws a page with the app's own names of the zmanim, as every one of its screens has, nothing moving unless asked.
+- `showing`: one of its cards, as a page for `named`.
 - `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, nothing moving, on a `WHOLE_PAGE`
   if asked; `risen` raises a sheet whole, and `timesAtTheEnd` checks that every time on a page stands at the end of its
   row.

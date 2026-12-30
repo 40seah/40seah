@@ -36,9 +36,11 @@ import app.fortyseah.design.theme.playing
 import app.fortyseah.shell.AboutChoices
 import app.fortyseah.shell.PhoneApp
 import app.fortyseah.ui.CardKind
+import app.fortyseah.ui.WEBSITE
 import app.fortyseah.ui.changelogs
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.about_website
 import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
 import app.fortyseah.ui.settings.CardRow
@@ -48,7 +50,10 @@ import kotlin.time.Duration.Companion.milliseconds
 /** The seah of water a mikvah needs, and the taps on the version that fill the pool. */
 const val SEAH = 40
 
-/** About, with a small pool that each tap on the version pours one seah into; at [SEAH] it ripples. Nothing is kept. */
+/**
+ * About, with the app's website, and a small pool that each tap on the version pours one seah into; at [SEAH] it
+ * ripples. Nothing is kept.
+ */
 @Composable
 fun AboutCard(
     platform: PhoneApp,
@@ -60,6 +65,7 @@ fun AboutCard(
         changelogs,
         report = { CardRow(CardKind.REPORT, onClick = onReport) },
         onVersion = { if (seah < SEAH) seah++ },
+        links = listOf(Res.string.about_website to WEBSITE),
     ) { if (seah > 0) MikvahPool(seah) }
 }
 

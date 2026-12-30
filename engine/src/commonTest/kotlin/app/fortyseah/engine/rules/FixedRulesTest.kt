@@ -13,7 +13,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
@@ -147,7 +146,8 @@ class FixedRulesTest {
                 ).kavuahs
                 .first { it.pattern.kind == KavuaKind.HAFLAGAH }
                 .uprootedFrom
-        assertNull(uprootedFrom(null), "one miss of three")
+        // One miss of three: only three intervals with nothing entered would end it.
+        assertTrue(assertNotNull(uprootedFrom(null)) > assertNotNull(uprootedFrom(2)))
         // One miss uproots it at once; with two, the next onah passing with nothing entered would be the second.
         assertTrue(assertNotNull(uprootedFrom(1)) < last)
         assertTrue(assertNotNull(uprootedFrom(2)) > last)

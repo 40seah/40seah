@@ -1,0 +1,26 @@
+{
+  "name": "Custom: a vest kavua of an interval is kept from the next period, however long none came",
+  "notes": "Synthetic. The entries of fixture 158, by the Maharshal (Taz 189:31): that the vest kavua of 20 days passed with no period counts once, so 17 May, day 20 from 28 April, is kept, and day 30 is not. The date and the interval of the period off it are kept beside it, by the Chassidish rule. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "vestos.kavua-with-no-period": "kept-from-the-next-period" },
+  "range": ["2027-04-29", "2027-06-30"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-22T10:00" },
+    { "type": "sighting", "at": "2027-02-10T10:00" },
+    { "type": "sighting", "at": "2027-03-01T10:00" },
+    { "type": "bedikah", "at": "2027-03-20T12:00" },
+    { "type": "sighting", "at": "2027-04-28T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-05-16": ["or-zarua"],
+      "day of 2027-05-17": ["kavua-haflagah20"],
+      "night of 2027-05-27": ["or-zarua"],
+      "day of 2027-05-28": ["hachodesh"],
+      "night of 2027-06-24": ["or-zarua"],
+      "day of 2027-06-25": ["haflagah59"]
+    },
+    "onahsComplete": true
+  }
+}

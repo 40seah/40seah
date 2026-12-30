@@ -196,3 +196,9 @@ internal fun named(
             CompositionLocalProvider(LocalReduceMotion provides !moves) { OwnZmanNames { page(model) } }
         }
     }
+
+/** The page of [card] at [place], for [named]. */
+internal fun showing(
+    card: LuachPage.Card,
+    place: Place = brooklyn,
+): @Composable (LuachModel) -> Unit = { CardOf(card, it, place, it.now()) }

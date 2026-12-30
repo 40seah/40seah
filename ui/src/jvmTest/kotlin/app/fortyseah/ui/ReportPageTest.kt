@@ -31,6 +31,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.about_website
 import app.fortyseah.ui.res.report_prompt_app
 import app.fortyseah.ui.res.report_prompt_end
 import app.fortyseah.ui.settings.SettingCard
@@ -43,7 +44,10 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 
-/** Report a problem (ADR 0095): where it opens from, and what an email and the copied prompt hold. */
+/**
+ * About's link to the website, and Report a problem (ADR 0095): where it opens from, and what an email and the copied
+ * prompt hold.
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 class ReportPageTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-24T17:00:00Z"))
@@ -89,6 +93,15 @@ class ReportPageTest : ScreenshotTests() {
     fun aboutOpensReportAProblem() {
         onCard(CardKind.ABOUT) { val _ = it.tapText(string(DiagnosticsRes.string.report_problem), it.settle(0L)) }
         assertEquals(Page.Setting(CardKind.REPORT), model.pages.stack.last())
+    }
+
+    @Test
+    fun aboutOpensTheWebsiteOnlyWhenTapped() {
+        onCard(CardKind.ABOUT) {
+            assertEquals(emptyList(), opened)
+            val _ = it.tapText(string(Res.string.about_website), it.settle(0L))
+        }
+        assertEquals(listOf(WEBSITE), opened)
     }
 
     @Test

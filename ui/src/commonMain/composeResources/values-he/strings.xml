@@ -298,6 +298,12 @@
     <string name="option_comes_back_short">חוזר בראייה אחת</string>
     <string name="option_gone">נעקר ואינו חוזר, גם אם כולן היו מוקדמות, וגם בלי בדיקה</string>
     <string name="option_gone_short">אינו חוזר</string>
+    <string name="rule_vestos_kavua_with_no_period">וסת קבוע של הפלגה כשאינה רואה</string>
+    <string name="rule_vestos_kavua_with_no_period_short">כשאינה רואה</string>
+    <string name="option_uprooted_after_three_intervals">נעקר אחרי שלוש הפלגות בלי ראייה, עד שתראה שוב בהפלגה הזאת. במקום שצריך בדיקה כדי לעקור, די בבדיקה ביום הראשון מן השלושה</string>
+    <string name="option_uprooted_after_three_intervals_short">אחרי שלוש הפלגות</string>
+    <string name="option_kept_from_the_next_period">חוששים לו שוב מן הראייה הבאה, גם אם לא ראתה זמן רב</string>
+    <string name="option_kept_from_the_next_period_short">מהראייה הבאה</string>
     <string name="rule_vestos_weekday_vest">כמה ראיות קובעות וסת לימי השבוע</string>
     <string name="rule_vestos_weekday_vest_short">וסת לימי השבוע</string>
     <string name="option_three_periods">שלוש ראיות, ורק לחומרא עד הרביעית</string>
@@ -1096,6 +1102,6 @@
     <string name="search_tour">עזרה היכרות הדרכה</string>
     <string name="search_sources">עזרה ספרים פוסקים</string>
     <string name="search_terms">עזרה מילון מילים פירוש</string>
-    <string name="search_about">גרסה מה חדש מדיניות פרטיות רישיון</string>
+    <string name="search_about">גרסה מה חדש מדיניות פרטיות רישיון אתר האינטרנט</string>
     <string name="search_report">עזרה תקלה באג אימייל</string>
 </resources>

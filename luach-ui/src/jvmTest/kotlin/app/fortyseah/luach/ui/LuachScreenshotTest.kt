@@ -114,7 +114,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                         val why = it.nodeNamed(string(Res.string.help_compass_phone_title))
                         risen(it, it.settle(it.tapOn(why, opened)))
                     },
-                    content = named(turned()) { CardOf(LuachPage.Card.COMPASS, it, brooklyn, it.now()) },
+                    content = named(turned(), page = showing(LuachPage.Card.COMPASS)),
                 )
             }
         }
@@ -217,7 +217,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                 whole("alert-picker", model(), page = { AlertCard(it, newAlert) }) {
                     risen(it, it.tapText(string(Res.string.alert_zman), it.settle(0)))
                 }
-                whole("height", onAMountain(), page = { CardOf(LuachPage.Card.ZMANIM, it, tzfat, it.now()) }) {
+                whole("height", onAMountain(), page = showing(LuachPage.Card.ZMANIM, tzfat)) {
                     val opened = it.settle(0)
                     it.scrollToFoot()
                     it.settle(opened)
@@ -225,7 +225,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                 whole("passed", model()) { it.tapText(string(Res.string.zmanim_passed, "4"), it.settle(0)) }
                 whole("answer", answered())
                 val ateretTorah = string(ZmanimRes.string.shita_ateret_torah)
-                whole("replace", changed(), page = { CardOf(LuachPage.Card.ZMANIM, it, brooklyn, it.now()) }) {
+                whole("replace", changed(), page = showing(LuachPage.Card.ZMANIM)) {
                     it.tapText(ateretTorah, it.settle(0))
                 }
                 val plag = ZmanimTable.key(LuachZman.PLAG_HAMINCHA)
@@ -260,7 +260,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                     "place" to named(model()) { PlacePage(it, onBack = {}) },
                 ) +
                 listOf(LuachPage.Card.ZMANIM, LuachPage.Card.CHANUKAH, LuachPage.Card.HELP).associate { card ->
-                    "$card".lowercase() to named(onAMountain()) { CardOf(card, it, tzfat, it.now()) }
+                    "$card".lowercase() to named(onAMountain(), page = showing(card, tzfat))
                 } +
                 alertPages().mapValues { (_, model) ->
                     named(model) {
@@ -270,19 +270,20 @@ class LuachScreenshotTest : LuachScreenshots() {
                             }
 
                             else -> {
-                                CardOf(page as LuachPage.Card, it, brooklyn, it.now())
+                                showing(page as LuachPage.Card)(it)
                             }
                         }
                     }
                 } +
                 mapOf(
-                    "compass" to named(turned()) { CardOf(LuachPage.Card.COMPASS, it, brooklyn, it.now()) },
-                    "zmanim-changed" to named(changed()) { CardOf(LuachPage.Card.ZMANIM, it, brooklyn, it.now()) },
+                    "compass" to named(turned(), page = showing(LuachPage.Card.COMPASS)),
+                    "zmanim-changed" to named(changed(), page = showing(LuachPage.Card.ZMANIM)),
                     "by-height" to named(erevShabbosOnAMountain()) { ZmanimTab(it, tzfat, it.now(), Modifier) },
                     "preset" to named(model()) { PresetQuestion(it, it.progress(SetupStep.PRESET), onBack = {}) },
                 ) +
                 HelpTopic.entries.associate { topic ->
-                    "help-${topic.name.lowercase()}" to named(model()) { CardPage("", {}) { HelpPage(topic) } }
+                    "help-${topic.name.lowercase()}" to
+                        named(model()) { CardPage(stringResource(topic.title), {}) { HelpPage(topic) } }
                 },
         ) { name, window, fontScale, scene ->
             // The largest text on the smallest phone leaves some words no room beside a time.

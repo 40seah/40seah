@@ -29,8 +29,8 @@ data class FixedRules(
      */
     val kavuaTimes: Int,
     /**
-     * Misses that uproot a vest kavua (SA 189:2; Code of Jewish Family Purity, p. 69), or periods not on it, by
-     * [KavuaAfterChanges]. As many with no blood on a bedikah before end the onahs kept before vests (inferred: THK 16:8).
+     * Misses that uproot a vest kavua (SA 189:2), or changes ([KavuaAfterChanges]) or intervals with no period
+     * ([KavuaWithNoPeriod]). As many with no blood on a bedikah before end the onahs kept before vests (inferred: THK 16:8).
      */
     val uprootingMisses: Int,
     /** A sirug's step, no source quoted yet (ADR 0075): the same day that many months on, each one that has it. */

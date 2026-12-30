@@ -1060,7 +1060,7 @@ line on it.
 
 ### Fixed in code: Uprooting a vest kavua
 
-- `chabad`: Three passes uproot a vest kavua with no rav, as for every preset (`FixedRules.uprootingMisses`, SA 189:2), each counted only as `vestos.kavua-uprooting` allows **(ADR 0147)**
+- `chabad`: Three passes uproot a vest kavua with no rav, as for every preset (`FixedRules.uprootingMisses`, SA 189:2), each counted only as `vestos.kavua-uprooting` allows **(ADR 0147)**. Three intervals with no period: `vestos.kavua-with-no-period`
   - Who holds it: TK 24:62 to 63, pp. תרלא to תרלב [26966:273 to 274]; SA 189:2
   - Who holds otherwise: None found: KDT 8:11, p. לא [181658:47] ("במקרה שקבעה וסת, תשאל רב מורה הוראה"), is said of a woman who has set a vest, not of what uproots one
 
@@ -1080,6 +1080,27 @@ line on it.
   - Who holds otherwise: Comes back with one: SA 189:15 and the root. Not uprooted by sooner ones: the Raavad, whom he brings there
 - `shulchan-aruch`: As Chassidish (`COMES_BACK`)
   - Who holds it: SA 189:15, p. פב [105], as Chassidish. Three sooner ones are not spelled out there; the stricter side
+  - Who holds otherwise: as Chassidish
+
+### `vestos.kavua-with-no-period`: A vest kavua of an interval when no period comes
+
+- `chassidish`: Once three of its intervals pass with no period it is uprooted: after her next period she keeps the date, the long interval and onah beinonis, until a period comes on that interval again, which brings it back (`UPROOTED_AFTER_THREE_INTERVALS`). For an interval of 20 the third ends on day 58, both days of each counted. By `vestos.kavua-uprooting` it needs a bedikah on the first of the three days, the only one she keeps **(inferred)**. If she became pregnant before her next period it is not uprooted (BB 22:8 n. יח, pp. רפו to רפז [306 to 307]: "אבל בהי' לה וסת קבוע להפלגה לא נעקר בג' חדשים הראשונים אם אינה מגיע וסתה בחדשים אלו, דהרי כל זמן שאינה מגיע וסתה אינה מתחלת חשבון הפלגה חדשה"). Any period that came is one, also one that does not count for a vest kavua, but not one a rav said does not count for vestos **(inferred, ADR 0168)**
+  - Who holds it: BB 8:12 and n. טז, p. פב [102] ("ואח"כ עברו ג' פעמים כ' יום (דהיינו שעברו נ"ח ימים) ולא ראתה, אם תחזור ותראה שוב פעם אחת אינה צריכה לחוש להפלגה של כ' מאותה ראיה"), after SAH 189 s.k. 64 and Chavos Daas s.k. 20; Chayei Halevi 189 n. 12 to 13, pp. קמה to קמו [637248:147 to 148] ("ולפי הסכמת האחרונים למעשה"); SA 189:15, p. פב [147781:105] ("והוא הדין להפסיקה מלראות שלש עונות")
+  - Who holds otherwise: However long no period came, the next one brings its day back (`KEPT_FROM_THE_NEXT_PERIOD`): the Maharshal, brought in Taz 189:31, and the Taz, who has her keep days 39 and 58 too until then (BB 8:12, footnote ג; Avnei Shoham pp. רפא to רפב [608248:324 to 325]). The app keeps neither day in any minhag
+- `general-ashkenazi`: As Chassidish (`UPROOTED_AFTER_THREE_INTERVALS`). An interval in onahs, kept lechumra, goes the same way, and a pregnancy uproots nothing, as Chassidish **(both inferred, ADR 0168)**
+  - Who holds it: SSH p. קלב [139] ("ואם הפליגה שיעור ג' עונות אינה חוששת להפלגתה הקודמת עד שתראה פעם שני' בהפלגה ההיא"), and 189:15:4, p. שצז [404]
+  - Who holds otherwise: as Chassidish
+- `chabad`: As Chassidish (`UPROOTED_AFTER_THREE_INTERVALS`), each interval counted in onahs from the hefsek, and a pregnancy uproots nothing **(both inferred, ADR 0168)**
+  - Who holds it: SAH 189 s.k. 64 to 65, p. קנ [27194:154] ("נעקר וסת הראשון ואינה חוששת עוד ליום כ' לראייתה שתראה אחר שעברו ג' עונות שלה"); TK 24:60 to 63, pp. תרלא to תרלב [26966:273 to 274], with the bedikah
+  - Who holds otherwise: as Chassidish
+- `mordechai-willig`: Uprooted once three of its intervals pass with no period, until a period comes on that interval again (`UPROOTED_AFTER_THREE_INTERVALS`): what he holds is gone for good is a vest that periods came off. An interval in onahs, kept lechumra, goes the same way, and a pregnancy uproots nothing **(both inferred, ADR 0168)**
+  - Who holds it: AM p. קכו [125], from the Ramban ("הפסיקה הרבה כדי ג' עונות של וסת וראתה, שוב אינה חוששת לוסת הראשון. חזרה לראות לסוף כ' לראיה זו, חזר הוסת למקומו"), and p. קכז [126], where the Raavad agrees that it comes back
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish (`UPROOTED_AFTER_THREE_INTERVALS`), and a pregnancy uproots nothing **(inferred, ADR 0168)**
+  - Who holds it: SA 189:15, as Chassidish, as the Beis Yosef explains it; Toras Hataharah p. קטו [607124:129] ("אינה צריכה לחוש ליום כ' כיון שנעקר כבר"); Minchas Shaul p. שמז [629877:380] ("ואם הפליגה שיעור ג' עונות אינה חוששת להפלגתה הקודמת עד שתראה פעם שניה בהפלגה ההיא")
+  - Who holds otherwise: as Chassidish
+- `mordechai-eliyahu`: Uprooted once three of its intervals pass with no period, 58 days for one of 20, until a period comes on that interval again (`UPROOTED_AFTER_THREE_INTERVALS`). A pregnancy uproots nothing **(inferred, ADR 0168)**
+  - Who holds it: DTH 7:35, p. 110 [108] ("אם לא תראה במשך 58 ימים (שלש הפלגות של 20, שהרי יום הראיה עולה לכאן ולכאן) שום ראיה, יעקר וסתה"), with a bedikah ("בדיקה וכו'"); DT p. עב [81], which writes 60 days, and that she keeps no other of the days ("אינה צריכה לחשוש יותר, אחרי הפעם הראשונה שלא ראתה, לשום תאריך") and one period on it brings it back ("תראה פעם אחת בחייה באותה הפלגה שכבר ראתה בה, תחזור להיות בעלת וסת קבוע לכל דיניה")
   - Who holds otherwise: as Chassidish
 
 ### `vestos.weekday-vest`: How many periods set a weekday vest
@@ -1205,7 +1226,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### Fixed in code: Months counted from a 30th
 
-- `chassidish`: The months after a birth, and the three months of a pregnancy, are counted month by month, so from a 30th they end on the 29th once a month of 29 days came between, even where the last month has a 30th; the same for every preset but General Ashkenazi **(kept as it was, ADR 0105)**
+- `chassidish`: The months after a birth, and the three months of a pregnancy, are counted month by month, so from a 30th they end on the 29th once a month of 29 days came between, even where the last month has a 30th; the same for Chabad **(kept as it was, ADR 0105)**
   - Who holds it: No sefer found on a count from a 30th. After a birth, ending sooner cuts both ways: an older vest returns sooner, but a sighting on that day can already set a full vest kavua, which drops onah beinonis. In a pregnancy it is the lenient side, as vestos stop sooner
   - Who holds otherwise: Whether they end on the 30th where the last month has one: no sefer found on it
 - `general-ashkenazi`: Two full years after a birth end on the same Hebrew date, on the 30th where that month has one **(ADR 0150)**; a pregnancy is counted in days, not months (`vestos.in-pregnancy`)
@@ -1214,8 +1235,8 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `chabad`: As Chassidish **(ADR 0105; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish **(ADR 0105)**
-  - Who holds it: as Chassidish
+- `shulchan-aruch`: The months after a birth as Chassidish **(ADR 0105)**; a pregnancy is counted in days, not months (`vestos.in-pregnancy`)
+  - Who holds it: No sefer found on a count from a 30th
   - Who holds otherwise: as Chassidish
 
 ### `vestos.after-a-miscarriage`: A vest kavua after a miscarriage
@@ -1244,33 +1265,33 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `chabad`: From three months (`AT_THREE_MONTHS`), counted in Hebrew months, not ninety days
   - Who holds it: KDT 11:1, p. לז [181658:53] ("מעוברת שעברו עליה ג' חדשים והוכר עוברה": a vest kavua does not apply); Hendel p. 185 [85199:181] ("אחרי שלושת החודשים הראשונים - נחשבת ל'מסולקת-דמים'"); SA 189:33 to 34. How the three months are counted is open: TK n. 152, p. תרנב [26966:294], brings the Tzemach Tzedek (Shu"t EH 316:11), ninety days, and the Tosfos Yom Tov and the Gra, months, without deciding; the app counts three Hebrew months from the last mikvah
   - Who holds otherwise: Once the pregnancy is clear: Igros Moshe YD 3:52. A pregnant woman sets a vest: Bach 189:44
-- `shulchan-aruch`: From three months (`AT_THREE_MONTHS`)
-  - Who holds it: SA 189:33, p. צו [119] ("מעוברת לאחר שלשה חדשים לעיבורה ... אינה קובעת וסת"); 189:34, p. צו [119] ("מעוברת משהוכר עוברה ... אינה חוששת לוסתה הראשון אפילו היה לה וסת קבוע") and 184:7, p. יב [35] ("משהוכר עוברה"), which Shach 184:17 and Taz 184:10 measure by 189:33; BY 189, p. עט [149282:114] ("וכמה הכרת העובר שלשה חדשים ומשמע דשלשה חדשים שלמים קאמר")
-  - Who holds otherwise: Once the pregnancy is clear: Igros Moshe YD 3:52. A pregnant woman sets a vest: the Ramban (Tur 189, p. פא [149282:116], "שקובעת בהן וסת"), as Machatzis Hashekel reads him (on Shach 189:73, p. צז [120]: "בימי עיבורה ומניקתה"); Bach 189:44, p. עט [149282:114] ("ונראה דהכי נקטינן לחומרא")
-- `ovadia-yosef`: From three full months (`AT_THREE_MONTHS`); before that "ראוי להחמיר" even when the pregnancy is known
+- `shulchan-aruch`: After three full months, ninety days (`AFTER_90_DAYS`); that they go from the last mikvah night is **(inferred)**
+  - Who holds it: SA 189:33, p. צו [119] ("מעוברת לאחר שלשה חדשים לעיבורה ... אינה קובעת וסת"); 189:34, p. צו [119] ("מעוברת משהוכר עוברה ... אינה חוששת לוסתה הראשון אפילו היה לה וסת קבוע") and 184:7, p. יב [35] ("משהוכר עוברה"), which Shach 184:17 and Taz 184:10 measure by 189:33; BY 189, p. עט [149282:114] ("וכמה הכרת העובר שלשה חדשים ומשמע דשלשה חדשים שלמים קאמר"); Derech Bas Ami p. נב [50957:68] ("דהיינו תשעים יום")
+  - Who holds otherwise: Three Hebrew months, most often a day or two less (`AT_THREE_MONTHS`): as Chassidish. Once the pregnancy is clear: Igros Moshe YD 3:52. A pregnant woman sets a vest: the Ramban (Tur 189, p. פא [149282:116], "שקובעת בהן וסת"), as Machatzis Hashekel reads him (on Shach 189:73, p. צז [120]: "בימי עיבורה ומניקתה"); Bach 189:44, p. עט [149282:114] ("ונראה דהכי נקטינן לחומרא")
+- `ovadia-yosef`: After three full months, ninety days (`AFTER_90_DAYS`); that they go from the last mikvah night is **(inferred)**; before that "ראוי להחמיר" even when the pregnancy is known
   - Who holds it: YT 184:10, pp. ק to קא [104 to 105] ("ובג' חודשים הראשונים אף שבזמן הזה תיכף שנכנסת להריון היא מסולקת דמים, ראוי להחמיר בדבר"); TH 1, 2:7, p. פו [136], and note ז, pp. פו to צא [136 to 141] ("וכן ראוי להחמיר", p. צא [141]); THK 2:10, p. לא [30] ("ראוי להחמיר"; it glosses the three months "(תשעים יום)")
-  - Who holds otherwise: Once the pregnancy is clear: Igros Moshe YD 3:52 (quoted in TH 1, 2:7 note ז, p. פח [138]); TH 1 p. צא [141] ("הדר הוא לכל חסידיו, והעלה להחמיר") and YT 184 note י, p. קא [105] ("חזר בו ... והעלה להחמיר") report that he later retracted
-- `mordechai-eliyahu`: After three full months from conception (`AT_THREE_MONTHS`)
-  - Who holds it: DT p. פג [92] ("אחר ג' חודשים מלאים מתחילת העבור. (ויש חולקים ולא נוהגים להקל כמותם"); DT p. פד [93], in the paragraph for a woman without a vest kavua, bounds the three months "(כל זאת עד 90 יום מליל טבילתה – עבורה)"; DTH 7:82, p. 127 [125] counts them from the night of her last sighting ("(היינו מליל ראיתה האחרונה)", again in 7:83 to 7:85); KDH 155:12 n. טו, p. תרא [623]; SA 189:33. In a pregnancy known from a positive test, no onah before is kept for the dates she still keeps: DTH 7:85 Q&A לב, p. 128 [126] ("ת: לא ... יש להקל כדעת השו"ע, לפרוש רק באותה עונה, ודלא כאור זרוע"; posthumous edition only). Within the three months a vest kavua by date is kept, one by haflagah only until the first interval passes without a sighting; after them a sighting is kept for its date and haflagah only ("ונוהגים להקל" on onah beinonis) and sets no new vest kavua while she is pregnant (DT pp. פג to פד [92 to 93]; DTH 7:83 to 7:84, p. 127 [125]). Not modelled as such: the app keeps every vest as usual until three months, then pauses vestos
-  - Who holds otherwise: Once the pregnancy is clear: Igros Moshe YD 3:52
+  - Who holds otherwise: Three Hebrew months, most often a day or two less (`AT_THREE_MONTHS`): as Chassidish. Once the pregnancy is clear: Igros Moshe YD 3:52 (quoted in TH 1, 2:7 note ז, p. פח [138]); TH 1 p. צא [141] ("הדר הוא לכל חסידיו, והעלה להחמיר") and YT 184 note י, p. קא [105] ("חזר בו ... והעלה להחמיר") report that he later retracted
+- `mordechai-eliyahu`: After three full months from conception, ninety days from the last mikvah night (`AFTER_90_DAYS`); so too for a woman with a vest kavua **(inferred)**
+  - Who holds it: DT p. פג [92] ("אחר ג' חודשים מלאים מתחילת העבור. (ויש חולקים ולא נוהגים להקל כמותם"); DT p. פד [93], in the paragraph for a woman without a vest kavua, bounds the three months "(כל זאת עד 90 יום מליל טבילתה – עבורה)"; DTH 7:82, p. 127 [125] counts them from the night of her last sighting ("(היינו מליל ראיתה האחרונה)", again in 7:83 to 7:85); KDH 155:12 n. טו, p. תרא [623]; SA 189:33. In a pregnancy known from a positive test, no onah before is kept for the dates she still keeps: DTH 7:85 Q&A לב, p. 128 [126] ("ת: לא ... יש להקל כדעת השו"ע, לפרוש רק באותה עונה, ודלא כאור זרוע"; posthumous edition only). Within the three months a vest kavua by date is kept, one by haflagah only until the first interval passes without a sighting; after them a sighting is kept for its date and haflagah only ("ונוהגים להקל" on onah beinonis) and sets no new vest kavua while she is pregnant (DT pp. פג to פד [92 to 93]; DTH 7:83 to 7:84, p. 127 [125]). Not modelled as such: the app keeps every vest as usual until the ninety days are over, then pauses vestos
+  - Who holds otherwise: Three Hebrew months, most often a day or two less (`AT_THREE_MONTHS`): as Chassidish. Once the pregnancy is clear: Igros Moshe YD 3:52
 
 ### `vestos.beinonis-in-early-pregnancy`: Onah beinonis in early pregnancy when no period comes
 
 - `chassidish`: Onah beinonis only (days 30 and 31) from the last flow; not days 59 and 88 (`DAY_30`)
   - Who holds it: BB 22:1, p. רפ [300] ("וכן אינה צריכה לחוש (משום עו"ב) להפלגת יום נ"ט, ולהפלגת יום פ"ח (מראיה אחרונה שראתה)"); BB 8:16 and s.k. כא, p. פה [105] (the Shach against the Levush, "וכן נתפשט ההוראה")
-  - Who holds otherwise: The Levush 189:13, as some read him (brought in Shach 189 s.k. 30, who rejects it: "ואין זה נכון כלל"; BB 8 s.k. כא): onah beinonis again on days 59 and 88, in BB's count. R. M. A. Freund rules this way for the first three months, as given in the notes to his haskamah (BB haskamah note ט, to 22 s.k. א): "בתחילת העיבור בג"ח הראשונים, צריכה לחוש לעו"ב ... חוששת לדעת הלבוש". Both keep days 59 and 88 in BB's count, which the `DAYS_60_AND_90` option does not exactly match. Days 60 and 90 too, until three months: RME DT p. פד ("ממשיכה לחשוש לעונה בינונית בלבד עוד פעמיים דהיינו ביום הששים וביום התשעים"); DTH 7:85 softens it to "וטוב"
+  - Who holds otherwise: The Levush 189:13, as some read him (brought in Shach 189 s.k. 30, who rejects it: "ואין זה נכון כלל"; BB 8 s.k. כא): onah beinonis again on days 59 and 88, in BB's count. R. M. A. Freund rules this way for the first three months, as given in the notes to his haskamah (BB haskamah note ט, to 22 s.k. א): "בתחילת העיבור בג"ח הראשונים, צריכה לחוש לעו"ב ... חוששת לדעת הלבוש". Both keep days 59 and 88 in BB's count, which the `DAYS_60_AND_90` option does not exactly match. Days 60 and 90 too, until ninety days from the mikvah night: RME DT p. פד ("ממשיכה לחשוש לעונה בינונית בלבד עוד פעמיים דהיינו ביום הששים וביום התשעים"); DTH 7:85 softens it to "וטוב"
 - `general-ashkenazi`: Onah beinonis only (days 30 and 31) from the last flow (`DAY_30`)
   - Who holds it: SSH 184:7:2, p. שפב [389] ("אבל אחר שעבר זמן וסת ההפלגה ועו"ב ... ולא ראתה בו, אינה חוששת")
   - Who holds otherwise: as Chassidish
 - `chabad`: Day 30 only (`DAY_30`) **(inferred)**
   - Who holds it: Not named in the Chabad sefarim (searched "ששים", "תשעים", "לבוש"). TK 24:96 to 97, pp. תרנב to תרנג [26966:294 to 295]: in the first three months she is as any woman; Mivtza: "The Onah Beinonis is NEVER carried over" (website); SA 189:1 with Shach 189:30 against the Levush
-  - Who holds otherwise: Days 60 and 90 too, until three months: RME DT p. פד; the Levush 189:13, as some read him; R. M. A. Freund (BB haskamah note ט)
+  - Who holds otherwise: Days 60 and 90 too, until ninety days from the mikvah night: RME DT p. פד; the Levush 189:13, as some read him; R. M. A. Freund (BB haskamah note ט)
 - `mordechai-willig`: Day 30 only (`DAY_30`), from the last flow
   - Who holds it: He requires onah beinonis once, with a bedikah, and not again on days 60 and 90: (website), shiur 61. Not found in AM
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: Day 30 only (`DAY_30`)
   - Who holds it: SA 189:1, p. סד [87] ("חוששת ליום שלשים לראייתה": day 30 from her last sighting, for every woman without a vest kavua; the exemption of 189:33 starts only after three months); nothing on day 60 or 90 in SA 189 or 184, or in the BY on the pregnant woman (Tur 189, p. עט [149282:114]) (OCR search)
-  - Who holds otherwise: Days 60 and 90 too, until three months: RME DT p. פד ("ממשיכה"); DTH 7:85 ("וטוב")
+  - Who holds otherwise: Days 60 and 90 too, until ninety days from the mikvah night: RME DT p. פד ("ממשיכה"); DTH 7:85 ("וטוב")
 - `ovadia-yosef`: As the root (`DAY_30`): day 30 only
   - Who holds it: Not mentioned; the root
   - Who holds otherwise: Days 60 and 90: RME DT p. פד [93]
@@ -1295,7 +1316,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `ovadia-yosef`: While she is nursing in practice, no vest kavua, and a sighting is kept like a vest that is not kavua, with onah beinonis "ראוי"; once she stops nursing, ordinary vestos, even within 24 months, from a "stopped nursing" entry (`WHILE_NURSING`) **(owner's decision 3; inferred for a woman who does not nurse)**
   - Who holds it: TH 1, 2:8, p. צא [141] ("שמניקה בפועל"; "אולם בזמנינו נשתנו הטבעים ... ולכן יש לחוש לוסתה"), and note ח, pp. צא to צב [141 to 142] ("ראוי להחמיר לעונה בינונית של יום שלשים בלבד ... המיקל לגמרי בזה, יש לו על מה שיסמוך"; R. Moshe Feinstein: "שאלו שאינן מניקות בפועל כמעט שכולן רואות"); YT 189:5, p. רטז [220] ("ואף על פי שאינה קובעת וסת, מ"מ אם ראתה דם חוששים לאותה ראיה ... וכן ראוי לחוש ולהחמיר גם בעונה בינונית, ובזה המיקל יש לו על מה לסמוך"); THK 2:11, p. לב [31] ("ולכן יש לחש לוסתה כשמפסיקה להניק"; a nursing woman who sees "חוששת לראיתה כאשה שאין לה וסת קבוע, שנתבאר דינה לעיל סעיף ג"). THK 2:11 sends her to seif ג, where onah beinonis is "צריך" (THK 2:3, p. כז [26]); the "ראוי" is TH 1, 2:8 note ח, p. צב [142], and YT 189:5
   - Who holds otherwise: 24 months whatever she does: SA 189:33; BB 22. A kavua can be set, valid within the 24 months: RME DT p. פה [94]. Her vest is kept from her first sighting after the birth, even while she still nurses: YT 184:12, p. קב [106] ("ופעמים רבות אף קודם שפסקה מלהניק. ולכן מרגע שחוזרת לראות לאחר הלידה, יש לחוש לוסתה"); its own note יב words it as TH, from when she stops nursing
-- `mordechai-eliyahu`: "Nursing" for 24 months, even if she does not nurse; a sighting is kept for its date (after one) and haflagah (after two), not onah beinonis, which "טוב לחוש"; a vest kavua set then counts only within the 24 months, after which her vest from before the pregnancy returns: a date vest is kept on its first date and stays kavua only if she sees then, a haflagah vest only after one sighting, a vest haguf once the sign comes, and a vest that was not kavua not at all (DT p. פה [94]: "אינה צריכה אחר 24 חודש לחשוש לתאריכים הישנים"; DTH 7:91 to 7:92, p. 129 [127]) (`KAVUA_WITHIN_24_MONTHS`)
+- `mordechai-eliyahu`: "Nursing" for 24 months, even if she does not nurse; a sighting is kept for its date (after one) and haflagah (after two), not onah beinonis, which "טוב לחוש"; a vest kavua set then counts only within the 24 months, after which her vest from before the pregnancy returns: a date vest is kept on its first date and stays kavua only if she sees then, and a weekday vest the same **(inferred)**, a haflagah vest only after one sighting, a vest haguf once the sign comes, and a vest that was not kavua not at all (DT p. פה [94]: "אינה צריכה אחר 24 חודש לחשוש לתאריכים הישנים"; DTH 7:91 to 7:92, p. 129 [127]) (`KAVUA_WITHIN_24_MONTHS`)
   - Who holds it: DT pp. פד to פה [93 to 94] ("'מניקה' נחשבת לענין זה 24 חודשים אחרי הלידה, אף אם אשה זו אינה מניקה 24 חודש"; "אשה שקבעה וסת בימי הנקתה, צריכה לחשוש בתוך 24 חודש אלה רק לוסת שקבעה. ואין דין וסת זה כוסת לכל דבר"); DTH 7:89 to 7:92, p. 129 [127]; the same after a Caesarean birth: DTH 7:89 Q&A לג, p. 129 [127] ("ת: הוא הדין"; posthumous edition only); KDH 155:12 n. טו, p. תרא [623] (24 months even if she does not nurse; each sighting is kept as a vest that is not kavua, without onah beinonis; "ויש מחמירים בעונה בינונית (עיין דרכי טהרה), ותבוא עליהם ברכה"; the note does not speak of a vest kavua set in the 24 months)
   - Who holds otherwise: No vest kavua within 24 months: SA 189:33; BB 22. Only while nursing in practice: ROY
 

@@ -5,8 +5,9 @@
   [0085](0085-the-chabad-preset.md), [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md),
   [0147](0147-each-minhag-follows-its-own-sefer.md),
   [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md),
-  [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md) and
-  [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md)
+  [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md),
+  [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md) and
+  [0169](0169-the-sephardi-minhagim-count-ninety-days-of-a-pregnancy.md)
 - Date: 2026-12-15
 
 ## Context

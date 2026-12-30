@@ -56,6 +56,8 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | דאטא | דאטן |
 | קאנעקשן | פארבינדונג |
 | ספליט סקרין | צעטיילט |
+| ווידזשעט, ווידזשעטס (on the phone's home screen) | |
+| עקן (the edges of a widget) | ברעגן |
 | סי לעוועל | ים־שפיגל |
 | טעסט ווערסיע | פרובירונג |
 | אינדערפרי (a morning slot) | פארמיטאג, פרימארגן |
