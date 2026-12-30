@@ -100,6 +100,12 @@ internal fun Drawing.fits(
     width: Int,
 ): Boolean = fits(textIn(words, size), size, words.inside(width), words.lines, words.isBold)
 
+/** [words] fit in [width] with no smaller text than they have where there is room. */
+internal fun Drawing.fitsWhole(
+    words: Words,
+    width: Int,
+): Boolean = fits(words, most(words.size), width)
+
 /** What is left for the text itself in a [width]. */
 private fun Words.inside(width: Int): Int = (width - start - end).coerceAtLeast(1)
 

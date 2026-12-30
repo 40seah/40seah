@@ -32,10 +32,12 @@ class ShabbosWidget : HomeWidget() {
 
         val ink = face.ink.text
         if (content.title == null) views.setViewVisibility(R.id.widget_title, View.GONE)
+        val place = place(face, content, size, height)
+        if (place == null) views.setViewVisibility(R.id.widget_place, View.GONE)
         val isBeside = content.look.title == TitleAt.BEFORE
-        stack(views, listOfNotNull(content.title), ink, width, height, isCentered = isBeside)
+        stack(views, listOfNotNull(content.title, place), ink, width, height, isCentered = isBeside)
 
-        val over = over(content)
+        val over = over(content) + (place?.let { high(it, width) } ?: 0)
         val rows = content.rows
         val high = rows.map { high(it, content.column) }
         val more = (height - over - high.sum()).coerceAtLeast(0) / rows.size
@@ -55,6 +57,19 @@ class ShabbosWidget : HomeWidget() {
         }
         return frame(size, views, today = null)
     }
+
+    /** The city under the title of a large widget, where nothing gets smaller for it; else null. */
+    private fun Drawing.place(
+        face: RestFace,
+        content: Content,
+        size: SizeF,
+        height: Int,
+    ): Words? =
+        Words(R.id.widget_place, face.place).takeIf {
+            val isLarge = size.width >= Drawing.NARROW && size.height >= Drawing.ONE_ROW
+            isLarge && content.look.title == TitleAt.OVER && fitsWhole(it, content.width) &&
+                high(content) + high(it, content.width) <= height
+        }
 
     private enum class TitleAt { OVER, BEFORE, NOWHERE }
 

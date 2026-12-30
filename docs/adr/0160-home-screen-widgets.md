@@ -43,6 +43,10 @@ look, the app's own sky, and approved the design on 29 December 2026, with no in
 - **No text is cut.** In a small widget its text gets smaller, down to 12 dp, an AM or PM included, and parts of it are
   left out: the title of Shabbos, the pictures, how long is left, or the zman that has passed. Only in a room too small
   even so is the text smaller than that.
+- **The city is there where it has room,** by the name that Today has under its date: beside the line under the time in a
+  large widget of the next zman, or under that line, beside the Hebrew date over the day's list, and under the title of a
+  large widget of Shabbos. Nothing gives way for it. Where a text would get smaller, or the day's arc would have to go,
+  the city is left out. A row and a square never have it.
 - **A short name says what its time is.** A small widget has nothing else beside the time, so it says "The fast begins" or
   "The fast ends", and not "Fast", which stays the name beside the banner's dots.
 - **What has passed is paler, by a color of its own and not by alpha,** and the zman before says that it has passed, as

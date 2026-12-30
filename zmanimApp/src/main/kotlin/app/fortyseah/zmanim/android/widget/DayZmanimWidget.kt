@@ -30,11 +30,14 @@ class DayZmanimWidget : HomeWidget() {
         val head = layout(R.layout.widget_day_head)
         val (width, height) = setInside(head, strip)
         val date = Words(R.id.widget_date, face.date, R.dimen.widget_text_time, isBold = true, lines = 2)
-        val dates = listOf(onFewestLines(date, width), Words(R.id.widget_hebrew_date, face.hebrewDate))
-        stack(head, dates, face.ink.text, width, height, isCentered = true)
+        val hebrewDate = Words(R.id.widget_hebrew_date, face.hebrewDate)
         val beside = width - pixels(R.dimen.widget_arc_width) - pixels(R.dimen.widget_gap)
+        val hasArc = listOf(date, hebrewDate).all { wide(it) <= beside }
+        val withPlace = hebrewDate.copy(text = face.dateAndPlace)
+        val second = withPlace.takeIf { fitsWhole(it, if (hasArc) beside else width) } ?: hebrewDate
+        stack(head, listOf(onFewestLines(date, width), second), face.ink.text, width, height, isCentered = true)
         val over = (pixels(R.dimen.widget_head) - pixels(R.dimen.widget_arc_height)) / 2
-        val arc = arcAtEnd(strip, over).takeIf { dates.all { wide(it) <= beside } }
+        val arc = arcAtEnd(strip, over).takeIf { hasArc }
 
         // Once another zman is next it is a new list, which starts from that one, wherever he had scrolled to.
         val next = face.rows.firstOrNull { it.isNext }?.key

@@ -2,6 +2,7 @@ package app.fortyseah.luach.ui.widget
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.weekdayTimeText
@@ -52,6 +53,7 @@ import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.Sky
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.zman_none
 import app.fortyseah.zmanim.ui.text.noTimeText
 import kotlinx.datetime.LocalDate
@@ -162,6 +164,19 @@ class FacesTest : ScreenshotTests(::luachPalette) {
         assertEquals(expected, listOf(face.passed, line, face.after))
         assertEquals("Sof zman tefillah", face.words)
     }
+
+    @Test
+    fun theCityHasTheNameThatTodayHas() =
+        inEveryLanguage { language, _ ->
+            val unnamed = string(ZmanimRes.string.place_current)
+            for ((place, name) in listOf(brooklyn to "Brooklyn, NY", brooklyn.copy(label = null) to unnamed)) {
+                val faces = model("2026-12-29T10:00", place).faces(place)
+                assertEquals(listOf(name, name), listOf(faces.next.place, faces.rest.place), language)
+                val lines = listOf(faces.next.lineAndPlace, faces.day.dateAndPlace)
+                val before = listOf(checkNotNull(faces.next.line), faces.day.hebrewDate)
+                assertEquals(before.map { read { dateLineText(it, name) } }, lines, language)
+            }
+        }
 
     @Test
     fun aFastHasNoPictureAndAnyOtherMatterHasOne() {
@@ -296,7 +311,7 @@ class FacesTest : ScreenshotTests(::luachPalette) {
             val model = model("2026-12-29T13:00")
             val face = model.faces().day
             val page = textsDrawn(content = named(model) { TodayTab(it, brooklyn, it.now(), Modifier) })
-            assertTrue(face.date in page, "${face.date} in $page")
+            assertEquals(emptyList(), listOf(face.date, face.dateAndPlace) - page.toSet(), "$page in $language")
             val said = face.rows.flatMap { listOf(it.line.name, it.line.time) }
             assertEquals(emptyList(), said - page.toSet(), "$page in $language")
         }

@@ -27,6 +27,7 @@ import app.fortyseah.testing.LEADING_MATTERS
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.tzfat
+import app.fortyseah.zmanim.android.widget.Drawing
 import app.fortyseah.zmanim.android.widget.NextZmanWidget
 import app.fortyseah.zmanim.android.widget.cutCorners
 import app.fortyseah.zmanim.android.widget.draw
@@ -66,6 +67,8 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
     override val firstText = R.id.widget_name
 
     private val Told.face get() = checkNotNull(faces).next
+
+    override fun mayHaveCity(size: SizeF) = size.height >= Drawing.ONE_ROW && size.width >= Drawing.NARROW
 
     /** The sky of the widget has the day's arc on it. */
     private fun Told.hasArc(size: SizeF): Boolean = !shown(size).hasPlainSky(checkNotNull(glance).today)

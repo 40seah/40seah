@@ -53,6 +53,7 @@ import kotlin.math.roundToInt
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -224,6 +225,41 @@ abstract class WidgetPhoneTest(
             assertEquals(emptyList(), said.filter { text -> left.any { it in text } }, "$size")
         }
     }
+
+    /** Whether a widget of [size] is one of those with the city, where it has room. */
+    protected abstract fun mayHaveCity(size: SizeF): Boolean
+
+    @Test
+    fun theCityIsThereOnlyWhereNothingGivesWayForIt() =
+        inEveryLanguage { language, isRtl ->
+            val nowhere = brooklyn.copy(label = "x".repeat(200))
+            atEveryTextSize { scale, scaled ->
+                for (now in LEADING_MATTERS.keys) {
+                    val (told, without) =
+                        listOf(brooklyn, nowhere).map { told(now, isRtl, place = it, context = scaled) }
+                    for (size in sizes) {
+                        val at = "$now, $size in $language at $scale"
+                        val (shown, bare) = told.shown(size, scaled) to without.shown(size, scaled)
+                        val hasCity = shown.said.any { checkNotNull(brooklyn.label) in it }
+                        if (!mayHaveCity(size)) assertFalse(hasCity, at)
+                        // The design's own size.
+                        if (now == MORNING && scale == 1f && size.width == 380f) {
+                            assertEquals(mayHaveCity(size), hasCity, at)
+                        }
+                        val (sizesWith, sizesBare) =
+                            listOf(shown, bare).map { all ->
+                                all.texts.map {
+                                    it.id to
+                                        it.textSize
+                                }
+                            }
+                        assertEquals(emptyList(), sizesBare - sizesWith.toSet(), at)
+                        val today = checkNotNull(told.glance).today
+                        assertEquals(bare.hasPlainSky(today), shown.hasPlainSky(today), at)
+                    }
+                }
+            }
+        }
 
     /** Why the text cannot be read whole in [room]; null when it can. */
     private fun TextView.cut(room: View): String? {

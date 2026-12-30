@@ -9,6 +9,10 @@
         android:id="@+id/widget_title"
         style="@style/WidgetRowText.Filling.Bold" />
 
+    <TextView
+        android:id="@+id/widget_place"
+        style="@style/WidgetText" />
+
     <FrameLayout
         android:id="@+id/widget_candles"
         android:layout_width="match_parent"

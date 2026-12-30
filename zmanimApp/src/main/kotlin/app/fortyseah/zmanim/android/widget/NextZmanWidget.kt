@@ -133,26 +133,30 @@ class NextZmanWidget : HomeWidget() {
         val (width, height) = setInside(views, size)
         val gap = pixels(R.dimen.widget_gap)
         val name = Words(R.id.widget_name, face.words, R.dimen.widget_text_title, lines = NAME_LINES)
-        if (face.line == null) views.setViewVisibility(R.id.widget_line, View.GONE)
         val foot = addFoot(views, face, width)
 
-        fun others(chip: Chip?) =
-            listOfNotNull(
-                figure(face, R.dimen.widget_figure_large)
-                    .copy(
-                        least = R.dimen.widget_figure_least,
-                        end = if (chip == null) 0 else chip.width + gap,
-                        beside = listOf(R.id.widget_chip_beside),
-                    ),
-                face.line?.let { Words(R.id.widget_line, it, lines = 2) },
-            )
+        fun others(
+            chip: Chip?,
+            line: Words? = line(face),
+        ) = listOfNotNull(
+            figure(face, R.dimen.widget_figure_large)
+                .copy(
+                    least = R.dimen.widget_figure_least,
+                    end = if (chip == null) 0 else chip.width + gap,
+                    beside = listOf(R.id.widget_chip_beside),
+                ),
+            line,
+        )
         val chip = chip(face, width / 2, height - foot) { listOf(name) + others(it) to width }
         addChip(views, R.id.widget_chip_beside, face, chip)
-        val others = others(chip)
 
-        val free = height - foot - (others + name).sumOf { high(it, width) }
+        fun free(line: Words?) = height - foot - (others(chip, line) + name).sumOf { high(it, width) }
         val arc = pixels(R.dimen.widget_arc_height)
-        val isAcross = free >= arc + gap
+        val isAcross = free(line(face)) >= arc + gap
+        val line = lineWithPlace(face, width) { free(it) >= if (isAcross) arc + gap else 0 } ?: line(face)
+        if (line == null) views.setViewVisibility(R.id.widget_line, View.GONE)
+        val others = others(chip, line)
+        val free = free(line)
         val isBeside = !isAcross && size.width >= ARC_BESIDE && size.height >= Drawing.TALL
         val wide = if (isBeside) pixels(R.dimen.widget_arc_width) else width
         val words = listOf(if (isBeside) name.copy(end = wide + gap) else name) + others
@@ -176,6 +180,21 @@ class NextZmanWidget : HomeWidget() {
                 }
             }
         return frame(size, views, place)
+    }
+
+    private fun line(face: NextFace): Words? = face.line?.let { Words(R.id.widget_line, it, lines = 2) }
+
+    /** The city beside the line under the time, or else under it where it [hasRoom]; null if a text would give way for it. */
+    private fun Drawing.lineWithPlace(
+        face: NextFace,
+        width: Int,
+        hasRoom: (Words) -> Boolean,
+    ): Words? {
+        val line = line(face)
+        val beside = Words(R.id.widget_line, face.lineAndPlace)
+        val under = line?.copy(text = "${line.text}\n${face.place}", lines = line.lines + 1)
+        return beside.takeIf { fitsWhole(it, width) && (line != null || hasRoom(it)) }
+            ?: under?.takeIf { fitsWhole(it, width) && hasRoom(it) }
     }
 
     /**

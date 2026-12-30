@@ -44,6 +44,7 @@ import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanState
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.place.placeName
 import app.fortyseah.zmanim.ui.text.timeOrDash
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
@@ -69,6 +70,9 @@ data class NextFace(
     /** Over by his shita alone: [figure] is struck through, and [line] says until when it is still open. */
     val isOver: Boolean,
     val line: String?,
+    /** The city, as Today has it under its date, and [line] with it on one line. */
+    val place: String,
+    val lineAndPlace: String,
     /** The zman before it: its time says that it has passed, as it could be read as the one still to come. */
     val passed: FaceLine?,
     val after: FaceLine?,
@@ -95,6 +99,8 @@ data class DayFace(
     /** As over Today: at night it is the night's name, and while Shabbos is still on, when it ends. */
     val date: String,
     val hebrewDate: String,
+    /** [hebrewDate] and the city on one line, as under Today's date. */
+    val dateAndPlace: String,
     val rows: List<DayRow>,
     /** What a screen reader says for the mark of a row that is of another day. */
     val comingDay: String,
@@ -111,6 +117,8 @@ data class FaceRest(
 /** What the widget of Shabbos and Yom Tov says, always on the sky of sunset. */
 data class RestFace(
     val title: String,
+    /** The city, as Today has it. */
+    val place: String,
     val candles: FaceRest,
     val candlesAreOver: Boolean,
     val ends: FaceRest,
@@ -139,8 +147,8 @@ fun faces(
     return OwnZmanNames {
         Faces(
             nextFace(glance, place, chanukah),
-            dayFace(glance, place.timeZone),
-            restFace(glance.rest, place.timeZone),
+            dayFace(glance, place),
+            restFace(glance.rest, place),
             over = stringResource(Res.string.tile_over),
             passed = stringResource(DesignRes.string.value_passed),
         )
@@ -165,6 +173,9 @@ private fun nextFace(
     val today = glance.today
     val matter = today.cards[today.leader].matter
     val words = matterWords(matter, today, place, chanukah)
+    val city = placeName(place)
+    val line = words.stillOpen ?: words.lines.firstOrNull()
+    val passed = glance.passed?.let { zmanLine(it, place.timeZone) }
     val hasPassed = stringResource(DesignRes.string.value_passed)
     return NextFace(
         words = words.title,
@@ -173,15 +184,10 @@ private fun nextFace(
         figure = words.figure ?: timeOrDash(words.at, place.timeZone),
         chip = words.chip,
         isOver = words.isOver,
-        line = words.stillOpen ?: words.lines.firstOrNull(),
-        passed =
-            glance.passed
-                ?.let {
-                    zmanLine(
-                        it,
-                        place.timeZone,
-                    )
-                }?.run { copy(time = dateLineText(time, hasPassed)) },
+        line = line,
+        place = city,
+        lineAndPlace = dateLineText(listOfNotNull(line, city)),
+        passed = passed?.copy(time = dateLineText(passed.time, hasPassed)),
         after = glance.after?.let { zmanLine(it, place.timeZone) },
         afterIsOver = glance.after?.state == ZmanState.CAUTION,
         ink = SKY.getValue(today.sky).inks(words.isOver),
@@ -191,12 +197,15 @@ private fun nextFace(
 @Composable
 private fun dayFace(
     glance: AtAGlance,
-    tz: TimeZone,
+    place: Place,
 ): DayFace {
     val today = glance.today
+    val tz = place.timeZone
+    val hebrewDate = hebrewDateText(today.day.hebrewDate)
     return DayFace(
         date = dayText(today, tz),
-        hebrewDate = hebrewDateText(today.day.hebrewDate),
+        hebrewDate = hebrewDate,
+        dateAndPlace = dateLineText(hebrewDate, placeName(place)),
         rows =
             glance.zmanim.map {
                 DayRow(
@@ -225,8 +234,9 @@ private fun restTime(
 @Composable
 private fun restFace(
     rest: ComingRest,
-    tz: TimeZone,
+    place: Place,
 ): RestFace {
+    val tz = place.timeZone
     val first = rest.days.first()
     val plainShabbos = rest.days.all { it.isShabbos }
     val candles = rest.candles
@@ -236,6 +246,7 @@ private fun restFace(
     val parsha = rest.parsha.takeIf { first.isShabbos }
     return RestFace(
         title = parsha?.let { parshaText(it) } ?: holidayText(first).orEmpty(),
+        place = placeName(place),
         candles = restTime(candles.at, plainShabbos, tz) { zmanLine(candles, it) },
         candlesAreOver = candles.state == ZmanState.PASSED,
         ends = restTime(end, plainShabbos, tz) { FaceLine(LineIcon.STARS, ends, it) },

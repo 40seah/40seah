@@ -31,6 +31,8 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
 
     private val Told.face: RestFace get() = checkNotNull(faces).rest
 
+    override fun mayHaveCity(size: SizeF) = size.height >= Drawing.ONE_ROW && size.width >= Drawing.NARROW
+
     /** Also with the longest names there are, with days beside the times, once the candles are over, and with no times. */
     override fun moments(
         isRtl: Boolean,
@@ -69,8 +71,9 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
                     for (size in sizes) {
                         val expected = if (cells == SMALLEST) times else listOf(face.title) + times
                         val at = "$now, $cells, $size in $language"
+                        val said = told.shown(size).said - face.place
                         // The day of a time is before it, or after the name over it.
-                        assertEquals(oneLine(expected), oneLine(told.shown(size).said), at)
+                        assertEquals(oneLine(expected), oneLine(said), at)
                     }
                 }
             }

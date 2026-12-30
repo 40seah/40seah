@@ -41,6 +41,8 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
 
     private val Told.face: DayFace get() = checkNotNull(faces).day
 
+    override fun mayHaveCity(size: SizeF) = true
+
     private fun LuachModel.hasOnly(tiles: List<Tile>) = todays.put(tiles.map(::PlacedTile))
 
     /** Also with every zman there is, on a day that has them all, by day and by night. */
@@ -89,8 +91,8 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
                         val at = "$now, $cells, $size in $language"
                         val shown = told.shown(size)
                         val rows = shown.list.rows
-                        val date = listOf(face.date, face.hebrewDate).map { it.replace(marks, "") }
-                        assertEquals(date, shown.said, at)
+                        val date = listOf(face.hebrewDate, face.dateAndPlace).map { listOf(face.date, it) }
+                        assertTrue(shown.said in date.map { all -> all.map { it.replace(marks, "") } }, at)
 
                         val expected = face.rows.takeLast(rows.size)
                         assertEquals(1, rows.count { it.isMarked }, at)
