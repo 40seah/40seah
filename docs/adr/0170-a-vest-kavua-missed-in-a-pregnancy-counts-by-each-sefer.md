@@ -31,11 +31,12 @@ then.
   | General Ashkenazi | `DOES_NOT_COUNT` | SSH 189:33, pp. קנא to קנב |
   | General Sephardi | `DOES_NOT_COUNT` | Toras Hataharah p. כב |
   | R. Ovadia Yosef | `DOES_NOT_COUNT` | Avnei Shoham pp. רפג to רפד, with other Sephardi poskim |
+  | R. Mordechai Willig | `DOES_NOT_COUNT` | It follows from Am Mordechai pp. קכו to קכז |
   | R. Mordechai Eliyahu | `DOES_NOT_COUNT` | It follows from DT pp. פג and פה |
 
-  In Am Mordechai nothing was found on it, so R. Mordechai Willig takes his root's value. R. Ovadia Yosef's own sefarim
-  do not rule on it either. Avnei Shoham writes it of the Beis Yosef's shita, by which the Yalkut Yosef has her keep an
-  interval (ADR 0172).
+  Am Mordechai does not speak of a pregnancy, but writes that months with no period at all do not uproot a vest kavua of
+  a date. R. Ovadia Yosef's own sefarim do not rule on it. Avnei Shoham writes it of the Beis Yosef's shita, by which the
+  Yalkut Yosef has her keep an interval (ADR 0172).
 - **She keeps the onah in every minhag.** Only whether its passing uproots the vest changes. Since the rule is lechumra,
   one that passed with no bedikah still leaves the vest in doubt, with onah beinonis beside it, and starts the count of
   three again.

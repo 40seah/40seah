@@ -1289,6 +1289,9 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `chabad`: As Chassidish (`COUNTS`)
   - Who holds it: TK 24:97, p. תרנג [26966:295] ("ומכיון שחוששת להם, הרי כאשר אינה רואה בהם נחשב הדבר לעקירה לווסת זה")
   - Who holds otherwise: as Chassidish
+- `mordechai-willig`: It does not count (`DOES_NOT_COUNT`). He does not speak of a pregnancy, but months with no period at all do not uproot a vest kavua of a date by him, only periods on other days do **(inferred)**
+  - Who holds it: AM p. קכז [126], from the Raavad and the Ramban ("דרק בהפסיקה ולא ראתה יום אחר כלל לא נעקר וסת החודש הקבוע. אבל אם שינתה לג' ראיות שונות נעקר הוסת הא'"), and p. קכו [125], from Rashi ("דאין עקירה ג"פ, וממילא נשאר הוסת הקבוע דכ' לחדש")
+  - Who holds otherwise: as General Ashkenazi
 - `shulchan-aruch`: As General Ashkenazi (`DOES_NOT_COUNT`)
   - Who holds it: Toras Hataharah p. כב [607124:36] ("דאע"פ שלא ראתה ג' חדשים בזמן עיבורה לא חשיב כעקירת וסת, ואחר הלידה היא צריכה לחוש לו"). SA 189:34, p. צח [121], has her vest from before the pregnancy return, and does not speak of what passed in its first months
   - Who holds otherwise: as General Ashkenazi
