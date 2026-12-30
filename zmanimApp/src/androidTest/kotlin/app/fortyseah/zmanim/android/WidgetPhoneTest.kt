@@ -39,6 +39,7 @@ import app.fortyseah.zmanim.android.widget.Drawing
 import app.fortyseah.zmanim.android.widget.HomeWidget
 import app.fortyseah.zmanim.android.widget.Spot
 import app.fortyseah.zmanim.android.widget.composed
+import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -226,6 +227,36 @@ abstract class WidgetPhoneTest(
 
     private val View.runsOut: Boolean
         get() = (parent as View).let { left < 0 || top < 0 || right > it.width || bottom > it.height }
+
+    /** The text at the start of its first line. */
+    protected abstract val firstText: Int
+
+    @Test
+    fun aHebrewAppOnAnEnglishPhoneRunsFromTheRight() =
+        inEveryLanguage { language ->
+            // The home screen draws it, and is in the phone's own language.
+            val configuration = Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) }
+            val homeScreen = context.createConfigurationContext(configuration)
+            val isRtl = language != "en"
+            for (size in sizes) {
+                val room = told(MORNING, isRtl).shown(size, homeScreen)
+                assertRunsFromTheStart(room, isRtl, "$size in $language")
+            }
+        }
+
+    protected open fun assertRunsFromTheStart(
+        room: View,
+        isRtl: Boolean,
+        at: String,
+    ) {
+        val text = room.findViewById<TextView>(firstText)
+        val left = text.leftIn(room) + text.compoundPaddingLeft
+        val line = checkNotNull(text.layout)
+        val before = if (isRtl) room.width - left - line.getLineRight(0) else left + line.getLineLeft(0)
+        assertTrue(before < room.width / 3, "$at: $before")
+    }
+
+    protected fun View.leftIn(room: View): Int = upTo(room).sumOf { it.left }
 
     @Test
     fun beforeACityIsChosenItSaysSo() {

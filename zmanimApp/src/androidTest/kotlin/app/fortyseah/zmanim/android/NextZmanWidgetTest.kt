@@ -4,7 +4,6 @@ import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Intent
-import android.content.res.Configuration
 import android.util.SizeF
 import android.view.View
 import android.widget.ImageView
@@ -36,7 +35,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,6 +56,8 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
             "he" to listOf("הזמן הבא", "הזמן הבא וכמה זמן נשאר"),
             "yi" to listOf("קומענדיגער זמן", "דער קומענדיגער זמן, און וויפיל צייט ס׳איז נאך דא"),
         )
+
+    override val firstText = R.id.widget_name
 
     private val Told.face get() = checkNotNull(faces).next
 
@@ -124,23 +124,6 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
 
     /** How far down in [room] the middle of what it shows is. */
     private fun View.middleIn(room: View): Int = upTo(room).sumOf { it.top } + (paddingTop + height - paddingBottom) / 2
-
-    @Test
-    fun aHebrewAppOnAnEnglishPhoneRunsFromTheRight() =
-        inEveryLanguage { language ->
-            // The home screen draws it, and is in the phone's own language.
-            val configuration = Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) }
-            val homeScreen = context.createConfigurationContext(configuration)
-            val isRtl = language != "en"
-            for (size in sizes) {
-                val room = told(MORNING, isRtl).shown(size, homeScreen)
-                val name = room.findViewById<TextView>(R.id.widget_name)
-                val left = name.upTo(room).sumOf { it.left } + name.compoundPaddingLeft
-                val line = checkNotNull(name.layout)
-                val before = if (isRtl) room.width - left - line.getLineRight(0) else left + line.getLineLeft(0)
-                assertTrue(before < room.width / 3, "$size in $language: $before")
-            }
-        }
 
     private val tasks get() = context.getSystemService(ActivityManager::class.java).appTasks
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The day's zmanim: a strip of sky, as in widget_frame.xml, over a card with a list, one for each size it is shown in. -->
+<!-- The day's zmanim: a strip of sky over a card with a list, one for each size it is shown in. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
@@ -18,17 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/widget_head">
 
-            <ImageView
-                android:id="@+id/widget_sky"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:scaleType="fitXY" />
-
-            <FrameLayout
-                android:id="@+id/widget_content"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+            <include layout="@layout/widget_sky" />
         </FrameLayout>
 
         <ListView

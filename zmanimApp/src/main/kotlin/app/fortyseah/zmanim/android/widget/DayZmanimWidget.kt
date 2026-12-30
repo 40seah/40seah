@@ -10,6 +10,7 @@ import androidx.annotation.IdRes
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.widget.DayFace
 import app.fortyseah.luach.ui.widget.DayRow
+import app.fortyseah.zmanim.TileGroup
 import app.fortyseah.zmanim.android.R
 
 /** The zmanim he picked for Today: a list on a card, under the date on a strip of the sky. */
@@ -39,7 +40,8 @@ class DayZmanimWidget : HomeWidget() {
         val arc = arcAtEnd(strip, over).takeIf { dates.all { wide(it) <= beside } }
 
         // Once another zman is next it is a new list, which starts from that one, wherever he had scrolled to.
-        val card = layout(CARDS[(1 + face.rows.indexOfFirst { it.isNext }) % CARDS.size])
+        val next = face.rows.firstOrNull { it.isNext }?.key
+        val card = layout(CARDS[1 + TileGroup.DAY_ZMANIM.indexOfFirst { it.key == next }])
         val list = LISTS[spot.nth % LISTS.size]
         LISTS.forEach { card.setViewVisibility(it, if (it == list) View.VISIBLE else View.GONE) }
         card.setRows(list, spot.id, rows(face, spot.size, width))
@@ -77,7 +79,8 @@ class DayZmanimWidget : HomeWidget() {
 
         val side = (pixels(size.width) - width) / 2
         return rows.indices.drop(start).map { i ->
-            val views = row(rows[i], look, face.comingDay)
+            val left = face.rows[i].chip.takeIf { showsTimeLeft && !hasChip }
+            val views = row(rows[i], look, face.comingDay, left)
             val free = 2 * edge + high[i] - inside[i]
             views.setViewPadding(R.id.widget_row, side, free / 2, side, free - free / 2)
             rows[i].key to views
@@ -89,6 +92,8 @@ class DayZmanimWidget : HomeWidget() {
         row: DayRow,
         look: Look,
         comingDay: String,
+        /** How long is left, where only a screen reader says it. */
+        left: String?,
     ): RemoteViews {
         val views = layout(if (row.isPassed) R.layout.widget_day_row_passed else R.layout.widget_day_row)
         // On the row's outermost view: Android looks for it nowhere else.
@@ -99,7 +104,7 @@ class DayZmanimWidget : HomeWidget() {
         views.setContentDescription(R.id.widget_coming, comingDay)
 
         val spoken = if (look.isUnder) row.line.said else row.line.time
-        val said = said(spoken, row.isOver, row.isPassed)
+        val said = said(spoken, row.isOver, row.isPassed, left)
         val name = Words(R.id.widget_name, look.text(row), lines = look.lines, said = said.takeIf { look.isUnder })
         val time = Words(R.id.widget_time, struckText(row.line.time, row.isOver), said = said)
         views.writeRow(R.id.widget_name, name, look.size)
@@ -192,11 +197,14 @@ class DayZmanimWidget : HomeWidget() {
     private fun Drawing.chipSize(look: Look): Int =
         (look.size * CHIP_SHARE).toInt().coerceAtLeast(minOf(look.size, pixels(R.dimen.widget_text_least)))
 
-    private companion object {
-        /** Before Android 13 a list has one set of rows for all sizes it is shown in, so each size has its own list. */
-        val LISTS = listOf(R.id.widget_list_1, R.id.widget_list_2, R.id.widget_list_3, R.id.widget_list_4)
+    internal companion object {
+        /** On Android 12 and older a list has one set of rows for all sizes it is shown in, so each size has its own. */
+        private val LISTS = listOf(R.id.widget_list_1, R.id.widget_list_2, R.id.widget_list_3, R.id.widget_list_4)
 
-        /** One layout under many names. A home screen keeps what it shows, with his scrolling, until the name is another. */
+        /**
+         * One layout under many names, for no zman and for each of the [TileGroup.DAY_ZMANIM]. A home screen keeps what it
+         * shows, with his scrolling, until the name is another.
+         */
         val CARDS =
             listOf(
                 R.layout.widget_day,
@@ -207,12 +215,20 @@ class DayZmanimWidget : HomeWidget() {
                 R.layout.widget_day_6,
                 R.layout.widget_day_7,
                 R.layout.widget_day_8,
+                R.layout.widget_day_9,
+                R.layout.widget_day_10,
+                R.layout.widget_day_11,
+                R.layout.widget_day_12,
+                R.layout.widget_day_13,
+                R.layout.widget_day_14,
+                R.layout.widget_day_15,
+                R.layout.widget_day_16,
             )
 
         /** A chip's text by the row's. */
-        const val CHIP_SHARE = 0.8f
+        private const val CHIP_SHARE = 0.8f
 
         /** Below this share of the size it would have over its time, a name has the time under it. */
-        const val MUCH_LARGER = 0.75f
+        private const val MUCH_LARGER = 0.75f
     }
 }

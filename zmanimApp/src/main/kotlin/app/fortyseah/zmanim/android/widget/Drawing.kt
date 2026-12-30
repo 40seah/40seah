@@ -177,12 +177,16 @@ internal class Drawing(
         return width
     }
 
-    /** What a screen reader says of [text], as it does not say what is struck through or faded; null if neither is so. */
+    /** What a screen reader says of [text] and what it would miss: struck through, faded, how long is [left]; or null. */
     fun said(
         text: String,
         isOver: Boolean = false,
         isPassed: Boolean = false,
-    ): String? = faces?.run { over.takeIf { isOver } ?: passed.takeIf { isPassed } }?.let { "$text, $it" }
+        left: String? = null,
+    ): String? {
+        val more = listOfNotNull(faces?.over.takeIf { isOver }, faces?.passed.takeIf { isPassed }, left)
+        return if (more.isEmpty()) null else (listOf(text) + more).joinToString()
+    }
 
     companion object {
         /** In dp, how high and how wide a widget has room for wide edges. */

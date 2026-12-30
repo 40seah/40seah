@@ -8,4 +8,12 @@
     <item name="widget_day_6" type="layout">@layout/widget_day</item>
     <item name="widget_day_7" type="layout">@layout/widget_day</item>
     <item name="widget_day_8" type="layout">@layout/widget_day</item>
+    <item name="widget_day_9" type="layout">@layout/widget_day</item>
+    <item name="widget_day_10" type="layout">@layout/widget_day</item>
+    <item name="widget_day_11" type="layout">@layout/widget_day</item>
+    <item name="widget_day_12" type="layout">@layout/widget_day</item>
+    <item name="widget_day_13" type="layout">@layout/widget_day</item>
+    <item name="widget_day_14" type="layout">@layout/widget_day</item>
+    <item name="widget_day_15" type="layout">@layout/widget_day</item>
+    <item name="widget_day_16" type="layout">@layout/widget_day</item>
 </resources>

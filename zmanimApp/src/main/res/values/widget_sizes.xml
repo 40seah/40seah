@@ -20,7 +20,8 @@
     <dimen name="widget_arc_height">42dp</dimen>
     <dimen name="widget_arc_most">112dp</dimen>
     <!-- Before Android 12, the banner's; from then on the phone's own (values-v31). -->
-    <dimen name="widget_corner">28dp</dimen>
+    <dimen name="widget_corner">@dimen/widget_corner_banner</dimen>
+    <dimen name="widget_corner_banner">28dp</dimen>
 
     <!-- The day's list: the strip of sky over it, what is left free around a row and between its parts, and how much over
          and under each row's text, at least where all of them then fit, or as a rule, or at most. -->

@@ -9,6 +9,7 @@ import android.os.Parcel
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
+import app.fortyseah.design.theme.Corner
 import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.luach.ui.widget.DayFace
@@ -16,6 +17,7 @@ import app.fortyseah.luach.ui.widget.DayRow
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.Tile
+import app.fortyseah.zmanim.TileGroup
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.android.widget.DayZmanimWidget
 import app.fortyseah.zmanim.android.widget.cutCorners
@@ -35,6 +37,8 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
             "yi" to listOf("די זמנים פון טאג", "די זמנים וואס איר האט אויסגעקליבן פאר היינט"),
         )
 
+    override val firstText = R.id.widget_date
+
     private val Told.face: DayFace get() = checkNotNull(faces).day
 
     private fun LuachModel.hasOnly(tiles: List<Tile>) = todays.put(tiles.map(::PlacedTile))
@@ -48,6 +52,21 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
             listOf("2027-04-21T09:20", "2027-04-20T21:00").map { erevPesach ->
                 told(erevPesach, isRtl, context = context, change = { hasOnly(Zman.entries + LuachZman.entries) })
             }
+
+    /** Also each row, with its picture before its time. */
+    override fun assertRunsFromTheStart(
+        room: View,
+        isRtl: Boolean,
+        at: String,
+    ) {
+        super.assertRunsFromTheStart(room, isRtl, at)
+        val row = room.list.getChildAt(0)
+        for ((part, isFirst) in mapOf(R.id.widget_icon to true, R.id.widget_time to false)) {
+            if (!row.has(part)) continue
+            val middle = row.findViewById<View>(part).run { leftIn(room) + width / 2 }
+            assertEquals(isFirst != isRtl, middle < room.width / 2, "$at: $middle")
+        }
+    }
 
     private fun View.has(id: Int) = all.any { it.id == id }
 
@@ -151,6 +170,24 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
         assertTrue(shown.list.getChildAt(0).isMarked)
     }
 
+    /** At night the chatzos that has passed stands before Netz; from alos on it is the coming one, after all others. */
+    @Test
+    fun whileTheNextZmanIsTheSameItIsWhereHeLeftItWhateverStandsBeforeIt() {
+        val (night, morning) = listOf("2026-12-30T02:00", "2026-12-30T07:00").map(::told)
+        assertEquals(listOf(1, 0), listOf(night, morning).map { told -> told.face.rows.indexOfFirst { it.isNext } })
+        val shown = onHomeScreen(night)
+        val before = shown.list
+        shown.scrollsTo(row = 2)
+        val seen = shown.firstSeen
+        shown.draws(morning)
+        assertEquals(before, shown.list)
+        assertEquals(seen, shown.firstSeen)
+    }
+
+    @Test
+    fun eachZmanThatCanBeNextHasACardOfItsOwn() =
+        assertEquals(1 + TileGroup.DAY_ZMANIM.size, DayZmanimWidget.CARDS.distinct().size)
+
     @Test
     fun onceAllHavePassedNoneIsMarkedAndItStartsAtTheFirst() {
         val told = told("2026-12-29T12:30", change = { hasOnly(listOf(Zman.SUNRISE, LuachZman.LATEST_SHEMA)) })
@@ -212,7 +249,7 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
                 row.texts.map { it.struck }.filter { it.isNotEmpty() },
             )
             val said = "${over.line.time}, ${checkNotNull(told.faces).over}"
-            assertTrue(checkNotNull(row.saidOfTime()).endsWith(said), "$size: ${row.saidOfTime()}")
+            assertTrue(said in checkNotNull(row.saidOfTime()), "$size: ${row.saidOfTime()}")
         }
     }
 
@@ -243,6 +280,18 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
     }
 
     @Test
+    fun whereThereIsNoRoomForHowLongIsLeftAScreenReaderSaysIt() {
+        val told = told(MORNING)
+        val chip = assertNotNull(told.face.rows.firstNotNullOfOrNull { it.chip })
+        for (size in sizes) {
+            for (row in told.shown(size).list.rows) {
+                val saysIt = row.saidOfTime().orEmpty().endsWith(", $chip")
+                assertEquals(row.isMarked && !row.has(R.id.widget_left), saysIt, "$size: ${row.saidOfTime()}")
+            }
+        }
+    }
+
+    @Test
     fun whereThePhoneIsLateItDoesNotSayHowLongIsLeft() {
         val told = told(MORNING, showsTimeLeft = false)
         assertTrue(
@@ -257,7 +306,7 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
 
     /** As the library does, whose service gives the rows to the phone from there. */
     @Test
-    fun beforeAndroid13ItsRowsCanBeKeptOnThePhone() {
+    fun onAndroid12AndOlderItsRowsCanBeKeptOnThePhone() {
         val told = told(NIGHT)
         val rows =
             with(DayZmanimWidget()) { told.drawing.rows(told.face, SIZE, width = told.drawing.pixels(SIZE.width)) }
@@ -304,6 +353,12 @@ class DayWidgetTest : WidgetPhoneTest("DayZmanimWidget", DayZmanimWidget(), "4x2
                 assertEquals("%06X".format(its), "%06X".format(phone.getColor(color) and 0xFFFFFF), "$name, $isDark")
             }
         }
+    }
+
+    @Test
+    fun itsCornerBeforeAndroid12IsTheBanners() {
+        val corner = context.resources.getDimension(R.dimen.widget_corner_banner)
+        assertEquals(Corner.Banner.value, corner / context.resources.displayMetrics.density)
     }
 
     private companion object {
