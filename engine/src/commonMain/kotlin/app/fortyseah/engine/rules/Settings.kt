@@ -786,7 +786,7 @@ enum class PregnancyStops(
     /** From three Hebrew months after the last mikvah (Code of Jewish Family Purity, p. 75). */
     AT_THREE_MONTHS({ it.plusHebrewMonths(3) }),
 
-    /** After ninety full days from the last mikvah night (SSH 189:33:1). */
+    /** After ninety full days from the last mikvah night (SSH 189:33:1; DT p. פד). */
     AFTER_90_DAYS({ it.plusDays(90) }),
     WHEN_ENTERED(null),
 }

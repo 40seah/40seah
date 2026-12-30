@@ -726,15 +726,28 @@ class SephardiPresetsTest {
         assertTrue("haflagah28" in next && "kavua-haflagah28" !in next, "$next")
     }
 
+    /** Synthetic: the last mikvah night is that of 8 Shevat 5787, 16 January 2027. */
+    private fun earlyPregnancy() =
+        History().apply {
+            sighting("2027-01-04T10:00")
+            hefsek("2027-01-08T16:00")
+            mikvah("2027-01-15T20:30")
+            add(EntryType.PREGNANCY, "2027-02-20T12:00")
+        }
+
+    @Test
+    fun aPregnancyStopsVestosAfterNinetyDaysFromTheMikvahNight() {
+        // Three Hebrew months end a day sooner, on 8 Nisan, 15 April (ADR 0169).
+        val h = earlyPregnancy()
+        listOf(root, roy, rme).forEach {
+            assertNull(h.status("2027-04-15T12:00", it).vestosPausedBy, "${it.preset}")
+            assertEquals(EntryType.PREGNANCY, h.status("2027-04-15T22:00", it).vestosPausedBy, "${it.preset}")
+        }
+    }
+
     @Test
     fun days60And90AreKeptInEarlyPregnancy() {
-        val h =
-            History().apply {
-                sighting("2027-01-04T10:00")
-                hefsek("2027-01-08T16:00")
-                mikvah("2027-01-15T20:30")
-                add(EntryType.PREGNANCY, "2027-02-20T12:00")
-            }
+        val h = earlyPregnancy()
         val t = h.timeline("2027-01-30", "2027-04-30", rme)
         assertEquals(listOf("beinonis60"), t.kinds("day of 2027-03-04"))
         assertEquals(listOf("beinonis90"), t.kinds("day of 2027-04-03"))
