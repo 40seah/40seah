@@ -241,6 +241,11 @@
     <string name="help_alerts_change">The alerts go by the place and the shitos the app has now, and move as soon as you change them. An alert you set by another shita keeps that one. The app sees where you are only while it is open, so open it when you arrive.</string>
     <string name="help_alerts_missing_title">An alert did not come. Why?</string>
     <string name="help_alerts_missing">See that “Allow alerts” on the Alerts page has a check. Some phones stop an app that was not opened for a long time, or put it to sleep to save the battery. The lines under it open the phone’s own settings for that. If you force the app to stop, none comes until you open it again.</string>
+    <string name="help_widgets">Widgets for your home screen</string>
+    <string name="help_widgets_add_title">How do I add one?</string>
+    <string name="help_widgets_add">Hold an empty spot on your phone’s home screen, tap Widgets, and find Zmanim in the list. Then hold the one you want and put it where you like. To make it bigger or smaller, hold it until its edges show, and pull them.</string>
+    <string name="help_widgets_show_title">What do they show?</string>
+    <string name="help_widgets_show">“Next zman” has the next zman and how long is left. “The day’s zmanim” has the zmanim you picked for Today. “Shabbos and Yom Tov” has the parsha, hadlakas neiros, and when it ends. The bigger you make one, the more it shows.\n\nThey go by the place, the shitos and the zmanim the app has now. The app sees where you are only while it is open, so open it when you arrive.</string>
     <string name="help_chanukah">When Chanukah candles are lit</string>
     <string name="help_chanukah_app_title">What does the app show?</string>
     <string name="help_chanukah_app">Tzeis, by the shita you chose for it, unless you pick another time in Settings, under Zmanim. It is rounded later, so at shkiah it is the minute after the shkiah on the list.</string>

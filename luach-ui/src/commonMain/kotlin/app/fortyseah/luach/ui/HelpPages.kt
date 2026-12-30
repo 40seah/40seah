@@ -53,6 +53,11 @@ import app.fortyseah.luach.ui.res.help_rounding_sources
 import app.fortyseah.luach.ui.res.help_rounding_why
 import app.fortyseah.luach.ui.res.help_rounding_why_title
 import app.fortyseah.luach.ui.res.help_sources
+import app.fortyseah.luach.ui.res.help_widgets
+import app.fortyseah.luach.ui.res.help_widgets_add
+import app.fortyseah.luach.ui.res.help_widgets_add_title
+import app.fortyseah.luach.ui.res.help_widgets_show
+import app.fortyseah.luach.ui.res.help_widgets_show_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -83,6 +88,11 @@ enum class HelpTopic(
         Res.string.help_alerts_omer_title to Res.string.help_alerts_omer,
         Res.string.help_alerts_change_title to Res.string.help_alerts_change,
         Res.string.help_alerts_missing_title to Res.string.help_alerts_missing,
+    ),
+    WIDGETS(
+        Res.string.help_widgets,
+        Res.string.help_widgets_add_title to Res.string.help_widgets_add,
+        Res.string.help_widgets_show_title to Res.string.help_widgets_show,
     ),
     CHANUKAH(
         Res.string.help_chanukah,
