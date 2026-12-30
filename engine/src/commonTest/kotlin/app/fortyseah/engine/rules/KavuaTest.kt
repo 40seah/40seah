@@ -1010,6 +1010,13 @@ class KavuaTest {
             listOf("day of 2027-06-16", "day of 2027-07-13"),
             later.timeline("2027-05-21", "2027-07-31", settings).slotsKeptFor("kavua-haflagah28"),
         )
+        // Kept lechumra, it goes by findings alone: a period before its day leaves that day (BB 10:7).
+        val lechumra = customVestos { it.copy(findingsSetAVest = FindingsSetAVest.LECHUMRA) }.uprootedByPasses()
+        val sooner = findings(fourWeeksApart).apply { sighting("2027-04-10T10:00") }
+        assertEquals(
+            listOf("day of 2027-04-21"),
+            sooner.timeline("2027-04-11", "2027-07-31", lechumra).slotsKeptFor("kavua-haflagah28"),
+        )
     }
 
     @Test
