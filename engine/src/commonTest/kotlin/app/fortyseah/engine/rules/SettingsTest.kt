@@ -102,6 +102,7 @@ class SettingsTest {
                 "vestos.sirug-vest" to "three-periods-in-full",
                 "vestos.step-past-the-month" to "lechumra",
                 "vestos.in-pregnancy" to "at-three-months",
+                "vestos.kavua-missed-in-pregnancy" to "counts",
                 "vestos.beinonis-in-early-pregnancy" to "day-30",
                 "vestos.kavua-after-birth" to "exempt-24-months",
                 "vestos.months-after-a-birth" to "leap-month-counted",

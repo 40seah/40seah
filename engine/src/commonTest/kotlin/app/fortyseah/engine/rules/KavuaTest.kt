@@ -1050,6 +1050,71 @@ class KavuaTest {
     /** A kavua on the 15th: 15 Sivan, 15 Tammuz and 15 Av 5787, by day. */
     private fun onThe15th() = History().apply { sightings("10:00", "2027-06-20", "2027-07-20", "2027-08-18") }
 
+    /** Whose mikvah is on the night of 22 Av, so a pregnancy from it passes 15 Elul, Tishrei and Cheshvan. */
+    private fun onThe15thAndHerMikvah() =
+        onThe15th().apply {
+            hefsek("2027-08-23T18:00")
+            mikvah("2027-08-30T22:30")
+        }
+
+    /** The minhagim whose sefer counts an onah missed in a pregnancy (BB 22:8 n. יח; TK 24:97). */
+    private val countingInPregnancy = listOf(PresetId.CHASSIDISH, PresetId.CHABAD)
+
+    @Test
+    fun aVestKavuaMissedInAPregnancyIsUprootedOnlyWhereItsSeferCountsThat() {
+        PresetId.bases.forEach { preset ->
+            val settings = Presets.of(preset).uprootedByPasses()
+            val h = onThe15thAndHerMikvah()
+            assertTrue(h.isSetAsideBy("2027-11-20T10:00", settings), "${preset.key}, with no pregnancy")
+            h.add(EntryType.PREGNANCY, "2027-10-01T10:00")
+            val counts = preset in countingInPregnancy
+            assertEquals(counts, h.isSetAsideBy("2027-11-20T10:00", settings), preset.key)
+            // She keeps each of the three all the same, and the vest is there again after the months of nursing.
+            assertEquals(
+                listOf("day of 2027-09-17", "day of 2027-10-16", "day of 2027-11-15"),
+                h.daysOf15("2027-09-01", "2027-12-31", settings),
+                preset.key,
+            )
+            h.add(EntryType.BIRTH, "2028-05-20T10:00")
+            assertEquals(counts, h.daysOf15("2030-05-01", "2030-06-30", settings).isEmpty(), preset.key)
+        }
+    }
+
+    private fun History.daysOf15(
+        from: String,
+        to: String,
+        settings: HalachicSettings,
+    ): List<String> =
+        timeline(from, to, settings).onahs.filter { "kavua-hachodesh15" in it.kinds() }.map { it.slot.toString() }
+
+    @Test
+    fun onlyWhatPassesInThePregnancyIsNotCounted() {
+        val settings = ashkenazi.uprootedByPasses()
+        // 15 Elul and 15 Tishrei pass before the mikvah, 15 Cheshvan and 15 Kislev in the pregnancy, 15 Teves after it.
+        val h = onThe15th().apply { sighting("2027-10-20T10:00") }
+        h.hefsek("2027-10-25T17:00")
+        h.mikvah("2027-11-01T22:30")
+        h.add(EntryType.PREGNANCY, "2027-12-01T10:00")
+        assertFalse(h.isSetAsideBy("2027-12-20T10:00", settings))
+        h.add(EntryType.MISCARRIAGE, "2028-01-05T10:00")
+        assertFalse(h.isSetAsideBy("2028-01-13T10:00", settings))
+        assertTrue(h.isSetAsideBy("2028-01-15T10:00", settings))
+        // Where the mikvah was not entered, it counts from her last period.
+        val unknown = onThe15th().apply { add(EntryType.PREGNANCY, "2027-11-20T10:00") }
+        assertFalse(unknown.isSetAsideBy("2027-11-20T10:00", settings))
+    }
+
+    @Test
+    fun aThirdMissOfAnIntervalInAPregnancyIsNotCounted() {
+        // Of the interval of 28 days, two periods came late, and its day passes once more in a pregnancy.
+        val h = every28Days().apply { sightings("10:00", "2027-04-23", "2027-05-22") }
+        h.hefsek("2027-05-27T18:00")
+        h.mikvah("2027-06-03T22:30")
+        h.add(EntryType.PREGNANCY, "2027-06-15T10:00")
+        assertFalse(h.isSetAsideBy("2027-06-20T10:00", ashkenazi.uprootedByPasses()))
+        assertTrue(h.isSetAsideBy("2027-06-20T10:00", passes))
+    }
+
     /** Then periods on 20 Elul, 21 Tishrei and 20 Cheshvan miss the 15th three times, and one comes on 15 Kislev. */
     private fun missedThe15thAndSeenAgain() =
         onThe15th().apply { sightings("10:00", "2027-09-22", "2027-10-22", "2027-11-20", "2027-12-15") }

@@ -1,0 +1,26 @@
+{
+  "name": "General Ashkenazi: a vest kavua of a date missed three times in a pregnancy returns after the birth",
+  "notes": "Synthetic. A vest kavua of the 15th, set on 15 Av 5787. In the pregnancy after the mikvah of 30 August it passes on 15 Elul, 15 Tishrei and 15 Cheshvan, each with a bedikah, which does not uproot it (Shiurei Shevet Halevi 189:33). Two full years after the birth of 24 Iyar 5788 end on 24 Iyar 5790, after 15 Iyar, so the first kept is 15 Sivan, 16 June, with the Or Zarua onah before it. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2030-05-01", "2030-06-30"],
+  "entries": [
+    { "type": "sighting", "at": "2027-06-20T10:00" },
+    { "type": "sighting", "at": "2027-07-20T10:00" },
+    { "type": "sighting", "at": "2027-08-18T10:00" },
+    { "type": "hefsek", "at": "2027-08-23T18:00" },
+    { "type": "mikvah", "at": "2027-08-30T22:30" },
+    { "type": "bedikah", "at": "2027-09-17T12:00" },
+    { "type": "pregnancy", "at": "2027-10-01T10:00" },
+    { "type": "bedikah", "at": "2027-10-16T12:00" },
+    { "type": "bedikah", "at": "2027-11-15T12:00" },
+    { "type": "birth", "at": "2028-05-20T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2030-06-15": ["or-zarua"],
+      "day of 2030-06-16": ["kavua-hachodesh15"]
+    },
+    "onahsComplete": true
+  }
+}

@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.FindingsSetAVest
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
+import app.fortyseah.engine.rules.KavuaMissedInPregnancy
 import app.fortyseah.engine.rules.KavuaWithin24Months
 import app.fortyseah.engine.rules.MonthsAfterBirth
 import app.fortyseah.engine.rules.OnahSlot
@@ -175,6 +176,9 @@ internal class VestRecord(
     val pregnancies: List<OnahSlot>
         field = mutableListOf()
 
+    /** Each pregnancy from its beginning, also before vestos stop in it. */
+    private val withChild = mutableListOf<Stretch>()
+
     /** Each time a bedikah found blood, with the flow it was in. */
     val bloodOnBedikah: List<Pair<Flow, EntryMoment>>
         field = mutableListOf()
@@ -195,6 +199,10 @@ internal class VestRecord(
     private val openPause: Pause? get() = pauses.lastOrNull()?.takeIf { it.isOpen }
 
     fun isPaused(slot: OnahSlot): Boolean = pauses.any { slot in it }
+
+    /** Whether an onah of a vest kavua that passes on [slot] counts toward uprooting it. */
+    fun missCountsOn(slot: OnahSlot): Boolean =
+        ves.kavuaMissedInPregnancy == KavuaMissedInPregnancy.COUNTS || withChild.none { slot in it }
 
     /**
      * Whether nothing was seen after the period of [s], [through] that onah. Not so if she was with child, or gave birth
@@ -222,6 +230,7 @@ internal class VestRecord(
         flows.last().ofBirth = true
         // A pregnancy that has not stopped them yet never will.
         openPause?.takeIf { it.from > item.slot }?.let(pauses::remove)
+        withChild.lastOrNull()?.takeIf { it.isOpen }?.until = item.slot
         // No interval counts across it, even from a sighting in a pregnancy whose pause goes on.
         if (openPause == null) {
             pause(item, item.slot)
@@ -251,14 +260,20 @@ internal class VestRecord(
         if (ves.afterBirth == AfterBirth.KAVUA_WITHIN_24_MONTHS) pauses.last().kavuaUntil = end
     }
 
-    /** A pregnancy: vestos stop from it, or by the setting from some time after [lastMikvahDate]. */
+    /**
+     * A pregnancy: vestos stop from it, or by the setting from some time after [lastMikvahDate]. It began with the mikvah
+     * of her last period, on [periodsMikvahDate], or where that is not known counts from the period itself.
+     */
     fun pregnancy(
         item: EntryMoment,
         lastMikvahDate: LocalDate?,
+        periodsMikvahDate: LocalDate?,
     ) {
         // By the setting, from some months or days after the last mikvah, or from the entry if later.
         val from = ves.pregnancyStops.from?.let { from -> lastMikvahDate?.let { OnahSlot(from(it), Onah.NIGHT) } }
         val stopsFrom = maxOf(item.slot, from ?: item.slot)
+        val began = periodsMikvahDate?.let { OnahSlot(it, Onah.NIGHT) } ?: sources.lastOrNull()?.slot ?: item.slot
+        if (withChild.lastOrNull()?.isOpen != true) withChild += Stretch(began)
         openPause?.stopDates(stopsFrom)
         pause(item, stopsFrom)
         pregnancies += item.slot

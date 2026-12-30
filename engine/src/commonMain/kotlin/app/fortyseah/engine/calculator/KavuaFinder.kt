@@ -290,7 +290,7 @@ internal class KavuaFinder(
                 // Its next onah, passed with no period entered: with no bedikah in it, in doubt now; else,
                 // with one miss to go, it sets it aside.
                 val next = k.after(last, expected)
-                if (next != null && k.uprootedAt == null && !k.pausedAt(next)) {
+                if (next != null && k.uprootedAt == null && !k.pausedAt(next) && record.missCountsOn(next)) {
                     if (!checked(next)) {
                         k.passedUnchecked(next)
                     } else if (misses + 1 >= fixed.uprootingMisses) {
@@ -343,9 +343,9 @@ internal class KavuaFinder(
                             hit(on)
                         }
 
-                        // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a
-                        // period that came early, when such a date is carried (p. 91).
-                        due.any(k::datesPausedAt) -> {
+                        // Not tested while vestos are stopped (SA 189:34) or, by the setting, sooner in a pregnancy, nor
+                        // while she was still niddah from an early period, when such a date is carried (p. 91).
+                        due.any { k.datesPausedAt(it) || !record.missCountsOn(it) } -> {
                             sinceDue = 0
                         }
 

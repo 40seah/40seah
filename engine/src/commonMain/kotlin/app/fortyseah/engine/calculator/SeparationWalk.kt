@@ -134,9 +134,9 @@ internal class SeparationWalk(
             }
 
             EntryType.PREGNANCY -> {
-                record.pregnancy(item, lastMikvahDate)
                 // Bleeding shortly before it was already in the pregnancy.
                 if (periodFrom?.let { isWeeksAfter(it, item) } == true) endPeriodWithNoMikvah()
+                record.pregnancy(item, lastMikvahDate, periodsMikvahDate)
                 isPregnant = true
             }
 
