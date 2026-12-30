@@ -28,6 +28,9 @@ import kotlin.time.Instant
 /** The app's name, never translated: on Welcome, in file names and reports, and as the export file's extension. */
 const val APP_NAME = "40seah"
 
+/** The app's own website, which About links to. */
+const val WEBSITE = "https://40seah.org/"
+
 /** The app's changelogs: the build puts them among its files (ui/build.gradle.kts), and the repository has them all. */
 internal val changelogs = Changelogs({ Res.readBytes("files/$it").decodeToString() }, ::repositoryFile)
 

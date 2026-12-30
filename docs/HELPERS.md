@@ -720,6 +720,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `locations`: 40seah's `LocationKeeper`. `ownPlaceNeeded` says that her place has to be asked for once setup is over,
   and `placeNeeded` that no screen can be drawn before it is.
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
+- `WEBSITE`: the app's own website, which About links to.
 - `changelogs`: 40seah's changelogs for What's new, from the app's files, with the repository's for the whole list.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ShitosKeeper.kt`
@@ -2137,7 +2138,8 @@ multiplatform module has (root `build.gradle.kts`).
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/About.kt`
 
 - `AboutChoices`: Settings' About card: the version, What's new, the source, the privacy policy, the license and the
-  app's own way to report a problem, with room for its own links and more. 40seah's `AboutCard` puts the pool under it.
+  app's own way to report a problem, with room for its own links and more. 40seah's `AboutCard` adds its
+  website and puts the pool under it.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AndroidApp.kt`
 

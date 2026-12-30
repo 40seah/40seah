@@ -248,7 +248,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
         // On a phone with a version, so About offers What's new.
         val versioned = VersionedPhone("0.1.2")
-        themed("settings-about-$suffix", rtl) { SettingCard(CardKind.ABOUT, model, versioned) }
+        lightAndDark("settings-about-$suffix", rtl) { SettingCard(CardKind.ABOUT, model, versioned) }
         lightAndDark("settings-report-$suffix", rtl) { SettingCard(CardKind.REPORT, model, versioned) }
         // Shabbos noon: its status was sent on Friday and stays on the card until havdalah.
         val fourth = tenthsFromShevat(4).last()

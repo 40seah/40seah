@@ -44,7 +44,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 
-/** Report a problem (ADR 0095): where it opens from, and what an email and the copied prompt hold. */
+/** About's page and its website link, and Report a problem (ADR 0095): where it opens from, and what an email and the copied prompt hold. */
 @OptIn(ExperimentalComposeUiApi::class)
 class ReportPageTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-24T17:00:00Z"))
@@ -98,7 +98,7 @@ class ReportPageTest : ScreenshotTests() {
             assertEquals(emptyList(), opened)
             val _ = it.tapText(string(Res.string.about_website), it.settle(0L))
         }
-        assertEquals(listOf("https://40seah.org/"), opened)
+        assertEquals(listOf(WEBSITE), opened)
     }
 
     @Test

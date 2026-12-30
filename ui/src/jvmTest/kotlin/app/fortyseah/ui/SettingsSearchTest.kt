@@ -12,6 +12,7 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
 import app.fortyseah.shell.SettingsPage
+import app.fortyseah.shell.res.settings_about
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.TestClock
@@ -46,6 +47,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** The search on Settings: what it finds, and where a tap on it leads. */
 class SettingsSearchTest : ScreenshotTests() {
@@ -219,6 +221,7 @@ class SettingsSearchTest : ScreenshotTests() {
                     "how to" to Res.string.settings_how_to,
                     "questions" to Res.string.settings_how_to,
                     "sources" to Res.string.settings_sources,
+                    "website" to ShellRes.string.settings_about,
                 ),
             "he" to
                 listOf(
@@ -227,6 +230,7 @@ class SettingsSearchTest : ScreenshotTests() {
                     "איפוס" to Res.string.settings_custom,
                     "סיסמה" to Res.string.settings_app_lock,
                     "מדריך שימוש" to Res.string.settings_how_to,
+                    "אתר האינטרנט" to ShellRes.string.settings_about,
                 ),
             "yi" to
                 listOf(
@@ -236,6 +240,7 @@ class SettingsSearchTest : ScreenshotTests() {
                     "ריסעט" to Res.string.settings_custom,
                     "פאסווארט" to Res.string.settings_app_lock,
                     "ווי אזוי" to Res.string.settings_how_to,
+                    "וועבסייט" to ShellRes.string.settings_about,
                 ),
         ).forEach { (language, words) ->
             inLanguage(language) { _, _ ->
