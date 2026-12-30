@@ -12,6 +12,7 @@ import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
+import app.fortyseah.engine.rules.BedikahAfterSunset
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.SeparationRules
@@ -65,8 +66,8 @@ fun BedikahChip(
 }
 
 /**
- * Where a tick stands, beside its name: the time it was checked off, with "after sunset" when it was after it, and its
- * city; "Shailah" while one holds it; else null.
+ * Where a tick stands, beside its name: the time it was checked off, with "after sunset" when that was too late for
+ * it to count, and its city; "Shailah" while one holds it; else null.
  */
 @Composable
 fun tickValue(tick: BedikahTick): String? {
@@ -81,7 +82,7 @@ fun tickValue(tick: BedikahTick): String? {
             val early = tick.fact?.timing?.tooEarly
             val text =
                 when {
-                    tick.fact?.timing?.afterSunset == true -> {
+                    tick.fact?.timing?.tooLate == true -> {
                         stringResource(Res.string.bedikah_after_sunset, time)
                     }
 
@@ -133,7 +134,7 @@ fun BedikahWeekScreen(
 
 /**
  * Asks whether she checked on a day of the seven days with no bedikah recorded; null when she does not answer. Its
- * note says from when a bedikah counts and what a missed one does, by [rules].
+ * note says when a bedikah counts and what a missed one does, by [rules].
  */
 @Composable
 fun MissingBedikahDialog(
@@ -148,9 +149,12 @@ fun MissingBedikahDialog(
     ),
     null,
     note =
-        listOf(
+        listOfNotNull(
             stringResource(Res.string.missing_bedikah_note),
             stringResource(textNamed("missing_bedikah_from_${rules.bedikahFrom.name.lowercase()}")),
+            rules.bedikahAfterSunset
+                .takeUnless { it == BedikahAfterSunset.TOO_LATE }
+                ?.let { stringResource(textNamed("missing_bedikah_${it.name.lowercase()}")) },
             stringResource(
                 when {
                     !missing.startsAgain -> Res.string.missing_bedikah_moves

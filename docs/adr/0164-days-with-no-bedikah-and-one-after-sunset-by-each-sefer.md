@@ -1,0 +1,59 @@
+# 0164. Days with no bedikah, and a bedikah after sunset, go by each minhag's own sefer
+
+- Status: Accepted
+- Date: 2026-12-29
+- Amends: [0147](0147-each-minhag-follows-its-own-sefer.md) and
+  [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md) (that a day 7 missed starts the seven days again for
+  Chabad and the Sephardi presets), [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md) (when
+  a missed day 7 adds a day for Chassidish) and [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md) (that
+  General Ashkenazi has the Chassidish answer on it)
+
+## Context
+
+Only for 40seah. By the owner's rule each minhag follows its own sefer, also where it is the more lenient side (ADR
+0147). The sefarim were read again on the page images for the texts of the Mekoros pages, and in three places on the
+bedikos of the seven clean days the app was not as they rule. Each ruling, with its page, is in its cell of
+`docs/presets/presets.md`.
+
+## Decision
+
+- **At most five days in a row may have no bedikah,** from one to the next: Chassidish (BB 16, Shaar Habayis s.k. ד*, p.
+  קצח), Chabad (TK 17:11 to 12, pp. שח to שט), General Sephardi (Pischei Taharah pp. תפב to תפג; Toras Hataharah p.
+  רסג) and with it R. Ovadia Yosef (THK 13:40, p. קצז). A new option of `separation.missed-bedikah-day`,
+  `ADD_A_DAY_AT_MOST_5_DAYS_BETWEEN`: if she missed day 7 a day is added, and another if that one is missed too, while no
+  more than five passed since a bedikah. Once more passed, the next day she checks is day 1 of seven new days.
+  - For Chabad and the Sephardi presets this is more lenient: a missed day 7 started the seven days again whatever she
+    did between.
+  - For Chassidish it is stricter: a bedikah on any day between was enough.
+- **General Ashkenazi stays as it was** (`ADD_A_DAY_IF_CHECKED_BETWEEN`). Shiurei Shevet Halevi 196:4 s.k. ח, p. רפה,
+  brings the five days and says that later poskim do not follow it: day 7 is needed for itself. R. Mordechai Eliyahu
+  keeps the answer of his own (ADR 0150).
+- **A bedikah after sunset may count for the day that ended, after the fact.** A new rule,
+  `separation.bedikah-after-sunset`:
+
+  | Minhag | Value | Source |
+  |---|---|---|
+  | General Sephardi | In bein hashmashos, 13.5 seasonal minutes after sunset (`COUNTS_FOR_13_AND_A_HALF_MINUTES`) | Pischei Taharah 196:5, p. תפ; Toras Hataharah p. רסג |
+  | R. Ovadia Yosef | Up to about an hour after sunset (`COUNTS_FOR_AN_HOUR`) | THK 13:37, p. קצו; TH 2, p. שלא |
+  | The others | Too late, as it was (`TOO_LATE`) | |
+
+  - The bein hashmashos is the one a hefsek after sunset goes by (ADR 0150).
+  - R. Ovadia Yosef writes "about an hour". It is a seasonal hour, as his minutes for the hefsek are seasonal (TH 2, p.
+    רפז).
+- **The deadline she is told stays sunset.** `bedikahDeadline`, the reminders and the usual time of a bedikah do not
+  move. `bedikahDate` alone reads the new rule, and `BedikahDate.tooLate` was `afterSunset`. While a bedikah still
+  counts, one she taps is saved at that moment and she is not asked when it was. The question about a missed day says
+  until when one counts.
+- **Where her rav is to be asked each time about a missed bedikah,** the minhag's own answer stands until he answers,
+  as it did for Chassidish.
+- `HalachicClock.seasonalMinutesAfterSunset` takes the place of `threeQuartersOfAMilAfterSunset`, and the minutes stand
+  on the options.
+
+`SeparationTest`, `SephardiPresetsTest`, `BedikosCardTest` and the golden fixtures 42 and 150 to 155 test it.
+
+## Consequences
+
+- Some days come out differently for whoever has one of these presets, also from entries already saved, so
+  `Engine.RULES_NUMBER` goes up to 16, and a couple who share have to update both phones. The release's notes have to
+  say so.
+- Which days had a bedikah is known only by what she recorded: one she did not record is as none, as ADR 0162 says.

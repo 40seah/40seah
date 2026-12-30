@@ -381,12 +381,11 @@ internal class SeparationWalk(
                 first = first.plusDays(1)
             }
             last = first.plusDays(fixed.cleanDays - 1)
-            val missed = sep.withoutBedikahOn(last, first, bedikos.dates.values)
-            if (missed == WithoutBedikah.ADDS_A_DAY) {
-                while (last in bedikos.missedDays) {
-                    skip(last, fixed.cleanDays)
-                    last = last.plusDays(1)
-                }
+            var missed = sep.withoutBedikahOn(last, first, bedikos.dates.values)
+            while (last in bedikos.missedDays && missed == WithoutBedikah.ADDS_A_DAY) {
+                skip(last, fixed.cleanDays)
+                last = last.plusDays(1)
+                missed = sep.withoutBedikahOn(last, first, bedikos.dates.values)
             }
             // Only her answer that she missed it moves such a night: of one not in its time she is told, and no more.
             val stays =

@@ -1339,7 +1339,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   (ADR 0156), and `mayGoByHeight`, whether a place may at all. `DayZmanim`'s `seenSunrise` and `seenSunset` are as they
   are told; a zman is counted from `sunrise` and `sunset`.
 - `dawnForTheDay`: dawn for what has to be done by day, the later one where the rules have the earlier (ADR 0147).
-- `threeQuartersOfAMilAfterSunset`: the end of 13.5 seasonal minutes after sunset; null where the sun does not set.
+- `seasonalMinutesAfterSunset`: so many seasonal minutes after sunset; null where the sun does not set.
 - `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and
   `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and `isRabbeinuTamBeinHashmashos`.
 
@@ -1411,7 +1411,6 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `library`, `TZEIS_SHITOS`, `ShitaList`: every shita KosherKotlin has for a luach time, but chatzos, and for tzeis, the
   common ones and the others. `LibraryShitosTest` checks that none is missing.
-- `THREE_QUARTERS_OF_A_MIL`: tzeis 13.5 seasonal minutes after sunset, which `HalachicClock` reads too.
 - `Authority`: whose shita a time is, where the library tells it by a name.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimPreset.kt`
@@ -1522,7 +1521,7 @@ keep the exact moment.
 - `keptOn`: the bedikos she is reminded of on a date (ADR 0103). The status, the occasions and the snapshot all go
   through it.
 - `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the
-  seven days a bedikah is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah
+  seven days a bedikah is for, whether it came too late to count or before its bedikah may begin, every bedikah
   entry's day by id, the days they count for or not, and a day's deadline. The calculator alone calls `bedikahDates`;
   everything else reads its result as `Timeline.bedikahDates`.
 - `missedBedikahDates`: the days she said she did not check on.

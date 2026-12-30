@@ -25,8 +25,8 @@ internal class SevenDayBedikos(
     entered: OnahSlot?,
     private val flags: MutableSet<Flag>,
 ) {
-    /** Each bedikah entry's day, by [SeparationRules.bedikahFrom]. */
-    val dates: Map<String, BedikahDate> = clock.bedikahDates(entries, sep.bedikahFrom)
+    /** Each bedikah entry's day, by [SeparationRules]. */
+    val dates: Map<String, BedikahDate> = clock.bedikahDates(entries, sep)
 
     /**
      * Days already over (an entry was made on a later Hebrew day) whose recorded bedikos all count for no day, too
@@ -50,7 +50,7 @@ internal class SevenDayBedikos(
     /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting. */
     fun flagBeforeSunrise(cycles: List<Cycle>) {
         if (sep.bedikahFrom != BedikahFrom.SUNRISE) return
-        val fromDawn = clock.bedikahDates(entries, BedikahFrom.DAWN)
+        val fromDawn = clock.bedikahDates(entries, sep.copy(bedikahFrom = BedikahFrom.DAWN))
         // Only where the day has no bedikah that counts, and the count needs one: then the question changes it.
         val counted = dates.values.countedDays
         for (e in entries) {

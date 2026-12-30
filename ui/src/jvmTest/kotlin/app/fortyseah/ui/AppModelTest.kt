@@ -140,7 +140,7 @@ class AppModelTest {
             todayLines()
                 .none { it is StatusLine.BedikahMissing },
         )
-        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.timing?.afterSunset == true })
+        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.timing?.tooLate == true })
     }
 
     @Test
@@ -1397,7 +1397,7 @@ class AppModelTest {
         fun assertMarked(vararg marks: Boolean) {
             val week = model.bedikos.bedikahDays(now).last()
             for (ticks in listOf(todayTicks(), week.ticks, card(6))) {
-                assertEquals(marks.toList(), ticks.map { it.fact?.timing?.afterSunset == true })
+                assertEquals(marks.toList(), ticks.map { it.fact?.timing?.tooLate == true })
                 assertTrue(ticks.all { it.state == TickState.DONE })
             }
         }

@@ -136,6 +136,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             vestos =
                 VestosRules(
@@ -220,13 +221,15 @@ enum class Day31OnMikvahNight {
     WAIVED,
 }
 
-/** The day a hefsek made after sunset counts for. */
-enum class HefsekAfterSunset {
+/** The day a hefsek made after sunset counts for, by how many [seasonalMinutes] after it. */
+enum class HefsekAfterSunset(
+    val seasonalMinutes: Double? = null,
+) {
     /** The day that begins then. */
     LATER_DAY,
 
     /** The day that ended, after the fact, within 13.5 seasonal minutes after its sunset (TH 2, p. רפז). */
-    EARLIER_DAY_13_AND_A_HALF_MINUTES,
+    EARLIER_DAY_13_AND_A_HALF_MINUTES(seasonalMinutes = 13.5),
 }
 
 /** A mikvah night moved for an onah or a fast onto Yom Tov night: not in its time (BB 18 n. יב). */
@@ -405,26 +408,45 @@ enum class BedikahFrom {
     DAWN,
 }
 
+/** Whether a bedikah after sunset still counts for the day that ended, up to so many [seasonalMinutes] after it. */
+enum class BedikahAfterSunset(
+    val seasonalMinutes: Double? = null,
+) {
+    /** It counts for no day (SA 196:4). */
+    TOO_LATE,
+
+    /** After the fact it counts in bein hashmashos, three quarters of a mil (Pischei Taharah 196:5, p. תפ). */
+    COUNTS_FOR_13_AND_A_HALF_MINUTES(seasonalMinutes = 13.5),
+
+    /** After the fact it counts for about an hour, also on day 7 (THK 13:37). */
+    COUNTS_FOR_AN_HOUR(seasonalMinutes = 60.0),
+}
+
 /** Day 1 or 7 of the seven days with no bedikah recorded. */
 enum class MissedBedikahDay(
     /** She is asked whether she checked; until she answers it is taken as done. */
     val asksHer: Boolean = true,
     /** With a bedikah at most so many days before the night after the last day, one after it makes up for it ([madeUpFor]). */
-    val withinDays: Int?,
+    val withinDays: Int? = null,
+    /** The most days in a row with none, from one bedikah to the next, for them to join into one count. */
+    val daysBetween: Int? = null,
     /** What missing the last day does hangs on the bedikos of other days. */
-    val byOtherDays: Boolean = withinDays != null,
+    val byOtherDays: Boolean = withinDays != null || daysBetween != null,
 ) {
     /** If she missed it, a day is added. */
-    ADD_A_DAY(withinDays = null),
+    ADD_A_DAY,
+
+    /** As [ADD_A_DAY], but day 7 only with a bedikah on a day between; if not, as [RECOUNT] (SSH 196:4:5 to 7). */
+    ADD_A_DAY_IF_CHECKED_BETWEEN(byOtherDays = true),
 
     /**
-     * As [ADD_A_DAY], but day 7 only with a bedikah on a day between; if not, as [RECOUNT] (BB 16, Shaar Habayis
-     * s.k. ד*; SSH 196:4:5 to 7).
+     * As [ADD_A_DAY], but the last day only while no more than [daysBetween] pass from bedikah to bedikah; if more, as
+     * [RECOUNT] (BB 16, Shaar Habayis s.k. ד*; TK 17:12; THK 13:40).
      */
-    ADD_A_DAY_IF_CHECKED_BETWEEN(withinDays = null, byOtherDays = true),
+    ADD_A_DAY_AT_MOST_5_DAYS_BETWEEN(daysBetween = 5),
 
     /** If she missed it, the seven days start again after it (TH 2, 13:5). */
-    RECOUNT(withinDays = null),
+    RECOUNT,
 
     /**
      * As [RECOUNT], but for day 7 [withinDays] of a bedikah, where one that night, before the mikvah, or the next
@@ -433,7 +455,7 @@ enum class MissedBedikahDay(
     RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS(withinDays = 5),
 
     /** A note to ask a rav. */
-    ASK_RAV(asksHer = false, withinDays = null),
+    ASK_RAV(asksHer = false),
 }
 
 /** A bedikah of a day of the seven clean days, by the [number] its check-off is saved under. */
@@ -531,6 +553,7 @@ data class SeparationRules(
     val sightingAfterSunset: SightingAfterSunset,
     val movedOntoYomTov: MovedOntoYomTov,
     val bedikahFrom: BedikahFrom,
+    val bedikahAfterSunset: BedikahAfterSunset,
     val missedBedikahDay: MissedBedikahDay,
 )
 

@@ -5,7 +5,8 @@
   [0147](0147-each-minhag-follows-its-own-sefer.md),
   [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md),
   [0161](0161-the-minhagim-open-by-group-and-a-switch-says-what-it-changes.md) and
-  [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md)
+  [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md),
+  amended by [0164](0164-days-with-no-bedikah-and-one-after-sunset-by-each-sefer.md)
 - Date: 2026-12-28
 - Amends: [0012](0012-storage-and-change-log.md) (a row older than any change),
   [0016](0016-backup-export-and-app-lock.md) (what a restore onto a phone with no entries does),
