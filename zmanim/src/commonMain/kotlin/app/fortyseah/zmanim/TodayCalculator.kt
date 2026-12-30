@@ -183,7 +183,10 @@ private class TodayCalculator(
         return !isShabbos && candles.at?.let { now >= it - CHANUKAH_LEADS_BEFORE } == true
     }
 
-    private fun isOver(zman: Zman) = times.timeOf(zman, date)?.let { now >= it } == true
+    private fun isOver(
+        zman: Zman,
+        date: LocalDate = this.date,
+    ) = times.timeOf(zman, date)?.let { now >= it } == true
 
     /** On Erev Pesach by day, until candles are lit, or shkiah where they are lit later. */
     private fun chametz(): Chametz? {
@@ -250,12 +253,11 @@ private class TodayCalculator(
     private fun comingRest(): ComingRest {
         val (window, ends) = restFrom(evening)
         val lightings =
-            (listOf(window.eve) + window.days.map { it.date })
-                .filter { clock.lightsCandlesBeforeSunsetOn(it, place) }
-                .map { times.fact(Zman.CANDLE_LIGHTING, it) }
+            (listOf(window.eve) + window.days.map { it.date }).filter { clock.lightsCandlesBeforeSunsetOn(it, place) }
+        val lighting = lightings.firstOrNull { !isOver(Zman.SUNSET, it) } ?: lightings.last()
         return ComingRest(
             days = window.days,
-            candles = lightings.firstOrNull { it.state == ZmanState.AHEAD } ?: lightings.last(),
+            candles = times.fact(Zman.CANDLE_LIGHTING, lighting),
             ends = ends,
             parsha = window.days.firstNotNullOfOrNull { it.parsha },
         )

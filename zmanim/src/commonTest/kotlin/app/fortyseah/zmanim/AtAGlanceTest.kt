@@ -220,7 +220,10 @@ class AtAGlanceTest {
             brooklyn,
             "2027-04-21T12:00" to (wednesday to ZmanState.AHEAD),
             "2027-04-21T19:22" to (wednesday to ZmanState.AHEAD),
-            "2027-04-21T19:26" to (friday to ZmanState.AHEAD),
+            // Until shkiah, as on an ordinary Friday.
+            "2027-04-21T19:26" to (wednesday to ZmanState.PASSED),
+            "2027-04-21T19:40" to (wednesday to ZmanState.PASSED),
+            "2027-04-21T19:42" to (friday to ZmanState.AHEAD),
             "2027-04-22T12:00" to (friday to ZmanState.AHEAD),
             // Those of the second night are lit after nightfall.
             "2027-04-22T19:30" to (friday to ZmanState.AHEAD),

@@ -307,7 +307,12 @@ class FacesTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun onYomTovBeforeShabbosFridaysCandlesHaveTheirDayAndItsEndSaysShabbosOnce() {
-        val expected = mapOf("22T12:00" to "Fri 7:25\u00A0PM, false", "23T21:00" to "Fri 7:25\u00A0PM, true")
+        val expected =
+            mapOf(
+                "21T19:30" to "Wed 7:23\u00A0PM, true",
+                "22T12:00" to "Fri 7:25\u00A0PM, false",
+                "23T21:00" to "Fri 7:25\u00A0PM, true",
+            )
         val ends = rest("2027-04-22T12:00").second.ends
         assertEquals(listOf("Shabbos ends", "8:28\u00A0PM", null), listOf(ends.line.name, ends.line.time, ends.day))
         val candles =
