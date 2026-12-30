@@ -86,10 +86,17 @@ class MekorosTextTest : ScreenshotTests() {
     @Test
     fun aHalachaNamesAnotherAsTheListDoes() =
         listOf("en", "he").forEach { language ->
-            val names = shownIn(language).mapValues { (_, text) -> POINTER.findAll(text).map { it.groupValues[1] }.toSet() }
+            val names =
+                shownIn(language).mapValues { (_, text) ->
+                    POINTER.findAll(text).map { it.groupValues[1] }.toSet()
+                }
             inLanguage(language) { _, _ ->
                 val listed = SettingsCodec.rules.map { string(shortRuleTitle(it.key)) }.toSet()
-                assertEquals(emptyMap(), names.mapValues { it.value - listed }.filterValues { it.isNotEmpty() }, language)
+                assertEquals(
+                    emptyMap(),
+                    names.mapValues { it.value - listed }.filterValues { it.isNotEmpty() },
+                    language,
+                )
             }
         }
 
