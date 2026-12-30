@@ -1,14 +1,17 @@
 package app.fortyseah.zmanim.android
 
 import android.view.Surface
+import app.fortyseah.luach.ui.model.MagneticField
 import app.fortyseah.testing.PhoneTest
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.melbourne
 import app.fortyseah.zmanim.FULL_CIRCLE
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Which way Android's own arithmetic has the phone point, however he holds it. */
+/** Which way Android's own arithmetic has the phone point, and the field it feels, however he holds it. */
 class AndroidCompassTest : PhoneTest() {
     /**
      * What the sensor says of a phone turned [heading] degrees clockwise from north and then lifted by its top [lifted]
@@ -69,4 +72,35 @@ class AndroidCompassTest : PhoneTest() {
             }
         }
     }
+
+    @Test
+    fun theFieldThePhoneFeelsIsToldByEastNorthAndDownHoweverHeHoldsIt() {
+        for (place in listOf(brooklyn, melbourne)) {
+            val earth = place.magneticField(DECEMBER_2026).inMicroteslas()
+            // Metal at his east makes the field there other than the earth's.
+            val field = earth.copy(east = 30f)
+            for (heading in listOf(0.0, 90.0, 225.0)) {
+                for (lifted in listOf(0.0, 40.0, 90.0, 120.0)) {
+                    val rotation = held(heading, lifted)
+                    val told = fieldOf(felt(field, rotation), rotation)
+                    val how = "at $place, $heading degrees, lifted $lifted"
+                    assertEquals(field.east, told.east, 0.1f, "east $how")
+                    assertEquals(field.north, told.north, 0.1f, "north $how")
+                    assertEquals(field.down, told.down, 0.1f, "down $how")
+                }
+            }
+        }
+    }
+
+    /** What the magnet's sensor gives of [field] on a phone held as [rotation] says. */
+    private fun felt(
+        field: MagneticField,
+        rotation: FloatArray,
+    ): FloatArray {
+        val ofPhone = matrixOf(rotation)
+        val axes = listOf(field.east, field.north, -field.down)
+        return FloatArray(3) { axis -> axes.indices.map { ofPhone[3 * it + axis] * axes[it] }.sum() }
+    }
 }
+
+private const val DECEMBER_2026 = 1_798_600_000_000

@@ -1,6 +1,6 @@
 # The zmanim app's own rules
 
-Source: ADRs 0126, 0127, 0132, 0133, 0135, 0139, 0148, 0149, 0156 and 0157, PRIVACY.md "Zmanim & Jewish Calendar".
+Source: ADRs 0126, 0127, 0132, 0133, 0135, 0139, 0148, 0149, 0156, 0157 and 0165, PRIVACY.md "Zmanim & Jewish Calendar".
 `SharedModulesTest`, `PermissionsTest`, `LuachPaletteTest` and `ZmanNamesTest` check part of this.
 
 Zmanim & Jewish Calendar, "Zmanim" under its icon, shows the zmanim of a day and the Hebrew calendar. Its user is "he" in
@@ -27,7 +27,7 @@ code comments, documents and texts.
 - When an alert rings is what `HalachicClock.rings` gives, for the page, New alert and the phone's alarms, and none is
   on Shabbos or Yom Tov (ADR 0148).
 - Which way one faces for davening is `Place.facing`'s to say. The phone only tells which way it points
-  (`PhoneCompass`), and the page draws the two (ADR 0157).
+  (`PhoneCompass`), whether it may be off is `CompassCheck`'s to say, and the page draws them (ADRs 0157 and 0165).
 - No time is made up. A time the day does not have says why, and where the sun does not set or rise the page sends him
   to a rav (ADRs 0127 and 0132).
 - The app tells and does not rule: Help gives its sources, and a shita the library warns of is shown with that warning

@@ -1,6 +1,6 @@
 # 0157. A compass for davening
 
-- Status: Accepted
+- Status: Accepted, amended by [0165](0165-the-compass-says-when-it-may-be-off.md)
 - Date: 2026-12-29
 - Amends: [0139](0139-the-zmanim-apps-today.md)
 

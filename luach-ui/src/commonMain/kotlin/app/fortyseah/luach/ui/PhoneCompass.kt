@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 /** Which way one looks who holds the phone, flat or up in front of him: [degrees] from true north, clockwise. */
 data class Heading(
     val degrees: Float,
-    /** The phone says its compass is disturbed or not yet set. */
+    /** The compass may be off: it is not yet set, or metal or a magnet is near it. */
     val isRough: Boolean,
 )
 

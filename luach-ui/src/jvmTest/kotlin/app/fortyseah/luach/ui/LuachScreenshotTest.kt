@@ -6,16 +6,19 @@ import androidx.compose.ui.Modifier
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_zman
+import app.fortyseah.luach.ui.res.help_compass_phone_title
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.scrollToFoot
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapInPullDown
+import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
@@ -94,6 +97,25 @@ class LuachScreenshotTest : LuachScreenshots() {
                 app("setup-${step.name.lowercase()}-$suffix", rtl, asked)
             }
             app("setup-answer-$suffix", rtl, answered())
+        }
+
+    @Test
+    fun whyACompassCanBeOffIsWholeAtEveryTextSizeAndOnTheSmallestPhone() =
+        inEveryLanguage { suffix, rtl ->
+            (FONT_SCALES.map { TestWindow.PHONE to it } + (TestWindow.TINY to 1f)).forEach { (window, fontScale) ->
+                drawnWhole(
+                    "compass-why-${window.name.lowercase()}-x${fontScale.toInt()}-$suffix",
+                    window,
+                    rtl,
+                    fontScale,
+                    open = {
+                        val opened = it.settle(0)
+                        val why = it.nodeNamed(string(Res.string.help_compass_phone_title))
+                        risen(it, it.settle(it.tapOn(why, opened)))
+                    },
+                    content = named(turned()) { CardOf(LuachPage.Card.COMPASS, it, brooklyn, it.now()) },
+                )
+            }
         }
 
     /** The compass of a phone in [place] that points to so many [degrees] and may say that it [isRough]. */
