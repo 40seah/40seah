@@ -244,8 +244,8 @@ private fun Dial(
 }
 
 /**
- * The degrees of the phone's [heading], after a small "about" and with a pulse once its compass [isRough], and a question
- * mark that opens why. It is as wide before the phone says and at any number, so that nothing moves as he turns.
+ * The degrees of the phone's [heading], after a small "about" and with a pulse once its compass [isRough], and a
+ * question mark that opens why. It is as wide before the phone says and at any number, so that nothing moves as he turns.
  */
 @Composable
 private fun HeadingOfPhone(
