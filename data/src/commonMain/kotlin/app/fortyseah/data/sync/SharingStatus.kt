@@ -94,9 +94,10 @@ private fun Sending.status(
     val silent = silentSince != null && now - silentSince >= DAY
     return when {
         stoppedThere -> SharingStatus(SharingLine.STOPPED_THERE, dot = true)
+        withoutKey -> SharingStatus(SharingLine.SET_UP_AGAIN, dot = true)
         receiptUnreadable -> SharingStatus(SharingLine.UPDATE_THIS, dot = true)
         receipt != null && receipt.rules != Engine.RULES_NUMBER -> SharingStatus(toUpdate(receipt.rules), dot = true)
-        withoutKey || (otherChecksum && sentAgain) -> SharingStatus(SharingLine.SET_UP_AGAIN, dot = true)
+        otherChecksum && sentAgain -> SharingStatus(SharingLine.SET_UP_AGAIN, dot = true)
         tooBig -> SharingStatus(SharingLine.TOO_BIG, dot = true)
         waits(log, now) && failed != null -> SharingStatus(SharingLine.WAITING, dot = true, why = failed)
         waits(log, now) -> SharingStatus(SharingLine.SENDING, dot = false)

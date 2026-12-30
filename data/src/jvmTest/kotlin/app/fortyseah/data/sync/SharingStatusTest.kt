@@ -10,7 +10,10 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/** The two tables of the Sharing page, a test for each row in their order: the line, the dot and the time. */
+/**
+ * The two tables of the Sharing page: the line, the dot and the time. A row both phones have is tested once, and
+ * [theFirstRowThatAppliesWins] holds their order.
+ */
 class SharingStatusTest {
     private val sent = Instant.parse("2026-12-14T12:00:00Z")
     private val sentAt = sent.toEpochMilliseconds()
@@ -74,6 +77,9 @@ class SharingStatusTest {
     }
 
     @Test
+    fun sheCannotReadHisReceipt() = check(matched.copy(receiptUnreadable = true), SharingLine.UPDATE_THIS, dot = true)
+
+    @Test
     fun thePhoneWithTheLowerRulesNumberIsTheOneToUpdate() {
         for ((other, line) in listOf(-1 to SharingLine.UPDATE_OTHER, 1 to SharingLine.UPDATE_THIS)) {
             val rules = Engine.RULES_NUMBER + other
@@ -81,9 +87,6 @@ class SharingStatusTest {
             check(shown.copy(theirRules = rules), line, dot = true, at = sent)
         }
     }
-
-    @Test
-    fun sheCannotReadHisReceipt() = check(matched.copy(receiptUnreadable = true), SharingLine.UPDATE_THIS, dot = true)
 
     @Test
     fun herSharingHasToBeSetUpAgain() {
@@ -215,9 +218,9 @@ class SharingStatusTest {
             hers = hers.without()
         }
         hers(SharingLine.STOPPED_THERE) { copy(stoppedThere = false) }
+        hers(SharingLine.SET_UP_AGAIN) { copy(keyLost = false) }
         hers(SharingLine.UPDATE_THIS) { copy(receiptUnreadable = false) }
         hers(SharingLine.UPDATE_OTHER) { copy(receipt = waitingForHim.receipt, silentSince = sentAt) }
-        hers(SharingLine.SET_UP_AGAIN) { copy(keyLost = false) }
         hers(SharingLine.TOO_BIG) { copy(tooBig = false) }
         hers(SharingLine.WAITING, Failure.NO_ANSWER) { copy(sentLog = LOG) }
         hers(SharingLine.NOT_CHECKED, Failure.NO_ANSWER) { copy(failed = null) }
