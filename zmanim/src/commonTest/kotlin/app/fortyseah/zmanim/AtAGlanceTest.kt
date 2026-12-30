@@ -204,13 +204,18 @@ class AtAGlanceTest {
     /** At each time the day of the candles that it has, and whether they are lit already. */
     private fun assertCandles(
         place: Place,
-        vararg expected: Pair<String, Pair<LocalDate, ZmanState>>,
+        expected: Map<Instant, Pair<LocalDate, ZmanState>>,
     ) {
         for ((at, candles) in expected) {
-            val shown = glance(at, place = place).rest.candles
+            val shown = clock.atAGlance(at, place, his).rest.candles
             assertEquals(candles, shown.date to shown.state, "$at at ${place.label}")
         }
     }
+
+    private fun assertCandles(
+        place: Place,
+        vararg expected: Pair<String, Pair<LocalDate, ZmanState>>,
+    ) = assertCandles(place, expected.associate { (at, candles) -> place.at(at) to candles })
 
     @Test
     fun onYomTovBeforeShabbosTheNextCandlesAreThoseOfFriday() {
@@ -306,7 +311,8 @@ class AtAGlanceTest {
         val day = clock.sunDay(thursday, tromso)
         assertEquals(SunKind.NEVER_SETS, day.kind)
         val (lighting, sunset) = listOf(Zman.CANDLE_LIGHTING, Zman.SUNSET).map { checkNotNull(it.on(day.times)) }
-        val expected =
+        assertCandles(
+            tromso,
             mapOf(
                 lighting - 1.minutes to (thursday to ZmanState.AHEAD),
                 lighting to (thursday to ZmanState.PASSED),
@@ -314,15 +320,8 @@ class AtAGlanceTest {
                 sunset to (friday to ZmanState.AHEAD),
                 tromso.at("2027-06-11T12:00") to (friday to ZmanState.AHEAD),
                 tromso.at("2027-06-12T12:00") to (friday to ZmanState.PASSED),
-            )
-        val shown =
-            expected.mapValues { (at) ->
-                clock
-                    .atAGlance(at, tromso, his)
-                    .rest.candles
-                    .run { date to state }
-            }
-        assertEquals(expected, shown)
+            ),
+        )
     }
 
     @Test

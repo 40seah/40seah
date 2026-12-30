@@ -251,7 +251,7 @@ private class TodayCalculator(
         val (window, ends) = restFrom(evening)
         val lightings =
             (listOf(window.eve) + window.days.map { it.date }).filter { clock.lightsCandlesBeforeSunsetOn(it, place) }
-        // By the sunset that each is counted from, also where the sun never sets and no list has it.
+        // By shkiah as it is told, or where the sun never sets by what stands in its place, which no list has.
         val lighting =
             lightings.firstOrNull { day -> Zman.SUNSET.on(times.sun(day).times)?.let { now < it } ?: true }
                 ?: lightings.last()

@@ -157,14 +157,15 @@ class NextZmanWidget : HomeWidget() {
 
         fun free(words: List<Words>) = height - foot - words.sumOf { high(it, width) }
         val arc = pixels(R.dimen.widget_arc_height)
-        val isAcross = free(listOf(name) + others(chipBeside(name))) >= arc + gap
+        val first = chipBeside(name)
+        val isAcross = free(listOf(name) + others(first)) >= arc + gap
         val isBeside = !isAcross && size.width >= ARC_BESIDE && size.height >= Drawing.TALL
         val wide = if (isBeside) pixels(R.dimen.widget_arc_width) else width
         val title = if (isBeside) name.copy(end = wide + gap) else name
         val wanted = if (isBeside) chipBeside(title) else null
         val over = wanted?.let { underArc(it, width, height - foot) { listOf(title) + others(wanted, over = it) } } ?: 0
         // Again, as the figure beside it may have got smaller.
-        val chip = chipBeside(title, over)
+        val chip = if (wanted == null) first else chipBeside(title, over)
         addChip(views, R.id.widget_chip_beside, face, chip)
 
         fun words(line: Words?) = listOf(title) + others(chip, line, over)
