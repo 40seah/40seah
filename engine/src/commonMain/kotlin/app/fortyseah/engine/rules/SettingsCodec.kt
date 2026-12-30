@@ -262,6 +262,9 @@ object SettingsCodec {
             ves.choice<KavuaAfterChanges>("kavua-after-changes", {
                 it.kavuaAfterChanges
             }, { r, v -> r.copy(kavuaAfterChanges = v) }),
+            ves.choice<KavuaWithNoPeriod>("kavua-with-no-period", {
+                it.kavuaWithNoPeriod
+            }, { r, v -> r.copy(kavuaWithNoPeriod = v) }),
             ves.choice<WeekdayVest>("weekday-vest", {
                 it.weekdayVest
             }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST, { WeekdayVest.THREE_PERIODS }),

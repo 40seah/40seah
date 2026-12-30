@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.KavuaAfterChanges
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.KavuaUprooting
+import app.fortyseah.engine.rules.KavuaWithNoPeriod
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.StepPastTheMonth
@@ -195,7 +196,6 @@ internal class KavuaFinder(
             }
             if (++misses < fixed.uprootingMisses) return
             k.setAside(onahs.last().plusOnahs(1))
-            misses = 0
         }
 
         /**
@@ -208,6 +208,20 @@ internal class KavuaFinder(
             if (++changes < fixed.uprootingMisses) return false
             k.endForGood(slot)
             return true
+        }
+
+        /**
+         * Sets a fixed interval aside once enough of them passed from [s], the first on [due], with nothing seen (SA
+         * 189:15). Only that first onah is kept, so only it needs a bedikah.
+         */
+        fun passWithNoPeriod(
+            s: Source,
+            due: OnahSlot,
+        ) {
+            if (ves.kavuaWithNoPeriod == KavuaWithNoPeriod.KEPT_FROM_THE_NEXT_PERIOD || p.kind.steps) return
+            if (k.uprootedAt != null || !checked(due)) return
+            val end = k.endOf(due, times = fixed.uprootingMisses)
+            if (record.nothingSeenAfter(s, through = end)) k.setAside(end.plusOnahs(1))
         }
 
         fun hit(slot: OnahSlot) {
@@ -238,12 +252,22 @@ internal class KavuaFinder(
                     if (k.waitsAt(s.slot)) continue
                     val previous = kavuaSources.previousOf(j)
                     val due = previous?.let { k.after(it, expected) }
+                    // A period before its onah, even on its day, never reached it (p. 82), and from one that came while
+                    // it waited none passes, though one that comes on it is on it (DT p. 81).
+                    val passed = due != null && s.slot > due && !k.waitsAt(previous.slot)
                     val keeps = s.slot == due && (k.uprootedAt == null || comesBack(s.slot))
                     // By its whole cycle, though the period before it bled again since. Where that is not known, as for
-                    // the first after a pause, it is neither on it nor off it.
-                    val onIt = kavuaSources.onsetBefore(j)?.let { k.after(it, expected) }?.let { s.slot == it }
-                    // Missed when its onah passed. A period before that, even on its day, never reached it (p. 82).
-                    if (k.uprootedAt == null && due != null && s.slot > due) miss(listOf(due))
+                    // the first after a pause or a wait, it is not off it.
+                    val onIt =
+                        kavuaSources
+                            .onsetBefore(j)
+                            ?.takeUnless { k.waitsAt(it.slot) }
+                            ?.let { k.after(it, expected) }
+                            ?.let { s.slot == it }
+                    if (k.uprootedAt == null && passed) {
+                        miss(listOf(due))
+                        passWithNoPeriod(previous, due)
+                    }
                     when {
                         keeps -> {
                             hit(s.slot)
@@ -259,7 +283,7 @@ internal class KavuaFinder(
                         }
                     }
                     if (k.uprootedAt != null) continue
-                    if (due != null && s.slot >= due) expected += p.step
+                    if (passed || s.slot == due) expected += p.step
                     if (!goesOnAfter(s.slot)) return
                     last = s
                 }
@@ -272,6 +296,7 @@ internal class KavuaFinder(
                     } else if (misses + 1 >= fixed.uprootingMisses) {
                         k.setAside(next.plusOnahs(1))
                     }
+                    passWithNoPeriod(last, next)
                 }
             }
 

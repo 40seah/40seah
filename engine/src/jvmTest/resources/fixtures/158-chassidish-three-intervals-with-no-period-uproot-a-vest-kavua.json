@@ -1,0 +1,26 @@
+{
+  "name": "Chassidish: three intervals with no period uproot a vest kavua of an interval",
+  "notes": "Synthetic. A vest kavua of 20 days, set on 1 March. Its day, 20 March, passes with a bedikah, and nothing is seen until 28 April, day 59: three intervals end on day 58, both days of each counted (Bneh Beisecha 8:12). So 17 May, day 20 from then, is not kept, but the date (21 Iyar, 28 May), days 30 and 31, and the long interval of 59, 25 June. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chassidish" },
+  "range": ["2027-04-29", "2027-06-30"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-22T10:00" },
+    { "type": "sighting", "at": "2027-02-10T10:00" },
+    { "type": "sighting", "at": "2027-03-01T10:00" },
+    { "type": "bedikah", "at": "2027-03-20T12:00" },
+    { "type": "sighting", "at": "2027-04-28T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-05-26": ["beinonis30"],
+      "day of 2027-05-27": ["beinonis30"],
+      "night of 2027-05-27": ["beinonis31", "or-zarua"],
+      "day of 2027-05-28": ["beinonis31", "hachodesh"],
+      "night of 2027-06-24": ["or-zarua"],
+      "day of 2027-06-25": ["haflagah59"]
+    },
+    "onahsComplete": true
+  }
+}

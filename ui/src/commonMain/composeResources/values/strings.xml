@@ -302,6 +302,12 @@
     <string name="option_comes_back_short">Comes back</string>
     <string name="option_gone">Uprooted for good, even if they all came sooner, and without a bedikah</string>
     <string name="option_gone_short">Gone for good</string>
+    <string name="rule_vestos_kavua_with_no_period">A vest kavua of an interval when no period comes</string>
+    <string name="rule_vestos_kavua_with_no_period_short">No period comes</string>
+    <string name="option_uprooted_after_three_intervals">Uprooted once three intervals pass with no period, until a period comes on that interval again. Where a pass needs a bedikah, one on the first of the three days is enough</string>
+    <string name="option_uprooted_after_three_intervals_short">After 3 intervals</string>
+    <string name="option_kept_from_the_next_period">Kept again from the next period, however long none came</string>
+    <string name="option_kept_from_the_next_period_short">From next period</string>
     <string name="rule_vestos_weekday_vest">How many periods set a weekday vest</string>
     <string name="rule_vestos_weekday_vest_short">Weekday vest</string>
     <string name="option_three_periods">Three periods, kept only lechumra until a fourth</string>

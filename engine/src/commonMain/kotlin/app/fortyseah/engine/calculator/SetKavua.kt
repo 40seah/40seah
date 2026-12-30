@@ -6,6 +6,8 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.dayNumbered
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
@@ -112,6 +114,24 @@ internal class SetKavua(
         } else {
             flows.afterInterval(s, OnahSlot(s.slot.dayDate, pattern.onah), interval)
         }
+
+    /**
+     * The last onah of so many [times] its fixed interval, the first of them [due], each counted from the one before.
+     * In days they end with the whole last day, so three of 20 with day 58 (BB 8:12).
+     */
+    fun endOf(
+        due: OnahSlot,
+        times: Int,
+    ): OnahSlot {
+        val n = pattern.value
+
+        fun last(next: (OnahSlot) -> OnahSlot) = generateSequence(due, next).elementAt(times - 1)
+        return when {
+            pattern.kind == KavuaKind.EQUAL_ONAHS -> last { it.onahNumbered(n) }
+            pattern.inOnahs -> last { it.plusOnahs(n) }
+            else -> last { it.copy(dayDate = it.dayDate.dayNumbered(n)) }.copy(onah = Onah.DAY)
+        }
+    }
 
     fun setAside(from: OnahSlot) {
         aside += Stretch(from)

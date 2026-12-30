@@ -1759,7 +1759,8 @@ keep the exact moment.
   plus one line here, built from its topic's section, in the order the Custom page lists it. Its options come from
   the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, with a `_short` one
   beside each too long for one line of the Custom list (docs/rules/40seah.md), and its row in docs/presets/presets.md,
-  with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
+  with a cell for every root preset, and its texts in `mekoros.xml`, in English and Hebrew, for each minhag with a cell
+  (`MekorosTextTest`); a new topic also needs a `group_` string. A time is not a rule: it goes in the
   zmanim table.
 - `unlike`: the rules that two settings have differently.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
@@ -1799,6 +1800,7 @@ keep the exact moment.
 
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `Pause.stopsDatesOn`: whether a pause stops a vest kavua of a date or a weekday on an onah.
+- `nothingSeenAfter`: whether nothing was seen after a period through an onah, and she was not with child meanwhile.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 - `daysTo`, `onsetOf`, `onsetBefore`, `cycleAt`: the days from a source to an onah, where its period or the one before
   began, and the days from there. `cycleForKavuaAt`: the cycles that count three in a row.

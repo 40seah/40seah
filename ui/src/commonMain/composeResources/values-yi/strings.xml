@@ -294,6 +294,12 @@
     <string name="option_comes_back_short">קומט צוריק</string>
     <string name="option_gone">אפגערייסן און קומט נישט צוריק, אויך אויב אלע זענען געווען פריער, און אויך אן א בדיקה</string>
     <string name="option_gone_short">קומט נישט צוריק</string>
+    <string name="rule_vestos_kavua_with_no_period">א וסת קבוע פון א הפלגה ווען עס קומט נישט קיין ראיה</string>
+    <string name="rule_vestos_kavua_with_no_period_short">ווען זי זעהט נישט</string>
+    <string name="option_uprooted_after_three_intervals">אפגערייסן נאך דריי הפלגות אן א ראיה, ביז עס קומט נאכאמאל א ראיה מיט די הפלגה. וואו מען דארף א בדיקה צום אפרייסן, איז גענוג איינע אויפן ערשטן פון די דריי טעג</string>
+    <string name="option_uprooted_after_three_intervals_short">נאך דריי הפלגות</string>
+    <string name="option_kept_from_the_next_period">מען היט עס נאכאמאל אפ פון די קומענדיגע ראיה, אויך ווען זי האט לאנג נישט געזעהן</string>
+    <string name="option_kept_from_the_next_period_short">פון נעקסטן מאל</string>
     <string name="rule_vestos_weekday_vest">וויפיל מאל שטעלן א וסת אויף א טאג אין דער וואך</string>
     <string name="rule_vestos_weekday_vest_short">וסת אויף א טאג אין דער וואך</string>
     <string name="option_three_periods">דריי מאל, נאר לחומרא ביז א פערטע</string>

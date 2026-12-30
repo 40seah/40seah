@@ -1,6 +1,6 @@
 # 0034. Engine fixes from the outside reviews
 
-- Status: Accepted
+- Status: Accepted; amended by [0169](0169-the-sephardi-minhagim-count-ninety-days-of-a-pregnancy.md)
 - Date: 2026-12-14
 
 ## Context
