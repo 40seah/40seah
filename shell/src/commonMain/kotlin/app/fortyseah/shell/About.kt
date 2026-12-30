@@ -17,6 +17,7 @@ import app.fortyseah.shell.res.about_privacy
 import app.fortyseah.shell.res.about_source
 import app.fortyseah.shell.res.about_version
 import app.fortyseah.shell.res.whats_new
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val LINKS =
@@ -27,7 +28,7 @@ private val LINKS =
 
 /**
  * About: the version, which hears a tap by [onVersion] if given, What's new from [changelogs], [report] with the app's
- * row to Report a problem, the links and the license, then what [more] the app adds.
+ * row to Report a problem, the app's own [links] and every app's, and the license, then what [more] the app adds.
  */
 @Composable
 fun AboutChoices(
@@ -35,6 +36,7 @@ fun AboutChoices(
     changelogs: Changelogs,
     report: @Composable () -> Unit,
     onVersion: (() -> Unit)? = null,
+    links: List<Pair<StringResource, String>> = emptyList(),
     more: @Composable () -> Unit = {},
 ) {
     var whatsNew by remember { mutableStateOf(false) }
@@ -50,7 +52,7 @@ fun AboutChoices(
             ListRow(stringResource(Res.string.whats_new), onClick = { whatsNew = true })
         }
         report()
-        LINKS.forEach { (title, url) -> ListRow(stringResource(title), onClick = { val _ = open(url) }) }
+        (links + LINKS).forEach { (title, url) -> ListRow(stringResource(title), onClick = { val _ = open(url) }) }
     }
     Note(stringResource(Res.string.about_license))
     more()
