@@ -16,7 +16,6 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_edit
 import app.fortyseah.luach.ui.res.alert_new
 import app.fortyseah.luach.ui.res.tab_luach
-import app.fortyseah.luach.ui.res.tab_siddur
 import app.fortyseah.places.Place
 import app.fortyseah.shell.AppState
 import app.fortyseah.shell.BackStack
@@ -70,7 +69,6 @@ enum class LuachTab(
     TODAY(DesignRes.string.tab_today, LineIcon.TODAY),
     ZMANIM(ZmanimRes.string.tab_zmanim, LineIcon.CLOCK),
     LUACH(Res.string.tab_luach, LineIcon.CALENDAR),
-    SIDDUR(Res.string.tab_siddur, LineIcon.BOOK),
     SETTINGS(ShellRes.string.tab_settings, LineIcon.SETTINGS),
 }
 

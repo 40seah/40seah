@@ -5,8 +5,6 @@
 -->
 <resources>
     <string name="tab_luach">Luach</string>
-    <string name="tab_siddur">Siddur</string>
-    <string name="siddur_soon">Coming soon</string>
 
     <!-- Today -->
     <string name="today_options">Today’s options</string>
