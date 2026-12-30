@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
+import androidx.core.app.AlarmManagerCompat
 import androidx.core.content.edit
 import app.fortyseah.zmanim.instantIn
 import kotlinx.coroutines.Dispatchers
@@ -58,8 +59,7 @@ class PhoneAlarms(
     private val lock = Mutex()
 
     /** Whether the phone lets the app set an alarm for an exact moment. */
-    internal val exactAllowed: Boolean
-        get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
+    val exactAllowed: Boolean get() = AlarmManagerCompat.canScheduleExactAlarms(manager)
 
     /** The app's notifications and its one channel are both on. */
     internal val mayNotify: Boolean
