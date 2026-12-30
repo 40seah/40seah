@@ -14,10 +14,10 @@
 values were confirmed, and [0048](0048-two-presets-offered-for-now.md) offered only Chassidish and Sephardi (R. Ovadia
 Yosef). Since [0083](0083-every-preset-in-one-table.md) a new preset is a `PresetId`, its name's strings and a column
 of `docs/presets/presets.md`. On 20 December 2026 the owner asked for a Chabad preset. The Chabad sefarim were read
-from the page images in Otzar HaChochma: the handbook Kitzur Dinei Taharah (Kehot, Kollel Menachem under R. Y. A.
-Heller, at the Rebbe's instruction; 181658), R. Y. Farkash's Taharah Kehalachah (26965, 26966), R. Y. Y. Hendel's guide
-(85199) and the Shulchan Aruch Harav, hilchos niddah (27194). Dvar Tohar (R. T. Kasimov) and R. D. Tabardovitch's
-sefer are not in the library. The values below are this change's reading of those sefarim.
+on the printed page: the handbook Kitzur Dinei Taharah (Kehot, Kollel Menachem under R. Y. A.
+Heller, at the Rebbe's instruction), R. Y. Farkash's Taharah Kehalachah, R. Y. Y. Hendel's guide
+and the Shulchan Aruch Harav, hilchos niddah. Dvar Tohar (R. T. Kasimov) and R. D. Tabardovitch's
+sefer were not read. The values below are this change's reading of those sefarim.
 
 ## Decision
 
@@ -51,7 +51,7 @@ sefer are not in the library. The values below are this change's reading of thos
 - A phone can choose Chabad, and Custom can start from it. No other preset's value changes here; the Chassidish values
   still match `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` (ADR 0086 then moves some). The other
   presets' cells now cite Taharah Kehalachah 24:10 for keeping both onahs only where she does not know whether she saw
-  before or after sunset, as read on the image, instead of 24:9 to 10 from the OCR.
+  before or after sunset, as read on the page, instead of 24:9 to 10 from a text search.
 - The Sources cards under Help show Chabad's rulings only where a rule's value has its own text, as for the Sephardi
   presets ([0044](0044-shulchan-aruch-and-sephardi-presets.md)). What an onah forbids, which Help, Sources lists under
   every preset, now has its own text for each of its options: `AFFECTION_A_STRINGENCY`, Chassidish's and Chabad's,

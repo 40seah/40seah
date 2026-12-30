@@ -11,12 +11,12 @@
 ## Context
 
 A user asked for the minhag of Yeshiva University. R. Mordechai Willig, of its roshei yeshiva, has a siman on vestos in
-his עם מרדכי on the Shulchan Aruch (Otzar HaChochma 675816, siman 24; two rulings are from siman 23), read on the page
-images. It rules on the main questions of vestos and leaves many others. A second source, Halachipedia's reports of his
-shiurim, was read but not heard; the table of rulings marks it "(website)", and one cell rests on it alone. The owner
-decided on 28 December 2026 to add a preset by them, as far as the app can record his rulings: where he rules what no
-setting could say, the setting is added, and every rule he does not speak of follows General Ashkenazi. Where he first
-writes tentatively and then concludes, the owner decided the same day to go by the conclusion (p. קל).
+his עם מרדכי on the Shulchan Aruch (siman 24; two rulings are from siman 23), read on the printed page. It rules on the
+main questions of vestos and leaves many others. A second source, Halachipedia's reports of his shiurim, was read but
+not heard; the table of rulings marks it "(website)", and one cell rests on it alone. The owner decided on 28 December
+2026 to add a preset by them, as far as the app can record his rulings: where he rules what no setting could say, the
+setting is added, and every rule he does not speak of follows General Ashkenazi. Where he first writes tentatively and
+then concludes, the owner decided the same day to go by the conclusion (p. קל).
 
 ## Decision
 

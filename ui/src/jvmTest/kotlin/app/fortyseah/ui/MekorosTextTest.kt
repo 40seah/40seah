@@ -63,7 +63,7 @@ class MekorosTextTest : ScreenshotTests() {
         assertEquals(emptyList(), missing)
     }
 
-    /** The table of presets shortens a sefer's name and gives its number in Otzar; a text does neither. */
+    /** The table of presets shortens a sefer's name; a text does not, and has no number in brackets. */
     @Test
     fun noTextHasTheTablesShorthand() {
         val shorthand = Regex("""\b(BB|SSH|SAH|TK|KDT|DT|DTH|KDH|TH|THK|YT|AM|ROY|RME|NG|SA|KSA|BY|PT|OH)\b|\[\d""")

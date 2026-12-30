@@ -27,28 +27,28 @@ were found to rule on the seven clean days too, where the table had said that no
 
   | Minhag | The onah | Source |
   |---|---|---|
-  | General Ashkenazi, and R. Willig under it | Where the trip made it short, until it has ended in both places ("כשיעור הבדל השעות להשלים עונה שלמה"). Where she has it whole in the new place, by Chayei Halevi, below | SSH 184:2:7, p. שפ [50386:387], and p. יז [24]; Shevet HaLevi 4:98:3, p. קלב [106851:139] |
-  | Chassidish | Until it has ended in both places | NG Niddah 85:7, p. תשמט [52834:205] |
-  | General Sephardi | The same, whatever the vest | Minchas Shaul, p. רפח [629877:321], who names no limit; Divrei Benayahu 5, p. לו [148338:62], who quotes R. Ovadia Yosef with his limit |
-  | R. Ovadia Yosef | The same; going east, only for a vest kavua and onah beinonis | TH 1, 2:19 and its note, pp. קכז to קכט [655320:177 to 179]; YT 184:25, p. קיא [687329:115] |
-  | R. Mordechai Eliyahu | Only by the place where she is, as now | DT p. פז [161506:96] |
+  | General Ashkenazi, and R. Willig under it | Where the trip made it short, until it has ended in both places ("כשיעור הבדל השעות להשלים עונה שלמה"). Where she has it whole in the new place, by Chayei Halevi, below | SSH 184:2:7, p. שפ, and p. יז; Shevet HaLevi 4:98:3, p. קלב |
+  | Chassidish | Until it has ended in both places | NG Niddah 85:7, p. תשמט |
+  | General Sephardi | The same, whatever the vest | Minchas Shaul, p. רפח, who names no limit; Divrei Benayahu 5, p. לו, who quotes R. Ovadia Yosef with his limit |
+  | R. Ovadia Yosef | The same; going east, only for a vest kavua and onah beinonis | TH 1, 2:19 and its note, pp. קכז to קכט; YT 184:25, p. קיא |
+  | R. Mordechai Eliyahu | Only by the place where she is, as now | DT p. פז |
   | Chabad | Only by the place where she is, as now | No clear ruling found |
 
 - **General Sephardi takes no limit,** as in the plan the owner approved on 28 December 2026: the limit to a vest kavua
   is R. Ovadia Yosef's own. His pages, in the edition read, do not name onah beinonis. Two sefarim that bring him put
-  it with the vest kavua: Kovetz HaEzer, p. 43 [194165:42], and Otzar HaTaharah (R. Ben David), p. יב [659497:28].
+  it with the vest kavua: Kovetz HaEzer, p. 43, and Otzar HaTaharah (R. Ben David), p. יב.
 - **The missing hours are not counted.** R. Wosner's reason is that she can see in the hours that are day for her at
-  home (Shevet HaLevi 4:98:3). Two sefarim say when those hours end for him, with the day in the place she left: Shiurim
-  B'Hilchos Taharah 2:16, p. ז [163089:9] ("עד סוף שעות יום הוסת לפי שעון ארה"ב"), and Dor HaMelaktim on 184:4, item
-  22, p. 79 [649581:79] ("להמתין עד סוף שעות היום של המקום שיצאו משם"). The app is to go by these two, so it is one
-  calculation with "ended in both places". Others keep his own words on the hours: Chayei Halevi 184:23, Kovetz HaEzer,
-  p. 43, and Otzar HaTaharah, p. יב. From New York to Jerusalem, hours counted by the clock would end some 45 minutes
-  sooner in June, and a few minutes later in December.
+  home (Shevet HaLevi 4:98:3). Two sefarim say when those hours end for him, with the day in the place she left:
+  Shiurim B'Hilchos Taharah 2:16, p. ז ("עד סוף שעות יום הוסת לפי שעון ארה"ב"), and Dor HaMelaktim on 184:4, item 22,
+  p. 79 ("להמתין עד סוף שעות היום של המקום שיצאו משם"). The app is to go by these two, so it is one calculation with
+  "ended in both places". Others keep his own words on the hours: Chayei Halevi 184:23, Kovetz HaEzer, p. 43, and Otzar
+  HaTaharah, p. יב. From New York to Jerusalem, hours counted by the clock would end some 45 minutes sooner in June,
+  and a few minutes later in December.
 - **For General Ashkenazi, and R. Willig under it, an onah she has whole in the new place goes by Chayei Halevi**
-  184:23, p. נח [637248:60], as the owner decided on 29 December 2026. SSH speaks only of a trip after which "עונת הוסת
+  184:23, p. נח, as the owner decided on 29 December 2026. SSH speaks only of a trip after which "עונת הוסת
   היתה קצרה", and she has the onah whole where she comes to the new place before it begins there. Chayei Halevi speaks
   of a woman who saw in one country and is in another when her vest day comes, and follows Migdalos Merkachim YD 35,
-  p. קמד [28094:148]: a date goes by the place where she is, and an interval is kept by both places, the one where she
+  p. קמד: a date goes by the place where she is, and an interval is kept by both places, the one where she
   saw and the one where she is. So the interval is kept by both until her next period, not only on the day of the trip.
   He does not name onah beinonis, and it goes by the place where she is.
 - **For every other minhag only the onah in which she travels gets longer,** as in the plan of 28 December. The sefarim
@@ -60,10 +60,10 @@ were found to rule on the seven clean days too, where the table had said that no
 - **A trip is a trip,** by car as by plane, and it counts only where it changes the clock, as the owner decided on 20
   December 2026 (ADR 0084). No sefer found names a smallest distance or number of hours, or draws the line at a time
   zone, so none is to be added or cited for it.
-- **The seven clean days go by the place where she is, for every minhag.** General Sephardi: Minchas Shaul, p. קנב
-  [629877:185]. R. Ovadia Yosef: TH 2, 13:2 note, p. רצו [655321:324]. So the line that they end sooner goes for these
-  two as well, by the rule of ADR 0147, and no minhag is left with it. It needs no new calculation. It is still to be
-  taken out, as this record changes nothing in the app.
+- **The seven clean days go by the place where she is, for every minhag.** General Sephardi: Minchas Shaul, p. קנב. R.
+  Ovadia Yosef: TH 2, 13:2 note, p. רצו. So the line that they end sooner goes for these two as well, by the rule of
+  ADR 0147, and no minhag is left with it. It needs no new calculation. It is still to be taken out, as this record
+  changes nothing in the app.
 - **Until it is built** the app does what ADRs 0084 and 0147 say. The rows of `docs/presets/presets.md` say so, and give
   each minhag its own ruling beside it.
 

@@ -20,4 +20,6 @@ and 0132. What only one app has to keep is in its own file, `40seah.md` or `zman
 - Nothing public lists what is open for the project's rav: no question, no "for the rav" mark, no review still owed, in a
   file, a comment, a commit message or a pull request. Such notes go to the owner. What an app itself says is not one:
   what to ask one's own rav (ADRs 0086, 0087 and 0132), and that 40seah's presets are not yet reviewed (ADR 0057).
+- A citation gives the page as the sefer prints it. It never says in which library or program the sefer was read, nor
+  gives that library's own number for the sefer or the page.
 - No secret or signing key in the repository. The only keystore allowed is the public debug key.

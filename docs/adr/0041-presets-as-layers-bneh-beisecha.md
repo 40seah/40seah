@@ -12,7 +12,7 @@
 
 [0028](0028-chassidish-preset.md) based the Chassidish preset on Rabbi E. Blasz, *The Code of Jewish Family Purity*,
 and [0031](0031-booklet-rules-fixed-in-code.md) fixed in code every rule the booklet settles. The owner then had the
-printed sefarim read in Otzar HaChochma, from the page images: R. Asher Anshil Scher, בנה ביתך (Bneh Beisecha), and
+printed sefarim read: R. Asher Anshil Scher, בנה ביתך (Bneh Beisecha), and
 the sefarim of Satmar, Belz, Skver, Chabad, R. Ovadia Yosef and R. Mordechai Eliyahu. On 14 December 2026 the owner
 decided that Chassidish follows Bneh Beisecha, and that the app leaves no question open: every rule where someone
 holds otherwise has a default in the preset and its alternatives in Custom.

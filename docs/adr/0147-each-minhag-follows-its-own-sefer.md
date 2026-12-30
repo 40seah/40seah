@@ -20,7 +20,7 @@
 
 Only for 40seah. ADR 0086 took the stricter side of nineteen questions until her rav answers, for almost every minhag,
 also where its own sefer rules. Lines on Today and the calendar said "ask your rav" under every minhag alike. On 28
-December 2026 the owner had each question looked up in the sefarim of each minhag, on the page images, and decided:
+December 2026 the owner had each question looked up in the sefarim of each minhag, on the page, and decided:
 always follow the sefer, also where it is the more lenient side. Each ruling, with its page, is in its cell of
 `docs/presets/presets.md`.
 

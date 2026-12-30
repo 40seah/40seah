@@ -9,8 +9,8 @@
 ## Context
 
 Projected onahs take their times from where she is now ([0011](0011-halachic-engine-and-defaults.md)). After travel east
-an onah there begins sooner than it would have where her period was. Bneh Beisecha (Otzar 611015), siman 9, the
-paragraph after note יא (printed pp. צו to צז [116 to 117]), leaves that case to a rav: Mishpatecha L'Yaakov is in
+an onah there begins sooner than it would have where her period was. Bneh Beisecha, siman 9, the
+paragraph after note יא (printed pp. צו to צז), leaves that case to a rav: Mishpatecha L'Yaakov is in
 doubt, Migdalos Merkachim keeps both places' onah, and Shevet HaLevi (4:98:3) keeps the night after until a full onah's
 hours pass. Chut Shani and Shiurei Shevet HaLevi fix an onah by sunrise and sunset where she is. The owner decided on 20
 December 2026 that times are always where she is, with "ask your rav" only after travel east across a time zone, and

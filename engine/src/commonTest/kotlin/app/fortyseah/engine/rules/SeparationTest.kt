@@ -946,7 +946,7 @@ class SeparationTest {
 
     private fun lastDayOf(h: History) = h.timeline("2027-01-01", "2027-01-31", rme).lastOfSeven()
 
-    /** "כיון שלא עבר בין בדיקה לבדיקה יותר מחמישה ימים": DTH 14, question א, p. 191 [187]. */
+    /** "כיון שלא עבר בין בדיקה לבדיקה יותר מחמישה ימים": DTH 14, question א, p. 191. */
     @Test
     fun forRMordechaiEliyahuAMissedDaySevenIsMadeUpThatNightWhenSheCheckedWithinFiveDays() {
         val h = sevenDaysCheckedOn("2027-01-09", "2027-01-11")

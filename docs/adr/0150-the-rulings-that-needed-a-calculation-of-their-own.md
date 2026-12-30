@@ -19,7 +19,7 @@
 Only for 40seah. ADR 0147 set each minhag by its own sefer wherever the app had an option for the ruling. Some
 had none: the app could not work them out, so it kept a stricter side or sent her to a rav where her sefer answers. The
 owner approved on 28 December 2026 to follow the sefer in these too, also where it is the more lenient
-side. Each ruling, with its page, is in its cell of `docs/presets/presets.md`, read on the page images.
+side. Each ruling, with its page, is in its cell of `docs/presets/presets.md`, read on the page.
 
 ## Decision
 
