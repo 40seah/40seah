@@ -32,8 +32,8 @@ next section. Everything after that is about 40seah, except Changes and Contact,
   under the parsha in a large "Shabbos and Yom Tov". Whoever sees your home screen can read it. Your phone works the
   zmanim out by itself, and nothing about them leaves it. To change with each minute it uses the permission for the
   exact minute that the alerts have, and it needs no other.
-- The compass reads which way the phone points, only while its page is open. That needs no permission, and nothing of it is
-  kept.
+- The compass reads which way the phone points and the magnetic field around it, to tell when metal is near, only while
+  its page is open. That needs no permission, and nothing of it is kept.
 - Report a problem, under Settings, About, opens your own email app with an email to help@40seah.org. It holds what you
   wrote, the app's version and language, and the phone's model and system. You see all of it, and nothing is sent until
   you send it. Your address is used only to answer you and is deleted with the report, once the cause of the problem is

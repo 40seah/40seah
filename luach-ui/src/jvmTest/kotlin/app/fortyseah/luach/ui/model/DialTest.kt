@@ -14,6 +14,16 @@ class DialTest {
     }
 
     @Test
+    fun theDegreesToldStandStillWhileThePhoneShakesAndFollowItWhenItTurns() {
+        assertEquals(90, steadyDegrees(null, 89.6f))
+        assertEquals(90, steadyDegrees(90, 90.7f), "over the half degree")
+        assertEquals(90, steadyDegrees(90, 89.3f), "under it")
+        assertEquals(91, steadyDegrees(90, 90.8f))
+        assertEquals(0, steadyDegrees(0, 359.6f), "across north")
+        assertEquals(359, steadyDegrees(0, 359.2f))
+    }
+
+    @Test
     fun aMarkIsOnTheSideThePhoneLeavesItOn() {
         assertEquals(Side.AHEAD, sideOf(90.0, 100f))
         assertEquals(Side.AHEAD, sideOf(5.0, 355f))
