@@ -9,6 +9,7 @@ import app.fortyseah.calendar.ui.calendarName
 import app.fortyseah.calendar.ui.res.tab_calendar
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.PageTitle
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.scrollingPage
@@ -22,9 +23,11 @@ import app.fortyseah.diagnostics.reportPrompt
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.diagnostics.res.settings_advanced
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.about_learning
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.alerts_on
 import app.fortyseah.luach.ui.res.chanukah_candles
+import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.luach_report_ai_end
 import app.fortyseah.luach.ui.res.luach_report_mail_end
 import app.fortyseah.luach.ui.res.luach_report_prompt_app
@@ -34,6 +37,7 @@ import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.today.HomePageChoices
 import app.fortyseah.luach.ui.today.TileSwitches
 import app.fortyseah.luach.ui.today.tileSizeName
+import app.fortyseah.luach.ui.tour.Tour
 import app.fortyseah.places.Place
 import app.fortyseah.shell.AboutChoices
 import app.fortyseah.shell.Changelogs
@@ -42,6 +46,7 @@ import app.fortyseah.shell.languageName
 import app.fortyseah.shell.res.section_help
 import app.fortyseah.shell.res.settings_about
 import app.fortyseah.shell.res.settings_language
+import app.fortyseah.shell.res.settings_tour
 import app.fortyseah.shell.res.tab_settings
 import app.fortyseah.zmanim.ui.place.placeName
 import app.fortyseah.zmanim.ui.res.tab_zmanim
@@ -98,6 +103,7 @@ internal fun SettingsTab(
         }
     }
     Section(null) {
+        if (model.hasTour) Opens(LuachPage.Card.TOUR, ShellRes.string.settings_tour, LineIcon.PLAY, value = null)
         Opens(LuachPage.Card.HELP, ShellRes.string.section_help, LineIcon.QUESTION, value = null)
         Opens(LuachPage.Card.ABOUT, ShellRes.string.settings_about, LineIcon.INFO, model.phone.appVersion)
         Opens(LuachPage.Card.ADVANCED, DiagnosticsRes.string.settings_advanced, LineIcon.SETTINGS, value = null)
@@ -139,12 +145,20 @@ internal fun CardOf(
             Page(Res.string.chanukah_candles) { ChanukahPage(model, place, place.dateOf(now)) }
         }
 
+        LuachPage.Card.TOUR -> {
+            Tour(model, onClose = { model.pages.closeOnTop(card) })
+        }
+
         LuachPage.Card.HELP -> {
             Page(ShellRes.string.section_help) { HelpList(model) }
         }
 
         LuachPage.Card.PLACE -> {
             PlacePage(model) { model.pages.closeOnTop(card) }
+        }
+
+        LuachPage.Card.COMPASS -> {
+            Page(Res.string.compass) { CompassPage(model, place) }
         }
 
         LuachPage.Card.HOME_PAGE -> {
@@ -176,6 +190,7 @@ internal fun CardOf(
                             onClick = { model.pages.push(LuachPage.Card.REPORT) },
                         )
                     },
+                    more = { Note(stringResource(Res.string.about_learning)) },
                 )
             }
         }

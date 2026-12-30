@@ -10,7 +10,6 @@
     { "type": "sighting", "at": "2027-02-28T10:00" },
     { "type": "sighting", "at": "2027-03-28T10:00" }
   ],
-  "kavuaDecisions": [{ "key": "weekday:4:0:day:1", "choice": "accepted" }],
   "expect": {
     "onahs": { "day of 2027-04-25": ["kavua-haflagah29"] },
     "onahsComplete": true,

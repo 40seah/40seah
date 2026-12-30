@@ -1,7 +1,9 @@
 # 0085. The Chabad preset, a root of its own
 
 - Status: Accepted, amended by [0122](0122-the-chabad-presets-own-times.md), which gives the preset its own times,
-  and by [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md)
+  by [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md) and by
+  [0152](0152-the-app-sets-every-vest-kavua-by-itself.md), and by
+  [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md)
 - Date: 2026-12-20
 - Amends: [0041](0041-presets-as-layers-bneh-beisecha.md), [0044](0044-shulchan-aruch-and-sephardi-presets.md) and
   [0048](0048-two-presets-offered-for-now.md)

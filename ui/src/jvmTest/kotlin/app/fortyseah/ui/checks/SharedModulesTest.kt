@@ -17,6 +17,7 @@ class SharedModulesTest {
             "diagnostics",
             "shell",
             "screenkit",
+            "testing",
             // The zmanim app's own screens.
             "luach-ui",
         ).map(SourceScan::file)
@@ -63,6 +64,9 @@ class SharedModulesTest {
         assertTrue(found.isEmpty(), "Keep these in 40seah's own modules (ADR 0039):\n" + found.joinToString("\n"))
     }
 
+    /** The one package two modules share, for tests alone. */
+    private val fixtures = "app.fortyseah.testing"
+
     /** The packages of what a module ships, each once. */
     private fun packages(module: File): List<String> =
         SourceScan
@@ -81,14 +85,23 @@ class SharedModulesTest {
         assertTrue(others.isEmpty(), "Name these for their module (ADR 0107): $others")
     }
 
-    /** Two files of one package and name in two modules would make two classes of one name in the app. */
+    /**
+     * Two files of one package and name in two modules would make two classes of one name in the app. Only `:testkit`,
+     * which does not ship, adds to another's package, in files of other names (ADR 0159).
+     */
     @Test
     fun noPackageIsInTwoModules() {
         val twice =
             SourceScan.root
                 .listFiles()!!
-                .flatMap(::packages)
+                .flatMap { module -> packages(module).filterNot { module.name == "testkit" && it == fixtures } }
                 .repeated()
         assertTrue(twice.isEmpty(), "Give each module packages of its own (ADR 0107): $twice")
+        val names =
+            listOf("testing", "testkit")
+                .flatMap { SourceScan.mainFolders(File(SourceScan.root, it)) }
+                .flatMap { SourceScan.kotlinFiles(File(it, "kotlin")) }
+                .map { it.name }
+        assertTrue(names.repeated().isEmpty(), "Name these files of $fixtures apart: ${names.repeated()}")
     }
 }

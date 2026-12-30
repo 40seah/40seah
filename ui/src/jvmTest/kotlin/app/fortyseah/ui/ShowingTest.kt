@@ -14,9 +14,6 @@ import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaKind
-import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
@@ -24,11 +21,11 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.string
+import app.fortyseah.shell.res.setup_done
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.DELETED_ENTRY
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
-import app.fortyseah.testing.SAMPLE_KAVUA
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.boston
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -38,6 +35,7 @@ import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
 import app.fortyseah.testing.at
 import app.fortyseah.testing.fileThatSets
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.nightfall
 import app.fortyseah.ui.model.BackupReminders
@@ -56,11 +54,11 @@ import app.fortyseah.ui.res.missing_bedikah_checked
 import app.fortyseah.ui.res.notif_onah_note
 import app.fortyseah.ui.res.notify_permitted_shabbos
 import app.fortyseah.ui.res.notify_separated_shabbos
+import app.fortyseah.ui.res.preset_chabad
 import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.refused_text
 import app.fortyseah.ui.res.refused_title
 import app.fortyseah.ui.res.saved_edit
-import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
@@ -72,6 +70,7 @@ import app.fortyseah.ui.text.typeNameResource
 import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.place.PlaceSetting
@@ -92,6 +91,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** A phone that shows another's calendar: the same screens, which refuse a change. Synthetic histories throughout. */
@@ -140,7 +140,6 @@ class ShowingTest {
     private val writers: Map<String, suspend AppModel.() -> Unit> =
         run {
             val entry = hers.entries.active().first { it.type == EntryType.HEFSEK }
-            val pattern = KavuaPattern(KavuaKind.HAFLAGAH, Onah.DAY, 28, 0, listOf(entry.id), inOnahs = false)
             mapOf(
                 "press" to { press().also { leaveApp() } },
                 "pressOn" to
@@ -187,12 +186,11 @@ class ShowingTest {
                     },
                 "choosePreset" to { settings.choosePreset(PresetId.CHABAD) },
                 "startCustomFrom" to { settings.startCustomFrom(PresetId.CHABAD) },
-                "setRule" to { settings.setRule("vestos.kavua-activation", "automatic-simple") },
+                "setRule" to { settings.setRule("vestos.sirug-vest", "three-periods-in-full") },
                 "setCalendarTimes" to
                     { settings.setCalendarTimes(settings.halachic().time.copy(candleLightingMinutes = 40)) },
                 "remindOfBedikos" to { settings.remindOfBedikos(BedikahPlan.NONE) },
                 "answerRav" to { settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null) },
-                "decideKavua" to { settings.decideKavua(pattern, KavuaChoice.ACCEPTED) },
                 "correctPlace" to {
                     (if (this === hisModel) his else hers).keepWaiting(entry)
                     saves.correctPlace(london)
@@ -298,7 +296,7 @@ class ShowingTest {
                 "entry" to { entry.openEntry(sighting.id) },
                 "zmanim" to { pages.selectTab(Tab.Zmanim) },
                 "settings" to { pages.selectTab(Tab.Settings) },
-                "rule" to { pages.open(Card.Rule("vestos.kavua-activation")) },
+                "rule" to { pages.open(Card.Rule("vestos.sirug-vest")) },
             )
         val notHis = listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED)
         // Sharing is told from each side (SharingScreenshotTest), and no row leads from it to pairing on his phone.
@@ -364,6 +362,10 @@ class ShowingTest {
             hisModel.pages.open(CardKind.MINHAG)
             render()
             assertRefused(string(Res.string.preset_custom))
+            // Nor does the question what a switch would change, as he can make none.
+            hisModel.pages.open(Card.Minhagim(MinhagGroup.CHASSIDISH))
+            render()
+            assertRefused(string(Res.string.preset_chabad))
         }
         assertHersIsShown()
     }
@@ -609,7 +611,7 @@ class ShowingTest {
         val his = reportOf(hisModel)
         val ofHers =
             hers.entries.active().map { it.id } + hers.settings.storedRules().keys + couple.relay.files.keys +
-                listOf(checkNotNull(brooklyn.label), "wording", SAMPLE_KAVUA, "rav.", "bedikos =")
+                listOf(checkNotNull(brooklyn.label), "wording", "rav.", "bedikos =")
         assertEquals(emptyList(), ofHers.filter { it in his }, his)
         assertTrue("London" in his, his)
         assertFalse("== Records" in his || "== Worked out" in his, his)
@@ -700,7 +702,7 @@ class ShowingTest {
 
     @Test
     fun theTourOnHisPhoneLeavesRecordingOutAndNeverOpensByItself() {
-        hisPhone.memoryDriver = tourDriver
+        hisPhone.memoryDriver = ::freshDriver
         // As one set up before there was a tour, which his own calendar would now be shown.
         his.settings.put(PhoneValue.ASKED, JsonPrimitive(SetupStep.TOUR.number - 1))
         hisModel.setup.sawWhatsNew()
@@ -715,7 +717,7 @@ class ShowingTest {
             (TourPage.entries - TourPage.RECORD).forEach { page ->
                 assertTrue(string(page.title) in texts(), "$page: ${texts()}")
                 val last = page == TourPage.entries.last()
-                tap(string(if (last) Res.string.setup_done else DesignRes.string.setup_continue))
+                tap(string(if (last) ShellRes.string.setup_done else DesignRes.string.setup_continue))
             }
             assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages.stack, "Done closes it")
         }
@@ -723,7 +725,7 @@ class ShowingTest {
 
     @Test
     fun onceHersGoesAPhoneAskedWhatWasNewIsAskedAllOfSetup() {
-        hisPhone.memoryDriver = tourDriver
+        hisPhone.memoryDriver = ::freshDriver
         his.settings.put(PhoneValue.ASKED, JsonPrimitive(SetupStep.TOUR.number - 1))
         hisModel.setup.sawWhatsNew()
         hisModel.setup.askNew()
@@ -732,8 +734,8 @@ class ShowingTest {
         assertNull(hisModel.setup.current)
         runBlocking { hisModel.shares.stop() }
         assertEquals(
-            SetupStep.entries - setOf(SetupStep.LANGUAGE, SetupStep.ANOTHER_CITY, SetupStep.CODE),
-            generateSequence(hisModel.setup.current) { hisModel.run { nextStep().let { setup.current } } }.toList(),
+            SetupStep.entries.filter { it.over == null } - setOf(SetupStep.LANGUAGE, SetupStep.CODE, SetupStep.ICON),
+            hisModel.finishSetup(),
         )
     }
 
@@ -754,7 +756,7 @@ class ShowingTest {
 
     @Test
     fun whatHisPhoneKeptAboutACalendarGoesWithEachChangeOfIt() {
-        val ofTheCalendar = listOf(PhoneValue.TO_CONFIRM, PhoneValue.ENTRY_DAYS)
+        val ofTheCalendar = listOf(PhoneValue.TO_CONFIRM, PhoneValue.ENTRY_DAYS, PhoneValue.PLACES_LEFT)
 
         fun keepAll() {
             ofTheCalendar.forEach { his.settings.put(it, JsonPrimitive("any")) }

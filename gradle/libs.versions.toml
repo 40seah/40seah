@@ -6,12 +6,16 @@ compose-multiplatform = "1.13.0"
 agp = "9.5.3" # keep in step with com.android.settings in settings.gradle.kts
 androidx-activity = "1.13.0"
 androidx-profileinstaller = "1.4.1"
+# Draws a home screen widget at each size it is given, also before Android 12, and sets what RemoteViews has no name for.
+androidx-core-remoteviews = "1.1.0"
 androidx-test-runner = "1.7.0"
 ktlint-gradle = "15.0.1"
 ktlint-cli = "1.8.0"
 licensee = "1.14.1"
 # Zmanim and the Hebrew calendar (Kotlin Multiplatform port of KosherJava, LGPL-2.1).
 kosherkotlin = "5.0.0"
+# Daily learning that KosherKotlin does not have: a Kotlin port of hebcal-learning (BSD-2-Clause, ADR 0155).
+limudim = "0.1.0"
 kotlinx-datetime = "0.9.1"
 # Test-only reference for the KosherKotlin comparison suite: the KosherJava release KosherKotlin ports (ADR 0105).
 kosherjava = "3.1.0"
@@ -45,10 +49,12 @@ compose-material3-navigation-suite = { module = "org.jetbrains.compose.material3
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "androidx-profileinstaller" }
+androidx-core-remoteviews = { module = "androidx.core:core-remoteviews", version.ref = "androidx-core-remoteviews" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-camera" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-camera" }
 androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-camera" }
 kosherkotlin = { module = "io.github.kdroidfilter:kosherkotlin", version.ref = "kosherkotlin" }
+limudim-kotlin = { module = "io.github.jewnix:limudim-kotlin", version.ref = "limudim" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kosherjava = { module = "com.kosherjava:zmanim", version.ref = "kosherjava" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }

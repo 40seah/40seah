@@ -70,8 +70,12 @@
     <string name="tile_parsha">פרשה</string>
     <string name="tile_molad">מולד</string>
     <string name="tile_molad_of">מולד %1$s</string>
-    <string name="tile_daf_bavli">דף היומי</string>
-    <string name="tile_daf_yerushalmi">דף היומי ירושלמי</string>
+    <string name="tile_daf_yomi_bavli">דף היומי</string>
+    <string name="tile_daf_yomi_yerushalmi">דף היומי ירושלמי</string>
+    <string name="tile_amud_yomi">עמוד היומי (דרשו)</string>
+    <string name="tile_mishna_yomis">משנה יומית</string>
+    <string name="tile_rambam_1">רמב״ם, איין פרק א טאג</string>
+    <string name="tile_rambam_3">רמב״ם, דריי פרקים א טאג</string>
     <string name="day_shema">קריאת שמע</string>
     <string name="day_shacharis">שחרית</string>
     <string name="day_mincha">מנחה</string>
@@ -102,6 +106,11 @@
     <string name="tile_removed">%1$s אראפגענומען</string>
     <string name="tile_added">%1$s צוגעלייגט אויבן</string>
     <string name="undo">צוריקנעמען</string>
+
+    <!-- The home screen widgets: before he chose a city, and the end of a Shabbos or Yom Tov as a row’s name -->
+    <string name="widget_no_place">קלויבט אייער שטאט אין די עפ</string>
+    <string name="shabbos_ends_name">שבת ענדיגט זיך</string>
+    <string name="yom_tov_ends_name">יום טוב ענדיגט זיך</string>
 
     <!-- Settings: the home page, and Advanced -->
     <string name="settings_home">היים</string>
@@ -140,7 +149,10 @@
     <string name="zman_changed">געטוישט</string>
     <string name="preset_replace_title">אויסטוישן וואס איר האט געטוישט?</string>
     <string name="preset_replace_text">וואס איר האט געטוישט וועט ווערן לויט די שיטה פון %1$s:</string>
+    <string name="preset_replace_confirm">אויסטוישן</string>
     <string name="tzeis_shabbos">שבת און יום טוב ענדיגן זיך לויט %1$s, אדער ביי אייער צאת הכוכבים אויב דאס איז שפעטער.</string>
+    <string name="netz_and_shkiah">נץ און שקיעה</string>
+    <string name="height_note">פון העכער זעהט מען די זון פריער אינדערפרי און שפעטער פארנאכט.</string>
 
     <!-- Chanukah candles -->
     <string name="chanukah_candles">חנוכה ליכט</string>
@@ -150,7 +162,43 @@
     <string name="chanukah_before_shabbos">פאר די שבת ליכט</string>
     <string name="chanukah_after_shabbos">נאך שבת</string>
 
-    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from -->
+    <!-- The compass (ADR 0157) -->
+    <string name="compass">קאמפאס</string>
+    <string name="compass_mizrach">מזרח</string>
+    <string name="compass_yerushalayim_mark">ירושלים</string>
+    <string name="compass_n">צ</string>
+    <string name="compass_e">מז</string>
+    <string name="compass_s">ד</string>
+    <string name="compass_w">מע</string>
+    <string name="compass_north">צפון</string>
+    <string name="compass_northeast">צפון־מזרח</string>
+    <string name="compass_east">מזרח</string>
+    <string name="compass_southeast">דרום־מזרח</string>
+    <string name="compass_south">דרום</string>
+    <string name="compass_southwest">דרום־מערב</string>
+    <string name="compass_west">מערב</string>
+    <string name="compass_northwest">צפון־מערב</string>
+    <string name="compass_unknown">מען ווייסט נישט פון דא</string>
+    <string name="compass_ahead">%1$s איז פאר אייך</string>
+    <string name="compass_right">%1$s איז רעכטס פון אייך</string>
+    <string name="compass_behind">%1$s איז הינטער אייך</string>
+    <string name="compass_left">%1$s איז לינקס פון אייך</string>
+    <string name="compass_none">דער פאון האט נישט קיין קאמפאס. דא איז צפון אויבן: געפינט צפון אויף אן אנדערע וועג, און גייט לויט די דעגריס.</string>
+    <string name="compass_rough">דער קאמפאס קען זיין נישט פונקטליך. גייט אוועק פון מעטאל און מאגנעטן, און דרייט דעם פאון אזוי ווי אן 8.</string>
+    <string name="compass_looks_right">זעהט אויס פונקטליך</string>
+    <string name="compass_looks_off">קען זיין נישט פונקטליך</string>
+    <string name="compass_waiting">מען ווארט אויפן קאמפאס פון פאון</string>
+    <string name="compass_line">ווי אזוי מען רעכנט אויס וואו ירושלים איז</string>
+    <string name="compass_line_map">לויט די מעפ</string>
+    <string name="compass_line_map_about">לבוש, משנה ברורה</string>
+    <string name="compass_line_shortest">דער קירצסטער וועג</string>
+    <string name="compass_line_shortest_about">שלחן ערוך הרב</string>
+    <string name="compass_large">דער גרויסער סימן</string>
+    <string name="compass_large_by_place">לויט אייער פלאץ</string>
+    <string name="compass_eretz_yisroel">אין ארץ ישראל שטייט מען צו ירושלים.</string>
+    <string name="compass_yerushalayim">אין ירושלים און גאר נעבן איר קען די עפ נישט ווייזן אויף וועלכע זייט צו שטיין. אין שטאט אליין שטייט מען צום מקום המקדש.</string>
+
+    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from, and ADR 0156 those on height, 0157 those on the compass -->
     <string name="help_sources">מקורות</string>
     <string name="help_rounding">ווי אזוי די זמנים ווערן גערונדעט</string>
     <string name="help_rounding_why_title">פארוואס איז א זמן דא אנדערש מיט א מינוט פון מיין לוח?</string>
@@ -162,6 +210,24 @@
     <string name="help_rounding_last_minute_title">קען איך זיך פארלאזן אויף א זמן ביזן לעצטן מינוט?</string>
     <string name="help_rounding_last_minute">בעסער נישט. דאס רונדן דעקט נאר די סעקונדעס. דער ספר ישראל והזמנים שרייבט מען זאל נישט מצמצם זיין אין א זמן וואו עס איז נוגע א דין דאורייתא, און מוצאי שבת זאל מען ווארטן עטליכע מינוט נאך די געדרוקטע 72. פרעגט אייער רב וויפיל צו לאזן.</string>
     <string name="help_rounding_sources">אלעס פון ישראל והזמנים, פון הרב ישראל דוד הארפענעס:\n\nחלק ב, פרק ז, סימן ב, אות י, עמ׳ 919: די געדרוקטע לוחות רונדן צו גאנצע מינוט, און אזוי קען שקיעה שטיין צו שפעט און צאת הכוכבים צו פרי, בערך א האלבע מינוט.\n\nחלק ב, פרק ז, סימן ב, עמ׳ 919-920, און חלק א, סימן ז, פרק ג, עמ׳ 64: נישט מצמצם זיין אין א זמן.\n\nחלק א, סימן לד, פרק ב, עמ׳ 468: מוצאי שבת.\n\nדער ספר ווייזט אן אויפן פראבלעם אבער געבט נישט קיין כלל אויף וועלכער זייט צו רונדן. אז מען רונדעט אלעמאל לחומרא איז וואס די עפ האט אויסגעקליבן.</string>
+    <string name="help_height">נץ און שקיעה: סי לעוועל אדער די הויך פון שטאט</string>
+    <string name="help_height_app_title">וואס ווייזט די עפ?</string>
+    <string name="help_height_app">נץ און שקיעה אויפן סי לעוועל, אזוי ווי דאס לאנד וואלט געווען גלייך ביז וואו מען זעהט, חוץ אויב איר קלויבט אויס די הויך פון אייער שטאט אין סעטינגס, אונטער זמנים. דאס קען מען אויסקלויבן אין א שטאט אין ארץ ישראל וואס איז העכער פונעם ים. די עפ נעמט די הויך פון די נאנטסטע שטאט אדער געגנט אויף איר רשימה, נישט פון דעם פלאץ וואו איר שטייט. אין חוץ לארץ איז עס אלעמאל סי לעוועל.</string>
+    <string name="help_height_moves_title">וואס טוישט זיך מיט די הויך?</string>
+    <string name="help_height_moves">אין ירושלים איז נץ 4 ביז 5 מינוט פריער און שקיעה 4 ביז 5 מינוט שפעטער. וואס די עפ זאגט לויט נץ אדער שקיעה אליין רוקט זיך מיט: די זמנים פון דאווענען אויפן היינט בלאט, א דערמאנונג פון איינס פון זיי, א תענית וואס הייבט זיך אן ביי שקיעה, און חנוכה ליכט אויב איר צינדט ביי שקיעה אדער 20 מינוט דערנאך.\n\nאלעס אנדערע בלייבט ווי עס איז: עלות השחר, סוף זמן קריאת שמע, חצות, פלג המנחה, ליכט צינדן און צאת הכוכבים. אויב מען רעכנט איינס פון זיי לויט שקיעה, איז עס לויט שקיעה אויפן סי לעוועל. דער ספר ישראל והזמנים שרייבט אז עלות השחר, חצות און צאת הכוכבים גייען לויט סי לעוועל אפילו אין א שטאט אויף א בארג.</string>
+    <string name="help_height_shitos_title">ווער האלט וואס?</string>
+    <string name="help_height_shitos">ווי מען זעהט עס אין שטאט: אזוי איז נוטה הרב יחיאל מיכל טוקצינסקי. דער ספר ישראל והזמנים איז מסיק אז עס איז אנגענומען צו גיין לויט דעם העכסטן פלאץ אין שטאט, ווי דער ברכי יוסף און דער בן איש חי ברענגען, און אז אזוי גייען אלע לוחות אין ירושלים.\n\nאויפן סי לעוועל: הרב איסר זלמן מלצר איז נוטה צו רעכענען שקיעה אזוי, לחומרא.\n\nפרעגט אייער רב לויט וועמען זיך צו פירן.</string>
+    <string name="help_height_luach_title">פארוואס שטייט נאך אלץ אן אנדערע צייט אין מיין לוח?</string>
+    <string name="help_height_luach">א לוח קען גיין לויט דעם העכסטן פלאץ אין שטאט, און די עפ גייט לויט די הויך אויף איר רשימה. מערסטנס איז דאס א חילוק פון סעקונדעס, אבער אין א שטאט וואס איז געבויט אויף א בארג, ווי חיפה, קען עס זיין מער ווי א מינוט. די עפ רעכנט אויך נישט די בערג ארום א שטאט, וואס קענען פארשטעלן די זון.</string>
+    <string name="help_height_sources">ישראל והזמנים, פון הרב ישראל דוד הארפענעס, חלק ב, פרק ז, סימן א:\n\nעמ׳ 908: בכלל רעכענען לוחות לויט סי לעוועל, און עס איז נישט קלאר אז אזוי איז די הלכה.\n\nאות ח, עמ׳ 913-914: א שטאט אויף א בארג.\n\nאות י, עמ׳ 914-915: דער העכסטער פלאץ אין שטאט.\n\nאות יב, עמ׳ 916: צאת הכוכבים, עלות השחר און חצות.\n\nבין השמשות, פון הרב יחיאל מיכל טוקצינסקי, פרק ז, עמ׳ 60.\n\nאז מען קען אויסקלויבן די הויך נאר אין ארץ ישראל איז וואס די עפ האט אויסגעקליבן.</string>
+    <string name="help_compass">אויף וועלכע זייט מען שטייט ביים דאווענען</string>
+    <string name="help_compass_app_title">וואס ווייזט די עפ?</string>
+    <string name="help_compass_app">אין חוץ לארץ צוויי סימנים, א גרויסער און א קלענערער. אויף מערב פון ארץ ישראל איז דער גרויסער מזרח, און דער קלענערער ירושלים לויט די מעפ. אין אנדערע פלעצער, ווי מעלבורן אדער יאהאנעסבורג, איז ירושלים דער גרויסער. איר קענט האבן איין גרויסן סימן אויף יעדן פלאץ, און טוישן ווי אזוי מען רעכנט אויס וואו ירושלים איז.\n\nאין ארץ ישראל איז דא איין סימן, פאר ירושלים. אין ירושלים און גאר נעבן איר איז נישט דא קיינער, ווייל די עפ ווייסט נישט פונקטליך וואו איר שטייט.</string>
+    <string name="help_compass_shitos_title">ווער האלט וואס?</string>
+    <string name="help_compass_shitos">מזרח: דער ערוך השלחן. הרב הענקין שרייבט אז אין אמעריקע שטייט מען צו מזרח.\n\nירושלים לויט די מעפ, אז מען גייט דעם גאנצן וועג אויף איין זייט: דער לבוש, געברענגט אין משנה ברורה, און הרב שלמה מיללער. פון ברוקלין איז דאס אביסל דרום פון מזרח.\n\nירושלים לויט דעם קירצסטן וועג איבער די וועלט: דער אמונת חכמים, דער יעב״ץ, דער שלחן ערוך הרב און הרב חיים קניבסקי. פון ברוקלין איז דאס צפון־מזרח.\n\nפרעגט אייער רב לויט וועמען זיך צו פירן.</string>
+    <string name="help_compass_phone_title">קען מען זיך פארלאזן אויפן קאמפאס פון פאון?</string>
+    <string name="help_compass_phone">נישט אייביג. טייל פאונס ווייזן נישט ריכטיג אינעווייניג אין א בילדינג, אדער נעבן מעטאל, א קאר, א ספיקער אדער א מאגנעט. אן עקסקלאמעישן מארק אויבן אויפן קאמפאס בלאט מיינט אז עס איז דא מעטאל אדער א מאגנעט נעבן דעם פאון, אדער אז זיין קאמפאס איז נישט געשטעלט. גייט אוועק פון דארט, און בעסער אינדרויסן, ביז עס ווייזט א טשעק מארק.\n\nא קעיס מיט א מאגנעט קען אויך פארדרייען דעם קאמפאס. נאכדעם וואס איר טוט ארויף אדער אראפ אזא קעיס, גייט אוועק פון מעטאל און דרייט דעם פאון אזוי ווי אן 8.\n\nאויך מיט א טשעק מארק קען דער קאמפאס האבן א טעות פון עטליכע דעגריס, און די עפ קען נישט טרעפן יעדע מעטאל. זי גייט לויט די שטאט אויבן אויפן בלאט: אויב שטייט דארט א שטאט וואו איר זענט נישט, קען דער נומער און דער מארק זיין נישט ריכטיג.\n\nווען דער פאון ליגט פלאך, גייט דער קאמפאס לויט זיין אויבערשטן עק. ווען איר האלט אים אויפגעשטעלט פאר אייך, גייט ער לויט וואו איר קוקט. דער נומער אויבן אויפן בלאט איז וואו ער ווייזט יעצט. די דעגריס נעבן מזרח און ירושלים ווענדן זיך נישט אין דעם פאון.\n\nדי עפ גייט לויט דעם אמת׳ן צפון. א קאמפאס מיט א נאדל גייט לויט דעם מאגנעט פון די וועלט, וואס קען זיין אסאך דעגריס אנדערש, און דערפאר קענען די צוויי ווייזן אנדערש.</string>
+    <string name="help_compass_sources">מזרח: ערוך השלחן צד, ז. גבורות אליהו, סימן מג.\n\nלויט די מעפ: לבוש, אין משנה ברורה צד, יא. הרב שלמה מיללער, אין גבורת משה אויף בבא בתרא, עמ׳ 81.\n\nדער קירצסטער וועג: אמונת חכמים, פרק כד. דער יעב״ץ, אין מור וקציעה, סימן קנ. שלחן ערוך הרב צד, ב. הרב חיים קניבסקי, אין מאיר עוז, חלק ד, עמ׳ 210 און 219.\n\nאלע שיטות: גבורת משה אויף בבא בתרא, פון הרב גבריאל משה געץ, עמ׳ 68-70 און 81-84. ווי אזוי מען מעסט: ישורון, חלק ג, עמ׳ 586-598.\n\nוועלכער סימן איז גרויס פון אנהייב איז וואס די עפ האט אויסגעקליבן.</string>
     <string name="help_alerts">וויאזוי די דערמאנונגען ארבעטן</string>
     <string name="help_alerts_rest_title">ווען קומט נישט קיין דערמאנונג?</string>
     <string name="help_alerts_rest">שבת און יום טוב, פון ליכט צינדן ביז הבדלה. א דערמאנונג וואס פאלט אויס דעמאלט קומט נישט, און די קומענדיגע קומט נאך הבדלה. עס קומט אויך נישט אין א טאג וואס האט נישט דעם זמן, אדער ווען דער זמן איז אויסגעלאשן.</string>
@@ -218,4 +284,19 @@
     <string name="alert_before">%1$s פריער</string>
     <string name="alert_zman_at">%1$s %2$s</string>
     <string name="alert_omer_day">%1$s, טאג %2$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_learning">די סדרים פון עמוד היומי, משנה יומית און רמב״ם קומען פון Hebcal‏ (hebcal.com), אונטער דעם BSD לייסענס.</string>
+
+    <!-- The tour -->
+    <string name="tour_banner_title">זעהט וואס איז יעצט וויכטיג</string>
+    <string name="tour_banner_line">עס איז גלייך אויבן, אויף "היינט". סוויפט צו די זייט צו זעהן וואס נאך איז דא היינט, ווי קידוש לבנה.</string>
+    <string name="tour_tiles_title">מאכט עס אייער בלאט</string>
+    <string name="tour_tiles_line">דריקט אויף "צולייגן" פאר נאך א זמן אדער פאר טעגליך לערנען. האלט אן א קעסטל עס צו רוקן, האלטן אויבן אדער אראפנעמען.</string>
+    <string name="tour_zman_title">דריקט אויף א זמן</string>
+    <string name="tour_zman_line">איר זעהט ווען עס איז לויט יעדע שיטה, און דער פאון קען אייך דערמאנען פריער.</string>
+    <string name="tour_pull_title">ציהט אראפ צו זעהן נאך</string>
+    <string name="tour_pull_line">איבער "היינט" זענען אייערע דערמאנונגען, שעירן און דער קאמפאס, וואס ווייזט אויף וועלכע זייט מען שטייט ביים דאווענען און זאגט אייך ווען ער קען זיין נישט פונקטליך.</string>
+    <string name="tour_widgets_title">אויך אויף די סקרין פון אייער פאון</string>
+    <string name="tour_widgets_line">דער קומענדיגער זמן, די זמנים פון טאג און שבת, ווי ווידזשעטס. האלט אן א ליידיגן פלאץ אויף די סקרין פון אייער פאון, און דריקט אויף Widgets.</string>
 </resources>

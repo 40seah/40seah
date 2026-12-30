@@ -284,7 +284,7 @@ internal fun AlertPage(
     if (!page.isNew) {
         val delete =
             askFirst<Alert>(
-                stringResource(Res.string.alert_delete),
+                { stringResource(Res.string.alert_delete) },
                 stringResource(DesignRes.string.delete),
                 lines = { listOf(zmanName(it.of.title), wordsText(it.how)) },
             ) {

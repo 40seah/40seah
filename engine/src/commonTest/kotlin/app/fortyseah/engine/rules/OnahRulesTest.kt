@@ -5,6 +5,7 @@ import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.askedEachTime
+import app.fortyseah.testing.byDay
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.customVestos
@@ -83,7 +84,6 @@ class OnahRulesTest {
             FlagKind.DAY_31_ON_MIKVAH_NIGHT,
             FlagKind.VEST_ON_MIKVAH_NIGHT,
             FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
-            FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV,
         )
 
     private fun Timeline.onahNoteKinds() = flagKinds().filter { it in onahNotes }
@@ -214,7 +214,7 @@ class OnahRulesTest {
         // Bneh Beisecha, p. 91: seen on 30 Nissan with a 29-day Iyar, she keeps 29 Iyar, 1 Sivan and 30 Sivan, even
         // after another period in the middle of Iyar. The other readings are settings.
         val d = thirtiethBeforeAShortMonth(LocalDate(2027, 1, 1))
-        val h = History().apply { sightings("10:00", "$d", "${d.plusDays(15)}") }
+        val h = byDay(d, d.plusDays(15))
         val next30th = hebrewDay(30, d.plusDays(31))
 
         fun kept(rule: MissingMonthDay) =
@@ -430,13 +430,11 @@ class OnahRulesTest {
         h.add(EntryType.MISCARRIAGE, "2027-05-20T10:00")
         h.sighting("2027-07-01T10:00")
         assertEquals(emptySet(), h.keptAfter("2027-07-01"))
-        val all = h.timeline("2027-01-01", "2027-07-31", byHerCycles)
-        assertFalse(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in all.ravQuestions())
     }
 
     @Test
     fun whatHerCyclesSetEndsAtAPauseAloneWhereItIsKeptAgainAfterOne() {
-        // R. Willig's cycles over R. Ovadia Yosef's preset, which leaves the pause to her rav.
+        // R. Willig's cycles over R. Ovadia Yosef's preset.
         val roy = Presets.of(PresetId.OVADIA_YOSEF)
         val overRoy =
             customVestos(PresetId.OVADIA_YOSEF) {
@@ -444,8 +442,9 @@ class OnahRulesTest {
             }
         assertEquals(LongCyclesAfterAPause.KEPT_AGAIN, roy.vestos.longCyclesAfterAPause)
 
-        fun History.asksOfAPause() =
-            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in timeline("2027-01-01", "2027-07-31", overRoy).ravQuestions()
+        fun History.asksOfAPause(settings: HalachicSettings) =
+            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in timeline("2027-01-01", "2027-07-31", settings).ravQuestions()
+        val eachTime = askedEachTime(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE, overRoy)
         // Bleeding again in the same period, and a period that sets no vest kavua.
         val again = pastDay31().apply { hefsek("2027-05-12T15:00") }
         again.sighting("2027-05-19T10:00")
@@ -453,18 +452,17 @@ class OnahRulesTest {
         setsNone.entries[4] = setsNone.entries[4].copy(countsForKavua = false)
         for ((date, h) in listOf("2027-05-19" to again, "2027-05-25" to setsNone)) {
             assertFalse("beinonis30" in h.keptAfter(date, overRoy), date)
-            assertFalse(h.asksOfAPause(), date)
+            assertFalse(h.asksOfAPause(eachTime), date)
         }
         val paused = pastDay31().apply { add(EntryType.MISCARRIAGE, "2027-05-20T10:00") }
         paused.sighting("2027-07-01T10:00")
         assertTrue("beinonis30" in paused.keptAfter("2027-07-01", overRoy))
-        assertTrue(paused.asksOfAPause())
+        assertFalse(paused.asksOfAPause(overRoy))
+        assertTrue(paused.asksOfAPause(eachTime))
         // Noted, the way of the app when he answered: kept again, with nothing to ask.
         val noted = SettingsCodec.withRavAnswers(overRoy, mapOf(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE to RAV_NOTED))
         assertTrue("beinonis30" in paused.keptAfter("2027-07-01", noted))
-        assertFalse(
-            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in paused.timeline("2027-01-01", "2027-07-31", noted).ravQuestions(),
-        )
+        assertFalse(paused.asksOfAPause(noted))
     }
 
     @Test
@@ -490,13 +488,13 @@ class OnahRulesTest {
 
     @Test
     fun cyclesBeforeAPauseAreNotCountedWithThoseAfterIt() {
-        // As for a vest kavua: intervals of 36 and 36 days, a miscarriage, and two more of 36.
-        val h = one().apply { sightings("10:00", "2027-02-07", "2027-03-14") }
+        // As for a vest kavua: intervals of 36 and 37 days, a miscarriage, and then 36 and 37 again.
+        val h = one().apply { sightings("10:00", "2027-02-07", "2027-03-15") }
         h.add(EntryType.MISCARRIAGE, "2027-04-01T10:00")
-        h.sightings("10:00", "2027-05-10", "2027-06-14", "2027-07-19")
-        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-07-19"))
-        h.sighting("2027-08-23T10:00")
-        assertEquals(emptySet(), h.keptAfter("2027-08-23"))
+        h.sightings("10:00", "2027-05-10", "2027-06-14", "2027-07-20")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-07-20"))
+        h.sighting("2027-08-24T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-08-24"))
     }
 
     @Test
@@ -902,21 +900,14 @@ class OnahRulesTest {
     }
 
     @Test
-    fun offTheNightOfDay30AfterADayOnsetChassidishAsksARav() {
-        // BB 18 n. טו: after a day onset he says to ask whether she may immerse on the night of day 30. Synthetic: seen
-        // in Shevat, which has 30 days, so the date is day 31, and only day 30 keeps its night.
-        fun moved(
-            onset: String,
-            preset: PresetId = PresetId.CHASSIDISH,
-        ): List<FlagKind> {
+    fun aChassidishMikvahNightMovesOffTheNightOfDay30AfterADayOnsetAsAfterANightOne() {
+        // Berachas Yehudah 5:20, p. צז. Synthetic: the night of day 30 is 7 February, and the date is the day after.
+        for (onset in listOf("2027-01-10T10:00", "2027-01-09T21:00")) {
             val h = History().apply { sighting(onset).also { hefsek("2027-01-31T15:00") } }
-            return h.timeline("2027-01-31", "2027-02-12", Presets.of(preset)).flagKinds()
+            val t = h.timeline("2027-01-31", "2027-02-12")
+            assertEquals(LocalDate(2027, 2, 9), t.mikvahNightDate(), onset)
+            assertEquals(listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH), t.onahNoteKinds(), onset)
         }
-        val asked = FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV
-        assertTrue(asked in moved("2027-01-10T10:00"))
-        assertTrue(asked !in moved("2027-01-09T21:00"), "after a night onset he says it moves")
-        val others = PresetId.bases - PresetId.CHASSIDISH
-        others.forEach { assertTrue(asked !in moved("2027-01-10T10:00", it), it.key) }
     }
 
     @Test
@@ -1083,9 +1074,9 @@ class OnahRulesTest {
         assertEquals(PeriodKind.NIDDAH, t.periods.first().kind)
         assertTrue("haflagah20" in t.kinds("day of 2027-08-16"))
         assertTrue("beinonis30" in t.kinds("day of 2027-08-26"))
-        assertTrue(t.kavuahs.isEmpty() && t.kavuaSuggestions.isEmpty(), "never toward a vest kavua")
+        assertTrue(t.kavuahs.isEmpty(), "never toward a vest kavua")
         val chabad = h.timeline("2027-07-28", "2027-08-31", Presets.of(PresetId.CHABAD))
-        assertTrue(chabad.kavuahs.isEmpty() && chabad.kavuaSuggestions.isEmpty(), "nor for Chabad")
+        assertTrue(chabad.kavuahs.isEmpty(), "nor for Chabad")
         // By the Chassidish default, they set a vest kavua kept lechumra, beside onah beinonis (BB 22 s.k. יב).
         val lechumra = h.timeline("2027-07-28", "2027-08-31")
         assertEquals(listOf("kavua-haflagah20"), lechumra.kinds("day of 2027-08-16"))

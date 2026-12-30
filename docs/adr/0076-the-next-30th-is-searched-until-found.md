@@ -1,7 +1,8 @@
 # 0076. The next 30th is searched until it is found
 
 - Status: Accepted; amended by [0086](0086-the-stricter-side-until-her-rav-answers.md), which keeps a vest kavua
-  of the 30th past a month with no 30th only lechumra
+  of the 30th past a month with no 30th only lechumra; and by [0152](0152-the-app-sets-every-vest-kavua-by-itself.md),
+  where a date that steps goes by the month that follows and `DILUG_MONTHS_SEARCHED` is gone
 - Date: 2026-12-20
 - Amends: [0075](0075-halachic-numbers-are-named-outside-the-calculator.md)
 

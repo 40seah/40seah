@@ -47,9 +47,6 @@ import app.fortyseah.design.res.show
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.holidayText
-import app.fortyseah.design.text.nightText
-import app.fortyseah.design.text.timeText
-import app.fortyseah.design.text.weekdayDateText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.LocalReduceMotion
@@ -62,6 +59,7 @@ import app.fortyseah.luach.ui.LuachTab
 import app.fortyseah.luach.ui.model.arranged
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alerts
+import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tile_added
@@ -79,7 +77,7 @@ import app.fortyseah.luach.ui.res.today_shitos
 import app.fortyseah.luach.ui.res.today_stay_on
 import app.fortyseah.luach.ui.res.today_your_zmanim
 import app.fortyseah.luach.ui.res.undo
-import app.fortyseah.luach.ui.text.restEndText
+import app.fortyseah.luach.ui.text.dayText
 import app.fortyseah.luach.ui.text.shareText
 import app.fortyseah.luach.ui.text.sunLine
 import app.fortyseah.luach.ui.text.tileName
@@ -107,7 +105,7 @@ import app.fortyseah.design.res.Res as DesignRes
 
 /**
  * The Today tab at [place]: the date over the banner, and his tiles under it, which he holds to move, pin or remove.
- * Its pull-down shares the day's times and keeps the screen on.
+ * Its pull-down opens the alerts and the compass, keeps the screen on and shares the day's times.
  */
 @Composable
 internal fun TodayTab(
@@ -133,6 +131,8 @@ internal fun TodayTab(
         strip = {
             val alerts = stringResource(Res.string.alerts)
             IconAction(LineIcon.BELL, alerts, { model.pages.push(LuachPage.Card.ALERTS) }, filled = true)
+            val compass = stringResource(Res.string.compass)
+            IconAction(LineIcon.COMPASS, compass, { model.pages.push(LuachPage.Card.COMPASS) }, filled = true)
             Spacer(Modifier.weight(1f))
             IconToggle(LineIcon.LIGHT, stringResource(Res.string.today_stay_on), staysOn) { staysOn = it }
             ShareAction(model, today, place)
@@ -244,8 +244,7 @@ private fun DateLine(
     place: Place,
     onPlace: () -> Unit,
 ) = PageHeading(
-    today.stillOn?.let { restEndText(it.day, timeText(checkNotNull(it.at), place.timeZone)) }
-        ?: if (today.isNight) nightText(today.evening) else weekdayDateText(today.day.date),
+    dayText(today, place.timeZone),
     dateLineText(listOfNotNull(hebrewDateText(today.day.hebrewDate), holidayText(today.day), placeName(place))),
     Modifier.padding(bottom = Space.Medium),
 ) { IconAction(LineIcon.PIN, stringResource(Res.string.settings_place), onPlace, filled = true) }

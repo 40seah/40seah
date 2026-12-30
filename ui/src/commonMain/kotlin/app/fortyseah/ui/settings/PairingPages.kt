@@ -27,12 +27,13 @@ import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.QrCode
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.Section
-import app.fortyseah.design.parts.codeSquare
 import app.fortyseah.design.parts.inView
 import app.fortyseah.design.parts.sayChanges
+import app.fortyseah.design.parts.wholeSquare
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.ui.AppModel
@@ -61,8 +62,8 @@ import app.fortyseah.ui.res.sharing_save_copy
 import app.fortyseah.ui.res.sharing_scan_hint
 import app.fortyseah.ui.res.sharing_show_code
 import app.fortyseah.ui.res.sharing_status_too_big
+import app.fortyseah.ui.res.sharing_status_update_this
 import app.fortyseah.ui.res.sharing_unreachable
-import app.fortyseah.ui.res.sharing_update_both_first
 import app.fortyseah.ui.res.sharing_update_new_code
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancel
@@ -132,7 +133,7 @@ internal fun CodeScanner(
         platform.CodeCamera(
             onRead,
             onFailed,
-            it.background(color(LocalPalette.current.surfaceMuted)).codeSquare(),
+            it.background(color(LocalPalette.current.surfaceMuted)).wholeSquare(Sizes.QrCode),
         )
     }
     Note(stringResource(Res.string.how_to_sharing_1_detail))
@@ -252,7 +253,7 @@ private val ShareResult.failure: StringResource?
         when (this) {
             ShareResult.SHARED, ShareResult.WAITING, ShareResult.STOPPED -> null
             ShareResult.NOT_A_CODE -> Res.string.sharing_not_a_code
-            ShareResult.UPDATE_BOTH -> Res.string.sharing_update_both_first
+            ShareResult.UPDATE_THIS -> Res.string.sharing_status_update_this
             ShareResult.OTHER_SERVER -> Res.string.sharing_other_server
             ShareResult.SOMEONE_ANSWERED -> Res.string.sharing_answered_hers
             ShareResult.NO_CONNECTION -> Res.string.sharing_unreachable

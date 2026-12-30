@@ -1,18 +1,18 @@
 {
   "name": "R. Mordechai Willig: three cycles by day 29 set day 30 aside, and a date after day 28",
-  "notes": "Synthetic. Intervals of 27, 28 and 26 days: after the third, 20 April is not kept, neither as day 30 nor as the date, later than she has ever seen (Am Mordechai 24, pp. 129 to 130). Checked by hand.",
+  "notes": "Synthetic. Intervals of 28, 26 and 27 days: after the third, 20 April is not kept, neither as day 30 nor as the date, later than she has ever seen (Am Mordechai 24, pp. 129 to 130). Checked by hand.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "settings": { "preset": "mordechai-willig" },
   "range": ["2027-03-23", "2027-04-30"],
   "entries": [
     { "type": "sighting", "at": "2027-01-03T10:00" },
-    { "type": "sighting", "at": "2027-01-29T10:00" },
-    { "type": "sighting", "at": "2027-02-25T10:00" },
+    { "type": "sighting", "at": "2027-01-30T10:00" },
+    { "type": "sighting", "at": "2027-02-24T10:00" },
     { "type": "sighting", "at": "2027-03-22T10:00" }
   ],
   "expect": {
     "onahs": {
-      "day of 2027-04-16": ["haflagah26"]
+      "day of 2027-04-17": ["haflagah27"]
     },
     "onahsComplete": true
   }

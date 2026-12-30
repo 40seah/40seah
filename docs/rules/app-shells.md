@@ -1,9 +1,11 @@
 # The app shells
 
-Source: ADRs 0050, 0055, 0056, 0073, 0132, 0146 and 0153. `VersionsTest` checks part of this.
+Source: ADRs 0050, 0055, 0056, 0073, 0132, 0146, 0153 and 0160. `VersionsTest` checks part of this.
 
 - A shell stays a thin wrapper that shows its app's screens: `ui`'s for 40seah, `luach-ui`'s for the zmanim app. It has
-  only what the phone's system asks of an app. Logic goes in the shared modules or the app's own.
+  only what the phone's system asks of an app. Logic goes in the shared modules or the app's own. `zmanimApp` also has
+  the layouts of its home screen widgets, which only Android's own `RemoteViews` can draw; what they say comes from
+  `luach-ui` (ADR 0160).
 - Each app has its own version, and its own changelogs in three languages: 40seah's at the root of the repository, the
   zmanim app's in `zmanimApp`. Never change `versionName`, `versionCode`, `MARKETING_VERSION` or
   `CURRENT_PROJECT_VERSION` except in a release change the owner asked for (ADR 0050).

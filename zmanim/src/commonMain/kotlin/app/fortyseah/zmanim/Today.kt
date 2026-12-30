@@ -119,7 +119,7 @@ data class RestEnd(
 
 /** What a tile tells. */
 sealed interface TileFact {
-    /** It is a time of a coming civil day. */
+    /** It is of a coming civil day. */
     val isOfAnotherDay: Boolean get() = false
 }
 
@@ -179,7 +179,10 @@ data class NextZman(
 /** The last times for chametz on Erev Pesach, each with how much of the day until it has passed. */
 data class Chametz(
     val deadlines: List<Pair<ZmanFact, Stretch>>,
-) : Matter
+) : Matter {
+    /** The one that is over first; null once none is open. */
+    val soonest: ZmanFact? get() = deadlines.map { (zman, _) -> zman }.firstToEnd { it.openUntil }
+}
 
 /** A fast that is on, or that comes next. */
 data class Fast(
@@ -314,9 +317,11 @@ data class ComingMolad(
     val molad: Molad,
 ) : TileFact
 
-/** The daf of the [day], by its own names. */
-data class DafYomi(
+/** The [day]'s piece of the [limud]. */
+data class DailyReading(
     val day: CalendarDay,
+    val limud: Limud,
+    override val isOfAnotherDay: Boolean,
 ) : TileFact
 
 /** A widget whose times the sun does not give that day, with what it does. */

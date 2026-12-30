@@ -13,6 +13,7 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.BackupReminders
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderSpan
@@ -144,6 +145,23 @@ class ReminderDeliveryTest : PhoneTest() {
         assertEquals(public, notification.publicVersion.extras.getString(Notification.EXTRA_TITLE))
         assertNull(notification.publicVersion.extras.getString(Notification.EXTRA_TEXT))
         assertNull(notification.actions)
+    }
+
+    @Test
+    fun aReminderHasTheIconSheHas() {
+        val reminder = planned(sampleSighting()).first(ReminderKind.HEFSEK)
+        try {
+            HomeIcon.entries.forEach { icon ->
+                context.turnOn(icon)
+                assertEquals(icon, context.homeIcon)
+                goOff(reminder)
+                val shown = showing().single().notification
+                val drawing = context.resources.getResourceEntryName(shown.smallIcon.resId)
+                assertEquals("ic_stat_${icon.name.lowercase()}", drawing)
+            }
+        } finally {
+            context.turnOn(HomeIcon.RING)
+        }
     }
 
     @Test

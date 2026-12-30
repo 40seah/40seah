@@ -1,8 +1,10 @@
 # 0083. Every preset's rulings live in one table
 
 - Status: Accepted; amended by [0082](0082-the-open-cycle-follows-where-she-is-now.md) and
-  [0087](0087-her-ravs-answers-are-saved-beside-the-preset.md), whose "left to her rav" in a cell is read by the app,
-  and by [0122](0122-the-chabad-presets-own-times.md) (Chabad's nightfall and end of Shabbos are in code)
+  [0087](0087-her-ravs-answers-are-saved-beside-the-preset.md), whose "left to her rav" in a cell was read by the app
+  until [0163](0163-an-onah-after-a-trip-is-a-setting.md),
+  and by [0122](0122-the-chabad-presets-own-times.md) (Chabad's nightfall and end of Shabbos are in code),
+  and by [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md), whose "As the root" and "moot" are read too
 - Date: 2026-12-20
 - Amends: [0041](0041-presets-as-layers-bneh-beisecha.md) and [0044](0044-shulchan-aruch-and-sephardi-presets.md)
 

@@ -58,13 +58,34 @@ data class RestWindow(
     operator fun contains(instant: Instant): Boolean = instant in span
 }
 
+/** How many [meters] above the level of the sea [place] is, or below it when less than 0. */
+data class PlaceHeight(
+    val place: Place,
+    val meters: Int,
+)
+
+/**
+ * Whether netz and shkiah may go by a height at this place at all: not abroad, where a town can be high on a plain that
+ * hides the last of the sun (ADR 0156).
+ */
+val Place.mayGoByHeight: Boolean get() = inIsrael
+
 /**
  * Not thread-safe (it caches zmanim). Where the sun never gets there, fallbacks, flagged but for havdalah: 06:00 for
  * sunrise, 18:00 for sunset, which candles go by, and [middleOfNightAfter] for nightfall and havdalah.
  */
 class HalachicClock(
     val rules: TimeRules = TimeRules(),
+    /** The height [sunDay] shows netz and shkiah from, the zmanim app's alone; null for sea level (ADR 0156). */
+    private val seenFrom: PlaceHeight? = null,
 ) {
+    /**
+     * The meters above the sea that netz and shkiah are shown from at [place], or null for sea level: anywhere the
+     * height is not of, below the sea, and where [mayGoByHeight] says no.
+     */
+    fun heightOf(place: Place): Int? =
+        seenFrom?.takeIf { it.place == place && place.mayGoByHeight && it.meters > 0 }?.meters
+
     /** KosherKotlin with the same [rules], cached. */
     private val zmanim: Zmanim = CachedZmanim(KosherZmanim(rules))
 
@@ -79,12 +100,13 @@ class HalachicClock(
         place: Place,
     ): Instant = (if (rules.dawn == Dawn.DEGREES_19_8) withLaterDawn else this).boundaries(date, place).dawn
 
-    /** The end of three quarters of a mil after sunset, 13.5 seasonal minutes; null where the sun does not set. */
+    /** So many seasonal [minutes] after sunset, 60 of them a twelfth of the day; null where the sun does not set. */
     @EngineOnly
-    fun threeQuartersOfAMilAfterSunset(
+    fun seasonalMinutesAfterSunset(
+        minutes: Double,
         date: LocalDate,
         place: Place,
-    ): Instant? = KosherZmanim(rules).momentOf(THREE_QUARTERS_OF_A_MIL, date, place)
+    ): Instant? = KosherZmanim(rules).seasonalMinutesAfterSunset(minutes, date, place)
 
     /** The times of [date] at [place], with fallbacks filled in. */
     fun boundaries(
@@ -151,7 +173,7 @@ class HalachicClock(
     fun sunDay(
         date: LocalDate,
         place: Place,
-    ): SunDay = KosherZmanim(rules).sunDay(date, place)
+    ): SunDay = KosherZmanim(rules).sunDay(date, place, heightOf(place))
 
     /** Day or night onah, Hebrew date and bein hashmashos for [instant] at [place]. */
     @EngineOnly

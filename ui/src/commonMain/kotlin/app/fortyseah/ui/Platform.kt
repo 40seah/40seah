@@ -2,12 +2,12 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.design.phone.PhoneDisplay
 import app.fortyseah.design.phone.PhoneLanguage
 import app.fortyseah.shell.PhoneApp
 import app.fortyseah.shell.PhoneReminders
 import app.fortyseah.ui.model.BackupRecord
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.zmanim.ui.place.PhoneLocator
 import kotlinx.coroutines.Job
 
@@ -77,6 +77,17 @@ interface PhoneLock {
     }
 }
 
+/** The app's icon on the phone. */
+interface PhoneIcon {
+    /** The icon it has now, or null where it cannot be changed. */
+    val homeIcon: HomeIcon? get() = null
+
+    /** Whether the app closes as its icon changes. */
+    val closesForIcon: Boolean get() = false
+
+    fun changeIcon(to: HomeIcon) {}
+}
+
 /** What each phone supplies to 40seah: every part, and what only the app as a whole needs. */
 interface Platform :
     PhoneLocator,
@@ -87,15 +98,13 @@ interface Platform :
     PhoneFiles,
     PhoneScanner,
     PhoneLock,
+    PhoneIcon,
     PhoneApp {
     /** The app left the screen, after an entry counting down was saved: the phone sets its reminders again. */
     fun onLeave() {}
 
     /** The app left the screen while [job] sends what changed: the phone lets the app run until it is done, if it can. */
     fun finishAfterLeaving(job: Job) {}
-
-    /** Opens a database in memory, for the tour's made-up calendar; null where the tour is not offered. */
-    val memoryDriver: (() -> SqlDriver)? get() = null
 
     /** Whether Navigation 3's own pages slide here, as on the iPhone; elsewhere the app slides them. */
     val pagesSlide: Boolean get() = false

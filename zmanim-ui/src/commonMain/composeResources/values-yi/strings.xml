@@ -51,6 +51,7 @@
 
     <string name="zmanim_before_sunset">%1$s פאר שקיעה</string>
     <string name="zmanim_sea_level">אויפן סי לעוועל</string>
+    <string name="zmanim_from_height">ווי מען זעהט פון %1$s מעטער העכער פונעם ים</string>
     <string name="zmanim_settings_open">זמנים סעטינגס</string>
     <string name="zmanim_on_page">אויפן זמנים בלאט</string>
     <string name="zmanim_sea_level_note">נץ החמה און שקיעה זענען אויפן סי לעוועל, ווי אין די געדרוקטע לוחות.</string>
@@ -101,6 +102,7 @@
 
     <string name="zmanim_calendar_uses">דער קאלענדאר רעכנט לויט</string>
     <string name="minhag_group_ashkenazi">אשכנזיש</string>
+    <string name="minhag_group_chassidish">חסידיש</string>
     <string name="minhag_group_sephardi">ספרדיש</string>
 
     <!-- Asking for a place -->

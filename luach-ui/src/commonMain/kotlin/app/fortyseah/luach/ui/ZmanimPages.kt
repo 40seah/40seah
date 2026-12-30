@@ -1,6 +1,7 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.ActionRow
@@ -27,8 +28,11 @@ import app.fortyseah.luach.ui.model.how
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.chanukah_candles
 import app.fortyseah.luach.ui.res.chanukah_lead
+import app.fortyseah.luach.ui.res.height_note
+import app.fortyseah.luach.ui.res.netz_and_shkiah
 import app.fortyseah.luach.ui.res.preset_changed
 import app.fortyseah.luach.ui.res.preset_question
+import app.fortyseah.luach.ui.res.preset_replace_confirm
 import app.fortyseah.luach.ui.res.preset_replace_text
 import app.fortyseah.luach.ui.res.preset_replace_title
 import app.fortyseah.luach.ui.res.preset_undo
@@ -36,8 +40,8 @@ import app.fortyseah.luach.ui.res.tzeis_shabbos
 import app.fortyseah.luach.ui.res.undo
 import app.fortyseah.luach.ui.res.zman_changed
 import app.fortyseah.luach.ui.res.zmanim_lead
+import app.fortyseah.luach.ui.text.namedTimeText
 import app.fortyseah.places.Place
-import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.LuachZman
@@ -50,6 +54,8 @@ import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.ui.OtherShitos
 import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.model.How
+import app.fortyseah.zmanim.ui.model.howOf
+import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.zman_yours
 import app.fortyseah.zmanim.ui.text.aboutText
 import app.fortyseah.zmanim.ui.text.authorityText
@@ -57,6 +63,7 @@ import app.fortyseah.zmanim.ui.text.howText
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.ui.text.timeNote
+import app.fortyseah.zmanim.ui.text.timeOrDash
 import app.fortyseah.zmanim.ui.text.title
 import app.fortyseah.zmanim.ui.text.warningText
 import app.fortyseah.zmanim.ui.zmanimCardTitle
@@ -64,7 +71,6 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
-import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** "Gra", or "Gra, 2 changed" once he changed some of its zmanim. */
@@ -110,8 +116,8 @@ internal fun PresetQuestion(
     picture = { PictureIcon(SoftOutline.TWELVE, LineIcon.CLOCK) },
     progress,
     onBack,
-    onNext = model::endSetup,
-    onSkip = model::endSetup,
+    onNext = model::endQuestions,
+    onSkip = model::endQuestions,
 ) { PresetChoices(remember(model.revision) { model.shitos.preset }, onPick = model.shitos::pick) }
 
 /** Settings, Zmanim: the presets, then every zman with its shita and its time today. */
@@ -127,11 +133,19 @@ internal fun ZmanimPage(
     val replace =
         askToReplace(
             model,
+            place,
             changed,
             stringResource(Res.string.preset_replace_title),
-            stringResource(ShellRes.string.settings_replace),
+            stringResource(Res.string.preset_replace_confirm),
         )
-    val undo = askToReplace(model, changed, stringResource(Res.string.preset_undo), stringResource(Res.string.undo))
+    val undo =
+        askToReplace(
+            model,
+            place,
+            changed,
+            stringResource(Res.string.preset_undo),
+            stringResource(Res.string.undo),
+        )
     Note(stringResource(Res.string.zmanim_lead))
     PresetChoices(preset, changed.size) { picked ->
         when {
@@ -148,7 +162,7 @@ internal fun ZmanimPage(
         val at = remember(key, model.revision, place, today) { shitos.timeOf(key, today, place) }
         val isChanged = stringResource(Res.string.zman_changed).takeIf { key in changed }
         val note = if (at == null && !shitos.isDaily(key)) null else timeNote(at, today, place, sun)
-        val chosen = chosenText(shitos, key) { howText(How.ByShita(it)) }
+        val chosen = chosenText(shitos, key, place) { howText(How.ByShita(it)) }
         ListRow(
             zmanName(zmanimCardTitle(key)),
             detail = dateLineText(listOfNotNull(chosen, isChanged, note)),
@@ -166,7 +180,37 @@ internal fun ZmanimPage(
             onClick = { model.pages.push(LuachPage.Card.CHANUKAH) },
         )
     }
+    NetzAndShkiah(model, place, today)
     HelpRow(model, HelpTopic.ROUNDING)
+}
+
+/** Whether netz and shkiah are at sea level or from the height of his town, each with its times [today]. */
+@Composable
+private fun NetzAndShkiah(
+    model: LuachModel,
+    place: Place,
+    today: LocalDate,
+) {
+    val shitos = model.shitos
+    LaunchedEffect(place) { model.learnHeight(place) }
+    val clocks = remember(model.revision) { listOf(false, true).associateWith(shitos::clock) }
+    // Where the height changes nothing there is nothing to pick.
+    if (clocks.getValue(true).heightOf(place) == null) return
+    Choices(
+        clocks.keys.toList(),
+        remember(model.revision) { shitos.byHeight },
+        { howText(checkNotNull(howOf(Zman.SUNRISE, null, clocks.getValue(it), place))) },
+        title = stringResource(Res.string.netz_and_shkiah),
+        note = {
+            val times = remember(clocks, place, today) { clocks.getValue(it).sunDay(today, place).times }
+            listOf(Zman.SUNRISE, Zman.SUNSET)
+                .map { namedTimeText(it.title, timeOrDash(it.on(times), place.timeZone)) }
+                .joinToString("\n")
+        },
+        onPick = { shitos.byHeight = it },
+    )
+    Note(stringResource(Res.string.height_note))
+    HelpRow(model, HelpTopic.HEIGHT)
 }
 
 /** What the zman with zmanim table [key] goes by: its shita, told by [shitaName], its minutes, or "Off". */
@@ -174,10 +218,11 @@ internal fun ZmanimPage(
 private fun chosenText(
     shitos: ShitosKeeper,
     key: String,
+    place: Place,
     shitaName: @Composable (Shita) -> String = { shitaText(it) },
 ): String =
     if (key == CalendarTime.CANDLE_LIGHTING.key) {
-        howText(How.BeforeSunset(shitos.rules.candleLightingMinutes))
+        howText(checkNotNull(howOf(Zman.CANDLE_LIGHTING, null, shitos.clock, place)))
     } else {
         shitos.choice(key).chosen?.let { shitaName(it) } ?: onOff(false)
     }
@@ -186,16 +231,19 @@ private fun chosenText(
 @Composable
 private fun askToReplace(
     model: LuachModel,
+    place: Place,
     changed: List<String>,
     title: String,
     confirm: String,
 ): (ZmanimPreset) -> Unit =
     askFirst(
-        title,
+        { title },
         confirm,
         lines = { picked ->
             listOf(stringResource(Res.string.preset_replace_text, authorityText(picked.authority))) +
-                changed.map { key -> dateLineText(zmanName(zmanimCardTitle(key)), chosenText(model.shitos, key)) }
+                changed.map { key ->
+                    dateLineText(zmanName(zmanimCardTitle(key)), chosenText(model.shitos, key, place))
+                }
         },
         onConfirm = model.shitos::pick,
     )
@@ -211,7 +259,7 @@ internal fun ZmanPage(
     val shitos = model.shitos
     if (key == CalendarTime.CANDLE_LIGHTING.key) {
         val rules = remember(model.revision) { shitos.rules }
-        val note = chosenText(shitos, key)
+        val note = chosenText(shitos, key, place)
         ZmanimCard(key, rules, emptyMap(), emptyMap(), place, now, note, shitos::saveRules, onShitos = { _, _ -> })
         return
     }

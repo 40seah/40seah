@@ -39,7 +39,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.ui.MadeUp
+import app.fortyseah.shell.MadeUp
 import app.fortyseah.ui.calendar.Swatch
 import app.fortyseah.ui.calendar.TintSwatch
 import app.fortyseah.ui.calendar.drawHatch
@@ -57,6 +57,7 @@ import app.fortyseah.ui.res.how_to_shailah_hatch
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.today.StatusWord
+import app.fortyseah.ui.tour.AFTERNOON
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -84,13 +85,13 @@ private fun madeUp(
     type: EntryType,
     date: LocalDate,
 ): Entry {
-    val time = if (type == EntryType.MIKVAH) LocalTime(22, 0) else MadeUp.AFTERNOON
+    val time = if (type == EntryType.MIKVAH) LocalTime(22, 0) else AFTERNOON
     return Entry("$type $date", type, MadeUp.at(date, time), MadeUp.CITY)
 }
 
 /** What the engine says on the afternoon of [date], by the entries until then. */
 private fun madeUpOn(date: LocalDate): Snapshot {
-    val now = MadeUp.at(date, MadeUp.AFTERNOON)
+    val now = MadeUp.at(date, AFTERNOON)
     return Engine.snapshot(MADE_UP.filter { it.at <= now }, Presets.of(PresetId.CHASSIDISH), MadeUp.CITY, now)
 }
 

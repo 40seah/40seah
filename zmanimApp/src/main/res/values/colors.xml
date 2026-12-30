@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#FFEEF2F8</color>
+    <!-- The widgets' cards, light, and dark in values-night: luachPalette's, to which LuachPaletteTest holds them. The
+         phone turns dark without telling the app, so they are not set by its code. -->
+    <color name="widget_card">#FFFFFFFF</color>
+    <color name="widget_text">#FF0D1B2E</color>
+    <color name="widget_muted">#FF46566E</color>
+    <color name="widget_next_row">#FFE7EEFD</color>
+    <color name="widget_accent">#FF1D4ED8</color>
+    <color name="widget_on_accent">#FFFFFFFF</color>
+    <color name="widget_caution">#FFFFF1DC</color>
+    <color name="widget_on_caution">#FF7A2E00</color>
     <!-- The app icon's purple, on a notification. -->
     <color name="notification">#FF7131DB</color>
 </resources>

@@ -11,6 +11,7 @@ import app.fortyseah.shell.release
 import app.fortyseah.shell.updateSince
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PhoneValue
+import app.fortyseah.zmanim.MinhagGroup
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -29,11 +30,17 @@ enum class SetupStep(
     WELCOME(1, asks = false),
     LANGUAGE(1),
     MINHAG(1),
+
+    /** The minhagim of the group she opened ([SetupModel.minhagGroup]). */
+    MINHAG_GROUP(1, over = MINHAG),
     WHERE(1),
     ANOTHER_CITY(1, over = WHERE),
 
     /** The code that brings another phone's calendar, for a phone whose user asked for one on [WELCOME]. */
     CODE(1),
+
+    /** On a new iPhone, which starts on the store's icon (ADR 0167). */
+    ICON(2),
     REMINDERS(2),
 
     /** The end of a first run, which offers the tour. */
@@ -114,23 +121,26 @@ class SetupModel internal constructor(
 
     private fun applies(step: SetupStep): Boolean =
         when (step) {
-            SetupStep.WELCOME, SetupStep.WHERE -> true
-
             SetupStep.LANGUAGE -> offers(CardKind.LANGUAGE)
 
             SetupStep.MINHAG -> !fromAnotherPhone
 
-            // Never a step of its own: [changeCity] opens it.
-            SetupStep.ANOTHER_CITY -> false
-
             SetupStep.CODE -> fromAnotherPhone
+
+            SetupStep.ICON -> newBefore && !fromAnotherPhone && iconIsForSetup()
 
             SetupStep.REMINDERS -> !fromAnotherPhone && (newBefore || remindersMayStop())
 
             SetupStep.FINISH -> askedBefore == 0 && offers(CardKind.TOUR)
 
             SetupStep.TOUR -> offers(CardKind.TOUR)
+
+            // One over another is never a step of its own: [openMinhagGroup] and [changeCity] open them.
+            else -> step.over == null
         }
+
+    /** Not on Android, which starts on a plain icon, and would close the app in the middle of setup. */
+    private fun iconIsForSetup(): Boolean = offers(CardKind.APP_ICON) && !core.platform.closesForIcon
 
     /** Reminders come here now, but not once Android pauses the app. */
     private fun remindersMayStop(): Boolean =
@@ -156,6 +166,27 @@ class SetupModel internal constructor(
     fun stepBack(step: SetupStep? = current): (() -> Unit)? {
         val before = step?.let(::before) ?: return null
         return { if (current == step) current = before }
+    }
+
+    /** Runs [answer], given on [step], if it is still on screen, and closes a step that is over another. */
+    fun answered(
+        step: SetupStep,
+        answer: () -> Unit,
+    ) {
+        if (step != current) return
+        answer()
+        if (step.over != null) stepBack(step)?.invoke()
+    }
+
+    /** The group whose minhagim [SetupStep.MINHAG_GROUP] lists. */
+    var minhagGroup: MinhagGroup by mutableStateOf(MinhagGroup.entries.first())
+        private set
+
+    /** Opens the minhagim of [group] over the minhag question; Back closes them, and so does picking one. */
+    fun openMinhagGroup(group: MinhagGroup) {
+        if (current != SetupStep.MINHAG) return
+        minhagGroup = group
+        current = SetupStep.MINHAG_GROUP
     }
 
     /** Opens the search for another city over "Where are you?"; Back closes it, and so does picking one. */

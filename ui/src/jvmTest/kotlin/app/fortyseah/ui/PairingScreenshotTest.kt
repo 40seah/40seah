@@ -39,6 +39,7 @@ import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.testing.inANewerFormat
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.res.Res
@@ -313,8 +314,8 @@ class PairingScreenshotTest : ScreenshotTests() {
             mapOf<ShareResult, Pair<String, PairingScreenshotTest.(String) -> List<String>?>>(
                 ShareResult.NOT_A_CODE to ("This isn’t a sharing code." to { _ -> listOf("https://example.org") }),
                 // The code's first letters hold its format.
-                ShareResult.UPDATE_BOTH to
-                    ("Update the app on both phones first." to { code -> listOf("Ag" + code.drop(2)) }),
+                ShareResult.UPDATE_THIS to
+                    ("Update the app on this phone" to { code -> listOf("Ag" + code.drop(2)) }),
                 ShareResult.OTHER_SERVER to
                     (
                         "The other phone uses a different sync server. Set the same one on both phones first." to
@@ -817,7 +818,7 @@ class PairingScreenshotTest : ScreenshotTests() {
 
     @Test
     fun backFromTheCodeStartsACalendarOfHisOwn() {
-        hisPlatform.memoryDriver = tourDriver
+        hisPlatform.memoryDriver = ::freshDriver
         drawingApp(newApp, waits = waits) {
             toTheCode()
             assertEquals(listOf(SetupStep.WELCOME, SetupStep.CODE), newApp.setup.stack)

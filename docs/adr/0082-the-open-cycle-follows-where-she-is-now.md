@@ -1,7 +1,9 @@
 # 0082. The open cycle follows where she is now
 
 - Status: Accepted; amended by [0084](0084-a-vest-onah-after-travel-east-asks-a-rav.md), amended by [0102](0102-her-calendar-on-his-phone-read-only.md),
-  amended by [0147](0147-each-minhag-follows-its-own-sefer.md)
+  amended by [0147](0147-each-minhag-follows-its-own-sefer.md), amended by
+  [0154](0154-an-onah-a-trip-made-shorter-goes-by-her-minhags-sefer.md), amended by
+  [0163](0163-an-onah-after-a-trip-is-a-setting.md)
 - Date: 2026-12-20
 - Amends: [0011](0011-halachic-engine-and-defaults.md), [0041](0041-presets-as-layers-bneh-beisecha.md),
   [0074](0074-one-source-of-truth-for-every-calculation.md),

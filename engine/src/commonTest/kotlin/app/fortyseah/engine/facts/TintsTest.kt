@@ -35,7 +35,7 @@ class TintsTest {
     private fun timeline(
         list: List<Entry>,
         range: ClosedRange<LocalDate> = LocalDate(2026, 11, 29)..LocalDate(2027, 1, 2),
-    ) = Engine.computeTimeline(list, settings, brooklyn, range.start, range.endInclusive)
+    ) = Engine.computeTimeline(list, settings, brooklyn, range.start, range.endInclusive, left = emptyList())
 
     @Test
     fun theSightingDayIsShadedFromTheTimeOfTheSighting() {

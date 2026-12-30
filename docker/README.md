@@ -26,15 +26,15 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `up` / `down` | starts (or brings up to date) or removes this worktree's container |
 | `shell` | opens a shell in the container (the default with no command) |
 | `gradle <args>` | runs `./gradlew <args>` in the worktree |
-| `quick` | `./gradlew quick`: ktlint and the JVM tests. Run it before every push |
-| `ci` | what CI's four Linux jobs run together: JVM, each Android app and iOS code (see `.github/workflows/ci.yml`) |
+| `quick` | `./gradlew quick`: ktlint and the JVM tests, while you work |
+| `ci` | what CI's Linux jobs run on a branch, together: JVM, each Android app with its lint and license check, iOS code and the relay's tests (see `.github/workflows/ci.yml`). Run it before every push; the pre-push hook does too |
 | `screenshots` | every module's JVM screenshot tests; images land in each module's `build/screenshots/` (for some, `gradle :<module>:jvmTest --tests ...`) |
 | `selftest` | shellcheck on these scripts and the Python tests of `ui.py` |
 | `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
 | `install` | builds and installs 40seah's debug app, then starts it |
-| `devicetest` | the tests that need a phone, so CI does not run them: of Android's key store and crypto (`data/src/androidDeviceTest`), of an app's alarms (`shell/src/androidDeviceTest`), and of how 40seah's reminders and the zmanim app's alerts are set and shown (`androidApp` and `zmanimApp`, `src/androidTest`). It sets the phone's clock to a day of the sample histories |
+| `devicetest` | the tests that need a phone, so CI does not run them: of Android's key store and crypto (`data/src/androidDeviceTest`), of an app's alarms (`shell/src/androidDeviceTest`), and of how 40seah's reminders and the zmanim app's alerts and widgets are set and shown (`androidApp` and `zmanimApp`, `src/androidTest`). It sets the phone's clock to a day of the sample histories |
 | `app reset en\|he\|yi` | clears the app's data, sets its language and grants it the notification permission |
-| `app restart` / `pid` | stops the app and starts it again; prints its process id |
+| `app restart` / `pid` / `activity` | stops the app and starts it again; prints its process id; prints the activity its icon opens |
 | `ui ls` | lists what is on screen, with positions and whether each can be tapped |
 | `ui tap <text> [n]` | taps the nth element with that text or description |
 | `ui pos <text> [n]` | prints the position of that element, and fails if it is not on screen |
@@ -84,6 +84,18 @@ Notes:
   `40seah_before-after/`), and prints that folder. It fails when either tour is missing. A screen found in only
   one tour, or at different sizes, is listed in `missing.txt` in that folder.
 
+## The pictures of the widget picker
+
+The phone's list of widgets shows the zmanim app's by pictures in `zmanimApp/src/main/res/drawable*-nodpi`, one for each
+language. A phone test draws them. After a change to how a widget looks at first, take them again with the emulator on:
+
+```sh
+docker/dev.sh devicetest "-Pandroid.testInstrumentationRunnerArguments.tests_regex=.*thePickerShowsItAsItIsAtFirst.*"
+cp -r zmanimApp/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/*/drawable* zmanimApp/src/main/res/
+```
+
+The test fails when a picture is not of the right size, and takes them all the same.
+
 ## Reviewing a UI change
 
 The tour enters synthetic data (three made-up start dates and a place search). It takes about 5 minutes for three
@@ -130,9 +142,19 @@ container, `fortyseah-net`, so the emulators pick free ports on their own and Gr
 them. Nothing is published on host ports.
 
 A worktree's container may use 16 GB of memory and no swap. Past that the kernel kills a process in it, normally the
-largest: a build then fails with "Gradle build daemon disappeared unexpectedly", or the emulator is gone. The limit is
-for each container, not for all of them together, so on a 64 GB machine run heavy builds in at most three worktrees at
-once. A Gradle daemon idle for 15 minutes stops and gives its memory back.
+largest: a build then fails with "Gradle build daemon disappeared unexpectedly", or the emulator is gone. A Gradle
+daemon idle for one minute stops and gives its memory back. `quick`, `ci` and `screenshots` take turns over all
+worktrees: a second one waits for the first to end. `gradle <args>` does not wait.
+
+That limit is for each container. To set one for all of them together, on a machine whose Docker uses systemd's cgroups
+(`docker info` says `Cgroup Driver: systemd`), run this once. It holds after a restart too; `sudo systemctl revert
+fortyseah.slice` takes it away.
+
+```sh
+sudo systemctl set-property fortyseah.slice MemoryMax=40G
+```
+
+Past it, too, the kernel kills a process in one of them.
 
 The one adb server runs in `fortyseah-net`, so removing a worktree's container never cuts off another's phone.
 `fortyseah-net` keeps the image it started on, since recreating it would cut every worktree off the network. After
@@ -140,9 +162,9 @@ a change to the platform-tools pin, run `down` in every worktree, then `docker r
 
 ## The relay
 
-The sync server ([relay/README.md](../relay/README.md)) is run with `docker compose` itself. Its tests are
-`docker compose -f relay/compose.yaml run --rm test`. To put it where the dev containers reach it, at
-`http://127.0.0.1:8787` inside them, run `docker/dev.sh up` first, then:
+The sync server ([relay/README.md](../relay/README.md)) is run with `docker compose` itself. Its tests, which
+`docker/dev.sh ci` runs too, are `docker compose -f relay/compose.yaml run --rm test`. To put it where the dev
+containers reach it, at `http://127.0.0.1:8787` inside them, run `docker/dev.sh up` first, then:
 
 ```sh
 docker compose -f relay/compose.yaml -f relay/compose.dev.yaml up -d --build relay

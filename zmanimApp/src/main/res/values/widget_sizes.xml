@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sizes of the home screen widgets' layouts, which cannot read Tokens.kt. A text gets smaller until it fits. Its
+     least is in dp: with the phone's largest text 12 sp is twice as high, and would be cut in the smallest widgets. -->
+<resources>
+    <dimen name="widget_side">16dp</dimen>
+    <dimen name="widget_side_slim">12dp</dimen>
+    <dimen name="widget_edge">14dp</dimen>
+    <dimen name="widget_edge_low">6dp</dimen>
+    <dimen name="widget_gap">12dp</dimen>
+    <dimen name="widget_gap_small">6dp</dimen>
+    <dimen name="widget_chip_side">10dp</dimen>
+    <dimen name="widget_chip_edge">4dp</dimen>
+    <!-- More than half of any chip's height, so that its ends are round. -->
+    <dimen name="widget_chip_corner">99dp</dimen>
+    <dimen name="widget_line">1dp</dimen>
+    <dimen name="widget_foot">38dp</dimen>
+    <dimen name="widget_icon">16dp</dimen>
+    <!-- Beside both a name and the time under it. -->
+    <dimen name="widget_icon_large">20dp</dimen>
+    <!-- The day's arc: small beside a name, or across the widget, as high as there is room up to the last. -->
+    <dimen name="widget_arc_width">124dp</dimen>
+    <dimen name="widget_arc_height">42dp</dimen>
+    <dimen name="widget_arc_most">112dp</dimen>
+    <!-- Before Android 12, the banner's; from then on the phone's own (values-v31). -->
+    <dimen name="widget_corner">@dimen/widget_corner_banner</dimen>
+    <dimen name="widget_corner_banner">28dp</dimen>
+
+    <!-- The day's list: the strip of sky over it, what is left free around a row and between its parts, and how much over
+         and under each row's text, at least where all of them then fit, or as a rule, or at most. -->
+    <dimen name="widget_head">58dp</dimen>
+    <!-- So that a Hebrew date of two lines and the one under it have room. -->
+    <dimen name="widget_head_edge">4dp</dimen>
+    <dimen name="widget_row_gap">8dp</dimen>
+    <dimen name="widget_row_least">3dp</dimen>
+    <dimen name="widget_row">5dp</dimen>
+    <dimen name="widget_row_most">9dp</dimen>
+    <!-- Before Android 12 the list is not cut at the card's lower corners, so it ends over them. -->
+    <dimen name="widget_list_foot">12dp</dimen>
+
+    <dimen name="widget_text_least">12dp</dimen>
+    <!-- Not for a text to be read in: a room may be lower than any in Android's own table of them. -->
+    <dimen name="widget_text_floor">8dp</dimen>
+    <dimen name="widget_text_step">1dp</dimen>
+    <dimen name="widget_text">13sp</dimen>
+    <dimen name="widget_text_name">15sp</dimen>
+    <dimen name="widget_text_title">19sp</dimen>
+    <dimen name="widget_text_time">16sp</dimen>
+    <!-- So that the chip beside it has room. -->
+    <dimen name="widget_figure_least">22dp</dimen>
+    <dimen name="widget_figure_rest">21sp</dimen>
+    <dimen name="widget_figure_row">29sp</dimen>
+    <dimen name="widget_figure_square">34sp</dimen>
+    <dimen name="widget_figure_large">44sp</dimen>
+</resources>

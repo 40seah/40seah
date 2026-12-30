@@ -142,19 +142,11 @@ open class StoredSettings(
 
     /** Every setting kept, by key, for a problem report: this phone's own, and with [shared] the shared ones too. */
     fun all(shared: Boolean = true): Map<String, JsonElement> =
-        // By the scope a row came with: a newer version may share a key that this one does not know.
-        values { shared || it.scope == SettingScope.DEVICE.key }
-
-    /** Every setting kept whose key starts with [prefix], by the rest of its key. */
-    protected fun under(prefix: String): Map<String, JsonElement> =
-        values { it.key.startsWith(prefix) }.mapKeys { it.key.removePrefix(prefix) }
-
-    /** The rows in force that are [wanted], and only those read, by key. */
-    private fun values(wanted: (Settings) -> Boolean): Map<String, JsonElement> =
         queries
             .active()
             .executeAsList()
-            .filter(wanted)
+            // By the scope a row came with: a newer version may share a key that this one does not know.
+            .filter { shared || it.scope == SettingScope.DEVICE.key }
             .associate { it.key to recordJson.parseToJsonElement(it.value_) }
 
     /**
@@ -315,8 +307,9 @@ open class StoredSettings(
 private fun Settings.toRecord() =
     SettingRecord(key, recordJson.parseToJsonElement(value_), scope, hlc, device_id, deleted)
 
+/** A place as a setting's value holds it. */
 @Serializable
-private class StoredPlace(
+class StoredPlace(
     val lat: Double,
     val lng: Double,
     val tz: String,

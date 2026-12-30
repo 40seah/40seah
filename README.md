@@ -40,9 +40,10 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `ui` | 40seah's own screens, built on `design`, `calendar-ui`, `zmanim-ui`, `diagnostics` and `shell` and used by every 40seah app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `luach-ui` | The screens of the zmanim app, Zmanim & Jewish Calendar, built on the shared modules alone (ADR 0132). |
-| `zmanimApp` | That app for Android (`app.fortyseah.zmanim`), as thin as `androidApp`. |
+| `zmanimApp` | That app for Android (`app.fortyseah.zmanim`): a thin wrapper like `androidApp`, and its home screen widgets (ADR 0160). |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
-| `testkit` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
+| `testing` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
+| `testkit` | 40seah's own fixtures, on top of `testing`: made-up histories and pairs of phones. Not shipped. |
 | `screenkit` | What screen tests share to draw off screen, 40seah's and the zmanim app's. Not shipped. |
 | `tools/placelist` | Builds the city list that ships in the app from GeoNames data (the tool is not shipped). |
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
@@ -58,7 +59,8 @@ every command.
 
 ```sh
 docker/dev.sh gradle check              # unit tests, Android lint, ktlint, dependency license check
-docker/dev.sh quick                     # ktlint and the JVM tests; run before every push
+docker/dev.sh ci                        # what CI's Linux jobs check; run before every push
+docker/dev.sh quick                     # ktlint and the JVM tests alone, while you work
 docker/dev.sh emulator start            # boot a headless phone
 docker/dev.sh install                   # build and install on that phone, and start the app
 docker/dev.sh screenshots               # screen tests; images land in each module's build/screenshots
@@ -109,15 +111,20 @@ For each upload:
 App Store screenshots are 1206 × 2622, as the iPhone 18 Pro simulator saves them (Cmd-S), with no alpha channel:
 `magick shot.png -alpha off shot.png`.
 
-The app icon, `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, is Android's, drawn at 1024 px with no
-transparency (ADR 0134). After a change to `androidApp/src/main/res/drawable/ic_launcher_*.xml`, draw it again, on
-Linux with ImageMagick:
+The iPhone's icons, in `iosApp/iosApp/Assets.xcassets`, are Android's, drawn at 1024 px with no transparency (ADRs 0134
+and 0167). After a change to `androidApp/src/main/res/drawable/ic_launcher_*.xml`, draw them again, on Linux with
+ImageMagick:
 
 ```sh
-docker/dev.sh gradle :ui:jvmTest --tests "*LauncherIconTest" --rerun
-magick ui/build/screenshots/app-icon.png -alpha off -strip \
-  iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+docker/dev.sh gradle :ui:jvmChecksTest --tests "*LauncherIconTest" --rerun
+for image in ui/build/screenshots/icon-*.png; do
+  icon=$(basename "$image" .png); icon=${icon#icon-}
+  magick "$image" -alpha off -strip "iosApp/iosApp/Assets.xcassets/$icon.appiconset/$icon.png"
+done
 ```
+
+Google Play's icon is uploaded in the Play Console, apart from the app: it stays the מ׳, though the app starts with the
+ring on the phone.
 
 ## Branches
 
@@ -127,6 +134,9 @@ All work branches off `develop`, and pull requests target `develop`. `main` rece
 
 The city list in the app is built from [GeoNames](https://www.geonames.org/) data under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [`tools/placelist`](tools/placelist/README.md).
+
+The daily learning in the zmanim app, but for the daf, goes by [Hebcal](https://www.hebcal.com/)'s schedules, through
+[limudim-kotlin](https://github.com/jewnix/limudim-kotlin) under the BSD 2-Clause license.
 
 ## License
 

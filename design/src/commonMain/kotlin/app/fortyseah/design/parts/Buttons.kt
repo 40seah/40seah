@@ -140,7 +140,7 @@ fun SaveFileButton(
     }
 }
 
-/** A quiet action in words: Cancel, Remove, Not yet, a dialog's OK. [tint] is the text's color. */
+/** A quiet action in words: Cancel, Remove, a dialog's OK. [tint] colors it; [atEdge] lines it up with a text above. */
 @Composable
 fun QuietButton(
     label: String,
@@ -148,8 +148,14 @@ fun QuietButton(
     modifier: Modifier = Modifier,
     tint: Color = color(LocalPalette.current.text),
     enabled: Boolean = true,
+    atEdge: Boolean = false,
 ) {
-    TextButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = Sizes.Touch)) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = Sizes.Touch),
+        contentPadding = if (atEdge) PaddingValues() else ButtonDefaults.TextButtonContentPadding,
+    ) {
         Text(label, color = if (enabled) tint else color(LocalPalette.current.textDisabled))
     }
 }
@@ -203,7 +209,7 @@ fun IconAction(
     val p = LocalPalette.current
     IconButton(
         onClick = onClick,
-        modifier = iconButton(description),
+        modifier = iconButton(description).showcased(description, onTap = onClick),
         colors =
             IconButtonDefaults.iconButtonColors(
                 containerColor = if (filled) color(p.surfaceMuted) else Color.Transparent,

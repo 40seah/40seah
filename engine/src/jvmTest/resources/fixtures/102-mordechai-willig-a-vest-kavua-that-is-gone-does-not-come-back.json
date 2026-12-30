@@ -11,14 +11,14 @@
     { "type": "bedikah", "at": "2027-09-17T10:00" },
     { "type": "sighting", "at": "2027-09-22T10:00" },
     { "type": "bedikah", "at": "2027-10-16T10:00" },
-    { "type": "sighting", "at": "2027-10-23T10:00" },
+    { "type": "sighting", "at": "2027-10-22T10:00" },
     { "type": "bedikah", "at": "2027-11-15T10:00" },
-    { "type": "sighting", "at": "2027-11-19T10:00" },
+    { "type": "sighting", "at": "2027-11-20T10:00" },
     { "type": "sighting", "at": "2027-12-15T10:00" }
   ],
   "expect": {
     "onahs": {
-      "day of 2028-01-10": ["haflagah27"],
+      "day of 2028-01-09": ["haflagah26"],
       "day of 2028-01-13": ["beinonis30"],
       "day of 2028-01-14": ["hachodesh"]
     },

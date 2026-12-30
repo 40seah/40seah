@@ -187,11 +187,9 @@ private class AlertCalculator(
      * minute of candle lighting is over, or where the sun never rises and there is none, by nightfall at the latest.
      */
     private fun shown(window: RestWindow): OpenEndRange<Instant> {
-        val told = window.span.rounded()
         val begins =
             times.timeOf(Zman.CANDLE_LIGHTING, window.eve)?.plus(1.minutes)
-                ?: listOfNotNull(told.start, times.timeOf(Zman.NIGHTFALL, window.eve)).min()
-        val over = times.timeOf(Zman.HAVDALAH, window.last) ?: told.endExclusive
-        return begins..<over
+                ?: listOfNotNull(window.start.roundedEarlier(), times.timeOf(Zman.NIGHTFALL, window.eve)).min()
+        return begins..<times.endOf(window)
     }
 }

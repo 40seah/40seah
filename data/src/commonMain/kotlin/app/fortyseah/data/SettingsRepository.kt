@@ -3,8 +3,6 @@ package app.fortyseah.data
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
@@ -17,12 +15,10 @@ import app.fortyseah.store.recordJson
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.ZmanimTable
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.encodeToJsonElement
 
-/** A setting of the calendar: a rule, a calendar time, a kavua decision, a rav's answer or the bedikos. */
+/** A setting of the calendar: a rule, a calendar time, a rav's answer or the bedikos. */
 internal class CalendarSetting(
     override val key: String,
 ) : Setting {
@@ -50,16 +46,15 @@ class SettingsRepository internal constructor(
         }
     }
 
-    /** The halachic settings the engine uses: her minhag, with her kavua decisions, bedikos and rav's answers. */
+    /** The halachic settings the engine uses: her minhag, with her bedikos and her rav's answers. */
     fun halachic(): HalachicSettings = halachic
 
     /** Read from some sixty rows, and asked for with every answer of the engine. */
-    private val halachic by store.kept {
-        SettingsCodec.withRavAnswers(
-            minhagRules().copy(kavuaDecisions = kavuaDecisions(), bedikos = bedikahPlan()),
-            ravAnswers(),
-        )
-    }
+    private val halachic by store.kept { withHers(minhagRules()) }
+
+    /** The rules of [minhag], hers or one she may pick, with her bedikos and her rav's answers. */
+    fun withHers(minhag: HalachicSettings): HalachicSettings =
+        SettingsCodec.withRavAnswers(minhag.copy(bedikos = bedikahPlan()), ravAnswers())
 
     /** The bedikos of the seven days she is reminded of, a shared row; none until she turns them on (ADR 0103). */
     fun bedikahPlan(): BedikahPlan =
@@ -115,30 +110,7 @@ class SettingsRepository internal constructor(
     /** Whether its preset is only what a new phone started on, which she never picked. */
     internal fun isStartingPreset(): Boolean = isAtStart(preset)
 
-    /** The user's answers to suggested kavua patterns, one shared row each, so they back up and sync. */
-    fun kavuaDecisions(): List<KavuaDecision> =
-        under(KAVUA_PREFIX).mapNotNull { (key, value) ->
-            value.readAs<StoredKavuaDecision, KavuaDecision> { stored ->
-                KavuaChoice.entries.firstOrNull { it.name.lowercase() == stored.choice }?.let {
-                    KavuaDecision(key, it, stored.cancelsOnahBeinonis)
-                }
-            }
-        }
-
-    /** Saves the user's answer to a pattern; null clears it, so the pattern is offered again. */
-    fun decideKavua(
-        key: String,
-        decision: KavuaDecision?,
-    ) {
-        if (decision == null) return remove(CalendarSetting(KAVUA_PREFIX + key))
-        val stored = StoredKavuaDecision(decision.choice.name.lowercase(), decision.cancelsOnahBeinonis)
-        put(CalendarSetting(KAVUA_PREFIX + key), recordJson.encodeToJsonElement(stored))
-    }
-
     companion object {
-        /** Each kavua decision is stored under this prefix and the pattern's key. */
-        const val KAVUA_PREFIX = "kavua."
-
         /** Each answer of her rav is stored under this prefix and the question's key. */
         const val RAV_PREFIX = "rav."
 
@@ -148,10 +120,3 @@ class SettingsRepository internal constructor(
         private val preset = CalendarSetting(SettingsCodec.PRESET)
     }
 }
-
-/** A kavua decision as its row's value. Null is left out, so the starting value still applies. */
-@Serializable
-private class StoredKavuaDecision(
-    val choice: String,
-    @SerialName("cancels-onah-beinonis") val cancelsOnahBeinonis: Boolean? = null,
-)

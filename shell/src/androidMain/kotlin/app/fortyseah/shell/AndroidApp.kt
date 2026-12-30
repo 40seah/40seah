@@ -1,6 +1,7 @@
 package app.fortyseah.shell
 
 import android.content.Context
+import app.fortyseah.store.openDriver
 
 /** What Android says of the app itself. */
 class AndroidApp(
@@ -12,4 +13,6 @@ class AndroidApp(
                 .getPackageInfo(context.packageName, 0)
                 .versionName
                 .orEmpty()
+
+    override val memoryDriver = { openDriver(context, name = null) }
 }

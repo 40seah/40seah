@@ -54,6 +54,7 @@ import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whereDrawn
 import app.fortyseah.screenkit.whileComposed
+import app.fortyseah.shell.res.offer_dismiss
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -76,11 +77,12 @@ import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
-import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
 import app.fortyseah.ui.res.offer_past_title
 import app.fortyseah.ui.res.record_action
+import app.fortyseah.ui.res.status_bedikah_counted_as_missed
+import app.fortyseah.ui.res.status_bedikah_starts_again
 import app.fortyseah.ui.res.status_for_rav
 import app.fortyseah.ui.settings.RecentlyDeleted
 import app.fortyseah.ui.text.onahTimes
@@ -110,6 +112,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** The checks read ring pixels rather than compare whole images, which differ with each machine's fonts. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -245,7 +248,6 @@ class ScreenshotTest : ScreenshotTests() {
             StatusLine.BedikahNeeded,
             StatusLine.BedikahFirst,
             StatusLine.BedikahBestOn(thursday),
-            StatusLine.KavuaSuggested,
             StatusLine.BedikahMissing(MissingBedikah(1, asked = true, thursday)),
             checkFirst,
             StatusLine.Cautioned(Caution.MIKVAH_EARLY),
@@ -276,6 +278,19 @@ class ScreenshotTest : ScreenshotTests() {
             assertEquals(composed { keep -> keep(stringResource(Res.string.status_for_rav, noted)) }, forRav, tag)
             assertTrue(forRav.length > noted.length, tag)
         }
+
+    @Test
+    fun aDaySevenNotInItsTimeSaysWhenTheSevenDaysStartAgain() {
+        val missed = MissingBedikah(7, asked = false, thursday, recorded = true, countedAsMissed = true)
+        inEveryLanguage { tag, _ ->
+            val (counted, again) =
+                listOf(missed, missed.copy(byOtherDays = true)).map {
+                    composed { keep -> keep(statusText(StatusLine.BedikahMissing(it), brooklyn)) }
+                }
+            assertEquals(string(Res.string.status_bedikah_counted_as_missed, 7), counted, tag)
+            assertEquals(string(Res.string.status_bedikah_starts_again, 7), again, tag)
+        }
+    }
 
     /** What the day card works out for her place, beside its entries: its line, its onahs and its times. */
     @Test
@@ -433,7 +448,7 @@ class ScreenshotTest : ScreenshotTests() {
     /** The longest lines, chips and rows that name a city, in the shortest upright window and the narrowest. */
     @Test
     fun theLongestTextsNamingACityAreWholeAtTheLargestFont() {
-        val afterSunset = BedikahDate(thursday, afterSunset = true, tooEarly = null)
+        val afterSunset = BedikahDate(thursday, tooLate = true, tooEarly = null)
         val late = ticked.copy(entry = bedikah.copy(place = brooklyn), fact = BedikahFact(bedikah.id, afterSunset))
         val ticks = listOf(late, late.copy(slot = DAY_SLOTS.last()))
         val full = states.getValue("2-onah")
@@ -491,7 +506,7 @@ class ScreenshotTest : ScreenshotTests() {
                 Res.string.offer_past_title,
                 Res.string.offer_past_body,
                 Res.string.offer_past_add,
-                Res.string.offer_dismiss,
+                ShellRes.string.offer_dismiss,
             )
         val state = today(states.getValue("1-permitted"))
         inEveryLanguage { tag, rtl ->

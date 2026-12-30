@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A page of a calendar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path
+        android:fillColor="#FF4F496E"
+        android:fillType="evenOdd"
+        android:pathData="M373,345h278a46,46 0,0 1,46 46v268a46,46 0,0 1,-46 46h-278a46,46 0,0 1,-46 -46v-268a46,46 0,0 1,46 -46z
+            M377,455h270a18,18 0,0 1,18 18v182a18,18 0,0 1,-18 18h-270a18,18 0,0 1,-18 -18v-182a18,18 0,0 1,18 -18z" />
+    <path
+        android:fillColor="#FF4F496E"
+        android:pathData="M416,303h0a17,17 0,0 1,17 17v50a17,17 0,0 1,-17 17h-0a17,17 0,0 1,-17 -17v-50a17,17 0,0 1,17 -17z
+            M608,303h0a17,17 0,0 1,17 17v50a17,17 0,0 1,-17 17h-0a17,17 0,0 1,-17 -17v-50a17,17 0,0 1,17 -17z" />
+    <path
+        android:fillColor="#FF4F496E"
+        android:pathData="M409,524a23,23 0,1 1,46 0a23,23 0,1 1,-46 0z
+            M489,524a23,23 0,1 1,46 0a23,23 0,1 1,-46 0z
+            M569,524a23,23 0,1 1,46 0a23,23 0,1 1,-46 0z
+            M409,606a23,23 0,1 1,46 0a23,23 0,1 1,-46 0z
+            M569,606a23,23 0,1 1,46 0a23,23 0,1 1,-46 0z" />
+    <path
+        android:fillColor="#FFEDB23F"
+        android:pathData="M489,606a23,23 0,1 1,46 0a23,23 0,1 1,-46 0z" />
+</vector>

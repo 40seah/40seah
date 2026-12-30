@@ -10,7 +10,7 @@ class NotificationSettingsLink : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (application as FortySeahApplication).model.pages.open(CardKind.NOTIFICATIONS)
-        startActivity(toFront(MainActivity::class.java))
+        startActivity(toFront(FortySeahActivity::class.java))
         finish()
     }
 }

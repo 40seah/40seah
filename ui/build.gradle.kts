@@ -45,6 +45,9 @@ kotlin {
             // A countdown pauses while Back is held (ADR 0065).
             implementation(libs.navigationevent.compose)
         }
+        commonTest.dependencies {
+            implementation(project(":testkit"))
+        }
         jvmTest.dependencies {
             // Reads the QR code back from the drawn page.
             implementation(libs.zxing.core)
@@ -57,22 +60,18 @@ compose.resources {
     publicResClass = false
 }
 
-// AppMark draws the layers of Android's launcher icon, so the app shows the icon the phone does (ADR 0134).
+// AppMark draws the layers of Android's launcher icons, so the app shows the icon the phone does (ADRs 0134 and 0167).
 tasks.named<Sync>("aliasLanguageResources") {
     from(rootDir.resolve("androidApp/src/main/res/drawable")) {
-        include("ic_launcher_background.xml", "ic_launcher_foreground.xml")
+        include("ic_launcher_background.xml", "ic_launcher_*foreground.xml")
         into("drawable")
     }
 }
 
-// Most of its time is drawing screens on one thread. Four processes take about 3 GB in all, and Gradle runs fewer on a
-// machine with fewer processors.
-tasks.named<Test>("jvmTest") { maxParallelForks = 4 }
-
 tasks.named("quick") { dependsOn("jvmChecksTest") }
 
 // The checks (SourceScan's users) see every module's code and text, the docs below, each app's manifest, resources,
-// changelogs and versions, and CI's workflow; a change to any reruns them.
+// changelogs and versions, the list of libraries, and CI's workflow; a change to any reruns them.
 tasks.named<Test>("jvmChecksTest") {
     val read =
         listOf(
@@ -86,6 +85,7 @@ tasks.named<Test>("jvmChecksTest") {
             "docs/HELPERS.md",
             "docs/presets/**",
             "docs/rules/yiddish.md",
+            "gradle/libs.versions.toml",
             "*/src/main/AndroidManifest.xml",
             "*/src/main/res/**",
             "*/src/androidMain/res/**",

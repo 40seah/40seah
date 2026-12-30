@@ -90,7 +90,7 @@ fun ZmanimSettingsPage(
     }
     val reset =
         askFirst<Unit>(
-            stringResource(Res.string.zmanim_reset_list_title),
+            { stringResource(Res.string.zmanim_reset_list_title) },
             stringResource(Res.string.zmanim_reset_confirm),
             { listOf(stringResource(Res.string.zmanim_reset_list_text)) },
         ) { onResetList() }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See widget_next_row.xml. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_all"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/widget_date"
+        style="@style/WidgetText.Filling.Bold" />
+
+    <TextView
+        android:id="@+id/widget_hebrew_date"
+        style="@style/WidgetText.Filling" />
+</FrameLayout>

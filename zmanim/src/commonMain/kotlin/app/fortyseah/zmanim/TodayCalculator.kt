@@ -4,6 +4,7 @@ import app.fortyseah.places.Place
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atStartOfDayIn
@@ -16,6 +17,13 @@ fun HalachicClock.today(
     place: Place,
     choices: TodayChoices,
 ): Today = TodayCalculator(ZmanTimes(this, place, now, choices.shitos), choices).today()
+
+/** What the zmanim app's home screen widgets show at [now] in [place], worked out with [today]. */
+fun HalachicClock.atAGlance(
+    now: Instant,
+    place: Place,
+    choices: TodayChoices,
+): AtAGlance = TodayCalculator(ZmanTimes(this, place, now, choices.shitos), choices).atAGlance()
 
 private class TodayCalculator(
     private val times: ZmanTimes,
@@ -34,13 +42,34 @@ private class TodayCalculator(
     private val alos: Shita = dawnOf(choices.shitos)
     private val isNight: Boolean = morningOf(date)?.let { now < it } == true
     private val day: CalendarDay = clock.calendarDay(date, place)
-    private val next: ZmanFact = nextZman()
+    private val mayBeNext: List<ZmanFact> = mayBeNext()
+    private val next: ZmanFact =
+        checkNotNull(mayBeNext.firstToEnd { it.openUntil }) { "Chatzos comes every day" }
 
     fun today(): Today {
         val cards = cards()
         val tiles = tiles(cards.first { it.level == CardLevel.LEADS }.matter is NextZman)
         val arc = arc()
         return Today(day, isNight, stillOn(), times.sun(date).kind, sky(arc), arc, cards, tiles)
+    }
+
+    fun atAGlance(): AtAGlance {
+        val today = today()
+        val leading =
+            when (val leader = today.cards[today.leader].matter) {
+                is NextZman -> leader.zman
+                is Candles -> leader.zman
+                else -> null
+            }
+        val zmanim = zmanim()
+        return AtAGlance(
+            today = today,
+            passed = mayBeNext.filter { it.state == ZmanState.PASSED }.maxByOrNull { checkNotNull(it.at) },
+            after = mayBeNext.filter { it != leading }.firstToEnd { it.openUntil },
+            zmanim = zmanim,
+            next = zmanim.firstToEnd { it.openUntil },
+            rest = comingRest(),
+        )
     }
 
     // The day.
@@ -82,16 +111,14 @@ private class TodayCalculator(
 
     // The zman that is next.
 
-    private fun nextZman(): ZmanFact {
+    /** The zmanim of [days] that may lead, or all that are on where none of those can still be made. */
+    private fun mayBeNext(): List<ZmanFact> {
         val on = TileGroup.DAY_ZMANIM.filter(times::isOn)
-        return checkNotNull(soonest(on.filter { it in choices.mayLead }) ?: soonest(on)) { "Chatzos comes every day" }
-    }
 
-    /** The one of [zmanim] that is over first: a last time that is still open by a later shita too. */
-    private fun soonest(zmanim: List<DayZman>): ZmanFact? =
-        days
-            .flatMap { day -> zmanim.map { times.fact(it, day) } }
-            .firstToEnd { it.openUntil }
+        fun onDays(zmanim: List<DayZman>) = days.flatMap { day -> zmanim.map { times.fact(it, day) } }
+        return onDays(on.filter { it in choices.mayLead }).takeIf { may -> may.any { it.openUntil != null } }
+            ?: onDays(on)
+    }
 
     // The banner's cards.
 
@@ -134,7 +161,7 @@ private class TodayCalculator(
     private fun deadlineOf(matter: Matter): Instant? =
         when (matter) {
             is Chametz -> {
-                matter.deadlines.mapNotNull { (zman, _) -> zman.openUntil }.minOrNull()
+                matter.soonest?.openUntil
             }
 
             is Fast -> {
@@ -209,12 +236,30 @@ private class TodayCalculator(
         val zman = times.fact(Zman.CANDLE_LIGHTING, date)
         if (isNight || zman.at == null || zman.state != ZmanState.AHEAD) return null
         val rest = date.dayOfNightAfter()
-        val window = clock.restWindows(rest, rest, place).first { window -> window.days.any { it.date == rest } }
-        val last = window.days.last()
-        return Candles(
-            zman,
-            isForShabbos = clock.calendarDay(rest, place).isShabbos,
-            ends = RestEnd(last, times.timeOf(Zman.HAVDALAH, last.date)),
+        val (_, ends) = restFrom(rest)
+        return Candles(zman, isForShabbos = clock.calendarDay(rest, place).isShabbos, ends = ends)
+    }
+
+    /** The first Shabbos or Yom Tov on [from] or after it that is not over, days in a row as one, and its end. */
+    private fun restFrom(from: LocalDate): Pair<RestWindow, RestEnd> =
+        clock
+            .restWindows(from, from.plusDays(DateTimeUnit.WEEK.days), place)
+            .first { now < times.endOf(it) }
+            .let { it to RestEnd(it.days.last(), times.timeOf(Zman.HAVDALAH, it.last)) }
+
+    private fun comingRest(): ComingRest {
+        val (window, ends) = restFrom(evening)
+        val lightings =
+            (listOf(window.eve) + window.days.map { it.date }).filter { clock.lightsCandlesBeforeSunsetOn(it, place) }
+        // By shkiah as it is told, or where the sun never sets by what stands in its place, which no list has.
+        val lighting =
+            lightings.firstOrNull { day -> Zman.SUNSET.on(times.sun(day).times)?.let { now < it } ?: true }
+                ?: lightings.last()
+        return ComingRest(
+            days = window.days,
+            candles = times.fact(Zman.CANDLE_LIGHTING, lighting),
+            ends = ends,
+            parsha = window.days.firstNotNullOfOrNull { it.parsha },
         )
     }
 
@@ -350,7 +395,7 @@ private class TodayCalculator(
         days: List<LocalDate>,
     ): Arc {
         val stretch = stretch(from, until)
-        val zmanim = (choices.tiles.map { it.tile }.filterIsInstance<DayZman>() + next.zman).distinct()
+        val zmanim = (zmanimOf(choices.tiles) + next.zman).distinct()
         val dots =
             days.flatMap { day -> zmanim.map { it to day } }.mapNotNull { (zman, day) ->
                 times.timeOf(zman, day)?.takeIf { it > from && it < until }?.let {
@@ -418,11 +463,26 @@ private class TodayCalculator(
 
     private fun TileFact.repeatsTheBanner() = this is ZmanFact && zman == next.zman && date == next.date
 
+    /** The zmanim among [tiles] that are on. */
+    private fun zmanimOf(tiles: List<PlacedTile>): List<DayZman> =
+        tiles.map { it.tile }.filterIsInstance<DayZman>().filter(times::isOn)
+
+    /** The user's own, or where the tiles have none, those they start with. */
+    private fun zmanim(): List<ZmanFact> =
+        zmanimOf(choices.tiles)
+            .ifEmpty { zmanimOf(StartingToday.TILES) }
+            .map(::factOf)
+            .sortedWith(compareBy(nullsLast<Instant>()) { it.at })
+
     /** What [tile] shows; null for a zman that is off. */
     private fun factOf(tile: Tile): TileFact? =
         when (tile) {
             is DayZman -> {
                 tile.takeIf(times::isOn)?.let(::factOf)
+            }
+
+            is Limud -> {
+                DailyReading(day, tile, isOfAnotherDay = times.isOfAnotherDay(day.date))
             }
 
             Widget.NEXT_ZMAN -> {
@@ -456,10 +516,6 @@ private class TodayCalculator(
             Widget.OMER -> {
                 omer() ?: OmerToCome(firstOmer().eveningBefore())
             }
-
-            Widget.DAF_YOMI_BAVLI, Widget.DAF_YOMI_YERUSHALMI -> {
-                DafYomi(day)
-            }
         } ?: noTime().takeIf { tile is Widget }
 
     private fun noTime() = NoTime(times.sun(date).kind)
@@ -489,7 +545,7 @@ private class TodayCalculator(
     /** The first netz that is still to come. */
     private fun sunriseToTheSecond(): SunriseToTheSecond? =
         listOf(date, date.dayOfNightAfter())
-            .mapNotNull { times.sun(it).times.sunrise }
+            .mapNotNull { times.sun(it).times.seenSunrise }
             .firstOrNull { it > now }
             ?.let { SunriseToTheSecond(it, isOfAnotherDay = times.isOfAnotherDay(it)) }
 
@@ -498,7 +554,7 @@ private class TodayCalculator(
      * (89:1), and mincha from mincha gedolah to shkiah (233:1): of today, or once shkiah has passed, of the next day.
      */
     private fun dayBar(): DayBar? {
-        val day = if (times.timeOf(Zman.SUNSET, date)?.let { now >= it } == true) date.dayOfNightAfter() else date
+        val day = if (isOver(Zman.SUNSET)) date.dayOfNightAfter() else date
 
         fun at(zman: DayZman) = times.timeOf(zman, day)
         val netz = at(Zman.SUNRISE)

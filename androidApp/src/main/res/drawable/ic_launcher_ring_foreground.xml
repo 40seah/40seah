@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plain ring, as the icon was until ADR 0134. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path
+        android:strokeColor="#FF6E6A86"
+        android:strokeWidth="57"
+        android:pathData="M512,341a171,171 0,1 1,0 342a171,171 0,1 1,0 -342z" />
+</vector>

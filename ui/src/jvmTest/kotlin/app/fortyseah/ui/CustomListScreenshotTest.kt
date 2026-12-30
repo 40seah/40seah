@@ -14,11 +14,9 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.layoutsOf
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.settings.RuleRow
 import app.fortyseah.ui.settings.SettingCard
-import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.optionLabel
 import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.shortOptionLabel
@@ -34,20 +32,22 @@ class CustomListScreenshotTest : ScreenshotTests() {
     private val model =
         sampleModel(Instant.parse("2026-12-11T17:00:00Z")).also { it.settings.choosePreset(PresetId.CUSTOM) }
 
-    /** Rules whose options each take a sentence to tell apart. */
+    /** Rules whose options each take a sentence to tell apart, the longest page first, for the sweep of windows. */
     private val explained =
         listOf(
+            "vestos.onah-after-travel",
             "vestos.kavua-after-changes",
+            "vestos.vest-kavua",
             "vestos.outside-her-cycles",
             "vestos.long-cycles",
             "vestos.beinonis-bedikah-days",
             "vestos.reminder-bedikah-until",
+            "separation.missed-bedikah-day",
+            "separation.bedikah-after-sunset",
         )
 
     @Composable
     private fun Shown(card: Card) = SettingCard(card, model, NoPlatform)
-
-    private fun textsOn(card: Card): List<String> = textsDrawn { Shown(card) }
 
     /** Custom from a base that lists [rule], so its row is drawn with its arrow, or from the first if none does. */
     private fun listing(rule: Rule): HalachicSettings =
@@ -61,7 +61,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
     ): Boolean {
         val texts =
             nodesDrawn(rtl, asPage = true, content = {
-                Column(Modifier.scrollingPage()) { Section(null) { RuleRow(model, settings, rule, short = true) } }
+                Column(Modifier.scrollingPage()) { Section(null) { RuleRow(settings, rule) {} } }
             }) { node -> layoutsOf(node).map { it.lineCount to node.boundsInRoot.center.y } }
         assertEquals(2, texts.size, "${rule.key} draws a name and a value")
         val (name, value) = texts
@@ -85,7 +85,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
     fun theCustomListShowsTheShortNamesAndValues() =
         inEveryLanguage { language, _ ->
             val settings = model.settings.halachic()
-            val texts = textsOn(CardKind.CUSTOM)
+            val texts = model.textsOn(CardKind.CUSTOM)
             SettingsCodec.rules.filterNot { it.setByRav(settings) }.forEach { rule ->
                 val short = string(shortRuleTitle(rule.key))
                 val full = string(ruleTitle(rule.key))
@@ -117,12 +117,11 @@ class CustomListScreenshotTest : ScreenshotTests() {
 
     @Test
     fun aRulesPageExplainsItsShortName() =
-        inEveryLanguage { language, _ ->
+        inEveryLanguage { _, _ ->
             val expected =
                 listOf(shortRuleTitle(DURING_THE_ONAH), ruleTitle(DURING_THE_ONAH)) +
                     SettingsCodec.rule(DURING_THE_ONAH).options.map(::optionLabel)
-            val missing = expected.map(::string) - textsOn(Card.Rule(DURING_THE_ONAH)).toSet()
-            assertEquals(emptyList(), missing, "missing from the rule's page in $language")
+            model.assertShown(expected.map(::string), Card.Rule(DURING_THE_ONAH))
         }
 
     /** Dawn has no short name in any language; the other's repeats the full one in Hebrew. */
@@ -131,19 +130,8 @@ class CustomListScreenshotTest : ScreenshotTests() {
         inEveryLanguage { language, _ ->
             listOf("time.dawn", "vestos.in-pregnancy").forEach { key ->
                 val name = string(ruleTitle(key))
-                assertEquals(1, textsOn(Card.Rule(key)).count { it == name }, "times $key is named in $language")
+                assertEquals(1, model.textsOn(Card.Rule(key)).count { it == name }, "times $key is named in $language")
             }
-        }
-
-    @Test
-    fun aSourcesCardKeepsTheFullWording() =
-        inEveryLanguage { language, _ ->
-            val source = Source.WHOLE_DAYS
-            val texts = textsOn(Card.Ruling(source))
-            assertTrue(string(ruleTitle(source.rule)) in texts, "the full name in $language")
-            val value = SettingsCodec.rule(source.rule).value(model.settings.halachic())
-            assertTrue(string(optionLabel(value)) in texts, "the full value in $language")
-            assertTrue(string(shortRuleTitle(source.rule)) !in texts, "no short name in $language")
         }
 
     private companion object {

@@ -21,13 +21,10 @@ import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.data.sync.ShownCode
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.KavuaActivation
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.SirugVest
 import app.fortyseah.store.ChangeRecord
 import app.fortyseah.store.SettingScope
-import app.fortyseah.store.db.FortyseahDatabase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.JsonElement
@@ -104,7 +101,7 @@ fun fiveYears(): LocalStore {
 }
 
 /**
- * Saves the sample cycle with a note, a changed rule, a rav's answer, a kavua and [days147], and with what is never
+ * Saves the sample cycle with a note, a changed rule, a rav's answer and [days147], and with what is never
  * shared: an earlier wording of the note, [DELETED_ENTRY], and two settings of the phone, one of them a place.
  */
 fun LocalStore.addEveryKind(clock: TestClock) {
@@ -114,15 +111,13 @@ fun LocalStore.addEveryKind(clock: TestClock) {
     clock.advance(1.minutes)
     entries.edit(noted.id, note = "second wording")
     entries.delete(entries.add(EntryType.BEDIKAH, clock.now(), TestPlaces.brooklyn, id = DELETED_ENTRY).id)
-    settings.saveHalachic(customVestos { it.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL) })
+    settings.saveHalachic(customVestos { it.copy(sirugVest = SirugVest.THREE_PERIODS) })
     settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
-    settings.decideKavua(SAMPLE_KAVUA, KavuaDecision(SAMPLE_KAVUA, KavuaChoice.IGNORED))
     settings.saveBedikahPlan(days147())
     settings.putPlace(TestSetting("synthetic-place"), TestPlaces.melbourne)
 }
 
 const val DELETED_ENTRY = "a-deleted-entry"
-const val SAMPLE_KAVUA = "haflagah:28:0:day:a"
 
 /** An entry's record as a later version might write it, of a type this one does not know. */
 fun ChangeRecord.withUnknownType(): ChangeRecord =
@@ -150,7 +145,7 @@ fun ByteArray.inANewerFormat(): ByteArray = byteArrayOf(2) + drop(1)
 
 /** All that the engine works out from this store at [now] in Brooklyn, as text. */
 fun LocalStore.workings(now: Instant): String =
-    Engine.workings(entries.forEngine(), settings.halachic(), TestPlaces.brooklyn, now)
+    Engine.workings(entries.forEngine(), settings.halachic(), TestPlaces.brooklyn, now, left = emptyList())
 
 /** The app was closed here: nothing it was about to do is done. An [Error], so that no code takes it for a failure. */
 class AppStopped : Error("Synthetic")
@@ -318,8 +313,7 @@ class SharingTestPhone(
     var room: Int? = null
 
     private val driver =
-        WatchedDriver(emptyDriver()) { room?.let { room = if (it > 0) it - 1 else throw PhoneFull() } }
-            .also { FortyseahDatabase.Schema.create(it) }
+        WatchedDriver(freshDriver()) { room?.let { room = if (it > 0) it - 1 else throw PhoneFull() } }
     val lock = TestKeyLock()
 
     /** What an app opened on it shares with; [sharing] is for a test that opens none. */

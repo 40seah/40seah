@@ -3,6 +3,7 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.Engine
 import app.fortyseah.places.Place
 import app.fortyseah.testing.at
+import app.fortyseah.testing.key
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import kotlinx.datetime.LocalDate
@@ -45,8 +46,7 @@ class GoldenFixtureTest {
 
     private fun check(file: File) {
         val json = Json.parseToJsonElement(file.readText()).jsonObject
-        val p = json.getValue("place").jsonObject
-        val place = Place(p.num("lat"), p.num("lng"), p.str("tz"), label = p["label"]?.jsonPrimitive?.content)
+        val place = json.place()
         val settings =
             json["settings"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content }?.let { SettingsCodec.decode(it) }
                 ?: Presets.of(PresetId.CHASSIDISH)
@@ -65,19 +65,10 @@ class GoldenFixtureTest {
                     aboutSpotting = o["aboutSpotting"]?.jsonPrimitive?.boolean ?: false,
                 )
             }
-        val decisions =
-            json["kavuaDecisions"]
-                ?.jsonArray
-                ?.map { d ->
-                    val o = d.jsonObject
-                    KavuaDecision(
-                        o.str("key"),
-                        KavuaChoice.valueOf(o.str("choice").uppercase()),
-                        o["cancelsOnahBeinonis"]?.jsonPrimitive?.boolean,
-                    )
-                }.orEmpty()
         val range = json.getValue("range").jsonArray.map { LocalDate.parse(it.jsonPrimitive.content) }
-        val t = Engine.computeTimeline(entries, settings.copy(kavuaDecisions = decisions), place, range[0], range[1])
+        val moved = json["movedTo"]?.jsonObject
+        val left = listOfNotNull(moved?.let { PlaceLeft(place, place.at(it.str("at"))) })
+        val t = Engine.computeTimeline(entries, settings, moved?.place() ?: place, range[0], range[1], left)
         val expect = json.getValue("expect").jsonObject
 
         expect["cycles"]?.jsonArray?.let { cycles ->
@@ -134,19 +125,20 @@ class GoldenFixtureTest {
             val at = place.at(time)
             assertEquals(by.jsonPrimitive.contentOrNull?.uppercase(), t.separatedBy(at)?.name, "separated at $time")
         }
-        expect["kavuaSuggestions"]?.let {
-            assertEquals(
-                it.list(),
-                t.kavuaSuggestions.map { k ->
-                    k.key
-                },
-                "suggestions",
-            )
-        }
-        expect["kavuahs"]?.let { assertEquals(it.list(), t.kavuahs.map { k -> k.pattern.key }, "kavuahs") }
+        expect["kavuahs"]?.let { assertEquals(it.list(), t.kavuahs.map { k -> k.pattern.name() }, "kavuahs") }
         expect["mikvahNight"]?.let {
             assertEquals(it.jsonPrimitive.content, t.mikvahNightDate()?.toString(), "mikvah night")
         }
+    }
+
+    /** A pattern as a fixture names it: its kind, value, step and onah, and the first sighting that set it. */
+    private fun KavuaPattern.name(): String =
+        listOf(kind.key, value, step, onah.name.lowercase(), sightingIds.first()).joinToString(":") +
+            (if (inOnahs) ":onahs" else "") + if (lechumra) ":lechumra" else ""
+
+    private fun JsonObject.place(): Place {
+        val p = getValue("place").jsonObject
+        return Place(p.num("lat"), p.num("lng"), p.str("tz"), label = p["label"]?.jsonPrimitive?.content)
     }
 
     private fun JsonObject.num(key: String) = getValue(key).jsonPrimitive.double

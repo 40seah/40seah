@@ -18,20 +18,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.fortyseah.design.parts.BANNER
+import app.fortyseah.design.parts.Banner
+import app.fortyseah.design.parts.BannerPage
 import app.fortyseah.design.parts.BottomSheet
 import app.fortyseah.design.parts.Explained
 import app.fortyseah.design.parts.FoldingRow
 import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.PullDown
 import app.fortyseah.design.parts.Showcase
 import app.fortyseah.design.parts.ShowcaseState
 import app.fortyseah.design.parts.StepPager
 import app.fortyseah.design.parts.press
 import app.fortyseah.design.parts.rememberShowcase
 import app.fortyseah.design.theme.LocalReduceMotion
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
@@ -137,6 +144,39 @@ class ShowcaseTest : ScreenshotTests() {
         }
     }
 
+    /** As the user can: a piece of the page under a sheet is out of reach until the sheet is gone. */
+    @Test
+    fun theFingerTapsWhatIsOnTheSheetThatIsUpAndThePageOnceItIsGone() =
+        listOf(false, true).forEach { still ->
+            val tapped = mutableListOf<String>()
+            val picture =
+                @Composable {
+                    var open by remember { mutableStateOf(false) }
+                    val play: suspend ShowcaseState.() -> Unit = {
+                        tap("Rise")
+                        tap("Open")
+                        tap("Open")
+                    }
+                    CompositionLocalProvider(LocalReduceMotion provides still) {
+                        Picture(play) {
+                            Column {
+                                Text("On the page", Modifier.press({ tapped += "the page" }, label = "Open"))
+                                Text("Rise", Modifier.press({ open = true }, label = "Rise"))
+                            }
+                            val lower = {
+                                tapped += "the sheet"
+                                open = false
+                            }
+                            if (open) BottomSheet({}) { Text("On the sheet", Modifier.press(lower, label = "Open")) }
+                        }
+                    }
+                }
+            whileComposed(content = picture) { scene ->
+                val _ = scene.playUntil { tapped.size == 2 }
+                assertEquals(listOf("the sheet", "the page"), tapped, "still: $still")
+            }
+        }
+
     /** The pixels left and right of the picture and under it. */
     private fun aroundThePicture(bitmap: Bitmap): Set<Int> =
         buildSet {
@@ -146,6 +186,61 @@ class ShowcaseTest : ScreenshotTests() {
             }
             for (x in 0 until bitmap.width step 4) add(bitmap.getColor(x, bitmap.height - MARGIN / 2))
         }
+
+    /** How far the finger went, from where it was put down on [picture] to where it was lifted, until [done]. */
+    private fun dragged(
+        rtl: Boolean,
+        done: (ImageComposeScene) -> Boolean,
+        picture: @Composable () -> Unit,
+    ): Offset =
+        whileComposed(rtl = rtl, content = picture) { scene ->
+            val places = mutableListOf<Offset>()
+            val time = scene.playUntil(each = { if (state.fingerDown == 1f) places += state.finger }) { done(scene) }
+            scene.settle(time)
+            assertTrue(done(scene))
+            places.last() - places.first()
+        }
+
+    @Test
+    fun theFingerSwipesABannerToItsNextCardTheWayItMoves() =
+        listOf(false, true).forEach { rtl ->
+            var ended = false
+            val pages = listOf("Dawn", "Dusk").map { BannerPage(it, it, isNew = false, onTap = null) }
+            val shown = mutableListOf<String>()
+            val way =
+                dragged(rtl, { ended && shown.last() == "Dusk" }) {
+                    Picture({
+                        swipe(BANNER)
+                        ended = true
+                    }) {
+                        val white = listOf(Color.White, Color.White)
+                        Banner(pages, 0, null, white, Color.Black, { shown += it }) { at, _ -> Text(pages[at].name) }
+                    }
+                }
+            assertEquals(0f, way.y)
+            assertTrue(if (rtl) way.x > 0f else way.x < 0f, "$way, right to left $rtl")
+        }
+
+    @Test
+    fun theFingerPullsAPageDownByAsMuchAsItComes() {
+        var ended = false
+        var down = 0
+        val way =
+            dragged(rtl = false, { ended }) {
+                Picture({
+                    pull("Options")
+                    ended = true
+                }) {
+                    PullDown("Options", {}) { handle, pulled ->
+                        handle()
+                        down = pulled()
+                    }
+                }
+            }
+        assertEquals(Sizes.QuickStrip.value, down.toFloat())
+        assertEquals(0f, way.x)
+        assertEquals(down * state.scale, way.y, absoluteTolerance = 1f)
+    }
 
     @Test
     fun aTouchOnThePictureDoesNothing() {

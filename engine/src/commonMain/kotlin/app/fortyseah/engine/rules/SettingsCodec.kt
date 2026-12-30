@@ -30,7 +30,7 @@ class Rule internal constructor(
     val options: List<String>,
     private val read: (HalachicSettings) -> String,
     private val write: (HalachicSettings, String) -> HalachicSettings,
-    /** The question a minhag may leave to her rav, if any: there only his answer sets the rule (ADR 0087). */
+    /** The question an earlier version left to her rav, if any: his answer still sets the rule (ADR 0162). */
     val question: RavQuestion? = null,
     /**
      * What stands in any minhag while he is to be asked each time, or where he noted the app's way before this rule was
@@ -126,6 +126,9 @@ object SettingsCodec {
             hefsek.choice<BedikahFrom>("bedikah-from", {
                 it.bedikahFrom
             }, { r, v -> r.copy(bedikahFrom = v) }, RavQuestion.BEDIKAH_BEFORE_SUNRISE, { BedikahFrom.SUNRISE }),
+            hefsek.choice<BedikahAfterSunset>("bedikah-after-sunset", {
+                it.bedikahAfterSunset
+            }, { r, v -> r.copy(bedikahAfterSunset = v) }),
             hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
                 it.missedBedikahDay
             }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY, { own ->
@@ -153,6 +156,9 @@ object SettingsCodec {
             }, { r, v -> r.copy(tishaBavPutOff = v) }, RavQuestion.TISHA_BAV_PUT_OFF),
             onahTimes.choice<OnahEdges>("onah-edges", { it.edges }, { r, v -> r.copy(edges = v) }),
             onahTimes.choice<Kept>("twelve-hours", { it.twelveHours }, { r, v -> r.copy(twelveHours = v) }),
+            onah.choice<OnahAfterTravel>("onah-after-travel", {
+                it.onahAfterTravel
+            }, { r, v -> r.copy(onahAfterTravel = v) }),
             zmanim.choice<Dawn>(
                 "dawn",
                 { it.dawn },
@@ -245,9 +251,7 @@ object SettingsCodec {
             hachodesh.choice<MissingMonthDay>("missing-30th", {
                 it.yomHachodeshMissingDay
             }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
-            ves.choice<KavuaActivation>("kavua-activation", {
-                it.kavuaActivation
-            }, { r, v -> r.copy(kavuaActivation = v) }),
+            ves.choice<VestKavua>("vest-kavua", { it.vestKavua }, { r, v -> r.copy(vestKavua = v) }),
             ves.choice<BesideKavua>("beside-kavua", { it.besideKavua }, { r, v -> r.copy(besideKavua = v) }),
             ves.choice<KavuaUprooting>(
                 "kavua-uprooting",
@@ -261,6 +265,10 @@ object SettingsCodec {
             ves.choice<WeekdayVest>("weekday-vest", {
                 it.weekdayVest
             }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST, { WeekdayVest.THREE_PERIODS }),
+            ves.choice<SirugVest>("sirug-vest", { it.sirugVest }, { r, v -> r.copy(sirugVest = v) }),
+            ves.choice<StepPastTheMonth>("step-past-the-month", {
+                it.stepPastTheMonth
+            }, { r, v -> r.copy(stepPastTheMonth = v) }),
             life.choice<PregnancyStops>("in-pregnancy", {
                 it.pregnancyStops
             }, { r, v -> r.copy(pregnancyStops = v) }),
@@ -289,7 +297,7 @@ object SettingsCodec {
             ),
         )
 
-    /** The rule whose default awaits [question], if it has one. */
+    /** The rule her rav's answer to [question] sets, if it has one. */
     fun ruleFor(question: RavQuestion): Rule? = rules.firstOrNull { it.question == question }
 
     /**
@@ -343,13 +351,25 @@ object SettingsCodec {
      */
     fun rows(settings: HalachicSettings): Map<String, String?> {
         if (!settings.isEditable) return mapOf(PRESET to settings.preset.key)
-        val base = encode(Presets.of(settings.base))
         // A rule her rav answered has no row of Custom's: his answer is stored apart, so taking it back leaves the base.
-        val answered = rules.filter { it.answered(settings) != null }.map { it.key }.toSet()
-        return encode(settings).mapValues { (key, value) ->
-            value.takeIf { key == PRESET || key == BASE || (key !in answered && base[key] != value) }
-        }
+        return encode(settings) + rules.filterNot { isHerOwn(it, settings) }.associate { it.key to null }
     }
+
+    /** Whether [rule] stands in [settings] as she set it on Custom, not as its base or her rav's answer has it. */
+    fun isHerOwn(
+        rule: Rule,
+        settings: HalachicSettings,
+    ): Boolean {
+        val base = Presets.of(settings.base)
+        val his = withRavAnswers(base, settings.ravAnswers)
+        return rule.answered(settings) == null && rule.value(settings) !in setOf(rule.value(base), rule.value(his))
+    }
+
+    /** The rules whose value in [settings] is not the one in [other]. */
+    fun unlike(
+        settings: HalachicSettings,
+        other: HalachicSettings,
+    ): List<Rule> = rules.filter { it.value(settings) != it.value(other) }
 
     /** Every setting key, preset and base first. */
     val names: List<String> = listOf(PRESET, BASE) + rules.map { it.key }

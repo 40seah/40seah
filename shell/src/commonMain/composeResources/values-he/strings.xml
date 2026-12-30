@@ -15,7 +15,6 @@
 
     <!-- Settings that every app has, and About -->
     <string name="settings_language">שפה</string>
-    <string name="settings_replace">החלפה</string>
     <string name="section_help">עזרה</string>
     <string name="settings_about">אודות</string>
     <string name="about_version">גרסה</string>
@@ -29,4 +28,15 @@
     <string name="notif_keep_how">בדף הבא, כבו את המתג של אפליקציות שלא בשימוש.</string>
     <string name="notif_never_sleeping">סמסונג: הוספה לאפליקציות שלא נכנסות למצב שינה</string>
     <string name="notif_never_sleeping_added">הוספתי</string>
+
+    <!-- The tour, and the end of a first run that offers it -->
+    <string name="settings_tour">סיור באפליקציה</string>
+    <string name="tour_offer_title">הכול מוכן</string>
+    <string name="tour_offer_line">רוצים סיור קצר באפליקציה? אפשר גם אחר כך, תחת "%1$s".</string>
+    <string name="tour_show">לסיור</string>
+    <string name="offer_dismiss">לא עכשיו</string>
+    <string name="tour_pause">השהיה</string>
+    <string name="tour_play">הפעלה</string>
+    <string name="tour_again">הפעלה חוזרת</string>
+    <string name="setup_done">סיום</string>
 </resources>

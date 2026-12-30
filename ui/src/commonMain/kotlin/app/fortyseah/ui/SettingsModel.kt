@@ -5,9 +5,6 @@ import app.fortyseah.calendar.ui.model.calendarView
 import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaDecision
-import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
@@ -37,25 +34,34 @@ class SettingsModel internal constructor(
     fun halachic(): HalachicSettings = store.settings.halachic()
 
     /**
-     * Picks a preset, with its times (ADR 0042). Custom returns to the rules she last edited in it, or else starts from
-     * the minhag in use (ADR 0048), with its base's times: hers do not come back once a named preset replaced them.
+     * Her settings with [id] picked, with its times. Custom returns to the rules she last edited in it, or else starts
+     * from the minhag in use (ADR 0048), but with its base's times: hers were replaced for good (ADR 0042).
      */
+    fun afterChoosing(id: PresetId): HalachicSettings {
+        val current = halachic()
+        if (id != PresetId.CUSTOM) return store.settings.withHers(Presets.of(id))
+        if (current.isEditable) return current
+        val stored = store.settings.storedRules()
+        return store.settings.withHers(
+            if (keepsCustomRules()) {
+                SettingsCodec.decode(stored + (SettingsCodec.PRESET to PresetId.CUSTOM.key))
+            } else {
+                Presets.custom(current.base)
+            },
+        )
+    }
+
+    /** Whether Custom has rules she changed, in use or waiting for her to go back to it. */
+    fun keepsCustomRules(): Boolean {
+        val rows = store.settings.storedRules()
+        return SettingsCodec.rules.any { it.key in rows }
+    }
+
+    /** Picks a preset: her settings are what [afterChoosing] says. */
     fun choosePreset(id: PresetId) {
         if (!core.mayEdit()) return
-        val chosen =
-            if (id == PresetId.CUSTOM) {
-                val current = halachic()
-                if (current.isEditable) return
-                val stored = store.settings.storedRules()
-                if (SettingsCodec.rules.any { it.key in stored }) {
-                    SettingsCodec.decode(stored + (SettingsCodec.PRESET to PresetId.CUSTOM.key))
-                } else {
-                    Presets.custom(current.base)
-                }
-            } else {
-                Presets.of(id)
-            }
-        store.settings.saveHalachic(chosen)
+        // Custom picked again writes nothing, so a value that only a later version can read stays.
+        if (id != PresetId.CUSTOM || !halachic().isEditable) store.settings.saveHalachic(afterChoosing(id))
     }
 
     /** Setup's Continue: the preset marked is her pick, also where it is the one a new phone starts on (ADR 0143). */
@@ -121,19 +127,6 @@ class SettingsModel internal constructor(
     ) {
         if (!core.mayEdit()) return
         store.settings.answerRav(question, answer)
-    }
-
-    /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */
-    fun decideKavua(
-        pattern: KavuaPattern,
-        choice: KavuaChoice?,
-        cancelsOnahBeinonis: Boolean? = null,
-    ) {
-        if (!core.mayEdit()) return
-        store.settings.decideKavua(
-            pattern.key,
-            choice?.let { KavuaDecision(pattern.key, it, cancelsOnahBeinonis) },
-        )
     }
 
     /** The auto-save countdown in whole seconds, 0 for off. */

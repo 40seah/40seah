@@ -1,6 +1,9 @@
 package app.fortyseah.zmanim.android
 
+import android.appwidget.AppWidgetManager
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.painterResource
 import androidx.core.app.ShareCompat
 import app.fortyseah.design.phone.AndroidDisplay
 import app.fortyseah.design.phone.AndroidLanguage
@@ -12,6 +15,7 @@ import app.fortyseah.shell.AndroidApp
 import app.fortyseah.shell.AndroidReminders
 import app.fortyseah.shell.PhoneApp
 import app.fortyseah.shell.PhoneReminders
+import app.fortyseah.zmanim.android.widget.HomeWidgets
 import app.fortyseah.zmanim.ui.place.AndroidLocator
 import app.fortyseah.zmanim.ui.place.PhoneLocator
 import kotlinx.coroutines.CoroutineScope
@@ -37,5 +41,20 @@ class AndroidPhone(
             .setType("text/plain")
             .setText(text)
             .startChooser()
+    }
+
+    override val compass by lazy { AndroidCompass.of(activity) }
+
+    override val widgetPictures by lazy {
+        // A phone without a home screen has no manager.
+        val listed =
+            activity
+                .getSystemService(AppWidgetManager::class.java)
+                ?.getInstalledProvidersForPackage(activity.packageName, null)
+                .orEmpty()
+                .associateBy { it.provider.className }
+        HomeWidgets.WIDGETS.mapNotNull { listed[it.javaClass.name]?.previewImage }.map { id ->
+            @Composable { painterResource(id) }
+        }
     }
 }

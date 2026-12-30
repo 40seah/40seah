@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: December 28, 2026
+Last updated: December 29, 2026
 
 This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so what it does can be checked against the code in this
@@ -13,18 +13,27 @@ next section. Everything after that is about 40seah, except Changes and Contact,
 
 - The app cannot send anything: it does not have Android's permission to use the internet. It has no accounts, no ads
   and no analytics.
-- It keeps your place, the cities you saved, your settings, the alerts you set, how you arranged the Today page and
-  which of its cards you were shown on your phone, in storage that other apps cannot read, and leaves them out of the
-  phone's backup and of what is copied to a new phone. Uninstalling the app or clearing its storage deletes them.
+- It keeps your place, the last place of yours in Eretz Yisroel that it looked up the height of, with that height, the
+  cities you saved, your settings, the alerts you set, how you arranged the Today page and which of its cards you were
+  shown on your phone, in storage that other apps cannot read, and leaves them out of the phone's backup and of what is
+  copied to a new phone. Uninstalling the app or clearing its storage deletes them.
 - For the alerts it asks the phone for three things: to show notifications, which the phone asks you about when you save
-  your first alert, to ring at the exact minute, and to set the alerts again after the phone restarts. Your phone works
-  them out by itself, and nothing about them leaves it. An alert shows whole also on a locked phone: the zman and its
-  time, how long before it the alert is, the shita it goes by, and the name of your place.
+  your first alert, to ring at the exact minute, which the widgets below use too, and to set the alerts again after the
+  phone restarts. Your phone works them out by itself, and nothing about them leaves it. An alert shows whole also on a
+  locked phone: the zman and its time, how long before it the alert is, the shita it goes by, and the name of your
+  place.
 - Share, on the Today page, hands the day's zmanim as text, with the name of your place, to the app you pick in your
   phone's own share sheet. Nothing is shared until you do.
 - It offers to use your approximate (city-level) location, to give the zmanim of where you are. The phone asks for your
   permission only after you tap "Allow location", and you never have to allow it: you can pick a city from the list
   inside the app. The app reads the location only while it is open, and names it from that list.
+- A widget that you put on your home screen shows zmanim there, by the place saved in the app. Where it has room it also
+  shows the name of that place: under the time in a large "Next zman", beside the Hebrew date over the day's zmanim, and
+  under the parsha in a large "Shabbos and Yom Tov". Whoever sees your home screen can read it. Your phone works the
+  zmanim out by itself, and nothing about them leaves it. To change with each minute it uses the permission for the
+  exact minute that the alerts have, and it needs no other.
+- The compass reads which way the phone points and the magnetic field around it, to tell when metal is near, only while
+  its page is open. That needs no permission, and nothing of it is kept.
 - Report a problem, under Settings, About, opens your own email app with an email to help@40seah.org. It holds what you
   wrote, the app's version and language, and the phone's model and system. You see all of it, and nothing is sent until
   you send it. Your address is used only to answer you and is deleted with the report, once the cause of the problem is
@@ -49,7 +58,9 @@ next section. Everything after that is about 40seah, except Changes and Contact,
 The app keeps what you enter (your entries, their dates, times, places and notes, and your settings) in a database
 on your phone, in storage that other apps cannot read. It also keeps when you last opened it, so that it can remind
 you to open it before the phone stops your reminders, and the day it counted each of your latest entries for, so that
-it can show you which of them an update changed.
+it can show you which of them an update changed. When your place changes to one in another time zone, it also keeps the
+place you left and when, as an onah on that day can go by both. Each such change deletes the places you left two days
+before it or more.
 
 While you share, each phone also keeps the key, locked by the phone itself, the server's address, where on the server
 the files are, details of the last copy and receipt, when it last synced and what went wrong if it could not. When you
@@ -88,7 +99,8 @@ nothing.
   phone you paired with. That is exactly:
 
   - your entries, with their dates, times, time zones, places, answers and notes,
-  - your rule settings, your rav's answers, your vest kavua decisions and the bedikos you ticked for reminders,
+  - your rule settings, your rav's answers and the bedikos you ticked for reminders,
+  - what you answered about a vest kavua in versions up to 0.1.5, which the app no longer asks or uses,
   - for each entry, a random number of its own, when you made it, and that the wife made it,
   - for each entry and setting, when you last changed it, and a random number that stands for your phone,
   - the number of the copy, when it was sent, and which versions of the rules and of the file's form your app uses.

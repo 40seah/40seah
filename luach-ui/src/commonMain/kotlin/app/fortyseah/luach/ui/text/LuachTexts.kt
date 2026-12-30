@@ -1,7 +1,7 @@
 package app.fortyseah.luach.ui.text
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.withCompositionLocal
 import androidx.compose.ui.platform.LocalLocale
 import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.design.text.LocalZmanNames
@@ -104,10 +104,10 @@ private val ENGLISH_DETAILS: Map<StringResource, String> =
 /** Degrees alone, as the other rows have them: this app's names already say which of the two twilights it is. */
 private val PLAIN_DEGREES = mapOf(ZmanimRes.string.zmanim_rule_degrees to "%1\$s")
 
-/** Draws [content] with this app's words for the zmanim in the language on screen. */
+/** Draws [content], or reads what it gives, with this app's words for the zmanim in the language on screen. */
 @Composable
-internal fun OwnZmanNames(content: @Composable () -> Unit) =
-    CompositionLocalProvider(LocalZmanNames provides ownZmanNames(LocalLocale.current.language), content)
+internal fun <T> OwnZmanNames(content: @Composable () -> T): T =
+    withCompositionLocal(LocalZmanNames provides ownZmanNames(LocalLocale.current.language), content)
 
 /** This app's words for the zmanim in the [language] of a code, current or old. */
 internal fun ownZmanNames(language: String): Map<StringResource, String> =

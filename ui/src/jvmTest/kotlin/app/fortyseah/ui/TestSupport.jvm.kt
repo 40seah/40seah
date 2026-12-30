@@ -9,13 +9,15 @@ import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.type
-import app.fortyseah.store.openDriver
 import app.fortyseah.testing.History
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
@@ -27,9 +29,13 @@ import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.ui.text.title
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -38,15 +44,13 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.coroutines.CoroutineContext
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
-
-/** Opens the tour's database in memory, as a real phone does. */
-val tourDriver = { openDriver(":memory:") }
 
 /** Locks the app as she would: app lock on, then away from it long enough by [clock], and back. */
 fun AppModel.lockAfterAway(clock: TestClock) {
@@ -56,6 +60,18 @@ fun AppModel.lockAfterAway(clock: TestClock) {
     returnToApp()
     assertTrue(locked)
 }
+
+/** Checks that the page of [card] shows each of [names]. */
+fun AppModel.assertShown(
+    names: List<String>,
+    card: Card,
+) = assertEquals(emptyList(), names - textsOn(card).toSet(), "missing on $card")
+
+/** Every text on the page of [card], on [platform]. */
+fun AppModel.textsOn(
+    card: Card,
+    platform: Platform = NoPlatform,
+): List<String> = textsDrawn { SettingCard(card, this, platform) }
 
 /** Goes on from the setup question on screen, if there is one, as its button does. */
 fun AppModel.nextStep() {
@@ -67,8 +83,15 @@ fun AppModel.pastFirstRun() =
     apply {
         if (calendar.place() == null) locations.chooseDefaultPlace(brooklyn)
         setup.askNew()
-        while (setup.current != null) nextStep()
+        finishSetup()
     }
+
+/** Goes through what is left of setup, of a calendar of its own or [fromAnotherPhone], and gives its steps in order. */
+fun AppModel.finishSetup(fromAnotherPhone: Boolean = false): List<SetupStep> =
+    generateSequence(setup.current) { step ->
+        setup.nextStep(step, fromAnotherPhone)
+        setup.current
+    }.toList()
 
 /** The app as it starts on a [phone] in use, a minute after the last save in [store]. */
 fun startedLater(
@@ -103,6 +126,20 @@ val AppModel.line: SharingLine get() = shares.status().line
 
 /** The one entry saved and waiting to be confirmed. */
 val AppModel.waiting: StoredEntry get() = saves.confirming.single()
+
+/** Opens the group of [preset], on a page that lists the groups, and taps it there. */
+fun AppScene.pickMinhag(preset: PresetId) {
+    tap(string(checkNotNull(preset.group).title))
+    tap(string(presetTitle(preset)))
+}
+
+/** [this] model on Custom, with a rule and a nightfall of 50 minutes that she set herself. */
+fun AppModel.withCustomOfHerOwn() =
+    apply {
+        settings.choosePreset(PresetId.CUSTOM)
+        assertTrue(settings.setRule("separation.mikvah-night-after-rest-day", "next-night"))
+        settings.setCalendarTimes(settings.halachic().time.copy(nightfall = TwilightRule.MinutesAfterSunset(50)))
+    }
 
 /** Presses the round button, which opens an entry that counts down until it is saved. */
 fun AppModel.press() = entry.press(checkNotNull(calendar.today()).view.action)

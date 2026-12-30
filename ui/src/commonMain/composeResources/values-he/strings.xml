@@ -51,10 +51,7 @@
     <string name="status_caution_hefsek_too_early">[הפסק טהרה](hefsek) לפני היום המוקדם ביותר אינו נחשב</string>
     <string name="status_caution_hefsek_not_clean">[בדיקה](bedikah) ביום ההפסק לא הייתה נקייה · צריך [הפסק טהרה](hefsek) חדש</string>
     <string name="status_caution_hefsek_late">[הפסק הטהרה](hefsek) היה אחרי השקיעה · הוא נחשב רק ליום הבא</string>
-    <string name="status_caution_hefsek_late_ask_rav">[הפסק הטהרה](hefsek) היה אחרי השקיעה · יש לשאול [רב](rav)</string>
-    <string name="status_caution_seven_days_end_sooner_here">[שבעה נקיים](seven_clean_days) מסתיימים כאן מוקדם יותר מאשר במקום שבו נעשה [הפסק הטהרה](hefsek) · יש לשאול [רב](rav)</string>
     <string name="status_caution_hefsek_again">[הפסק טהרה](hefsek) נוסף · [שבעה נקיים](seven_clean_days) נספרים מהאחרון</string>
-    <string name="status_caution_bein_hashmashos_ask_rav">[הראייה](sighting) הייתה ב[בין השמשות](bein_hashmashos) · יש לשאול [רב](rav)</string>
     <string name="status_caution_bein_hashmashos">[הראייה](sighting) הייתה ב[בין השמשות](bein_hashmashos) · היא נחשבת כראייה בלילה</string>
     <string name="status_caution_onah_on_mikvah_night">עונת [אור זרוע](or_zarua) חלה ב[ליל הטבילה](mikvah_night) · יש לשאול [רב](rav)</string>
     <string name="status_caution_or_zarua_bedikah">עונת [אור זרוע](or_zarua) חלה ב[ליל הטבילה](mikvah_night) · [בדיקה](bedikah) לפני הטבילה</string>
@@ -63,7 +60,6 @@
     <string name="status_caution_vest_on_mikvah_night_ask_rav">[עונה](onah) חלה ב[ליל הטבילה](mikvah_night) · יש לשאול [רב](rav)</string>
     <string name="status_caution_tisha_bav_on_mikvah_night">[ליל הטבילה](mikvah_night) חל ב[תשעה באב נדחה](tisha_bav_postponed) · יש לשאול [רב](rav)</string>
     <string name="status_caution_moved_for_onah">[ליל הטבילה](mikvah_night) נדחה ללילה מאוחר יותר בגלל [עונה](onah)</string>
-    <string name="status_caution_moved_for_onah_ask_rav">[ליל הטבילה](mikvah_night) נדחה בגלל ליל [יום ל׳](onah_beinonis) · יש לשאול [רב](rav)</string>
     <string name="status_caution_moved_onto_day_31">[ליל הטבילה](mikvah_night) נדחה בגלל [עונה](onah), לליל [יום ל״א](onah_beinonis) · יש לשאול [רב](rav)</string>
     <string name="status_caution_missing_entries">ייתכן שחסר [הפסק טהרה](hefsek) או [טבילה](mikvah) לפני [ראייה](sighting) זו</string>
     <string name="reason_onah_beinonis">[עונה בינונית](onah_beinonis)</string>
@@ -131,7 +127,6 @@
 
     <string name="day_entries">רישומים</string>
     <string name="day_times">זמנים</string>
-    <string name="onah_sooner_here">[עונה](onah) מתחילה כאן מוקדם יותר מאשר במקום שבו הייתה [הראייה](sighting) האחרונה שלך · יש לשאול [רב](rav)</string>
     <string name="times_approximate">הזמנים כאן משוערים: השמש אינה מגיעה לכל הזוויות הנדרשות.</string>
     <string name="day_counts">יום %1$s מהראייה ב־%2$s</string>
     <string name="day_intervals">הפלגות קודמות, מהאחרונה: %1$s ימים</string>
@@ -140,15 +135,11 @@
     <string name="why_haflagah">[הפלגה](haflagah): %1$s ימים מ[הראייה](sighting) ב־%2$s</string>
     <string name="why_yom_hachodesh">[יום החודש](yom_hachodesh): התאריך העברי של [הראייה](sighting) ב־%1$s</string>
     <string name="why_yom_hachodesh_moved">[יום החודש](yom_hachodesh): [הראייה](sighting) ב־%1$s הייתה ביום ל׳, שאין בחודש הזה</string>
-    <string name="why_kavua_interval">[וסת קבוע](vest_kavua): כל %1$s ימים, נקבע ב־%2$s [ראיות](sighting)</string>
     <string name="why_haflagah_onahs">[הפלגה](haflagah): %1$s עונות מ[ההפסק](hefsek) שאחרי [הראייה](sighting) ב־%2$s</string>
-    <string name="why_kavua_interval_onahs">[וסת קבוע](vest_kavua): כל %1$s עונות, נקבע ב־%2$s [ראיות](sighting)</string>
-    <string name="why_kavua_date">[וסת קבוע](vest_kavua): יום %1$s בחודש העברי, נקבע ב־%2$s [ראיות](sighting)</string>
-    <string name="why_kavua_date_findings">[וסת קבוע](vest_kavua): יום %1$s בחודש העברי, נקבע מדם שנמצא ב־%2$s בדיקות</string>
-    <string name="why_kavua_interval_findings">[וסת קבוע](vest_kavua): כל %1$s ימים, נקבע מדם שנמצא ב־%2$s בדיקות</string>
-    <string name="why_kavua_interval_onahs_findings">[וסת קבוע](vest_kavua): כל %1$s עונות, נקבע מדם שנמצא ב־%2$s בדיקות</string>
     <string name="why_or_zarua">[אור זרוע](or_zarua), העונה שלפני · %1$s</string>
     <string name="why_bedikah_onah">[העונה שלפני](bedikah_onah), כי בבדיקות נמצא דם באותו מרחק זמן לפני הראיות · %1$s</string>
+    <string name="why_begins_by_place">מתחילה לפי הזמנים של %1$s, בגלל נסיעה</string>
+    <string name="why_ends_by_place">נמשכת עד שהסתיימה גם לפי הזמנים של %1$s, בגלל נסיעה</string>
     <string name="why_earlier_entry">רישום קודם</string>
     <string name="calendar_key_niddah">נדה</string>
     <string name="calendar_key_seven_days">שבעה נקיים</string>
@@ -158,7 +149,7 @@
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">מותאם אישית</string>
     <string name="preset_general_ashkenazi">אשכנזי כללי</string>
-    <string name="preset_chassidish">חסידי</string>
+    <string name="preset_chassidish">חסידי כללי</string>
     <string name="preset_chabad">חב״ד</string>
     <string name="preset_mordechai_willig">הרב מרדכי וויליג</string>
     <string name="preset_shulchan_aruch">ספרדי כללי</string>
@@ -168,8 +159,8 @@
     <string name="testing_notice_title">גרסת ניסוי</string>
     <string name="testing_notice_body">הגדרות המנהג עדיין לא נבדקו על ידי רב. כדאי לשאול את הרב לפני שמסתמכים עליהן.</string>
     <string name="minhag_rule_searched">את "%1$s" אפשר לשנות תחת מותאם אישית.</string>
-    <string name="custom_base">נקודת התחלה</string>
-    <string name="custom_base_note">ההגדרות המותאמות אישית מתחילות מהערכים של המנהג המסומן כאן. כדאי לשאול את הרב לפני שמשנים כלל.</string>
+    <string name="custom_base">על בסיס</string>
+    <string name="custom_base_note">ההגדרות המותאמות אישית זהות למנהג שעליו הן מבוססות, חוץ ממה שמשנים. לפני שינוי של כלל כדאי לשאול את הרב.</string>
     <string name="custom_based_on">על בסיס מנהג %1$s</string>
     <string name="custom_reset">איפוס למנהג %1$s</string>
     <string name="custom_reset_title">לאפס את ההגדרות המותאמות אישית?</string>
@@ -199,7 +190,6 @@
     <string name="offer_past_add">הוספת וסתות קודמות</string>
     <string name="offer_reminders_title">התזכורות כבויות</string>
     <string name="offer_reminders_body">הטלפון כבר לא מאפשר לתזכורות של האפליקציה להגיע.</string>
-    <string name="offer_dismiss">לא עכשיו</string>
     <string name="old_shailah_title">מה ענה הרב?</string>
     <string name="old_shailah_body">ל[שאלה](shailah) מ־%1$s עדיין אין תשובה, ולכן האפליקציה מציגה "אסורה".</string>
     <string name="old_shailah_waiting">עדיין ממתינה</string>
@@ -246,7 +236,6 @@
     <string name="welcome_other_phone">קבלת הלוח מטלפון אחר</string>
     <string name="sharing_ended">השיתוף הופסק בטלפון השני.</string>
     <string name="setup_later">אחר כך</string>
-    <string name="setup_done">סיום</string>
 
     <!-- Where are you? -->
     <string name="where_title_then">איפה הייתם?</string>
@@ -276,12 +265,6 @@
     <string name="option_last_of_month_short">כ״ט</string>
     <string name="option_skip">אין יום החודש באותו חודש</string>
     <string name="option_skip_short">אין יום החודש</string>
-    <string name="rule_vestos_kavua_activation">וסת קבוע נקבע</string>
-    <string name="rule_vestos_kavua_activation_short">איך נקבע</string>
-    <string name="option_automatic_simple">מעצמו להפלגה או לתאריך קבועים; אחרים רק באישור שלי</string>
-    <string name="option_automatic_simple_short">מעצמו להפלגה או לתאריך</string>
-    <string name="option_confirm_all">רק באישור שלי</string>
-    <string name="option_confirm_all_short">רק באישור שלי</string>
     <string name="rule_separation_vest_onah_on_mikvah_night">עונת הווסת עצמה, או ליל יום ל׳, בליל הטבילה</string>
     <string name="rule_separation_vest_onah_on_mikvah_night_short">וסת בליל הטבילה</string>
     <string name="option_moves">ליל הטבילה נדחה ללילה מאוחר יותר</string>
@@ -298,6 +281,11 @@
     <string name="option_full_rules_short">כל הדינים</string>
     <string name="option_like_a_second_day">הדינים הקלים של היום השני</string>
     <string name="option_like_a_second_day_short">הדינים הקלים</string>
+    <string name="rule_vestos_vest_kavua">וסת קבוע, שחוששים לו בכל המנהגים באפליקציה</string>
+    <string name="rule_vestos_vest_kavua_short">וסת קבוע</string>
+    <string name="option_kavua_kept">חוששים לו</string>
+    <string name="option_kavua_not_kept">לא חוששים לו: חוששים רק לווסתות של כל ראייה לעצמה, ושאר הכללים תחת "וסת קבוע" אינם פועלים</string>
+    <string name="option_kavua_not_kept_short">לא חוששים לו</string>
     <string name="rule_vestos_kavua_uprooting">מה עוקר וסת קבוע</string>
     <string name="rule_vestos_kavua_uprooting_short">מה עוקר</string>
     <string name="option_needs_bedikah">עונה שעברה נחשבת רק אם בדקה בתוך העונה</string>
@@ -317,6 +305,11 @@
     <string name="option_three_periods_in_full">שלוש ראיות, ככל וסת קבוע</string>
     <string name="option_three_periods_in_full_short">שלוש, ככל קבוע</string>
     <string name="option_four_periods">ארבע ראיות</string>
+    <string name="rule_vestos_sirug_vest">כמה ראיות קובעות וסת לתאריך אחד כל חודשיים</string>
+    <string name="rule_vestos_sirug_vest_short">תאריך כל חודשיים</string>
+    <string name="rule_vestos_step_past_the_month">וסת של תאריך שזז בכל חודש, כשהוא מגיע לסוף החודש</string>
+    <string name="rule_vestos_step_past_the_month_short">תאריך שזז, בסוף החודש</string>
+    <string name="option_ends">מתבטל</string>
     <string name="rule_vestos_kavua_past_a_short_month">וסת קבוע ביום ל׳, אחרי חודש שאין בו ל׳</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">וסת קבוע ביום ל׳</string>
     <string name="rule_vestos_rosh_chodesh">שלוש ראיות בראש חודש, חלקן ביום ל׳ וחלקן בא׳ בחודש</string>
@@ -343,9 +336,9 @@
     <string name="option_leap_month_added_short">נוסף עליהם</string>
     <string name="rule_vestos_after_a_miscarriage">וסת קבוע אחר הפלה</string>
     <string name="rule_vestos_after_a_miscarriage_short">וסת קבוע אחר הפלה</string>
-    <string name="option_kavua_at_once">לוסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה</string>
+    <string name="option_kavua_at_once">לווסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה</string>
     <string name="option_kavua_at_once_short">חוששים מיד</string>
-    <string name="option_like_a_birth_after_40_days">עד יום 40 מליל הטבילה, לוסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה; אחר כך, כמו אחר לידה</string>
+    <string name="option_like_a_birth_after_40_days">עד יום 40 מליל הטבילה, לווסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה; אחר כך, כמו אחר לידה</string>
     <string name="option_like_a_birth_after_40_days_short">לפי יום 40</string>
     <string name="option_no_kavua">אינה קובעת וסת בתוכם</string>
     <string name="option_no_kavua_short">אין וסת קבוע</string>
@@ -353,6 +346,14 @@
     <string name="rule_vestos_findings_set_a_vest_short">דם ג׳ פעמים בבדיקה</string>
     <string name="rule_separation_bedikah_from">מאימתי בדיקה עולה ליומה</string>
     <string name="rule_separation_bedikah_from_short">בדיקה עולה ליומה</string>
+    <string name="rule_separation_bedikah_after_sunset">בדיקה אחרי השקיעה, ליום שהסתיים</string>
+    <string name="rule_separation_bedikah_after_sunset_short">בדיקה אחרי השקיעה</string>
+    <string name="option_too_late">מאוחרת מדי ואינה עולה</string>
+    <string name="option_too_late_short">מאוחרת מדי</string>
+    <string name="option_counts_from_day_2_for_13_and_a_half_minutes">עולה בדיעבד מהיום השני של שבעה נקיים, עד 13.5 דקות זמניות אחרי השקיעה</string>
+    <string name="option_counts_from_day_2_for_13_and_a_half_minutes_short">עד 13.5 דקות</string>
+    <string name="option_counts_for_an_hour">עולה בדיעבד, עד שעה זמנית אחרי השקיעה</string>
+    <string name="option_counts_for_an_hour_short">עד שעה</string>
     <string name="option_sunrise">מהנץ החמה</string>
     <string name="option_dawn">מעלות השחר</string>
     <string name="rule_separation_missed_bedikah_day">יום א׳ או ז׳ בלי בדיקה</string>
@@ -361,6 +362,8 @@
     <string name="option_add_a_day_short">מוסיפים יום</string>
     <string name="option_add_a_day_if_checked_between">שואלים אותך; אם לא בדקת, מוסיפים יום. ביום ז׳, אם לא נרשמה בדיקה בימים שבינתיים, חוזרים וסופרים</string>
     <string name="option_add_a_day_if_checked_between_short">יום נוסף או 7</string>
+    <string name="option_add_a_day_at_most_5_days_between">שואלים אותך; אם לא בדקת, מוסיפים יום. ביום ז׳, אם עברו יותר מחמישה ימים רצופים בלי בדיקה רשומה, חוזרים וסופרים</string>
+    <string name="option_add_a_day_at_most_5_days_between_short">עוד 7 אם חסרו 6</string>
     <string name="status_bedikah_missing_asked">לא נרשמה בדיקה ביום %1$s · האם בדקת?</string>
     <string name="bedikah_before_sunrise">%1$s · לפני הנץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · לפני עלות השחר</string>
@@ -389,26 +392,28 @@
     <string name="settings_rav">שאלות לרב</string>
     <string name="rav_open">לשאול</string>
     <string name="rav_answered">תשובות הרב</string>
-    <string name="rav_note">עד שהרב יענה, האפליקציה ממשיכה לפי ההגדרה הנוכחית. שאלו אותו, ובחרו את מה שאמר.</string>
+    <string name="rav_note">עד שהרב יענה, האפליקציה ממשיכה לפי ההגדרה הנוכחית. שאלו אותו, ובחרו את מה שאמר. מכאן ואילך כך ינהגו, אלא אם הרב רוצה שישאלו אותו בכל פעם.</string>
     <string name="rav_changed">שונה לפי תשובת הרב</string>
     <string name="rav_answer_noted">כפי שהאפליקציה נוהגת</string>
     <string name="rav_take_back_title">לבטל את תשובת הרב?</string>
     <string name="rav_take_back_confirm">לבטל</string>
-    <string name="rav_take_back_text">האפליקציה תחזור לדרך המנהג שנבחר, ותשאל שוב בכל מקום שיש בו שאלה, עד שתבחרו שוב את תשובת הרב.</string>
+    <string name="rav_take_back_text">האפליקציה תחזור לדרך המנהג שנבחר, ולא תוכלו לבחור כאן שוב את תשובת הרב.</string>
     <string name="missing_bedikah_title">יום %1$s: נעשתה בדיקה?</string>
     <string name="missing_bedikah_checked">כן, בדקתי</string>
     <string name="missing_bedikah_missed">לא, לא בדקתי</string>
     <string name="missing_bedikah_note">לא נרשמה בדיקה ביום זה. עד שתענו, האפליקציה מניחה שהבדיקה נעשתה.</string>
     <string name="missing_bedikah_from_sunrise">ענו "כן" רק על בדיקה שנעשתה בין הנץ החמה לשקיעה.</string>
     <string name="missing_bedikah_from_dawn">ענו "כן" רק על בדיקה שנעשתה בין עלות השחר לשקיעה.</string>
+    <string name="missing_bedikah_from_sunrise_until">ענו "כן" רק על בדיקה שנעשתה מהנץ החמה עד %1$s.</string>
+    <string name="missing_bedikah_from_dawn_until">ענו "כן" רק על בדיקה שנעשתה מעלות השחר עד %1$s.</string>
     <string name="missing_bedikah_moves">אם לא נעשתה בדיקה, ליל הטבילה נדחה.</string>
     <string name="missing_bedikah_recount">אם לא נעשתה בדיקה, ספירת שבעה נקיים מתחילה מחדש.</string>
+    <string name="missing_bedikah_recount_by_other_days">אם לא נעשתה בדיקה, ספירת שבעה נקיים מתחילה מחדש, לפי הבדיקות שנרשמו. אם נעשתה בדיקה ביום אחר ולא נרשמה, רשמו אותה קודם, כי היא עשויה לשנות זאת.</string>
     <string name="rav_question_next_thirtieth">יום ל׳ הבא, אחרי יותר מחודש אחד בלי ל׳</string>
     <string name="rav_answer_each_time">הרב רוצה שישאלו אותו בכל פעם</string>
-    <string name="rav_other">שאלות אחרות</string>
-    <string name="kavua_in_doubt">בספק: חוששים גם לעונה בינונית</string>
     <string name="status_bedikah_not_in_time">הבדיקה של יום %1$s לא הייתה בזמנה</string>
     <string name="status_bedikah_counted_as_missed">הבדיקה של יום %1$s לא הייתה בזמנה, ולכן היום נחשב כאילו לא בדקת</string>
+    <string name="status_bedikah_starts_again">הבדיקה של יום %1$s לא הייתה בזמנה, ולכן ספירת שבעה נקיים מתחילה מחדש · אם נעשתה בדיקה ביום אחר, רשמו אותה</string>
     <string name="option_stays_apart">ליל הטבילה נשאר; פורשים באותו לילה</string>
     <string name="option_stays_apart_short">נשאר; פורשים</string>
     <string name="rule_separation_day_31_on_mikvah_night">ליל יום ל״א בליל הטבילה</string>
@@ -429,6 +434,16 @@
     <string name="rule_time_twelve_hours_short">הרחבה לשתים עשרה שעות</string>
     <string name="option_kept">נוהגים</string>
     <string name="option_not_kept">לא נוהגים</string>
+    <string name="rule_vestos_onah_after_travel">עונה ונסיעה לאזור זמן אחר</string>
+    <string name="rule_vestos_onah_after_travel_short">נסיעה</string>
+    <string name="option_only_where_she_is">לפי המקום שבו את נמצאת</string>
+    <string name="option_only_where_she_is_short">לפי המקום</string>
+    <string name="option_ended_in_both_places">עונה שנוסעים בה נמשכת עד שהסתיימה בשני המקומות</string>
+    <string name="option_ended_in_both_places_short">עד הסוף בשני המקומות</string>
+    <string name="option_ended_in_both_kavua_and_beinonis">עונה שנוסעים בה נמשכת עד שהסתיימה בשני המקומות, רק לווסת קבוע ולעונה בינונית</string>
+    <string name="option_ended_in_both_kavua_and_beinonis_short">רק קבוע ובינונית</string>
+    <string name="option_cut_short_or_interval">עונה שהתקצרה בגלל הנסיעה נמשכת עד שהסתיימה בשני המקומות, והפלגה היא גם לפי מקום הראייה האחרונה</string>
+    <string name="option_cut_short_or_interval_short">אם התקצרה, והפלגה</string>
     <string name="rule_vestos_bein_hashmashos_onset">ראייה בין השקיעה לצאת הכוכבים</string>
     <string name="rule_vestos_bein_hashmashos_onset_short">ראייה בין השמשות</string>
     <string name="option_night_only">ראייה בלילה</string>
@@ -651,12 +666,28 @@
     <string name="discreet_on">הסתרת הפרטים גם כשהטלפון פתוח</string>
     <string name="discreet_text">טקסט חלופי משלך</string>
 
-    <!-- App lock and backup -->
+    <!-- App lock -->
     <string name="settings_app_lock">נעילת האפליקציה</string>
     <string name="app_lock_explain">מבקשת טביעת אצבע, זיהוי פנים או נעילת מסך כשהאפליקציה נפתחת, ואחרי דקה מחוץ לאפליקציה. ברשימת האפליקציות האחרונות התוכן שלה לא מוצג.</string>
     <string name="app_lock_on">נעילת האפליקציה</string>
     <string name="app_lock_unavailable">יש להגדיר קודם נעילת מסך בטלפון.</string>
     <string name="lock_unlock">ביטול נעילה</string>
+
+    <!-- The app icon -->
+    <string name="settings_app_icon">סמל האפליקציה</string>
+    <string name="icon_explain">התמונה של האפליקציה בטלפון. היא מופיעה גם בתזכורות.</string>
+    <string name="icon_ring">טבעת</string>
+    <string name="icon_notebook">מחברת</string>
+    <string name="icon_page">דף</string>
+    <string name="icon_check">סימן וי</string>
+    <string name="icon_disc">עיגול</string>
+    <string name="icon_letters">מ׳</string>
+    <string name="icon_store">כמו בחנות האפליקציות</string>
+    <string name="icon_title">להחליף את הסמל?</string>
+    <string name="icon_closes">האפליקציה תיסגר. אפשר לפתוח אותה שוב מהסמל החדש, שעשוי להופיע רק אחרי כמה שניות.</string>
+    <string name="icon_confirm">החלפה</string>
+
+    <!-- Backup -->
     <string name="settings_backup">גיבוי</string>
     <string name="backup_explain">פעם ביום הרישומים והגדרות המנהג נשמרים בחשבון Google שלך, מוצפנים מקצה לקצה באמצעות נעילת המסך של הטלפון. טלפון שלא יכול להצפין את הגיבוי לא מגובה. ההתראות, נעילת האפליקציה ושאר ההגדרות של הטלפון הזה אף פעם לא נכללות בגיבוי. בטלפון חדש, הרישומים והגדרות המנהג חוזרים כשמשחזרים את האפליקציה.</string>
     <string name="backup_on">גיבוי ב־%1$s</string>
@@ -699,7 +730,6 @@
     <string name="sharing_camera_refused">כדי לסרוק את הקוד, יש לאשר את המצלמה בהגדרות הטלפון.</string>
     <string name="sharing_camera_failed">המצלמה לא נפתחה. יש לנסות שוב.</string>
     <string name="sharing_not_a_code">זה לא קוד שיתוף.</string>
-    <string name="sharing_update_both_first">יש לעדכן קודם את האפליקציה בשני הטלפונים.</string>
     <string name="sharing_other_server">בטלפון השני מוגדר שרת סנכרון אחר. יש להגדיר קודם אותו שרת בשני הטלפונים.</string>
     <string name="sharing_answered_hers">מישהו אחר כבר השתמש בקוד הזה. יש להציג קוד חדש בטלפון השני.</string>
     <string name="sharing_answered_his">מישהו אחר כבר השתמש בקוד הזה. יש להציג קוד חדש.</string>
@@ -720,7 +750,7 @@
     <string name="sharing_status_not_received">הטלפון השני לא קיבל את הלוח שלך. יש להציג בו קוד חדש, ואז לשתף שוב.</string>
     <string name="sharing_status_stopped_there">הטלפון השני הפסיק להציג את הלוח שלך.</string>
     <string name="sharing_status_ending">השיתוף יסתיים כשהטלפון הזה יהיה מחובר לאינטרנט.</string>
-    <string name="sharing_status_update_both">יש לעדכן את האפליקציה בשני הטלפונים</string>
+    <string name="sharing_status_update_other">יש לעדכן את האפליקציה בטלפון השני</string>
     <string name="sharing_status_update_this">יש לעדכן את האפליקציה בטלפון הזה</string>
     <string name="sharing_status_set_up_again">צריך להגדיר את השיתוף מחדש. יש להפסיק את השיתוף ואז לשתף שוב.</string>
     <string name="sharing_status_too_big">הלוח הזה גדול מדי לשיתוף.</string>
@@ -762,37 +792,35 @@
 
     <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): [הראייה](sighting) ב־%1$s, חוששים לו שוב כי התאריך חל בימי ראייה מאוחרת יותר</string>
-    <string name="why_kavua">[וסת קבוע](vest_kavua): %1$s</string>
+    <string name="why_kavua">[וסת קבוע](vest_kavua): %1$s, %2$s</string>
     <string name="status_bedikah_needed">נדרשת בדיקה אחרי העונה</string>
     <string name="status_bedikah_first">נדרשת בדיקה בתוך העונה</string>
     <string name="onah_bedikah_alone">רק בדיקה</string>
     <string name="status_bedikah_best_on">נדרשת בדיקה אחרי העונה · אפשר כבר עכשיו, ועדיף ב%1$s, בשעות היום</string>
-    <string name="status_kavua_suggested">ייתכן שנקבע וסת קבוע · ראו בהגדרות</string>
     <string name="kavua_line">%1$s · %2$s</string>
+    <string name="kavua_set_by">נקבע ב־%1$s [ראיות](sighting)</string>
+    <string name="kavua_set_by_findings">נקבע מדם שנמצא ב־%1$s בדיקות</string>
     <string name="kavua_haflagah">כל %1$s ימים</string>
     <string name="kavua_haflagah_onahs">כל %1$s עונות</string>
-    <string name="kavua_day_and_night">ביום ובלילה לסירוגין</string>
-    <string name="kavua_hachodesh">יום %1$s בכל חודש עברי</string>
+    <string name="kavua_equal_onahs">כל %1$s עונות, ביום ובלילה לסירוגין</string>
+    <string name="kavua_hachodesh">יום %1$s בחודש העברי</string>
     <string name="kavua_rosh_chodesh">כל ראש חודש, בשני הימים כשיש שניים</string>
     <string name="kavua_weekday">אותו יום בשבוע כל %1$s שבועות</string>
     <string name="kavua_sirug">יום %1$s לחודש העברי, כל חודשיים</string>
-    <string name="kavua_dilug_haflagah">הפלגות מ־%1$s ימים, משתנות ב־%2$s בכל פעם</string>
-    <string name="kavua_dilug_haflagah_onahs">הפלגות מ־%1$s עונות, משתנות ב־%2$s בכל פעם</string>
-    <string name="kavua_dilug_hachodesh">מיום %1$s בחודש, זז %2$s ימים בכל חודש</string>
-    <string name="settings_kavua">וסת קבוע</string>
-    <string name="settings_kavua_to_review">%1$s לבדיקה</string>
-    <string name="kavua_explain_ask_rav">דפוסים ברישומים שייתכן שהם וסת קבוע. יש לשאול רב לפני שמאשרים; דפוס שנדחה לא יוצע שוב.</string>
-    <string name="kavua_explain">דפוסים ברישומים שייתכן שהם וסת קבוע. הדפוסים לבדיקה ממתינים לאישור שלכם; דפוס שנדחה לא יוצע שוב.</string>
-    <string name="kavua_suggested">לבדיקה</string>
-    <string name="kavua_in_effect">בתוקף</string>
-    <string name="kavua_none">עדיין לא נמצאו דפוסים.</string>
-    <string name="kavua_accept">לאשר</string>
-    <string name="kavua_ignore">להתעלם</string>
-    <string name="kavua_stop">להפסיק לנהוג בו</string>
-    <string name="kavua_cancels_beinonis">לא חוששים לעונה בינונית כל עוד הוא בתוקף</string>
-    <string name="kavua_cancels_beinonis_from_day_30">לא חוששים לעונה בינונית אחרי ראייה בזמנו, אלא אם הוא חל לפני יום ל׳</string>
-    <string name="kavua_automatic">נקבע מעצמו</string>
-    <string name="kavua_uprooted">נעקר</string>
+    <plurals name="kavua_days">
+        <item quantity="one">יום אחד</item>
+        <item quantity="two">יומיים</item>
+        <item quantity="other">%1$s ימים</item>
+    </plurals>
+    <plurals name="kavua_onahs">
+        <item quantity="one">עונה אחת</item>
+        <item quantity="two">שתי עונות</item>
+        <item quantity="other">%1$s עונות</item>
+    </plurals>
+    <string name="kavua_dilug_longer">הפלגות מ־%1$s, בכל פעם %2$s יותר</string>
+    <string name="kavua_dilug_shorter">הפלגות מ־%1$s, בכל פעם %2$s פחות</string>
+    <string name="kavua_dilug_later">מיום %1$s בחודש העברי, בכל חודש %2$s מאוחר יותר</string>
+    <string name="kavua_dilug_earlier">מיום %1$s בחודש העברי, בכל חודש %2$s מוקדם יותר</string>
     <string name="entry_counts_for_vestos">נחשבת לווסתות</string>
     <string name="entry_counts_for_kavua">נחשבת לווסת קבוע</string>
     <string name="entry_counts_explain">לכבות רק אם הרב אמר, למשל לראייה מסיבה רפואית.</string>
@@ -830,48 +858,29 @@
     <string name="status_for_rav">%1$s · יש לשאול רב</string>
     <string name="status_check_before_mikvah">%1$s · יש לבדוק לפני הטבילה</string>
     <string name="bedikah_after_sunset">%1$s · אחרי השקיעה</string>
-    <string name="source_label">מקור</string>
-    <string name="source_missing_30th">ראתה ביום ל׳, והחודש שאחריו חסר</string>
-    <string name="source_missing_30th_ruling">אם ראתה ביום ל׳ לחודש, והחודש שלאחריו חסר ואין בו יום ל׳, חוששת לכ״ט ולא׳ שאחריו (שהם ממילא יום ל׳ ול״א), ומשום יום החודש ליום ל׳ בחודש הבא שיש בו יום ל׳. וגם אם ראתה שוב באמצע החודש, חוששת לשלושתם. לדוגמה, אחרי ל׳ ניסן: כ״ט אייר, א׳ סיון ול׳ סיון. כך מוגדר המנהג החסידי; במותאם אישית אפשר לחשוש לפחות ימים.</string>
-    <string name="source_missing_30th_citation">בנה ביתך, פרטים לחשבון הווסתות, עמ׳ צא, סעיף ה׳ והערה ג׳. בהערה: דבר זה לא נתבאר כל כך בפוסקים; עיין ב״ח (סי׳ קפ״ט); שו״ת לבושי מרדכי (יו״ד מ״ת סי׳ ע״ח) ופרי דעה (קפ״ט ס״ק י״ז) נשארו בצריך עיון; ודעת שו״ת מהר״י שטייף (סי׳ רע״א) שאין צריך לחוש ליום ל׳ שאחר כך. ועיין ויען יוסף סי׳ כ׳. בספר The Code of Jewish Family Purity מקרה זה לא נזכר.</string>
-    <string name="source_whole_days">עונה בינונית: הלילה והיום</string>
-    <string name="source_whole_days_ruling">חוששת לעונה בינונית ביום ל׳ וביום ל״א, הלילה והיום של כל אחד, בכל שעה שראתה. אין זה משום עונת אור זרוע: כל אחד יום שלם בפני עצמו. כך מוגדר המנהג החסידי; במותאם אישית אפשר לחשוש לעונת הראייה בלבד, או לימים אחרים.</string>
-    <string name="source_whole_days_citation">בנה ביתך ח, יג; ט, ז. עונת הראייה בלבד: שו״ע יו״ד קפד, ב; קפט, א; סדרי טהרה קפט, לא. יום ל׳ בלבד: שו״ע יו״ד קפט, א. התאריך בלבד: ש״ך קפט, א. יום ל׳ והתאריך: ט״ז קפט, יד; חכמת אדם קיב, ה.</string>
-    <string name="source_day_29">היום שלפני יום ל׳</string>
-    <string name="source_day_29_ruling">אין חוששים לעונה שלפני יום ל׳, גם לא אחרי ראייה בלילה. כך מוגדר המנהג החסידי; במותאם אישית אפשר לחשוש לה אחרי ראייה בלילה, או תמיד.</string>
-    <string name="source_day_29_citation">בנה ביתך ט, ח; נטעי גבריאל, נדה צא, ז; הרב י. צ. מ. פרידמן (בנה ביתך ט, הערה י); דברי יציב יו״ד עב. חוששים אחרי ראייה בלילה: טהרת ישראל קפט, ו והרב מפאפא (בנה ביתך ט, הערה י); סוגה בשושנים לא, ג. תמיד: אגורה באהלך קפט, א.</string>
-    <string name="source_beinonis_bedikah">בדיקה ביום ל׳ וביום ל״א</string>
-    <string name="source_beinonis_bedikah_ruling">אחרי העונה הבינונית היא בודקת ביום ל׳ וביום ל״א, לפחות פעם אחת בכל יום, ועדיף לאחר השקיעה בסוף היום. עד שבדקה פורשים. בנה ביתך מביא את הסדר המלא, חמש בדיקות בשני הימים, ואם אינה יכולה לבדוק את כולן, לכל הפחות אחת, בעונה שבה התחילה ראייתה האחרונה. כך מוגדר המנהג החסידי; במותאם אישית אפשר לבדוק בכל עונה, או ביום ל׳ בלבד.</string>
-    <string name="source_beinonis_bedikah_citation">בנה ביתך יא, א; יא, ג (הסדר המלא); יא, ד; יא, יב; יא, הערה י; שו״ע יו״ד קפט, ד.</string>
-    <string name="source_bein_hashmashos">ראייה בין השקיעה לצאת הכוכבים</string>
-    <string name="source_bein_hashmashos_ruling">לחשבון הווסתות, ראייה אחרי השקיעה היא ראייה בלילה. כך מוגדר המנהג החסידי; במותאם אישית אפשר לחשוש לווסתות משתי העונות.</string>
-    <string name="source_bein_hashmashos_citation">בנה ביתך ט, ב; חכמת אדם קח, ד.</string>
-    <string name="source_sighting_after_sunset">ראייה אחרי השקיעה, לחשבון הימים שלפני ההפסק</string>
-    <string name="source_sighting_after_sunset_ruling">לחשבון חמשת הימים שלפני ההפסק, ראייה אחרי השקיעה וקודם בין השמשות של רבינו תם נחשבת כיום שלפניה. בבין השמשות עצמו, עד צאת הכוכבים, שואלים רב, ועד שיענה נחשב היום שלאחריו. לחשבון הווסתות היא ראייה בלילה. כך מוגדר המנהג החסידי; במותאם אישית אפשר למנות אותה ליום שלאחריו כבר מהשקיעה, כדעת המחמירים.</string>
-    <string name="source_sighting_after_sunset_citation">בנה ביתך יד, ג והערות ו, ו* ו־ז; אבני צדק פה; שערי טוהר טז, א.</string>
-    <string name="source_mikvah_night_onah">ליל טבילה בעונה</string>
-    <string name="source_mikvah_night_onah_ruling">כשעונת הווסת עצמה, עונת אור זרוע שלפניה, או ליל יום ל׳ או ל״א חלים בליל הטבילה, היא טובלת בלילה הבא שאין בו עונה כזו. כשרק ליל יום ל׳ דוחה אותו, אחרי ראייה שהתחילה ביום, האפליקציה כותבת לשאול רב. כך מוגדר המנהג החסידי; במותאם אישית אפשר להשאיר את ליל הטבילה ולפרוש באותו לילה. ליל טבילה שנדחה יכול לחול בליל שבת או בליל יום טוב, כי לא יכלה לטבול קודם לכן; היא מתכוננת לפני הדלקת נרות.</string>
-    <string name="source_mikvah_night_onah_citation">בנה ביתך יח, ה; יא, יג; יח, הערה טו (יום ל׳ אחרי ראייה ביום); נטעי גבריאל, נדה צא, ח ופרק צב (אור זרוע, ויום ל״א); חוות דעת קפד, ביאורים יג; סדרי טהרה קפד, ס״ק יד; בינת אדם; חתם סופר יו״ד קע, קעט; חכמת אדם קח, ז. כנסת יחזקאל לג מתיר לטבול באותו לילה. בליל שבת: בנה ביתך יח, ד והערה יא*; רמ״א יו״ד קצז, ב. בליל יום טוב: נטעי גבריאל, יום טוב לב, טו; בנה ביתך יח, הערה יב, כותב לשאול רב.</string>
-    <string name="source_mikvah_night_onah_moves_one_night_ruling">כשעונת הווסת עצמה, או ליל יום ל׳, חלים בליל הטבילה, הוא נדחה בלילה אחד בלבד. אם הלילה הבא הוא ליל שבת, או שהטבילה תידחה בו שוב, היא טובלת בזמנה ופורשים בליל הטבילה. כך מוגדר מנהג חב״ד.</string>
-    <string name="source_mikvah_night_onah_moves_one_night_citation">טהרה כהלכה כד, קט.</string>
-    <string name="source_during_the_onah">מה אסור בעונה</string>
-    <string name="source_during_the_onah_affection_a_stringency_ruling">בעונה, וגם בעונת אור זרוע למי ששומרת אותה, אין משמשים, אין ישנים במיטה אחת, ונמנעים משחוק וקלות ראש. חיבוק ונישוק אינם אסורים, אבל המחמיר בהם תבוא עליו ברכה. אין צורך בשאר ההרחקות של ימי הנדה.</string>
-    <string name="source_during_the_onah_affection_a_stringency_citation">בנה ביתך יא, א. חיבוק ונישוק חומרא, ומיטה אחת: קיצור דיני טהרה ט, ב; שו״ע הרב יו״ד קפד, ס״ק ו; ש״ך קפד, ו. אסורים: ט״ז קפד, ג. מותרים: בית יוסף.</string>
-    <string name="source_during_the_onah_affection_forbidden_ruling">בעונה אין משמשים, אין ישנים במיטה אחת, נמנעים משחוק וקלות ראש, וחיבוק ונישוק אסורים.</string>
-    <string name="source_during_the_onah_affection_forbidden_citation">חיבוק ונישוק אסורים: ט״ז קפד, ג; תרומת הדשן רנ. מיטה אחת ושחוק וקלות ראש: בנה ביתך יא, א; שו״ע הרב יו״ד קפד, ס״ק ו. חיבוק ונישוק חומרא בלבד: ש״ך קפד, ו.</string>
-    <string name="source_during_the_onah_relations_only_ruling">בעונה אסור רק תשמיש. אין צורך בהרחקות של ימי הנדה.</string>
-    <string name="source_during_the_onah_relations_only_citation">שו״ע יו״ד קפד, ב; רמ״א קפד, י. חיבוק ונישוק אסורים: ט״ז קפד, ג.</string>
-    <string name="source_during_the_onah_affection_permitted_ruling">בעונה אין משמשים ואין ישנים במיטה אחת. חיבוק ונישוק מותרים.</string>
-    <string name="source_during_the_onah_affection_permitted_citation">בית יוסף קפד; טהרת הבית א, ב, ב; דרכי טהרה ו, יד; קיצור שו״ע עם דרכי הלכה קנה, הערה א. אסורים: ט״ז קפד, ג.</string>
 
     <string name="zman_nightfall_note">לוח השנה מחשב לפיו את ליל הטבילה ואת סוף שבעה נקיים. גם השבת יוצאת בצאת הכוכבים, ולפי חלק מהמנהגים מאוחר יותר. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_candle_lighting_note">לפני שבת ויום טוב עושים את הפסק הטהרה עד זמן זה, והתזכורת לשבת נקבעת לפיו. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_custom_title">לעבור למותאם אישית?</string>
     <string name="zman_custom_text">המנהג שלך יעבור למותאם אישית על בסיס מנהג %1$s, ורק הזמן הזה ישתנה. כדאי לשאול את הרב קודם.</string>
+    <string name="zman_custom_lost">הכללים ששיניתם קודם תחת מותאם אישית יימחקו.</string>
     <string name="zman_custom_confirm">מעבר למותאם אישית</string>
-    <string name="minhag_times_title">להחליף את הזמנים שלך?</string>
     <string name="minhag_times_text">למנהג הזה יש זמנים משלו. בחירה בו מחליפה את אלה, והזמנים שלך לא יחזרו:</string>
-    <string name="minhag_times_line">%1$s: %2$s במקום %3$s</string>
+    <string name="minhag_switch_title">לעבור למנהג %1$s?</string>
+    <plurals name="minhag_switch_rules">
+        <item quantity="one">כלל אחד ישתנה.</item>
+        <item quantity="two">שני כללים ישתנו.</item>
+        <item quantity="other">%1$d כללים ישתנו.</item>
+    </plurals>
+    <string name="minhag_switch_more">לרשימת הכללים</string>
+    <string name="minhag_switch_kept">הכללים ששיניתם נשמרים תחת מותאם אישית, אם תרצו לחזור אליו.</string>
+    <string name="minhag_switch_confirm">מעבר</string>
+    <string name="minhag_switch_to">מעבר למנהג %1$s</string>
+    <string name="minhag_changes">מה משתנה</string>
+    <string name="minhag_change">%1$s במקום %2$s</string>
+    <string name="minhag_change_now">עכשיו: %1$s</string>
+    <string name="minhag_change_then">אחרי המעבר: %1$s</string>
+    <string name="minhag_change_moot">נקבע לפי כלל אחר</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">מצב האישה מתחילת הווסת ועד הטבילה ב[מקווה](mikvah). כל הזמן הזה בני הזוג אסורים זה לזה ושומרים את ההרחקות. בלוח, האדום מסמן את הימים עד סוף היום הראשון שאפשר לעשות בו [הפסק טהרה](hefsek), ומסגרת אדומה מסמנת את הימים שאחריו, עד שעושים אותו. גם ב[שבעה נקיים](seven_clean_days) היא עדיין נדה.</string>
     <string name="term_sighting">ראיית דם שמתחילה את הווסת. מרגע זה היא [נדה](niddah), והאפליקציה סופרת ממנה את הימים ואת [הווסתות](vestos), ולכן רושמים אותה עם השעה שבה נראתה.</string>
@@ -881,26 +890,26 @@
     <string name="term_seven_clean_days">שבעה ימים אחרי [הפסק הטהרה](hefsek), מהערב שאחריו. בכל יום עושים [בדיקות](bedikah); אם נמצא דם יש לשאול [רב](rav), כי ייתכן שצריך הפסק טהרה וספירה חדשים. הטבילה ב[מקווה](mikvah) רק אחרי כל השבעה.</string>
     <string name="term_bedikah">בדיקה פנימית בעד, בד לבן ורך, לראות שאין דם. ב[שבעה נקיים](seven_clean_days) בודקים פעמיים ביום, בבוקר ולפני השקיעה, או כפי שהרב אומר. בודקים גם אחרי חלק מ[העונות](onah), לפני שחוזרים להיות יחד. גם [הפסק הטהרה](hefsek) הוא בדיקה.</string>
     <string name="term_mikvah">בריכת מים שנעשתה לפי ההלכה, שבה טובלים אחרי [שבעה נקיים](seven_clean_days). אחרי הטבילה בני הזוג מותרים זה לזה.</string>
-    <string name="term_mikvah_night">הלילה שאחרי היום השביעי הנקי, מ[צאת הכוכבים](nightfall), שבו הולכים ל[מקווה](mikvah). כשחלים בו [עונה](onah), שבת, יום טוב או תשעה באב, האפליקציה אומרת מה לעשות: לדחות, להכין מוקדם, או לשאול [רב](rav).</string>
+    <string name="term_mikvah_night">הלילה שאחרי היום השביעי הנקי, מ[צאת הכוכבים](nightfall), שבו הולכים ל[מקווה](mikvah). כשחלים בו [עונה](onah), שבת, יום טוב או תשעה באב, האפליקציה אומרת מה לעשות, למשל לדחות או להכין מוקדם.</string>
     <string name="term_shailah">שאלה ל[רב](rav), למשל על [כתם](spotting) או על עד בדיקה. האפליקציה משאירה אותה פתוחה עד שרושמים את התשובה: טהור, והכול כאילו לא נשאלה השאלה; או נדה, וימי ה[נדה](niddah) נספרים ממנה. אם עדיין מחכים ל[הפסק טהרה](hefsek), תשובת נדה אינה מתחילה ימים חדשים.</string>
     <string name="term_spotting">כתם צבע שנמצא על בגד, על סדין או על הגוף, ולא בבדיקה. האם היא [נדה](niddah) בגללו תלוי בגודל, בצבע ובמקום, ולכן רושמים אותו כ[שאלה](shailah). לפני [הפסק הטהרה](hefsek) הוא רק נרשם, ואינו משנה דבר. כתם אינו קובע וסת.</string>
-    <string name="term_rav">רב הפוסק בהלכות אלה. כשספרי ה[מנהג](minhag) שלכם אומרים לשאול אותו, או משאירים שאלה פתוחה, האפליקציה כותבת “יש לשאול רב” ואינה מכריעה.</string>
+    <string name="term_rav">רב הפוסק בהלכות אלה. כששאלה היא לרב, האפליקציה כותבת “יש לשאול רב” ואינה מכריעה.</string>
     <string name="term_onah">חצי יממה, הלילה או היום, שבו הווסת הבאה עשויה להגיע, לפי [הווסתות](vestos) הקודמות. בעונה אין משמשים, ומה עוד שומרים תלוי ב[מנהג](minhag). אחרי חלק מהעונות צריך [בדיקה](bedikah) לפני שחוזרים להיות יחד.</string>
     <string name="term_vestos">וסת: הזמן שבו הווסת צפויה, לפי הווסתות הקודמות. כל סוג נותן [עונה](onah) שחוששים לה: [עונה בינונית](onah_beinonis), [הפלגה](haflagah), [יום החודש](yom_hachodesh), ו[וסת קבוע](vest_kavua) כשנקבע דפוס.</string>
     <string name="term_onah_beinonis">יום ל׳ מ[הראייה](sighting) (יום הראייה הוא יום א׳), שחוששים לו גם בלי שום דפוס. יש שחוששים גם ליום ל״א; אילו ימים, וכמה מכל יום, תלוי ב[מנהג](minhag).</string>
     <string name="term_haflagah">מספר הימים שבין שתי [הראיות](sighting) האחרונות, נספר שוב מהראייה האחרונה. אם ההפלגה הייתה 28 יום, [העונה](onah) היא ביום ה־28 מהראייה האחרונה.</string>
     <string name="term_yom_hachodesh">אותו תאריך עברי של [הראייה](sighting) האחרונה, בחודש הבא, באותה [עונה](onah), לילה או יום. ראייה בליל ה׳ כסלו נותנת את ליל ה׳ טבת.</string>
-    <string name="term_vest_kavua">כשהווסת הגיעה שלוש פעמים לפי אותו כלל, כמו אותו תאריך או אותה הפלגה. אז חוששים ל[עונה](onah) זו, ולאילו וסתות עוד חוששים תלוי ב[מנהג](minhag). וסת פשוט נקבע מעצמו; דפוסים אחרים מוצגים לאישור שלך.</string>
+    <string name="term_vest_kavua">כשהווסת הגיעה שלוש פעמים לפי אותו כלל, כמו אותו תאריך או אותה הפלגה. אז חוששים ל[עונה](onah) זו, ולאילו וסתות עוד חוששים תלוי ב[מנהג](minhag). האפליקציה קובעת וסת קבוע מעצמה, אלא אם ביטלתם אותו תחת מותאם אישית. יש דפוסים שצריכים עוד ראייה אחת; עד אז חוששים להם רק לחומרא.</string>
     <string name="term_or_zarua">[העונה](onah) שלפני עונת וסת, שחוששים לה גם כן, לשיטת האור זרוע (מהראשונים). אם הווסת ביום, חוששים גם ללילה שלפניו. האם חוששים לה, ולפני אילו וסתות, תלוי ב[מנהג](minhag).</string>
     <string name="term_bedikah_onah">כש[בבדיקות](bedikah) נמצא דם זמן קבוע לפני הווסת, שלוש פעמים, יש פוסקים שחוששים גם ל[עונה](onah) שבאותו מרחק לפני כל וסת. האפליקציה מראה אותה רק כש[המנהג](minhag) חושש לה.</string>
-    <string name="term_bein_hashmashos">הזמן שאחרי השקיעה, שבו ספק אם עדיין יום או כבר לילה. אילו דקות נחשבות בין השמשות תלוי ב[מנהג](minhag). [ראייה](sighting) בזמן זה נחשבת כראייה בלילה; כשהמנהג משאיר זאת לרב, האפליקציה כותבת לשאול [רב](rav).</string>
+    <string name="term_bein_hashmashos">הזמן שאחרי השקיעה, שבו ספק אם עדיין יום או כבר לילה. אילו דקות נחשבות בין השמשות תלוי ב[מנהג](minhag). [ראייה](sighting) בזמן זה נחשבת כראייה בלילה.</string>
     <string name="term_vestos_paused">אחרי רישום לידה או הפלה, ובהריון מהזמן שלפי המנהג שלכם, האפליקציה מפסיקה לחשב [וסתות](vestos) עד [הראייה](sighting) הבאה. לפי המנהג שלכם, וסת קבוע של תאריך או של יום בשבוע יכול לחזור קודם.</string>
     <string name="term_zmanim">זמני היום ההלכתיים, כמו [עלות השחר](dawn), שקיעה ו[צאת הכוכבים](nightfall), לפי המיקום. הלוח מחשב לפיהם את [העונות](onah), [הפסק הטהרה](hefsek) ו[ליל הטבילה](mikvah_night).</string>
     <string name="term_nightfall">הזמן שבו יוצאים שלושה כוכבים, תחילת הלילה להלכה. [ליל הטבילה](mikvah_night) וסוף [שבעה נקיים](seven_clean_days) נקבעים לפיו. כמה זמן אחרי השקיעה תלוי ב[מנהג](minhag), ואפשר לשנות זאת בהגדרות, תחת זמנים.</string>
     <string name="term_candle_lighting">זמן הדלקת נרות שבת ויום טוב, לפני השקיעה. בערבים אלה עושים לפניו את [הפסק הטהרה](hefsek), וגם את ההכנה ל[טבילה](mikvah).</string>
     <string name="term_havdalah">סוף השבת או יום טוב, כשמותר להבדיל.</string>
     <string name="term_midday">חצות, אמצע היום.</string>
-    <string name="term_tisha_bav_postponed">כשתשעה באב חל בשבת, הצום נדחה ליום ראשון. גם [ליל הטבילה](mikvah_night) שחל אז נדחה, אלא אם ה[מנהג](minhag) משאיר זאת ל[רב](rav).</string>
+    <string name="term_tisha_bav_postponed">כשתשעה באב חל בשבת, הצום נדחה ליום ראשון. גם [ליל הטבילה](mikvah_night) שחל אז נדחה, אלא אם הוגדר אחרת במותאם אישית.</string>
     <string name="term_taharas_hamishpacha">דיני [נדה](niddah), [שבעה נקיים](seven_clean_days) ו[טבילה](mikvah), שהאפליקציה עוזרת לעקוב אחריהם.</string>
     <string name="term_minhag">המנהג שהקהילה נוהגת בו כשהפוסקים חלוקים. הכללים באפליקציה הולכים לפי המנהג שנבחר בהגדרות.</string>
     <string name="term_forty_seah">שיעור המים הקטן ביותר ש[מקווה](mikvah) כשר צריך להכיל, בערך 330 עד 575 ליטר לפי השיעורים המקובלים. שם האפליקציה בא ממנו.</string>
@@ -916,13 +925,6 @@
 
     <!-- Help, FAQ (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
-    <string name="settings_tour">סיור באפליקציה</string>
-    <string name="tour_offer_title">הכול מוכן</string>
-    <string name="tour_offer_line">רוצים סיור קצר באפליקציה? אפשר גם אחר כך, תחת "עזרה".</string>
-    <string name="tour_show">לסיור</string>
-    <string name="tour_pause">השהיה</string>
-    <string name="tour_play">הפעלה</string>
-    <string name="tour_again">הפעלה חוזרת</string>
     <string name="tour_today_title">המצב במבט אחד</string>
     <string name="tour_today_line">במסך היום רואים אם אסורה או מותרת, איזה יום היום ומה הלאה.</string>
     <string name="tour_record_title">רישום בהקשה אחת</string>
@@ -949,7 +951,7 @@
     <string name="how_to_today_3_detail">הדבר הבא שיש לרשום. הקישו עליו כשזה קורה. טבילה אפשר לרשום כבר באותו יום.</string>
     <string name="how_to_today_4">השורות שמתחתיו</string>
     <string name="how_to_today_4_detail">מה צפוי, ומתי. הקישו על שורה שמזכירה יום כדי לפתוח אותו בלוח השנה, או על שורה של שאלה כדי לרשום את התשובה.</string>
-    <string name="how_to_today_note">הפעמון מציג את ההתראה הבאה ואת הקודמות. סימן שאלה ליד המילה אומר שיש שאלה ל[רב](rav). הקישו על כל מילה עם קו תחתון כדי לראות מה פירושה.</string>
+    <string name="how_to_today_note">הפעמון מציג את ההתראה הבאה ואת הקודמות. הקישו על כל מילה עם קו תחתון כדי לראות מה פירושה.</string>
 
     <string name="how_to_entry">הוספת רישום</string>
     <string name="how_to_entry_1">בדקו את הסוג</string>
@@ -977,7 +979,7 @@
     <string name="how_to_bedikos_1">בהגדרות, פתחו את "בדיקות" והפעילו את "תזכורות"</string>
     <string name="how_to_bedikos_1_detail">יום 1 ויום 7 כבר מסומנים. סמנו גם את האחרות שאתם עושים. זה נחוץ רק פעם אחת.</string>
     <string name="how_to_bedikos_2">בשבעה נקיים, הקישו על הבדיקה במסך היום</string>
-    <string name="how_to_bedikos_2_detail">היא נשמרת כבדיקה שנעשתה באותו רגע. אחרי השקיעה היא נשמרת בשעה הרגילה שלה באותו יום.</string>
+    <string name="how_to_bedikos_2_detail">היא נשמרת כבדיקה שנעשתה באותו רגע. אחרי שעבר זמנה היא נשמרת בשעה הרגילה שלה באותו יום.</string>
     <string name="how_to_bedikos_3">ליום קודם, הקישו על "השבוע" שמתחתן</string>
     <string name="how_to_bedikos_3_detail">שם אפשר גם לרשום ספק בבדיקה: הקישו על "שאלה" שלידה.</string>
 
@@ -1026,12 +1028,10 @@
     <string name="how_to_past_periods_3">לכל אחת, בחרו אם התחילה ביום או בלילה</string>
     <string name="how_to_past_periods_4">אם נשאלתם על הטבילה, ענו, והקישו על "שמירה"</string>
 
-    <string name="how_to_minhag">הגדרת המנהג ותשובות הרב</string>
-    <string name="how_to_minhag_1">בהגדרות, פתחו את "מנהג" ובחרו את שלכם</string>
+    <string name="how_to_minhag">הגדרת המנהג</string>
+    <string name="how_to_minhag_1">בהגדרות, פתחו את "מנהג", אחר כך אשכנזי, חסידי או ספרדי, ובחרו את שלכם</string>
     <string name="how_to_minhag_2">כדי לשנות כללים בודדים, בחרו "מותאם אישית: הערכים שלך"</string>
     <string name="how_to_minhag_2_detail">בפעם הראשונה זה מתחיל מהמנהג שהיה לכם. שאלו את ה[רב](rav) לפני שמשנים כלל.</string>
-    <string name="how_to_minhag_3">כשליד "שאלות לרב" מופיע מספר, פתחו אותן</string>
-    <string name="how_to_minhag_3_detail">שאלו אותו, ובחרו את מה שאמר. עד אז האפליקציה ממשיכה לפי מה שיש עכשיו.</string>
 
     <string name="how_to_city">שינוי העיר</string>
     <string name="how_to_city_1">בהגדרות, הקישו על המיקום שתחת "מקומות"</string>
@@ -1050,6 +1050,8 @@
     <string name="how_to_privacy_1_detail">מאז האפליקציה נפתחת רק בטביעת אצבע, בזיהוי פנים או בנעילת המסך.</string>
     <string name="how_to_privacy_2">הפעילו את "הסתרת פרטים בהתראות"</string>
     <string name="how_to_privacy_2_detail">בטלפון נעול ההתראות מציגות רק "תזכורת", "שבת" או "יום טוב". כשאפשרות זו מופעלת, הן מציגות רק "תזכורת" גם כשהוא פתוח.</string>
+    <string name="how_to_privacy_3">ב"סמל האפליקציה", בחרו את התמונה של האפליקציה</string>
+    <string name="how_to_privacy_3_detail">כולן, חוץ מ־מ׳, תמונות פשוטות שלא מגלות מה האפליקציה.</string>
     <string name="how_to_privacy_note">מה שרושמים נשאר בטלפון הזה, אלא אם בחרתם לשתף אותו או ליצור ממנו גיבוי או קובץ.</string>
 
     <string name="how_to_sharing">שיתוף הלוח עם בעלך</string>
@@ -1079,13 +1081,13 @@
     <string name="search_calendar">עברי לועזי חודשים תאריכים</string>
     <string name="search_auto_save">ספירה לאחור טיימר שניות</string>
     <string name="search_bedikos">בדיקה שבעה נקיים תזכורות</string>
-    <string name="search_kavua">קבועה מחזור סדר</string>
     <string name="search_rav">תשובות שאלה פסק</string>
     <string name="search_zmanim">שעות לוח איפוס</string>
     <string name="search_notifications">תזכורות הודעות</string>
     <string name="search_shabbos">יום טוב חג שקט</string>
     <string name="search_discreet">פרטיות סוד נוסח</string>
     <string name="search_app_lock">סיסמה קוד טביעת אצבע פנים אבטחה</string>
+    <string name="search_app_icon">אייקון לוגו תמונה מסך הבית הסתרה דיסקרטי</string>
     <string name="search_backup">גוגל אפל ענן שחזור</string>
     <string name="search_sharing">בעל בעלי סנכרון טלפון שני הפסקה שרת</string>
     <string name="search_export">שמירה קובץ עותק סיסמה טלפון חדש ייבוא יבוא</string>

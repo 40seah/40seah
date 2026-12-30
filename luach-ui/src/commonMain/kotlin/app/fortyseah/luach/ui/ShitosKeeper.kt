@@ -9,8 +9,12 @@ import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.FacingChoice
 import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.Line
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Mark
+import app.fortyseah.zmanim.PlaceHeight
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
@@ -39,10 +43,30 @@ class ShitosKeeper(
     /** Tzeis and candle lighting. */
     val rules: TimeRules get() = clock.rules
 
-    /** The clock that goes by his tzeis and candle lighting. */
-    val clock: HalachicClock by store.kept {
-        HalachicClock(ZmanimTable.timeRules(preset.rules) { settings.text(TimeSetting(it)) })
+    /** The clock that goes by his tzeis and candle lighting, and by his place's height if he chose that. */
+    val clock: HalachicClock by store.kept { clock(byHeight) }
+
+    /** His clock, with netz and shkiah as they are seen from the height kept, or as at sea level. */
+    internal fun clock(byHeight: Boolean) =
+        HalachicClock(
+            ZmanimTable.timeRules(preset.rules) { settings.text(TimeSetting(it)) },
+            seenFrom = height.takeIf { byHeight },
+        )
+
+    /** Whether netz and shkiah go by the height of his town (ADR 0156), wherever it has one to go by. */
+    var byHeight: Boolean by settings.switch(LuachSetting.BY_HEIGHT, atFirst = false)
+
+    /** The height of the last place it was read for, so that his alerts need not open the city list. */
+    internal val height: PlaceHeight? by store.kept {
+        val meters = settings.text(LuachSetting.HEIGHT)?.toIntOrNull()
+        settings.place(LuachSetting.PLACE_OF_HEIGHT)?.let { place -> meters?.let { PlaceHeight(place, it) } }
     }
+
+    internal fun keepHeight(height: PlaceHeight) =
+        store.transaction {
+            settings.putPlace(LuachSetting.PLACE_OF_HEIGHT, height.place)
+            settings.put(LuachSetting.HEIGHT, JsonPrimitive(height.meters))
+        }
 
     /** The shita each luach time is by; none where it is off. */
     val shitos: Map<LuachZman, List<Shita>> by store.kept { settings.shitos() }
@@ -127,4 +151,11 @@ class ShitosKeeper(
     /** When he lights Chanukah candles on a weekday. */
     var chanukah: ChanukahLighting by
         settings.choice(LuachSetting.CHANUKAH_LIGHTING, ChanukahLighting.entries, ChanukahLighting.NIGHTFALL) { it.key }
+
+    /** What the compass goes by (ADR 0157): how Yerushalayim is worked out, and its large mark. */
+    val facing: FacingChoice get() = FacingChoice(facingLine, facingLarge)
+    var facingLine: Line by settings.choice(LuachSetting.FACING_LINE, Line.entries, FacingChoice().line) { it.key }
+
+    /** Null while it goes by his place, as at first. */
+    var facingLarge: Mark? by settings.choice(LuachSetting.FACING_LARGE, Mark.entries, null) { it?.key.orEmpty() }
 }

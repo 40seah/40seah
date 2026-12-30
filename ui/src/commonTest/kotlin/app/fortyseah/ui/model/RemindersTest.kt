@@ -326,8 +326,15 @@ class RemindersTest {
 
     private val onahWithBedikah =
         Engine
-            .computeTimeline(cycle, settings, brooklyn, LocalDate(2026, 12, 20), LocalDate(2027, 1, 10), clock)
-            .onahs
+            .computeTimeline(
+                cycle,
+                settings,
+                brooklyn,
+                LocalDate(2026, 12, 20),
+                LocalDate(2027, 1, 10),
+                left = emptyList(),
+                clock,
+            ).onahs
             .first { it.start > Instant.parse("2026-12-24T15:00:00Z") && it.bedikah != null }
 
     @Test

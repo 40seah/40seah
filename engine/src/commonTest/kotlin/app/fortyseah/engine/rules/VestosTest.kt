@@ -19,6 +19,7 @@ import app.fortyseah.zmanim.plusHebrewMonths
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -110,18 +111,20 @@ class VestosTest {
                 .forEach { sighting("${it}T10:00") }
         }
 
+    private fun Timeline.keepsAFixedInterval(): Boolean =
+        onahs.flatMap { it.reasons }.any { it is Reason.Kavua && it.pattern.kind == KavuaKind.HAFLAGAH }
+
     @Test
     fun aFixedIntervalIsUprootedAfterThreeMisses() {
         val h = haflagahOf28ThenThreeMisses()
         val t = h.timeline("2027-06-28", "2027-08-31", Presets.of(PresetId.CHASSIDISH).uprootedByPasses())
-        assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
+        assertFalse(t.keepsAFixedInterval())
         assertTrue(t.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis }, "beinonis returns")
         // By the Chassidish default, a pass counts only with a bedikah during it (BB 11:9 n. יח).
         val unchecked = h.timeline("2027-04-01", "2027-08-31")
-        assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.KavuaHaflagah }, "still in effect")
+        assertTrue(unchecked.keepsAFixedInterval(), "still in effect")
         // While whether it still stands is in doubt, onah beinonis is kept beside it, as are both sides.
         assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis }, "beinonis kept too")
-        assertTrue(unchecked.kavuahs.single().inDoubt)
         // It is a question only where her rav is asked each time.
         assertEquals(emptyList(), unchecked.ravQuestions())
         assertEquals(
@@ -140,7 +143,6 @@ class VestosTest {
         listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25").forEach { h.sighting("${it}T10:00") }
         h.bedikah("2027-04-21T21:00")
         val t = h.timeline("2027-04-21", "2027-04-30")
-        assertTrue(t.kavuahs.single().inDoubt)
         assertTrue("beinonis30" in t.kinds("day of 2027-04-23"), "onah beinonis is kept beside it")
     }
 
@@ -171,7 +173,7 @@ class VestosTest {
                 LocalDate(2027, 8, 31),
                 TestPlaces.brooklyn,
             )
-        assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
+        assertFalse(t.keepsAFixedInterval())
     }
 
     @Test
@@ -180,12 +182,12 @@ class VestosTest {
         val h = haflagahOf28ThenThreeMisses()
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { h.bedikah("${it}T12:00") }
         val t = h.timeline("2027-06-28", "2027-08-31")
-        assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
+        assertFalse(t.keepsAFixedInterval())
         // A bedikah only after each onah, that night, does not count (BB 11:9 n. כ).
         val after = haflagahOf28ThenThreeMisses()
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { after.bedikah("${it}T21:00") }
         val late = after.timeline("2027-04-01", "2027-08-31")
-        assertTrue(late.onahs.flatMap { it.reasons }.any { it is Reason.KavuaHaflagah })
+        assertTrue(late.keepsAFixedInterval())
     }
 
     @Test
@@ -242,11 +244,11 @@ class VestosTest {
                 .kind,
         )
 
-        // Still stopped up to 24 months after the birth: periods 20 days apart then set no vest kavua (p. 75).
+        // Still stopped up to 24 months after the birth: periods 20 days apart then set a vest kavua only lechumra.
         val before = History().apply { entries += h.entries }
-        before.sightings("10:00", "2029-07-22", "2029-08-11", "2029-08-31", "2029-09-19")
-        val stopped = before.timeline("2029-09-19", "2029-10-31")
-        assertTrue(stopped.kavuahs.isEmpty() && stopped.kavuaSuggestions.isEmpty())
+        before.sightings("10:00", "2029-07-22", "2029-08-10", "2029-08-29", "2029-09-17")
+        val stopped = before.timeline("2029-09-17", "2029-10-31")
+        assertEquals(listOf(KavuaKind.HAFLAGAH to true), stopped.kavuahs.map { it.pattern.kind to it.pattern.lechumra })
 
         // Back after them.
         h.sighting("2029-10-01T10:00")

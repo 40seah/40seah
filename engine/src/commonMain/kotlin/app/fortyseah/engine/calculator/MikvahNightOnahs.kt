@@ -4,10 +4,8 @@ import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Day31OnMikvahNight
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
-import app.fortyseah.engine.rules.LeftToRav
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.OrZaruaOnMikvahNight
-import app.fortyseah.engine.rules.RavLine
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
@@ -20,7 +18,6 @@ internal class MikvahNightOnahs(
     private val sep: SeparationRules,
     private val ves: VestosRules,
     private val beinonis: BeinonisCount,
-    private val openForRav: Set<LeftToRav>,
     private val flags: MutableSet<Flag>,
 ) {
     /** Whether [reason] is kept on mikvah night, by moving it or staying apart: of a kavua alone, by the setting. */
@@ -103,21 +100,11 @@ internal class MikvahNightOnahs(
         return if (null in questions) emptyList() else questions.filterNotNull().distinct()
     }
 
-    /** The note that [reasons] moved mikvah night: for her rav where only day 30's night after a day onset did. */
-    fun moveNote(reasons: List<Reason>): FlagKind =
-        if (RavLine.DAY_30_AFTER_A_DAY_ONSET in openForRav &&
-            reasons.all { it is Reason.OnahBeinonis && beinonis.isDay30(it) && it.from.onah == Onah.DAY }
-        ) {
-            FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV
-        } else {
-            FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH
-        }
-
     /** The nights a vest's own onah keeps her from immersing on, from the mikvah night still ahead, if any. */
     fun blockedNights(
         cycles: List<Cycle>,
         projection: VestosProjection,
-        kavuahs: KavuaResult,
+        kavuahs: List<SetKavua>,
     ): Map<OnahSlot, List<Reason>> {
         val ahead = cycles.lastOrNull()?.takeIf { it.mikvahNightAhead }?.mikvahNightSlot ?: return emptyMap()
         return projection
@@ -141,7 +128,7 @@ internal class MikvahNightOnahs(
             val onVest = sep.vestOnahOnMikvahNight.note.takeIf { reasons.any(::blocksMikvahNight) }
             val kinds = if (onVest != null) listOf(onVest) else reasons.mapNotNull(::noteOf)
             flags += kinds.map { Flag(it, night, c.hefsekId) }
-            // A vest's onah that stays apart on mikvah night until her rav answers: his question too.
+            // Where her rav is asked each time about a vest's onah on mikvah night, his question too.
             if (onVest != null) {
                 val at = c.hefsekAt ?: night
                 flags += blockingQuestions(reasons).map { Flag.ask(it, at, c.hefsekId) }

@@ -12,10 +12,9 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaDecision
-import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaUprooting
+import app.fortyseah.engine.rules.PlaceLeft
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RAV_EACH_TIME
@@ -30,12 +29,12 @@ import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
-import app.fortyseah.zmanim.TimeRules
-import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.monthLength
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlin.time.Duration.Companion.minutes
@@ -48,9 +47,6 @@ class History(
     val entries = mutableListOf<Entry>()
 
     fun at(localDateTime: String): Instant = place.at(localDateTime)
-
-    /** The user's answers to suggested kavua patterns, passed to every calculation. */
-    val kavuaDecisions = mutableListOf<KavuaDecision>()
 
     fun add(
         type: EntryType,
@@ -108,15 +104,6 @@ class History(
         dates: List<LocalDate>,
     ) = dates.forEach { sighting("${it}T$time") }
 
-    /** Answers a suggested pattern, as the user does. */
-    fun decide(
-        pattern: KavuaPattern,
-        choice: KavuaChoice,
-        cancelsOnahBeinonis: Boolean? = null,
-    ) {
-        kavuaDecisions += KavuaDecision(pattern.key, choice, cancelsOnahBeinonis)
-    }
-
     fun hefsek(t: String) = add(EntryType.HEFSEK, t)
 
     fun bedikah(t: String) = add(EntryType.BEDIKAH, t)
@@ -146,13 +133,14 @@ class History(
         mikvah("${after.sevenDays.last()}T23:30")
     }
 
-    /** The timeline from [from] to [to], worked out [where] she is now: by default this history's place. */
+    /** The timeline from [from] to [to], worked out [where] she is now, having [left] others: by default its place. */
     fun timeline(
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
         from: LocalDate,
         to: LocalDate,
         where: Place = place,
-    ): Timeline = Engine.computeTimeline(entries, withDecisions(settings), where, from, to)
+        left: List<PlaceLeft> = emptyList(),
+    ): Timeline = Engine.computeTimeline(entries, settings, where, from, to, left)
 
     fun timeline(
         from: String,
@@ -168,7 +156,7 @@ class History(
     fun status(
         now: Instant,
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
-    ): Status = Engine.status(entries, withDecisions(settings), place, now)
+    ): Status = Engine.status(entries, settings, place, now, left = emptyList())
 
     /** What Today shows at [now], a local time in its place. */
     fun todayView(
@@ -176,18 +164,13 @@ class History(
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
     ): TodayView = snapshot(at(now), settings).today.view
 
-    /** The engine's snapshot at [now], worked out [where] she is then. */
+    /** The engine's snapshot at [now], worked out [where] she is then, having [left] others. */
     fun snapshot(
         now: Instant,
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
         where: Place = place,
-    ): Snapshot = Engine.snapshot(entries, withDecisions(settings), where, now)
-
-    private fun withDecisions(settings: HalachicSettings) =
-        settings.copy(
-            kavuaDecisions =
-                settings.kavuaDecisions + kavuaDecisions,
-        )
+        left: List<PlaceLeft> = emptyList(),
+    ): Snapshot = Engine.snapshot(entries, settings, where, now, left = left)
 }
 
 /** Saves [history] in this store as she would enter it: the type, time and place of each entry, and a shailah's own. */
@@ -211,6 +194,11 @@ fun sampleSeparation(
     hefsekAt: String = "2026-12-03T15:00",
     place: Place = TestPlaces.brooklyn,
 ) = sampleSighting(place).apply { hefsek(hefsekAt) }
+
+/** Synthetic: a period by day, at 10 AM, on each of [dates]. */
+fun byDay(dates: List<LocalDate>) = History().apply { sightings("10:00", dates) }
+
+fun byDay(vararg dates: LocalDate) = byDay(dates.toList())
 
 /** Synthetic: a mikvah due on [night], after a sighting twelve days before it and a hefsek seven, at [place]. */
 fun mikvahDue(
@@ -294,23 +282,8 @@ fun LocalStore.mikvahNightStart(
         .single()
         .at
 
-/** A clock by the starting rules, for a test that works a time or a date out itself. */
-val startingClock = HalachicClock()
-
 /** A clock with the Chassidish preset's times, for a test that works one out itself. */
 val chassidishClock = HalachicClock(Presets.of(PresetId.CHASSIDISH).time)
-
-/** A clock with the Chabad preset's times: nightfall at 6°, Shabbos ending at 8.5° and dawn at 16.9°. */
-val chabadClock = HalachicClock(Presets.of(PresetId.CHABAD).time)
-
-/** A clock with nightfall at 8.5°. */
-val degreesClock = HalachicClock(TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5)))
-
-/** When the Shabbos or Yom Tov whose daytime is [date] ends at [place]. */
-fun HalachicClock.restEnd(
-    date: LocalDate,
-    place: Place = TestPlaces.brooklyn,
-): Instant = restWindows(date, date, place).single().end
 
 /** The Shabbos and Yom Tov occasions of the next [days]. */
 fun Snapshot.rests(days: Int = 7): List<Occasion.Rest> = occasions(days).filterIsInstance<Occasion.Rest>()
@@ -329,6 +302,13 @@ fun nightfall(
 
 /** The mikvah of [night] entered before it, which the app saves at its nightfall. */
 fun History.mikvahAhead(night: LocalDate) = apply { add(EntryType.MIKVAH, nightfall(night)) }
+
+/** The civil date whose daytime is day [day] of [month] in the Hebrew [year]. */
+fun hebrewDay(
+    year: Int,
+    month: HebrewMonth,
+    day: Int,
+): LocalDate = HebrewLocalDate(year, month, day).toLocalDateGregorian()
 
 /** The first civil date from [from] on whose daytime is day [day] of a Hebrew month. */
 fun hebrewDay(
@@ -354,11 +334,8 @@ fun customVestos(
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
 
 /** The rules of these settings that [other]'s have another value for, by key, as they are stored. */
-fun HalachicSettings.rulesUnlike(other: HalachicSettings): Map<String, String> {
-    val theirs = SettingsCodec.encode(other)
-    return (SettingsCodec.encode(this) - SettingsCodec.PRESET - SettingsCodec.BASE)
-        .filter { (key, value) -> theirs[key] != value }
-}
+fun HalachicSettings.rulesUnlike(other: HalachicSettings): Map<String, String> =
+    SettingsCodec.unlike(this, other).associate { it.key to it.value(this) }
 
 /** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them. */
 fun HalachicSettings.uprootedByPasses(): HalachicSettings =
@@ -387,6 +364,20 @@ fun Timeline.slots(): List<String> = onahs.map { it.slot.toString() }
 
 fun Timeline.onah(slot: String): VesesOnah? = onahs.firstOrNull { it.slot.toString() == slot }
 
+/** A vest kavua's kind as the golden fixtures name it. */
+val KavuaKind.key: String
+    get() =
+        when (this) {
+            KavuaKind.HAFLAGAH -> "haflagah"
+            KavuaKind.EQUAL_ONAHS -> "equal-onahs"
+            KavuaKind.YOM_HACHODESH -> "hachodesh"
+            KavuaKind.ROSH_CHODESH -> "rosh-chodesh"
+            KavuaKind.DAY_OF_WEEK -> "weekday"
+            KavuaKind.SIRUG -> "sirug"
+            KavuaKind.DILUG_HAFLAGAH -> "dilug-haflagah"
+            KavuaKind.DILUG_YOM_HACHODESH -> "dilug-hachodesh"
+        }
+
 /** A short code for a reason, as the golden fixtures write it: "beinonis30", "haflagah26", "or-zarua" and so on. */
 fun Reason.code(): String =
     when (this) {
@@ -406,16 +397,13 @@ fun Reason.code(): String =
             }
         }
 
-        is Reason.KavuaHaflagah -> {
-            "kavua-haflagah$interval" + if (pattern.inOnahs) "-onahs" else ""
-        }
-
         is Reason.Kavua -> {
-            "kavua-${pattern.kind.key}"
-        }
-
-        is Reason.KavuaHachodesh -> {
-            "kavua-hachodesh${pattern.value}"
+            "kavua-${pattern.kind.key}" +
+                when (pattern.kind) {
+                    KavuaKind.HAFLAGAH -> "${pattern.value}" + if (pattern.inOnahs) "-onahs" else ""
+                    KavuaKind.YOM_HACHODESH -> "${pattern.value}"
+                    else -> ""
+                }
         }
 
         is Reason.OrZarua -> {

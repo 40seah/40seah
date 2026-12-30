@@ -9,6 +9,7 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
 import io.github.kdroidfilter.kosherkotlin.util.GeoLocation
 import kotlinx.datetime.LocalDate
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -42,13 +43,15 @@ class KosherZmanim(
         return nightfall to nightfall?.let { at(rules.havdalahRule)?.coerceAtLeast(it) }
     }
 
-    /** [HalachicClock.sunDay]. */
+    /** [HalachicClock.sunDay], with netz and shkiah as seen from [meters] above the sea, if any. */
     internal fun sunDay(
         date: LocalDate,
         place: Place,
+        meters: Int?,
     ): SunDay {
         val calendar = calendarFor(date, place)
-        val times = day(date, place)
+        val high = meters?.let { calendarFor(date, place, it) }
+        val times = day(date, place).copy(sunriseFromHeight = high?.sunrise, sunsetFromHeight = high?.sunset)
         if (times.havdalah != null) return SunDay(SunKind.ORDINARY, times)
         val midnight = calendar.chatzosHalayla.momentOfOccurrence
         val neverSets = times.sunset == null && midnight != null && calendar.sunIsUpAt(midnight)
@@ -127,6 +130,13 @@ class KosherZmanim(
         place: Place,
     ): Instant? = shita.time(calendarFor(date, place)).momentOfOccurrence
 
+    /** So many seasonal [minutes] after the sunset of [date]; null where the sun does not set. */
+    internal fun seasonalMinutesAfterSunset(
+        minutes: Double,
+        date: LocalDate,
+        place: Place,
+    ): Instant? = calendarFor(date, place).getZmanisBasedOffset(minutes.minutes / 1.hours)
+
     /** When the evening's sun is as far down as at the first dawn, 16.1°; null where it does not go so far. */
     internal fun dusk(
         date: LocalDate,
@@ -159,16 +169,24 @@ class KosherZmanim(
             }
         }
 
-    /** The library's calendar of [date] at [place], at sea level, with Ateret Torah's minutes there. */
+    /**
+     * The library's calendar of [date] at [place], with Ateret Torah's minutes there. At [meters] above the sea only its
+     * own `sunrise` and `sunset` are seen from there.
+     */
     internal fun calendarFor(
         date: LocalDate,
         place: Place,
+        meters: Int = 0,
     ): ComprehensiveZmanimCalendar =
         ComprehensiveZmanimCalendar(
-            GeoLocation(place.label.orEmpty(), place.latitude, place.longitude, 0.0, place.timeZone),
+            place.geoLocation(meters),
             date,
         ).apply { if (place.inIsrael) ateretTorahSunsetOffset = ATERET_TORAH_MINUTES_IN_ISRAEL }
 }
+
+/** The place as the library has one, that many [meters] above the sea. */
+internal fun Place.geoLocation(meters: Int = 0): GeoLocation =
+    GeoLocation(label.orEmpty(), latitude, longitude, meters.toDouble(), timeZone)
 
 /** The library's own are 40 minutes everywhere; its notes give these for Israel (ADR 0135). */
 private const val ATERET_TORAH_MINUTES_IN_ISRAEL = 25.0

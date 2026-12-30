@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The text of an app's frame, in English: Settings' name and its search, What's new and the languages. Hebrew is in
-  values-he and Yiddish in values-yi, both right to left. No text here may name what an app is for.
+  The text of an app's frame, in English: Settings' name and its search, What's new, the languages and the tour. Hebrew
+  is in values-he and Yiddish in values-yi, both right to left. No text here may name what an app is for.
 -->
 <resources>
     <string name="tab_settings">Settings</string>
@@ -18,7 +18,6 @@
 
     <!-- Settings that every app has, and About -->
     <string name="settings_language">Language</string>
-    <string name="settings_replace">Replace</string>
     <string name="section_help">Help</string>
     <string name="settings_about">About</string>
     <string name="about_version">Version</string>
@@ -32,4 +31,15 @@
     <string name="notif_keep_how">On the next page, turn off the switch for unused apps.</string>
     <string name="notif_never_sleeping">Samsung: add to “Never sleeping apps”</string>
     <string name="notif_never_sleeping_added">I added it</string>
+
+    <!-- The tour, and the end of a first run that offers it -->
+    <string name="settings_tour">Tour</string>
+    <string name="tour_offer_title">You’re all set</string>
+    <string name="tour_offer_line">Would you like a quick look around? You can also find it later in %1$s.</string>
+    <string name="tour_show">Show me around</string>
+    <string name="offer_dismiss">Not now</string>
+    <string name="tour_pause">Pause</string>
+    <string name="tour_play">Play</string>
+    <string name="tour_again">Play again</string>
+    <string name="setup_done">Done</string>
 </resources>

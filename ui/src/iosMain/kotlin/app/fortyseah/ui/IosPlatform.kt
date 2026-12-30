@@ -29,6 +29,7 @@ internal class IosPlatform private constructor(
     PhoneLanguage by IosLanguage(recreate),
     PhoneFiles by IosFiles(host, scope),
     PhoneLock by IosLock(scope),
+    PhoneIcon by IosIcon(scope, model::platformChanged),
     PhoneReminders by IosReminders.notifications {
     constructor(
         host: UIViewController,

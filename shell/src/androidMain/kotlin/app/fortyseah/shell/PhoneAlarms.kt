@@ -12,7 +12,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.annotation.ColorRes
-import androidx.annotation.DrawableRes
+import androidx.core.app.AlarmManagerCompat
 import androidx.core.content.edit
 import app.fortyseah.zmanim.instantIn
 import kotlinx.coroutines.Dispatchers
@@ -34,7 +34,8 @@ class AlarmStyle(
     val renew: String,
     val button: String?,
     val channel: String,
-    @param:DrawableRes val icon: Int,
+    /** Read as each notification shows, as an app may let its icon be changed. */
+    val icon: (Context) -> Int,
     @param:ColorRes val color: Int,
     /** A locked phone shows only [NotificationText.public]; else it shows them whole. */
     val isPrivate: Boolean,
@@ -58,8 +59,7 @@ class PhoneAlarms(
     private val lock = Mutex()
 
     /** Whether the phone lets the app set an alarm for an exact moment. */
-    internal val exactAllowed: Boolean
-        get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
+    val exactAllowed: Boolean get() = AlarmManagerCompat.canScheduleExactAlarms(manager)
 
     /** The app's notifications and its one channel are both on. */
     internal val mayNotify: Boolean
@@ -181,7 +181,7 @@ class PhoneAlarms(
     private fun withAppIcon() =
         Notification
             .Builder(context, style.channel)
-            .setSmallIcon(style.icon)
+            .setSmallIcon(style.icon(context))
             .setColor(context.getColor(style.color))
 
     /** The notification's button: the [alarm]'s own values and notification, back to [AlarmReceiver]. */

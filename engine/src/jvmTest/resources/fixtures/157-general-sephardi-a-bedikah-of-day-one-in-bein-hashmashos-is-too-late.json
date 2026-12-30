@@ -1,0 +1,17 @@
+{
+  "name": "General Sephardi: a bedikah of day 1 in bein hashmashos is too late",
+  "notes": "Synthetic. As fixture 153, but the one in bein hashmashos, at 4:50 PM, is of day 1, 8 January 2027, whose sun sets at 4:44 PM: the count starts a day later (Toras Hataharah p. רנה, from Igros Moshe). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "shulchan-aruch" },
+  "range": ["2027-01-07", "2027-01-24"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T15:00" },
+    { "type": "bedikah", "at": "2027-01-08T16:50" },
+    { "type": "bedikah", "at": "2027-01-15T09:00" }
+  ],
+  "expect": {
+    "cycles": [{ "day1": "2027-01-09", "day7": "2027-01-15" }],
+    "mikvahNight": "2027-01-15"
+  }
+}

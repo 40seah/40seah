@@ -18,14 +18,13 @@ import app.fortyseah.store.ChangeRecord
 import app.fortyseah.store.Hlc
 import app.fortyseah.store.Store
 import app.fortyseah.store.db.FortyseahDatabase
-import app.fortyseah.testing.SAMPLE_KAVUA
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestSetting
 import app.fortyseah.testing.add
 import app.fortyseah.testing.addEveryKind
-import app.fortyseah.testing.emptyDriver
 import app.fortyseah.testing.fileThatSets
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.homePlace
 import app.fortyseah.testing.restoreFrom
@@ -64,7 +63,7 @@ class SharedCalendarTest {
 
     @Test
     fun aStateThatCannotBeReadIsNotQuoted() {
-        val driver = emptyDriver().also { FortyseahDatabase.Schema.create(it) }
+        val driver = freshDriver()
         FortyseahDatabase(driver).metaQueries.put(LocalStore.SHARING_KEY, """{"pairing": "a synthetic secret"}""")
         val error = assertFailsWith<IllegalStateException> { LocalStore(driver, clock) }
         assertFalse("secret" in error.stackTraceToString(), error.stackTraceToString())
@@ -275,7 +274,6 @@ class SharedCalendarTest {
                 "answerRav" to { his.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null) },
                 "saveHalachic" to { his.settings.saveHalachic(Presets.custom()) },
                 "saveBedikahPlan" to { his.settings.saveBedikahPlan(BedikahPlan.START) },
-                "decideKavua" to { his.settings.decideKavua(SAMPLE_KAVUA, null) },
                 "a file" to { RecordsFile.apply(his, file) },
             )
         writes.forEach { (name, write) ->
@@ -438,7 +436,7 @@ class SharedCalendarTest {
 
     @Test
     fun theStateIsKeptBetweenRuns() {
-        val driver = emptyDriver().also { FortyseahDatabase.Schema.create(it) }
+        val driver = freshDriver()
         val note = WaitingNote("", "box", "sealed", Note.STOPPED, CountedDays(days = 2, counted = 3))
         for (pairing in listOf(sending, sending.copy(silentSince = 2), showing, null)) {
             val state = ShareState(pairing, listOf(note), "https://sync.example", 15, endedThere = true, "status 503")

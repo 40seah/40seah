@@ -22,13 +22,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinInstant
 import java.time.Instant as JavaInstant
 
 /**
- * Checks KosherKotlin against KosherJava 3.1.0, the release it ports (ADR 0105), to the second. The full
- * run goes with `FORTYSEAH_ORACLE=full`, set by CI when zmanim code changes; others compare a sample.
+ * Checks KosherKotlin against KosherJava 3.1.0, the release it ports (ADR 0105), to the second: all of
+ * them with `FORTYSEAH_ORACLE=full`, which `zmanim/build.gradle.kts` says who sets, and otherwise a sample.
  */
 class KosherJavaOracleTest {
     private val full = System.getProperty("fortyseah.oracle") == "full"
@@ -347,12 +348,12 @@ class KosherJavaOracleTest {
             ),
             Triple(
                 "Bavli",
-                ours.dafYomiBavli(inHebrew = true),
+                ours.reading(Limud.DAF_YOMI_BAVLI, inHebrew = true),
                 validOrNull { names.formatDafYomiBavli(theirs.dafYomiBavli) },
             ),
             Triple(
                 "Yerushalmi",
-                ours.dafYomiYerushalmi(inHebrew = true),
+                ours.reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = true),
                 validOrNull { names.formatDafYomiYerushalmi(theirs.dafYomiYerushalmi) },
             ),
         )
@@ -416,12 +417,32 @@ class KosherJavaOracleTest {
         return pairs.size
     }
 
-    /** KosherJava's calendar of [date] at [place], at sea level. */
+    @Test
+    fun netzAndShkiahFromAHeightAreKosherJavas() {
+        val place = TestPlaces.jerusalem
+        val clock = HalachicClock(seenFrom = PlaceHeight(place, 786))
+        for (month in 1..12) {
+            val date = LocalDate(2027, month, 21)
+            val theirs = calendarAt(place, date, meters = 786.0)
+            val ours = clock.sunDay(date, place).times
+            for ((our, their) in listOf(
+                ours.seenSunrise to theirs.sunrise,
+                ours.seenSunset to theirs.sunset,
+                ours.sunset to theirs.seaLevelSunset,
+            )) {
+                val apart = checkNotNull(our) - checkNotNull(their).toKotlinInstant()
+                assertTrue(apart.absoluteValue <= 1.seconds, "$date: ours $our, KosherJava $their")
+            }
+        }
+    }
+
+    /** KosherJava's calendar of [date] at [place], at sea level or so many [meters] above it. */
     private fun calendarAt(
         place: Place,
         date: LocalDate,
+        meters: Double = 0.0,
     ): ComprehensiveZmanimCalendar {
-        val location = GeoLocation(place.label, place.latitude, place.longitude, 0.0, ZoneId.of(place.tzId))
+        val location = GeoLocation(place.label, place.latitude, place.longitude, meters, ZoneId.of(place.tzId))
         return ComprehensiveZmanimCalendar(location).apply {
             localDate = date.toJavaLocalDate()
             if (place.inIsrael) ateretTorahSunsetOffset = 25.0

@@ -32,8 +32,8 @@ class SpeedTest {
             n++
         }
 
-        // The second counts every cycle she has had for each date.
-        for (preset in listOf(PresetId.CHASSIDISH, PresetId.MORDECHAI_WILLIG)) {
+        // The second counts every cycle she has had for each date, and the third reads the bedikos of each day 1 again.
+        for (preset in listOf(PresetId.CHASSIDISH, PresetId.MORDECHAI_WILLIG, PresetId.SHULCHAN_ARUCH)) {
             assertQuick("$preset, 5 years, ${h.entries.size} entries ($n cycles)") {
                 Engine.computeTimeline(
                     h.entries,
@@ -41,6 +41,7 @@ class SpeedTest {
                     h.place,
                     LocalDate(2026, 12, 1),
                     LocalDate(2027, 2, 28),
+                    left = emptyList(),
                 )
             }
         }

@@ -1,5 +1,6 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.testing.chabadClock
 import app.fortyseah.zmanim.Dawn
 import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
@@ -57,7 +58,8 @@ class SettingsTest {
                 "separation.hefsek-after-sunset" to "later-day",
                 "separation.sighting-after-sunset" to "earlier-day",
                 "separation.bedikah-from" to "dawn",
-                "separation.missed-bedikah-day" to "add-a-day",
+                "separation.bedikah-after-sunset" to "too-late",
+                "separation.missed-bedikah-day" to "add-a-day-at-most-5-days-between",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
                 "separation.yom-tov-for-a-visitor" to "where-she-is",
                 "separation.vest-onah-on-mikvah-night" to "moves",
@@ -66,6 +68,7 @@ class SettingsTest {
                 "separation.tisha-bav-put-off" to "moves",
                 "time.onah-edges" to "sunrise-and-sunset",
                 "time.twelve-hours" to "not-kept",
+                "vestos.onah-after-travel" to "ended-in-both-places",
                 "time.dawn" to "degrees-19-8",
                 "vestos.bein-hashmashos-onset" to "night-only",
                 "vestos.bedikah-blood" to "no-vest",
@@ -90,11 +93,13 @@ class SettingsTest {
                 "vestos.outside-her-cycles" to "kept",
                 "vestos.missing-30th" to "both-and-next-30th",
                 "vestos.kavua-past-a-short-month" to "full",
-                "vestos.kavua-activation" to "automatic-simple",
+                "vestos.vest-kavua" to "kavua-kept",
                 "vestos.beside-kavua" to "stray-kept",
                 "vestos.kavua-uprooting" to "needs-bedikah",
                 "vestos.kavua-after-changes" to "comes-back",
                 "vestos.weekday-vest" to "three-periods-in-full",
+                "vestos.sirug-vest" to "three-periods-in-full",
+                "vestos.step-past-the-month" to "lechumra",
                 "vestos.in-pregnancy" to "at-three-months",
                 "vestos.beinonis-in-early-pregnancy" to "day-30",
                 "vestos.kavua-after-birth" to "exempt-24-months",
@@ -112,19 +117,11 @@ class SettingsTest {
         )
     }
 
-    private val sephardi = PresetId.bases.filter { it.group == MinhagGroup.SEPHARDI }
+    private val sephardi = PresetId.under(MinhagGroup.SEPHARDI)
 
     @Test
     fun theChabadPresetHasTheBaalHaTanyasTimes() {
-        assertEquals(
-            TimeRules(
-                TwilightRule.DegreesBelowHorizon(6.0),
-                18,
-                Dawn.DEGREES_16_9,
-                havdalah = TwilightRule.DegreesBelowHorizon(8.5),
-            ),
-            Presets.of(PresetId.CHABAD).time,
-        )
+        assertEquals(chabadClock.rules, Presets.of(PresetId.CHABAD).time)
         // Every other minhag counts by Chassidish's, but for the Sephardi dawn.
         val chassidish = Presets.of(PresetId.CHASSIDISH).time
         (PresetId.bases - PresetId.CHABAD - sephardi.toSet()).forEach {
@@ -182,9 +179,14 @@ class SettingsTest {
 
     @Test
     fun aGroupOpensWithItsGeneralPresetAndAChildIsInItsRootsGroup() {
-        assertEquals(
-            listOf(PresetId.GENERAL_ASHKENAZI, PresetId.SHULCHAN_ARUCH),
-            PresetId.bases.distinctBy { it.group },
+        assertEquals<Map<MinhagGroup?, List<PresetId>>>(
+            mapOf(
+                MinhagGroup.ASHKENAZI to listOf(PresetId.GENERAL_ASHKENAZI, PresetId.MORDECHAI_WILLIG),
+                MinhagGroup.CHASSIDISH to listOf(PresetId.CHASSIDISH, PresetId.CHABAD),
+                MinhagGroup.SEPHARDI to
+                    listOf(PresetId.SHULCHAN_ARUCH, PresetId.OVADIA_YOSEF, PresetId.MORDECHAI_ELIYAHU),
+            ),
+            PresetId.bases.groupBy { it.group },
         )
         PresetId.bases.forEach { preset -> preset.root?.let { assertEquals(it.group, preset.group, preset.key) } }
         assertNull(PresetId.CUSTOM.group)
@@ -340,7 +342,7 @@ class SettingsTest {
             SettingsCodec.decode(
                 mapOf(
                     "preset" to "custom",
-                    "vestos.kavua-activation" to "maybe",
+                    "vestos.kavua-uprooting" to "maybe",
                 ),
             )
         }

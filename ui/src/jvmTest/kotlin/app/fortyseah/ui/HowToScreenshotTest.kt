@@ -15,10 +15,13 @@ import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.textsOf
+import app.fortyseah.shell.res.settings_tour
 import app.fortyseah.testing.MemoryRelay
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.ui.calendar.TintKey
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.model.tint
@@ -27,7 +30,6 @@ import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.how_to_open_calendar
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_how_to
-import app.fortyseah.ui.res.settings_tour
 import app.fortyseah.ui.res.tour_today_title
 import app.fortyseah.ui.settings.HowTo
 import app.fortyseah.ui.settings.HowToGroup
@@ -45,6 +47,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** Help, FAQ: its list, its pages, and where they lead (ADR 0096). */
 class HowToScreenshotTest : ScreenshotTests() {
@@ -156,7 +159,12 @@ class HowToScreenshotTest : ScreenshotTests() {
 
     @Test
     fun aPictureIsSilentAndTakesNoTaps() {
-        val pictures = listOf<@Composable () -> Unit>({ TodayPicture() }, { WeeksPicture() }, { LockedReminder() })
+        val pictures =
+            listOf<@Composable () -> Unit>(
+                { TodayPicture() },
+                { WeeksPicture() },
+                { LockedReminder(HomeIcon.LETTERS) },
+            )
         pictures.forEach { picture ->
             val heard =
                 nodesDrawn(content = picture) { node ->
@@ -203,7 +211,7 @@ class HowToScreenshotTest : ScreenshotTests() {
 
     @Test
     fun helpOpensTheTourAndClosingItGoesBackToHelp() {
-        val model = modelOn(ReminderPhone(memoryDriver = tourDriver))
+        val model = modelOn(ReminderPhone(memoryDriver = ::freshDriver))
         drawingApp(model) {
             model.pages.selectTab(Tab.Settings)
             render()
@@ -220,10 +228,10 @@ class HowToScreenshotTest : ScreenshotTests() {
 
     @Test
     fun aPhoneWithoutTheTourHasNoRowForIt() {
-        val row = string(Res.string.settings_tour)
+        val row = string(ShellRes.string.settings_tour)
 
         fun rows(phone: Platform) = textsDrawn { SettingsScreen(modelOn(phone), phone) }
-        assertTrue(row in rows(ReminderPhone(memoryDriver = tourDriver)))
+        assertTrue(row in rows(ReminderPhone(memoryDriver = ::freshDriver)))
         assertFalse(row in rows(ReminderPhone()))
     }
 

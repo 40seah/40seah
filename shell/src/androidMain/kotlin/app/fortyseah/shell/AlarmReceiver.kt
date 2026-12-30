@@ -43,17 +43,12 @@ abstract class AlarmReceiver : BroadcastReceiver() {
         intent: Intent,
     ) {
         val app = context.applicationContext as AlarmApp
-        val work = goAsync()
-        scope.launch {
-            try {
-                when (intent.action) {
-                    app.alarms.style.show -> show(app, intent)
-                    app.alarms.style.button -> press(app, context, intent)
-                }
-                app.planAhead().join()
-            } finally {
-                work.finish()
+        finishLater {
+            when (intent.action) {
+                app.alarms.style.show -> show(app, intent)
+                app.alarms.style.button -> press(app, context, intent)
             }
+            app.planAhead().join()
         }
     }
 
@@ -78,8 +73,18 @@ abstract class AlarmReceiver : BroadcastReceiver() {
         val id = alarm.getIntExtra(PhoneAlarms.EXTRA_ID, 0)
         context.getSystemService(NotificationManager::class.java).cancel(id)
     }
+}
 
-    private companion object {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+/** Does [work] off the main thread, and has the phone keep the app awake until it is done. Within `onReceive`. */
+fun BroadcastReceiver.finishLater(work: suspend () -> Unit) {
+    val broadcast = goAsync()
+    receiving.launch {
+        try {
+            work()
+        } finally {
+            broadcast.finish()
+        }
     }
 }
+
+private val receiving = CoroutineScope(SupervisorJob() + Dispatchers.Default)

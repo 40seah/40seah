@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -42,6 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.min
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
@@ -56,21 +59,32 @@ import app.fortyseah.design.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A place gone into, such as a setting card or a list: a title with Back, a scrolling body, and a [bottom] row that
- * scrolls after the body while the keyboard is open.
+ * A place gone into, such as a setting card or a list: a title with Back and what stands at its [end], a scrolling body,
+ * and a [bottom] row that scrolls after the body while the keyboard is open.
  */
 @Composable
 fun CardPage(
     title: String,
     onBack: (() -> Unit)?,
     bottom: (@Composable () -> Unit)? = null,
+    end: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    PageFrame(top = { PageHeader(title, onBack) }, bottom) { content() }
+    PageFrame(top = { PageHeader(title, onBack, end = end) }, bottom) { content() }
 }
 
 /** The height a page's body shows at once, for what has to be seen whole; none outside a page. */
 internal val LocalPageHeight = compositionLocalOf { Dp.Infinity }
+
+/**
+ * A square as wide as there is room, up to [widest], and whole on its page, such as a QR code. What has to show over it at
+ * the same time, as over the compass, is [under] high.
+ */
+@Composable
+fun Modifier.wholeSquare(
+    widest: Dp,
+    under: Dp = Dp.Hairline,
+): Modifier = widthIn(max = min(widest, LocalPageHeight.current - under)).fillMaxWidth().aspectRatio(1f)
 
 /**
  * What every page with a foot stands on: a [top] row, a scrolling body told whether it is roomy enough for a picture,
@@ -114,7 +128,7 @@ internal fun PageFoot(row: @Composable () -> Unit) =
     Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { row() }
 
 /**
- * The top row of a page: Back and a large [title] at the start, or on a [sheet] Close on a disc and a small centered
+ * The top row of a page: Back, a large [title] and its [end], or on a [sheet] Close on a disc and a small centered
  * title, or Back where it [closes] nothing. With no [onClose] the title stands alone; the phone's Back is the app's.
  */
 @Composable
@@ -123,6 +137,7 @@ fun PageHeader(
     onClose: (() -> Unit)?,
     sheet: Boolean = false,
     closes: Boolean = sheet,
+    end: @Composable () -> Unit = {},
 ) {
     val type = MaterialTheme.typography
     HeaderRow(onClose, sheet, closes) {
@@ -133,7 +148,7 @@ fun PageHeader(
             textAlign = if (sheet) TextAlign.Center else null,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        if (sheet) Spacer(Modifier.width(Sizes.Touch))
+        if (sheet) Spacer(Modifier.width(Sizes.Touch)) else end()
     }
 }
 
@@ -162,8 +177,8 @@ internal fun HeaderRow(
 }
 
 /**
- * One option of a choice, in a [Section], with a radio button at the end; the whole row is the touch target. After it
- * may come an [end] with a tap of its own, such as to remove the option.
+ * One option of a choice, in a [Section], with a radio button at the end; the whole row is the touch target. It may
+ * [start] with a picture of the option, and have an [end] with a tap of its own, such as to remove it.
  */
 @Composable
 fun ChoiceRow(
@@ -172,6 +187,7 @@ fun ChoiceRow(
     onClick: () -> Unit,
     note: String? = null,
     enabled: Boolean = true,
+    start: (@Composable () -> Unit)? = null,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
@@ -180,6 +196,7 @@ fun ChoiceRow(
         Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
         detail = note,
         enabled = enabled,
+        start = start,
     ) {
         RadioButton(
             selected = selected,
@@ -193,7 +210,7 @@ fun ChoiceRow(
 
 /**
  * One [ChoiceRow] per option in a [ChoiceSection], the [selected] one marked; each may have a muted [note] under
- * its [label].
+ * its [label] and a [picture] before it.
  */
 @Composable
 fun <T> Choices(
@@ -202,8 +219,9 @@ fun <T> Choices(
     label: @Composable (T) -> String,
     title: String? = null,
     note: @Composable (T) -> String? = { null },
+    picture: (@Composable (T) -> Unit)? = null,
     onPick: (T) -> Unit,
-) = ChoiceSection(title) { ChoiceRows(options, selected, label, note, onPick) }
+) = ChoiceSection(title) { ChoiceRows(options, selected, label, note, onPick, picture) }
 
 @Composable
 private fun <T> ChoiceRows(
@@ -212,23 +230,31 @@ private fun <T> ChoiceRows(
     label: @Composable (T) -> String,
     note: @Composable (T) -> String?,
     onPick: (T) -> Unit,
-) = options.forEach { ChoiceRow(label(it), selected = it == selected, onClick = { onPick(it) }, note = note(it)) }
+    picture: (@Composable (T) -> Unit)? = null,
+) = options.forEach { option ->
+    ChoiceRow(
+        label(option),
+        selected = option == selected,
+        onClick = { onPick(option) },
+        note = note(option),
+        start = picture?.let { { it(option) } },
+    )
+}
 
 /**
- * The [ChoiceRow]s of each [group] in a [Section] under its heading, in the order the groups come up; those of none
- * have no heading. Screen readers announce them all as one group.
+ * The [ChoiceRow]s of each [group] in a [Section] under its heading, in the order the groups come up. Screen readers
+ * announce them all as one group.
  */
 @Composable
 fun <T> GroupedChoices(
     options: List<T>,
     selected: T,
     label: @Composable (T) -> String,
-    group: @Composable (T) -> String?,
-    note: @Composable (T) -> String? = { null },
+    group: @Composable (T) -> String,
     onPick: (T) -> Unit,
 ) = Column(Modifier.selectableGroup()) {
     options.groupBy { group(it) }.forEach { (title, inside) ->
-        Section(title) { ChoiceRows(inside, selected, label, note, onPick) }
+        Section(title) { ChoiceRows(inside, selected, label, note = { null }, onPick) }
     }
 }
 

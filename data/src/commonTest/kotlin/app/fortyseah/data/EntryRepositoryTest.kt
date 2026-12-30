@@ -284,16 +284,17 @@ class EntryRepositoryTest {
         entries.delete(stray.id)
         val settings = store.settings.halachic()
         val now = Instant.parse("2026-11-08T12:00:00Z")
-        val fromStore = Engine.status(entries.forEngine(), settings, brooklyn, now)
+        val fromStore = Engine.status(entries.forEngine(), settings, brooklyn, now, left = emptyList())
         val direct =
             Engine.status(
                 entries.active().map { it.toEngineEntry() },
                 Presets.of(PresetId.CHASSIDISH),
                 brooklyn,
                 now,
+                left = emptyList(),
             )
         assertEquals(direct, fromStore)
-        assertNotEquals(Engine.status(emptyList(), settings, brooklyn, now), fromStore)
+        assertNotEquals(Engine.status(emptyList(), settings, brooklyn, now, left = emptyList()), fromStore)
     }
 
     @Test

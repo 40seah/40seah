@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -25,14 +26,7 @@ class TodayTest {
     private val brooklyn = TestPlaces.brooklyn
     private val gra = ZmanimPreset.GRA
     private val clock = HalachicClock(gra.rules)
-    private val his =
-        TodayChoices(
-            gra.chosen,
-            ChanukahLighting.NIGHTFALL,
-            StartingToday.MAY_LEAD,
-            StartingToday.TILES,
-            seen = emptySet(),
-        )
+    private val his = startingChoices
     private val tanya = ZmanimPreset.BAAL_HATANYA
 
     private fun today(
@@ -42,10 +36,6 @@ class TodayTest {
     ) = clock.today(place.at(at), place, choices)
 
     private fun Today.kinds(): List<KClass<out Matter>> = cards.map { it.matter::class }
-
-    private val Today.leads: Matter get() = cards[leader].matter
-
-    private inline fun <reified M : Matter> Today.card(): M = assertIs<M>(cards.first { it.matter is M }.matter)
 
     private inline fun <reified F : TileFact> Today.fact(): F = assertIs<F>(tiles.first { it.fact is F }.fact)
 
@@ -558,12 +548,7 @@ class TodayTest {
     @Test
     fun theWidgetsTellTheDaysOwnFacts() {
         val at = "2026-12-29T08:10"
-        val day = clock.calendarDay(LocalDate(2026, 12, 29), brooklyn)
         assertEquals("Shemos", parshaName(today(at, tile(Widget.PARSHA)).fact<ComingParsha>().parsha, inHebrew = false))
-        assertEquals(
-            day.dafYomiBavli(false),
-            today(at, tile(Widget.DAF_YOMI_BAVLI)).fact<DafYomi>().day.dafYomiBavli(false),
-        )
         // On Shabbos, from its night on, it is that Shabbos's own.
         for (shabbos in listOf("2027-01-01T20:00", "2027-01-02T12:00")) {
             assertEquals("Shemos", parshaName(today(shabbos, tile(Widget.PARSHA)).fact<ComingParsha>().parsha, false))
@@ -588,12 +573,44 @@ class TodayTest {
     }
 
     @Test
+    fun atNightTheLearningIsTomorrowsAndMarkedSoUntilThen() {
+        for (limud in Limud.entries) {
+            for ((at, day, isMarked) in listOf(
+                Triple("2026-12-29T08:10", 29, false),
+                Triple("2026-12-29T21:00", 30, true),
+                Triple("2026-12-30T01:00", 30, false),
+            )) {
+                val reading = today(at, tile(limud)).fact<DailyReading>()
+                assertEquals(
+                    Triple(limud, LocalDate(2026, 12, day), isMarked),
+                    Triple(reading.limud, reading.day.date, reading.isOfAnotherDay),
+                    at,
+                )
+            }
+        }
+    }
+
+    @Test
     fun netzToTheSecondIsNotRoundedAndGoesOnToTheNextOne() {
         val exact = { date: LocalDate -> checkNotNull(clock.sunDay(date, brooklyn).times.sunrise) }
         val before = today("2026-12-29T06:30", tile(Widget.SUNRISE_TO_THE_SECOND)).fact<SunriseToTheSecond>()
         assertEquals(SunriseToTheSecond(exact(LocalDate(2026, 12, 29)), isOfAnotherDay = false), before)
         val after = today("2026-12-29T08:10", tile(Widget.SUNRISE_TO_THE_SECOND)).fact<SunriseToTheSecond>()
         assertEquals(SunriseToTheSecond(exact(LocalDate(2026, 12, 30)), isOfAnotherDay = true), after)
+    }
+
+    @Test
+    fun byHeightNetzToTheSecondAndTheDaysBarAreOfTheNetzAndShkiahSeen() {
+        val jerusalem = TestPlaces.jerusalem
+        val high = HalachicClock(gra.rules, PlaceHeight(jerusalem, 786))
+        val times = high.sunDay(LocalDate(2026, 12, 29), jerusalem).times
+        assertNotEquals(times.sunrise, times.seenSunrise)
+        val tiles = listOf(Widget.SUNRISE_TO_THE_SECOND, Widget.DAY_BAR).map { PlacedTile(it, isPinned = true) }
+        val page = high.today(jerusalem.at("2026-12-29T06:00"), jerusalem, his.copy(tiles = tiles))
+        assertEquals(times.seenSunrise, page.fact<SunriseToTheSecond>().at)
+        val windows = page.fact<DayBar>().windows.associateBy { it.tefillah }
+        assertEquals(Zman.SUNRISE.on(times), windows.getValue(DayTefillah.SHACHARIS).start)
+        assertEquals(Zman.SUNSET.on(times), windows.getValue(DayTefillah.MINCHA).end)
     }
 
     @Test

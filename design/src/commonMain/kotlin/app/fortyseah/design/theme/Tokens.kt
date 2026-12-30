@@ -47,7 +47,7 @@ object Corner {
     /** The calendar's month sheet. */
     val Sheet = 20.dp
 
-    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon; a tile of another size scales it. */
+    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon. */
     val AppMark = 22.dp
 
     /** A large tile; smaller ones have [Card]. */
@@ -120,6 +120,9 @@ object Sizes {
 
     /** The least height it takes on a short page, which then scrolls. */
     val ShowcaseFloor = 200.dp
+
+    /** The least height of the pictures of the home screen widgets, so that their text can still be read. */
+    val WidgetPicturesFloor = 400.dp
 
     /** The least height a screen that needs a phone's is laid out at in it: the smallest phone's, which has a month. */
     val ShowcasedScreen = 568.dp
@@ -217,6 +220,10 @@ object Sizes {
 
     /** How far below a calendar tint its faint shadow falls. */
     val TintDrop = 2.dp
+
+    /** The compass's dial, at the most, and how thick its arrow is. */
+    val Dial = 300.dp
+    val Needle = 5.dp
 
     /** The app icon's tile on Welcome. */
     val AppMark = 96.dp

@@ -5,7 +5,8 @@
   [0114](0114-the-model-is-one-part-for-each-job.md), amended by
   [0120](0120-a-mikvah-may-be-entered-before-its-night.md), amended by [0121](0121-kosherkotlin-first.md),
   amended by [0132](0132-the-zmanim-app.md),
-  amended by [0128](0128-the-app-asks-when-it-was.md)
+  amended by [0128](0128-the-app-asks-when-it-was.md), amended by
+  [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md)
 - Date: 2026-12-12
 
 ## Context

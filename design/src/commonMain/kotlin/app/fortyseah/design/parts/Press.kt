@@ -23,7 +23,7 @@ import androidx.compose.ui.semantics.semantics
 
 /**
  * The one tap for what is not a shared button, chip or row; none with no [onClick]. [label] and [description] are said
- * aloud, [interactionSource] follows it, and a showcase's finger finds it unless not [showcased]: a part has it then.
+ * aloud, [interactionSource] follows it, and a showcase's finger finds it by [showcased], if it has any name there.
  */
 fun Modifier.press(
     onClick: (() -> Unit)?,
@@ -32,12 +32,12 @@ fun Modifier.press(
     description: String? = null,
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
-    showcased: Boolean = true,
+    showcased: String? = description ?: label,
 ): Modifier =
     if (onClick == null) {
         this
     } else {
-        showcased((description ?: label).takeIf { enabled && showcased }, interactionSource, onTap = onClick)
+        showcased(showcased.takeIf { enabled }, interactionSource, onTap = onClick)
             .clickable(enabled, label, role, interactionSource, onClick)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
     }

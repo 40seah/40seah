@@ -24,31 +24,42 @@ allprojects {
     }
 }
 
-// The check before every push (the .githooks pre-push hook runs it): style and the JVM tests. CI adds lint, the
-// license check, the app builds and the iOS tests. `./gradlew quick` also runs each module's own `quick`.
+// Style and the JVM tests, with each module's own `quick`. `docker/dev.sh ci`, for before a push, adds lint, the license
+// check and the app builds.
 tasks.register("quick") {
     group = "verification"
-    description = "Style and JVM tests: the fast check before a push."
+    description = "Style and JVM tests: the fast check."
     dependsOn(allprojects.map { "${it.path.trimEnd(':')}:ktlintCheck" })
     dependsOn(":tools:placelist:test", ":store:verifyCommonMainFortyseahDatabaseMigration")
 }
 
 val kotlinTest = libs.kotlin.test
 
-// Tests that need an Android phone share `PhoneTest`, a folder of :testkit's that each compiles for itself: :testkit has no
-// Android build of its own.
-val phoneTests = rootDir.resolve("testkit/src/phoneTest/kotlin")
+// Tests that need an Android phone share `PhoneTest`, a folder of :testing's that each compiles for itself: :testing has
+// no Android build of its own.
+val phoneTests = rootDir.resolve("testing/src/phoneTest/kotlin")
 val phoneTestRunner = "androidx.test.runner.AndroidJUnitRunner"
 val phoneTestLibraries = listOf(libs.kotlin.test.junit, libs.androidx.test.runner)
 
 // What's new reads each language's changelog, copied from the app's folder among its files (ADR 0073).
 val changelogFolders = mapOf(":ui" to rootDir, ":luach-ui" to rootDir.resolve("zmanimApp"))
 val calculators = providers.gradleProperty("fortyseah.calculators").get().split(',')
+
+// Android names Hebrew and Yiddish by their old codes, while the JVM and iOS use he and yi. What is written in either is
+// copied under its old code too.
+val oldLanguageCodes = mapOf("he" to "iw", "yi" to "ji")
+
+/** Such a copy of an app's own resources, as Android's build takes one. */
+abstract class AliasLanguages : Sync() {
+    @get:OutputDirectory
+    abstract val folder: DirectoryProperty
+}
+
 subprojects {
     // Every Kotlin Multiplatform module builds for the desktop JVM and the iPhone. Its tests use kotlin.test and the
-    // shared fixtures in :testkit (ADR 0024), and its JVM tests run in `quick`.
+    // shared fixtures in :testing (ADR 0159), and its JVM tests run in `quick`.
     pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
-        val usesTestkit = path != ":testkit"
+        val usesFixtures = path != ":testing"
         tasks.register("quick") {
             group = "verification"
             description = "This module's JVM tests, for the project's quick check."
@@ -84,7 +95,7 @@ subprojects {
             sourceSets.named("commonTest") {
                 dependencies {
                     implementation(kotlinTest)
-                    if (usesTestkit) implementation(project(":testkit"))
+                    if (usesFixtures) implementation(project(":testing"))
                 }
             }
         }
@@ -100,7 +111,7 @@ subprojects {
                     sourceSets.named("androidDeviceTest") {
                         kotlin.srcDir(phoneTests)
                         dependencies {
-                            implementation(project(":testkit"))
+                            implementation(project(":testing"))
                             phoneTestLibraries.forEach { implementation(it) }
                         }
                     }
@@ -108,8 +119,7 @@ subprojects {
             }
         }
 
-        // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. Each
-        // module with text gets values-he and values-yi copied under each old code, and an app's own its changelogs.
+        // Each module with text gets values-he and values-yi copied under each old code, and an app's own its changelogs.
         pluginManager.withPlugin("org.jetbrains.compose") {
             val texts = layout.projectDirectory.dir("src/commonMain/composeResources")
             if (texts.asFile.isDirectory) {
@@ -118,8 +128,13 @@ subprojects {
                 val aliasLanguages =
                     tasks.register<Sync>("aliasLanguageResources") {
                         from(texts)
-                        from(texts.dir("values-he")) { into("values-iw") }
-                        from(texts.dir("values-yi")) { into("values-ji") }
+                        oldLanguageCodes.forEach { (language, old) ->
+                            from(texts.dir("values-$language")) { into("values-$old") }
+                        }
+                        // Mekoros is written in English and Hebrew alone, so Yiddish gets the Hebrew (ADR 0158).
+                        listOf("values-yi", "values-ji").forEach { yiddish ->
+                            from(texts.file("values-he/mekoros.xml")) { into(yiddish) }
+                        }
                         changelogs?.let { folder ->
                             from(folder) {
                                 include("CHANGELOG*.md")
@@ -141,6 +156,11 @@ subprojects {
                         .withType<com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget>()
                         .configureEach { androidResources { enable = true } }
                     sourceSets.named("jvmTest") { dependencies { implementation(project(":screenkit")) } }
+                }
+                // An app's screen tests spend most of their time drawing on one thread. Four processes take about 3 GB
+                // in all, and Gradle runs fewer on a machine with fewer processors.
+                if (changelogs != null) {
+                    tasks.withType<Test>().named { it == "jvmTest" }.configureEach { maxParallelForks = 4 }
                 }
             }
         }
@@ -197,7 +217,22 @@ subprojects {
 
         dependencies {
             phoneTestLibraries.forEach { "androidTestImplementation"(it) }
-            "androidTestImplementation"(project(":testkit"))
+            "androidTestImplementation"(project(":testing"))
+        }
+
+        // What the phone itself reads of an app in Hebrew and Yiddish, such as the names of its widgets.
+        if (file("src/main/res/values-he").isDirectory) {
+            val aliasLanguages =
+                tasks.register<AliasLanguages>("aliasAndroidLanguages") {
+                    oldLanguageCodes.forEach { (language, old) ->
+                        from("src/main/res/values-$language") { into("values-$old") }
+                        from("src/main/res/drawable-$language-nodpi") { into("drawable-$old-nodpi") }
+                    }
+                    into(folder)
+                }
+            configure<com.android.build.api.variant.ApplicationAndroidComponentsExtension> {
+                onVariants { it.sources.res?.addGeneratedSourceDirectory(aliasLanguages, AliasLanguages::folder) }
+            }
         }
 
         // CI's debug builds are named for their pull request and run (0.1.0+pr71.57), or before one exists for their
@@ -230,6 +265,8 @@ subprojects {
             allowUrl("https://github.com/kdroidFilter/KosherKotlin/blob/master/LICENSE") {
                 because("LGPL-2.1, compatible with GPL-3.0")
             }
+            // limudim's (zmanim) is on the list above, but licensee does not know this address of it.
+            allowUrl("https://opensource.org/license/bsd-2-clause") { because("BSD-2-Clause") }
         }
     }
 }

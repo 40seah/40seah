@@ -22,6 +22,14 @@ internal object SourceScan {
     val screenModules: List<File> =
         root.listFiles { f -> File(f, "src/commonMain/composeResources").isDirectory }!!.sortedBy { it.name }
 
+    /** Each Android app's manifest, beside its folder of resources, `res`. */
+    val androidManifests: List<File> =
+        root
+            .listFiles()!!
+            .map { File(it, "src/main/AndroidManifest.xml") }
+            .filter { it.isFile }
+            .sorted()
+
     /** Each of those modules' folder for its own package, as its build file names it. */
     val screenFolders: List<File> =
         screenModules.map { module ->

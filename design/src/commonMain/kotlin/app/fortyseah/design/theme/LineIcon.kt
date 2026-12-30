@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
@@ -22,6 +26,7 @@ enum class LineIcon(
     val mirrored: Boolean = false,
 ) {
     GLOBE(circle(12f, 12f, 9f) + "M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"),
+    COMPASS(circle(12f, 12f, 9f) + "M15.5 8.5l-2 5-5 2 2-5z"),
     CALENDAR(CALENDAR_LEAF),
     TIMER(circle(12f, 13f, 8f) + "M12 9v4l2 2M9 2h6"),
     BOOK("M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"),
@@ -37,6 +42,7 @@ enum class LineIcon(
             "a8.6 8.6 0 0 0 3.4-0.7",
     ),
     LOCK("M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3"),
+    APP_ICON("M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" + circle(12f, 12f, 3.5f)),
     PEOPLE(circle(9f, 8f, 3.5f) + "M3 20a6 6 0 0 1 12 0M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3a6 6 0 0 1 3 5.7"),
     CLOUD("M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"),
     EXPORT("M12 3v12M8 7l4-4 4 4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"),
@@ -128,11 +134,11 @@ enum class LineIcon(
     /** The icon as a vector, stroked in the current color. */
     val vector: ImageVector by lazy {
         ImageVector
-            .Builder(name.lowercase(), 24.dp, 24.dp, 24f, 24f, autoMirror = mirrored)
+            .Builder(name.lowercase(), GRID.dp, GRID.dp, GRID, GRID, autoMirror = mirrored)
             .addPath(
                 PathParser().parsePathString(path).toNodes(),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.8f,
+                strokeLineWidth = WEIGHT,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ).build()
@@ -149,6 +155,21 @@ fun LineIconView(
 ) {
     Icon(icon.vector, contentDescription = null, tint = tint, modifier = modifier.size(size))
 }
+
+/** [icon] in [ink] over all of this drawing, for a picture no screen shows; a mirrored one is flipped if it [isRtl]. */
+fun DrawScope.drawLineIcon(
+    icon: LineIcon,
+    ink: Color,
+    isRtl: Boolean,
+) = scale(if (icon.mirrored && isRtl) -1f else 1f, 1f) {
+    scale(size.width / GRID, size.height / GRID, Offset.Zero) {
+        val stroke = Stroke(WEIGHT, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawPath(PathParser().parsePathString(icon.path).toPath(), ink, style = stroke)
+    }
+}
+
+private const val GRID = 24f
+private const val WEIGHT = 1.8f
 
 /** A circle as path commands, for icons drawn on the same stroke as the rest. */
 private fun circle(

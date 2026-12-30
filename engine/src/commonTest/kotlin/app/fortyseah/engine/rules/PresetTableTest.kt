@@ -3,7 +3,7 @@ package app.fortyseah.engine.rules
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 /** docs/presets/presets.md, built in as [PRESET_TABLE]: every preset's values, and what the table may not hold. */
 class PresetTableTest {
@@ -28,70 +28,15 @@ class PresetTableTest {
         return PRESET_TABLE.filterIndexed { i, _ -> i !in cell..cell + 2 }
     }
 
+    /** Every minhag has an answer of its own to every question (ADR 0162). */
     @Test
-    fun oneRowNamesEachQuestionAndLineAndOnlySuchARowLeavesOneToHerRav() {
-        val rows = Presets.table.topics.flatMap { it.rows }
-        val named = rows.mapNotNull { it.leaves }
-        assertEquals((RavQuestion.entries + RavLine.entries).toSet(), named.toSet())
-        assertEquals(named.distinct(), named)
-        rows.filter { row -> row.cells.values.any { PresetTable.LEFT_TO_HER_RAV in it.value } }.forEach { row ->
-            assertNotNull(row.leaves, row.label)
-        }
-    }
-
-    @Test
-    fun eachPresetLeavesToHerRavOnlyWhatItsOwnSeferDoesNotSettle() {
-        // ADR 0147: its sefer sends her to a rav, or has no ruling. A child leaves what its root does, but in a cell
-        // of its own.
-        val generalAshkenazi =
-            setOf(
-                RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
-                RavLine.HEFSEK_AFTER_SUNSET,
-                RavLine.ONAH_BEGINS_SOONER,
-            )
-        val shulchanAruch =
-            setOf(
-                RavQuestion.YOM_TOV_FOR_A_VISITOR,
-                RavQuestion.SIGHTING_AFTER_SUNSET,
-                RavLine.SEVEN_DAYS_END_SOONER,
-                RavLine.ONAH_BEGINS_SOONER,
-            )
-        assertEquals(
-            mapOf(
-                PresetId.CHASSIDISH to
-                    setOf(
-                        RavQuestion.YOM_TOV_FOR_A_VISITOR,
-                        RavLine.HEFSEK_AFTER_SUNSET,
-                        RavLine.DAY_30_AFTER_A_DAY_ONSET,
-                        RavLine.ONAH_BEGINS_SOONER,
-                    ),
-                PresetId.GENERAL_ASHKENAZI to generalAshkenazi,
-                PresetId.MORDECHAI_WILLIG to generalAshkenazi,
-                PresetId.CHABAD to
-                    setOf(
-                        RavQuestion.YOM_TOV_FOR_A_VISITOR,
-                        RavLine.ONAH_BEGINS_SOONER,
-                        RavLine.STEPPING_PATTERNS,
-                    ),
-                PresetId.SHULCHAN_ARUCH to shulchanAruch,
-                PresetId.OVADIA_YOSEF to
-                    shulchanAruch + RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
-                PresetId.MORDECHAI_ELIYAHU to
-                    setOf(
-                        RavQuestion.SIGHTING_AFTER_SUNSET,
-                        RavQuestion.MISSED_BEDIKAH_DAY,
-                    ),
-            ),
-            PresetId.bases.associateWith { Presets.table.leftToRav(it) },
-        )
-    }
-
-    @Test
-    fun aFixedRowThatNamesNoQuestionOrLineTheAppHasIsRefused() {
-        val heading = PRESET_TABLE.single { it.endsWith(" (`stepping-patterns`)") }
-        assertFailsWith<IllegalArgumentException> {
-            PresetTable.parse(edited(heading) { it.replace("stepping-patterns", "stepping-pattern") })
-        }
+    fun noPresetLeavesARulingToHerRav() {
+        val values =
+            Presets.table.topics
+                .flatMap { it.rows }
+                .flatMap { it.cells.values }
+                .map { it.value }
+        assertEquals(emptyList(), values.filter { "to her rav" in it })
     }
 
     @Test
@@ -106,6 +51,30 @@ class PresetTableTest {
         val ovadiaYosef = PresetTable.parse(withoutCell(longCycles, PresetId.OVADIA_YOSEF))
         assertEquals("always-kept", ovadiaYosef.values(PresetId.OVADIA_YOSEF).getValue(longCycles))
         assertEquals("after-three-past-30", Presets.table.values(PresetId.OVADIA_YOSEF).getValue(longCycles))
+    }
+
+    @Test
+    fun aChildWithNoCellOfItsOwnIsRuledByItsRoot() {
+        val without = PresetTable.parse(withoutCell(longCycles, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.SHULCHAN_ARUCH, without.ruledBy(longCycles, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.OVADIA_YOSEF, Presets.table.ruledBy(longCycles, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.SHULCHAN_ARUCH, Presets.table.ruledBy(longCycles, PresetId.SHULCHAN_ARUCH))
+    }
+
+    @Test
+    fun aCellThatOpensAsTheRootLeavesTheRulingToTheRoot() {
+        val missing30th = SettingsCodec.rule("vestos.missing-30th")
+        assertEquals(PresetId.SHULCHAN_ARUCH, Presets.table.ruledBy(missing30th, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.MORDECHAI_ELIYAHU, Presets.table.ruledBy(missing30th, PresetId.MORDECHAI_ELIYAHU))
+    }
+
+    @Test
+    fun aMootValueIsNobodysRulingAlsoWhereItIsTheRoots() {
+        val afterABirth = SettingsCodec.rule("vestos.kavua-within-24-months")
+        assertNull(Presets.table.ruledBy(afterABirth, PresetId.MORDECHAI_ELIYAHU))
+        assertEquals(PresetId.SHULCHAN_ARUCH, Presets.table.ruledBy(afterABirth, PresetId.SHULCHAN_ARUCH))
+        val day31Alone = SettingsCodec.rule("vestos.day-31-alone")
+        assertNull(Presets.table.ruledBy(day31Alone, PresetId.OVADIA_YOSEF))
     }
 
     @Test

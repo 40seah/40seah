@@ -9,8 +9,9 @@
     <!-- To show the alerts he sets before a zman. Asked when he saves his first. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- To ring at the exact minute, as an alert after the zman is no use. The first is Android's for calendar apps; on
-         Android 12 only the second does it, and he can turn it off. -->
+    <!-- To ring at the exact minute, as an alert after the zman is no use, and to draw the home screen widgets anew each
+         minute. The first is Android's for calendar apps; on Android 12 only the second does it, and he can turn it
+         off. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
@@ -60,5 +61,44 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- The home screen widgets. Only the phone itself sends them these. Their names never change: the phone finds by
+             them the widgets he has put on his home screen. -->
+        <receiver
+            android:name=".widget.NextZmanWidget"
+            android:exported="false"
+            android:label="@string/widget_next">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_zman" />
+        </receiver>
+        <receiver
+            android:name=".widget.DayZmanimWidget"
+            android:exported="false"
+            android:label="@string/widget_day">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_day_zmanim" />
+        </receiver>
+        <receiver
+            android:name=".widget.ShabbosWidget"
+            android:exported="false"
+            android:label="@string/widget_shabbos">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_shabbos" />
+        </receiver>
+        <!-- The widgets' own alarm, each minute while the phone is awake. -->
+        <receiver
+            android:name=".widget.MinuteReceiver"
+            android:exported="false" />
     </application>
 </manifest>

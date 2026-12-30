@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Candle lighting or the end: its picture, and beside it the name over the time. See widget_next_row.xml. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_icon"
+        style="@style/WidgetIcon.Filling"
+        android:layout_width="@dimen/widget_icon_large" />
+
+    <TextView
+        android:id="@+id/widget_name"
+        style="@style/WidgetText.Filling" />
+
+    <TextView
+        android:id="@+id/widget_time"
+        style="@style/WidgetText.Filling.Bold" />
+</FrameLayout>

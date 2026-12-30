@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See widget_next_row.xml. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_all"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_icon"
+        style="@style/WidgetIcon.Filling" />
+
+    <TextView
+        android:id="@+id/widget_name"
+        style="@style/WidgetText.Filling" />
+
+    <TextView
+        android:id="@+id/widget_figure"
+        style="@style/WidgetText.Filling.Bold" />
+
+    <include layout="@layout/widget_chip_under" />
+
+    <ImageView
+        android:id="@+id/widget_after_icon"
+        style="@style/WidgetIcon.Filling" />
+
+    <TextView
+        android:id="@+id/widget_after_name"
+        style="@style/WidgetText.Filling" />
+</FrameLayout>

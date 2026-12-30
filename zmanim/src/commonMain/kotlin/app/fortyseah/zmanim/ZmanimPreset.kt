@@ -67,7 +67,7 @@ class ZmanimPreset(
         val BAAL_HATANYA: ZmanimPreset =
             ZmanimPreset(
                 Authority.BAAL_HATANYA,
-                MinhagGroup.ASHKENAZI,
+                MinhagGroup.CHASSIDISH,
                 tzeis = "6-degrees",
                 shitos = (BY_HOURS + CHAMETZ).associateWith { "baal-hatanya" } + (LuachZman.DAWN to "16.9-degrees"),
             )

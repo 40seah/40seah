@@ -57,7 +57,7 @@ fun Chip(
         if (selected != null) {
             Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
         } else {
-            Modifier.press(onClick)
+            Modifier.press(onClick, showcased = text)
         }
     val shape = RoundedCornerShape(Corner.Chip)
     Surface(

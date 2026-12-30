@@ -64,6 +64,9 @@ enum class PhoneValue(
 
     /** What each entry counts for by this version, for the next to compare, and the changed ones ([KeptDaysCodec]). */
     ENTRY_DAYS("entry-days"),
+
+    /** The places she left lately and when, for an onah of that trip ([PlacesLeftCodec]). */
+    PLACES_LEFT("places-left"),
 }
 
 /** What [decode] makes of the row of [value]; null when there is none or it is not one this version can read. */

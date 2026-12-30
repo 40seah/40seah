@@ -8,6 +8,8 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.TefilaRules
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlin.experimental.ExperimentalObjCRefinement
+import kotlin.native.HiddenFromObjC
 import kotlin.time.Instant
 
 /** Zmanim and the Hebrew calendar. A time is null where the sun never reaches that position that day. */
@@ -35,6 +37,7 @@ data class DayZmanim(
     val dawn: Instant?,
     /** Not by that rule, as the sun stays above it or it is dark all day: a shallower dawn it reaches, or null. */
     val dawnIsFallback: Boolean,
+    /** At sea level, as [sunset] is: every other zman is counted from the two. */
     val sunrise: Instant?,
     val sunset: Instant?,
     /** By [TimeRules.nightfall]. */
@@ -43,7 +46,15 @@ data class DayZmanim(
     val havdalah: Instant?,
     /** By [TimeRules.candleLighting]; given for every day. */
     val candleLighting: Instant?,
+    private val sunriseFromHeight: Instant? = null,
+    private val sunsetFromHeight: Instant? = null,
 ) {
+    /** Netz as it is told: from the height, where [HalachicClock.heightOf] has one. No zman is counted from it. */
+    val seenSunrise: Instant? get() = sunriseFromHeight ?: sunrise
+
+    /** Shkiah, as [seenSunrise]. Only [ChanukahLighting] counts from it. */
+    val seenSunset: Instant? get() = sunsetFromHeight ?: sunset
+
     init {
         require(dawn != null || dawnIsFallback) { "A missing dawn is a fallback" }
     }
@@ -108,13 +119,16 @@ data class CalendarDay(
         return listOf(text.formatYomTov(jewish), text.formatRoshChodesh(jewish)).filter(String::isNotEmpty)
     }
 
-    /** The day's daf of the Bavli by KosherKotlin's names, in English or [inHebrew]; null before Daf Yomi began. */
-    fun dafYomiBavli(inHebrew: Boolean): String? =
-        validOrNull { jewish.dafYomiBavli?.let(libraryText(inHebrew)::formatDafYomiBavli) }
-
-    /** The Yerushalmi's, null before it began; on Yom Kippur and Tisha B'Av the library's "No Daf Today". */
-    fun dafYomiYerushalmi(inHebrew: Boolean): String? =
-        validOrNull { libraryText(inHebrew).formatDafYomiYerushalmi(jewish.dafYomiYerushalmi) }
+    /**
+     * The day's piece of the [limud], in English or [inHebrew]; null before its cycle began. An iPhone's framework keeps
+     * all that its shell can see, so it is hidden there: 40seah's would have the library too, which it never calls.
+     */
+    @OptIn(ExperimentalObjCRefinement::class)
+    @HiddenFromObjC
+    fun reading(
+        limud: Limud,
+        inHebrew: Boolean,
+    ): String? = validOrNull { limud.pieceOf(jewish, inHebrew) }
 
     /**
      * Whether candles are lit today before sunset: on a weekday, or on Yom Tov before Shabbos. After Shabbos, or from

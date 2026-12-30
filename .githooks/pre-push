@@ -1,27 +1,24 @@
 #!/bin/sh
-# Refuses a push to main, and runs the fast checks before a push, so a slip never costs a CI run.
+# Refuses a push to main, and runs what CI's Linux jobs check before any other push, so a slip never costs a CI run.
 # Turn it on once per clone:  git config core.hooksPath .githooks
 # Skip it for one push:       git push --no-verify
-# A push that only deletes branches, or that changes only docs, has nothing to check.
 set -e
+# Git sets these for a hook, and with them dev.sh would take its own folder for the worktree.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
 cd "$(git rev-parse --show-toplevel)"
 zero=0000000000000000000000000000000000000000
 needed=false
-while read -r _local_ref local_sha remote_ref remote_sha; do
+while read -r _local_ref local_sha remote_ref _remote_sha; do
     if [ "$remote_ref" = refs/heads/main ]; then
         echo "pre-push: nothing is pushed to main (ADR 0008); open a pull request against develop" >&2
         exit 1
     fi
-    [ "$local_sha" = "$zero" ] && continue
-    if [ "$remote_sha" = "$zero" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
-        base=$(git merge-base "$local_sha" origin/develop 2>/dev/null || true)
-    else
-        base=$remote_sha
-    fi
-    if [ -z "$base" ] || git diff --name-only "$base" "$local_sha" | grep -qvE '^docs/|\.md$'; then
-        needed=true
-    fi
+    # A push that only deletes branches has nothing to check.
+    if [ "$local_sha" != "$zero" ]; then needed=true; fi
 done
 [ "$needed" = true ] || exit 0
-echo "pre-push: ./gradlew quick (skip once with git push --no-verify)"
-exec ./gradlew quick --quiet
+echo "pre-push: docker/dev.sh ci (skip once with git push --no-verify)"
+# The hook's input was the list of refs. From a terminal it gets that instead, so that Ctrl-C reaches the build.
+if [ -t 2 ]; then input=/dev/tty; else input=/dev/null; fi
+exec docker/dev.sh ci --quiet <$input

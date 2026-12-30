@@ -81,7 +81,9 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | פרייטאג | פרייטיק |
 | נאכנישט | נאך נישט |
 | עפ (the app, plural עפס) | אפליקאציע |
+| סירקל (the shape) | קרייז |
 | קאמערע | |
+| טיים זאון (a time zone) | |
 | פאון (the phone, plural פאונס) | טעלעפאן, טעלעפאנען, פאונען |
 | וואו | ווו |
 | רונדן, גערונדעט (a time, to the minute) | |
@@ -91,7 +93,7 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | אויסגעלאשן (off) | אפגעלאשן |
 | אנגעצינדן (a screen kept on) | |
 | היים (the home page) | היים בלאט |
-| האלט אן (press and hold) | האלט צו (press and hold) |
+| האלט אן (press and hold; an onah that lasts) | האלט צו (press and hold) |
 | דער פריערדיגער טאג | דער טאג פאר דעם, דעם טאג פאר דעם |
 | ענדיגט זיך (Shabbos, Yom Tov, a fast) | גייט אויס, גייען אויס |
 | אדורך, אדורכגיין (a time that has passed) | פארביי (a time that has passed) |

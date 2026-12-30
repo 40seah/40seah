@@ -10,7 +10,6 @@ case ${APP:-40seah} in
   *) echo "APP is 40seah or zmanim, not $APP" >&2; exit 2 ;;
 esac
 export APP_ID
-ACTIVITY=$APP_ID/$APP_ID.android.MainActivity
 PIN=1234
 # compose.yaml mounts /run/phone as a tmpfs, so these files go with the container's emulator.
 SERIAL_FILE=/run/phone/serial
@@ -34,6 +33,14 @@ listening() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 booted() { [ "$(adb exec-out getprop sys.boot_completed 2>/dev/null)" = 1 ] && adb shell pm path android >/dev/null 2>&1; }
 # Every worktree takes this lock to pick emulator ports and to install the system image.
 with_port_lock() { (flock 9; "$@") 9>/cache/emulator-ports.lock; }
+
+# `./gradlew` for a full run, one at a time over every worktree: several at once used up the machine's memory.
+full_run() {
+  (
+    flock -n 9 || { echo "Waiting for the full run of another worktree to end" >&2; flock 9; }
+    ./gradlew "$@" 9>&-
+  ) 9>/cache/full-run.lock
+}
 
 # Needs the global lock held: picks the lowest even console port whose pair is free.
 free_port() {
@@ -199,7 +206,9 @@ emulator_start() {
   echo "emulator $ANDROID_SERIAL is booted"
 }
 
-launch_app() { adb shell am start -W -n "$ACTIVITY" >/dev/null; }
+# The activity its icon opens, which with 40seah is another for each icon she can pick (ADR 0167).
+app_activity() { adb exec-out cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$APP_ID" | tail -1; }
+launch_app() { adb shell am start -W -n "$(app_activity)" >/dev/null; }
 restart_app() {
   adb shell am force-stop "$APP_ID"
   launch_app
@@ -309,7 +318,7 @@ bench_run() {
   check_name "${1:-}" "$usage"
   [ $# -le 2 ] || usage "$usage"
   as_root
-  BENCH_DIR=$(out_dir "bench/$1") ACTIVITY=$ACTIVITY "$WORKTREE/docker/tools/bench.sh" "${@:2}"
+  BENCH_DIR=$(out_dir "bench/$1") "$WORKTREE/docker/tools/bench.sh" "${@:2}"
 }
 
 compare_tours() {
@@ -381,16 +390,17 @@ esac
 case $cmd in
   shell) exec bash "$@" ;;
   gradle) ./gradlew "$@" ;;
-  quick) ./gradlew quick "$@" ;;
-  # The four Linux jobs of CI together (.github/workflows/ci.yml): JVM, each Android app and iOS code.
-  ci) ./gradlew quick :desktopApp:check :androidApp:check :androidApp:assembleDebug :zmanimApp:check \
+  quick) full_run quick "$@" ;;
+  # The four Linux jobs of CI together (.github/workflows/ci.yml): JVM, each Android app and iOS code. The comparison with
+  # KosherJava runs in full, as CI has it when zmanim code changes, which is also when it runs again here.
+  ci) FORTYSEAH_ORACLE=full full_run quick :desktopApp:check :androidApp:check :androidApp:assembleDebug :zmanimApp:check \
     :zmanimApp:assembleDebug compileKotlinIosSimulatorArm64 compileTestKotlinIosSimulatorArm64 --continue "$@" ;;
   screenshots)
     # Every module with screens, found by its composeResources folder. Options go first, as --tests would bind to the
     # last module's task alone; to draw some tests, use `gradle :<module>:jvmTest --tests ...`. Each task is run anew:
     # Gradle does not keep the images, so one it finds already done would leave none, or old ones.
     mapfile -t drawn < <(for d in */src/commonMain/composeResources; do printf '%s\n' ":${d%%/*}:jvmTest" --rerun; done)
-    ./gradlew "$@" "${drawn[@]}" && echo "Images are in each module's build/screenshots/" ;;
+    full_run "$@" "${drawn[@]}" && echo "Images are in each module's build/screenshots/" ;;
   emulator)
     case ${1:-} in
       start) emulator_start ;;
@@ -445,7 +455,8 @@ case $cmd in
         adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
       restart:) restart_app ;;
       pid:) app_pid ;;
-      *) usage "app reset en|he|yi | app restart | app pid" ;;
+      activity:) app_activity ;;
+      *) usage "app reset en|he|yi | app restart | app pid | app activity" ;;
     esac
     ;;
   tour) tour_run "$@" ;;

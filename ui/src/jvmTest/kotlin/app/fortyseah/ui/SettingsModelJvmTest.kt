@@ -1,5 +1,8 @@
 package app.fortyseah.ui
 
+import app.fortyseah.data.RecordsFile
+import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.increase
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
@@ -7,36 +10,41 @@ import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.shell.res.about_privacy
-import app.fortyseah.shell.res.settings_replace
-import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
-import app.fortyseah.testing.startingShitos
 import app.fortyseah.ui.model.Flag
+import app.fortyseah.ui.model.MinhagChange
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.kavua_cancels_beinonis
-import app.fortyseah.ui.res.kavua_cancels_beinonis_from_day_30
-import app.fortyseah.ui.res.kavua_explain
-import app.fortyseah.ui.res.kavua_explain_ask_rav
-import app.fortyseah.ui.res.minhag_times_title
-import app.fortyseah.ui.settings.SettingCard
-import app.fortyseah.ui.settings.Source
+import app.fortyseah.ui.res.custom_base
+import app.fortyseah.ui.res.custom_base_note
+import app.fortyseah.ui.res.custom_reset_confirm
+import app.fortyseah.ui.res.custom_reset_title
+import app.fortyseah.ui.res.minhag_switch_confirm
+import app.fortyseah.ui.res.minhag_switch_kept
+import app.fortyseah.ui.res.minhag_switch_more
+import app.fortyseah.ui.res.minhag_switch_title
+import app.fortyseah.ui.res.minhag_switch_to
+import app.fortyseah.ui.res.zman_custom_confirm
+import app.fortyseah.ui.res.zman_custom_lost
+import app.fortyseah.ui.res.zman_custom_title
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.text.title
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -46,6 +54,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
 
 class SettingsModelJvmTest {
@@ -164,10 +173,10 @@ class SettingsModelJvmTest {
         assertEquals(Tab.Settings, model.pages.tab)
         assertFalse(pressBack(model))
         assertTrue(pressBack(model))
-        // A rule's source links back to the rule: going there again returns to it rather than stacking cards.
+        // Going to a card that is open already returns to it rather than stacking cards.
         val rule = Card.Rule("vestos.during-the-onah")
         model.pages.open(rule)
-        model.pages.open(Card.Ruling(Source.DURING_THE_ONAH))
+        model.pages.open(Card.Halacha("vestos.during-the-onah"))
         model.pages.open(rule)
         assertEquals(listOf(Page.Home(Tab.Today), Page.Setting(rule)), model.pages.stack)
     }
@@ -401,23 +410,6 @@ class SettingsModelJvmTest {
     }
 
     @Test
-    fun customKeepsItsRulesButNotItsTimesAfterANamedMinhag() {
-        val model = model()
-        model.settings.choosePreset(PresetId.CUSTOM)
-        assertTrue(model.settings.setRule("separation.mikvah-night-after-rest-day", "next-night"))
-        model.settings.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
-        model.settings.choosePreset(PresetId.CHASSIDISH)
-        model.settings.choosePreset(PresetId.CUSTOM)
-        assertEquals(
-            MikvahNightAfterRestDay.NEXT_NIGHT,
-            model.settings
-                .halachic()
-                .separation.mikvahNightAfterRestDay,
-        )
-        assertEquals(Presets.custom().time, model.settings.halachic().time)
-    }
-
-    @Test
     fun customTakesItsBasesTimesNotThoseOfTheMinhagLastInUse() {
         val model = model()
         model.settings.choosePreset(PresetId.CUSTOM)
@@ -440,66 +432,193 @@ class SettingsModelJvmTest {
     }
 
     @Test
-    fun aMinhagAsksOnlyBeforeItReplacesTimesOfHerOwn() {
+    fun customPickedAgainKeepsAValueThatOnlyALaterVersionCanRead() {
+        val file = RecordsFile.write(freshStore(clock).also { AppModel(it, platform, clock).withCustomOfHerOwn() })
+        RecordsFile.apply(store, file.replace("minutes:50", "moonrise"))
+        val kept = RecordsFile.write(store)
+        assertTrue("moonrise" in kept)
+        model().settings.choosePreset(PresetId.CUSTOM)
+        assertEquals(kept, RecordsFile.write(store))
+    }
+
+    /** The app on the Minhag page, [of] a new phone's minhag unless given, while [act] works it. */
+    private fun onMinhagPage(
+        of: AppModel.() -> Unit = {},
+        act: AppScene.(AppModel) -> Unit,
+    ) {
         val model = modelInBrooklyn().pastFirstRun()
-        model.settings.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
-        val hers = model.settings.halachic()
+        model.of()
         model.pages.open(CardKind.MINHAG)
-        val chassidish = string(presetTitle(PresetId.CHASSIDISH))
         drawingApp(model) {
             render()
-            tap(chassidish)
-            assertTrue(string(Res.string.minhag_times_title) in texts())
-            assertEquals(hers, model.settings.halachic())
-            tap(string(ShellRes.string.settings_replace))
-            assertFalse(string(Res.string.minhag_times_title) in texts())
-            // From a minhag's own times to another's there is nothing of hers to ask about.
-            tap(string(presetTitle(PresetId.CHABAD)))
-            assertFalse(string(Res.string.minhag_times_title) in texts())
-            assertEquals(Presets.of(PresetId.CHABAD), model.settings.halachic())
-            // Nor from a Custom whose times she left as its base has them.
-            model.settings.choosePreset(PresetId.CUSTOM)
-            assertTrue(model.settings.halachic().isEditable)
-            render()
-            tap(chassidish)
-            assertFalse(string(Res.string.minhag_times_title) in texts())
+            act(model)
         }
-        assertEquals(Presets.of(PresetId.CHASSIDISH), model.settings.halachic())
     }
+
+    private fun name(preset: PresetId) = string(presetTitle(preset))
+
+    /** The pop-up's button. */
+    private val switch = string(Res.string.minhag_switch_confirm)
+
+    private val sephardi = Card.Minhagim(MinhagGroup.SEPHARDI)
+
+    @Test
+    fun aGroupOpensItsMinhagimAndItsPageStaysAfterAPick() =
+        onMinhagPage { model ->
+            val groups = MinhagGroup.entries.map { string(it.title) }
+            assertTrue(texts().containsAll(groups + name(PresetId.GENERAL_ASHKENAZI)), "${texts()}")
+            assertFalse(name(PresetId.OVADIA_YOSEF) in texts())
+            pickMinhag(PresetId.OVADIA_YOSEF)
+            tap(switch)
+            assertEquals(PresetId.OVADIA_YOSEF, model.settings.halachic().preset)
+            assertEquals(Page.Setting(sephardi), model.pages.stack.last())
+            val marked = PresetId.under(MinhagGroup.SEPHARDI).filter { isChosen(name(it)) }
+            assertEquals(listOf(PresetId.OVADIA_YOSEF), marked)
+            goBack()
+            assertTrue(name(PresetId.OVADIA_YOSEF) in texts(), "on its group's row: ${texts()}")
+            assertFalse(name(PresetId.GENERAL_ASHKENAZI) in texts(), "her minhag before stands on no row")
+        }
+
+    @Test
+    fun underCustomNoGroupShowsAMinhag() =
+        onMinhagPage({ settings.choosePreset(PresetId.CUSTOM) }) {
+            assertEquals(emptyList(), PresetId.bases.map(::name).filter { it in texts() })
+            assertTrue(isChosen(name(PresetId.CUSTOM)))
+        }
+
+    @Test
+    fun aSwitchThatChangesSomethingAsksAndCancelOrBackChangesNothing() =
+        onMinhagPage { model ->
+            val before = model.settings.halachic()
+            val title = string(Res.string.minhag_switch_title, name(PresetId.OVADIA_YOSEF))
+            pickMinhag(PresetId.OVADIA_YOSEF)
+            assertTrue(title in texts(), "${texts()}")
+            assertFalse(string(Res.string.minhag_switch_kept) in texts(), "she changed no rules")
+            tap(string(DesignRes.string.cancel))
+            assertFalse(title in texts())
+            assertEquals(before, model.settings.halachic())
+        }
+
+    @Test
+    fun customToAMinhagSaysWhichTimesAreLostAndThatRulesAreKept() =
+        onMinhagPage({ withCustomOfHerOwn() }) { model ->
+            val base = Presets.custom(PresetId.NEW_PHONE)
+            val hers = MinhagChange(base, model.settings.halachic()).rules.single()
+            pickMinhag(PresetId.CHASSIDISH)
+            assertTrue("Nightfall, 72 minutes instead of 50 minutes" in texts(), "${texts()}")
+            assertTrue(string(Res.string.minhag_switch_kept) in texts())
+            tap(switch)
+            assertEquals(Presets.of(PresetId.CHASSIDISH), model.settings.halachic())
+            goBack()
+            tap(name(PresetId.CUSTOM))
+            assertTrue(string(Res.string.zman_custom_title) in texts(), "her rules come back: ${texts()}")
+            tap(switch)
+            assertEquals(Page.Setting(CardKind.CUSTOM), model.pages.stack.last())
+            val back = model.settings.halachic()
+            assertEquals(listOf(hers), MinhagChange(base, back).rules)
+            assertEquals(base.time, back.time)
+        }
+
+    @Test
+    fun customPickedOnWhatChangesTakesThatPagesPlace() =
+        onMinhagPage({
+            withCustomOfHerOwn()
+            settings.choosePreset(PresetId.CHASSIDISH)
+        }) { model ->
+            tap(name(PresetId.CUSTOM))
+            tap(string(Res.string.minhag_switch_more))
+            tap(string(Res.string.zman_custom_confirm))
+            assertTrue(model.settings.halachic().isEditable)
+            assertEquals(listOf(CardKind.MINHAG, CardKind.CUSTOM).map(Page::Setting), model.pages.stack.takeLast(2))
+        }
+
+    @Test
+    fun aTimeChangedUnderAMinhagSaysThatCustomsRulesAreLost() {
+        val lost = string(Res.string.zman_custom_lost)
+
+        fun asks(of: AppModel.() -> Unit): Boolean {
+            val model = modelInBrooklyn().pastFirstRun().apply(of)
+            model.settings.choosePreset(PresetId.CHASSIDISH)
+            model.pages.open(Card.Zman(CalendarTime.CANDLE_LIGHTING.key))
+            return drawingApp(model) {
+                render()
+                tapIcon(string(DesignRes.string.increase))
+                assertTrue(string(Res.string.zman_custom_title) in texts(), "${texts()}")
+                lost in texts()
+            }
+        }
+        assertFalse(asks {})
+        assertTrue(asks { withCustomOfHerOwn() })
+    }
+
+    @Test
+    fun aMinhagToAnUntouchedCustomAndBackDoesNotAsk() =
+        onMinhagPage { model ->
+            tap(name(PresetId.CUSTOM))
+            assertEquals(Page.Setting(CardKind.CUSTOM), model.pages.stack.last())
+            assertTrue(model.settings.halachic().isEditable)
+            goBack()
+            pickMinhag(PresetId.GENERAL_ASHKENAZI)
+            assertFalse(switch in texts())
+            assertEquals(Presets.of(PresetId.GENERAL_ASHKENAZI), model.settings.halachic())
+        }
+
+    @Test
+    fun seeWhichListsEachChangeAndItsButtonSwitches() =
+        onMinhagPage { model ->
+            val before = model.settings.halachic()
+            val change = MinhagChange(before, model.settings.afterChoosing(PresetId.OVADIA_YOSEF))
+            pickMinhag(PresetId.OVADIA_YOSEF)
+            tap(string(Res.string.minhag_switch_more))
+            assertEquals(Page.Setting(Card.MinhagChanges(PresetId.OVADIA_YOSEF)), model.pages.stack.last())
+            assertEquals(change.size, texts().count { it.startsWith("Now: ") }, "${texts()}")
+            goBack()
+            assertEquals(Page.Setting(sephardi), model.pages.stack.last())
+            assertEquals(before, model.settings.halachic())
+            tap(name(PresetId.OVADIA_YOSEF))
+            tap(string(Res.string.minhag_switch_more))
+            tap(string(Res.string.minhag_switch_to, name(PresetId.OVADIA_YOSEF)))
+            assertEquals(PresetId.OVADIA_YOSEF, model.settings.halachic().preset)
+            assertEquals(Page.Setting(sephardi), model.pages.stack.last())
+        }
+
+    @Test
+    fun customsPageHasOneRowForTheMinhagItIsBasedOn() {
+        val model = modelInBrooklyn()
+        model.settings.choosePreset(PresetId.CUSTOM)
+        val shown = model.textsOn(CardKind.CUSTOM)
+        assertTrue(string(Res.string.custom_base) in shown)
+        assertEquals(listOf(PresetId.GENERAL_ASHKENAZI), PresetId.bases.filter { name(it) in shown })
+        assertFalse(string(Res.string.custom_base_note) in shown)
+    }
+
+    @Test
+    fun anotherBaseAsksFirstOnlyWhenSheChangedSomething() =
+        onMinhagPage({ settings.choosePreset(PresetId.CUSTOM) }) { model ->
+            val asks = string(Res.string.custom_reset_title)
+            model.pages.open(CardKind.BASED_ON)
+            render()
+            pickMinhag(PresetId.SHULCHAN_ARUCH)
+            assertFalse(asks in texts())
+            assertEquals(Presets.custom(PresetId.SHULCHAN_ARUCH), model.settings.halachic())
+            assertTrue(model.settings.setRule("separation.mikvah-night-after-rest-day", "next-night"))
+            render()
+            tap(name(PresetId.OVADIA_YOSEF))
+            assertTrue(asks in texts())
+            assertEquals(PresetId.SHULCHAN_ARUCH, model.settings.halachic().base)
+            tap(string(Res.string.custom_reset_confirm))
+            assertEquals(Presets.custom(PresetId.OVADIA_YOSEF), model.settings.halachic())
+        }
 
     @Test
     fun theLuachListNeverTouchesTheMinhag() {
         val model = model()
+        val atFirst = model.settings.shitos()
         model.settings.setShitos(LuachZman.MIDDAY, emptyList())
         model.settings.setShitos(LuachZman.DAWN, LuachZman.DAWN.shitos)
         assertEquals(Presets.of(PresetId.NEW_PHONE), model.settings.halachic())
         assertEquals(emptyList(), model.settings.shitos().getValue(LuachZman.MIDDAY))
         model.settings.resetShitos()
-        assertEquals(startingShitos, model.settings.shitos())
-    }
-
-    @Test
-    fun theVestKavuaPageSendsHerToHerRavOnlyWhereHerMinhagDoes() {
-        // Kitzur Dinei Taharah 8:16: a pattern that moves by steps is asked of a rav.
-        val texts = listOf(Res.string.kavua_explain, Res.string.kavua_explain_ask_rav).map(::string)
-        val model = sampleModel(Instant.parse("2026-12-14T17:00:00Z"))
-        PresetId.bases.forEach { preset ->
-            model.settings.choosePreset(preset)
-            val said = textsDrawn { SettingCard(CardKind.KAVUA, model, platform) }.filter { it in texts }
-            assertEquals(listOf(texts[if (preset == PresetId.CHABAD) 1 else 0]), said, preset.key)
-        }
-    }
-
-    @Test
-    fun theVestKavuaSwitchSaysWhatItDoesUnderHerMinhag() {
-        // Synthetic: three intervals of 28 days, a vest kavua.
-        val kavua = History().apply { sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25") }
-        val texts = listOf(Res.string.kavua_cancels_beinonis, Res.string.kavua_cancels_beinonis_from_day_30)
-        for ((preset, says) in listOf(PresetId.CHASSIDISH, PresetId.GENERAL_ASHKENAZI).zip(texts)) {
-            val model = sampleModel(kavua.at("2027-03-28T12:00"), history = kavua)
-            model.settings.choosePreset(preset)
-            val said = textsDrawn { SettingCard(CardKind.KAVUA, model, platform) }
-            assertEquals(listOf(string(says)), said.filter { it in texts.map { text -> string(text) } }, "$preset")
-        }
+        assertEquals(atFirst, model.settings.shitos())
     }
 }

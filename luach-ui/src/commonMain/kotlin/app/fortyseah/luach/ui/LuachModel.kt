@@ -29,17 +29,22 @@ import app.fortyseah.store.PhoneSetting
 import app.fortyseah.store.Store
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
+import app.fortyseah.zmanim.AtAGlance
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.PlaceHeight
 import app.fortyseah.zmanim.Ring
 import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.TodayChoices
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanSheet
+import app.fortyseah.zmanim.atAGlance
+import app.fortyseah.zmanim.mayGoByHeight
 import app.fortyseah.zmanim.rings
 import app.fortyseah.zmanim.today
 import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.zmanimDay
+import app.fortyseah.zmanim.ui.place.BundledPlaces
 import app.fortyseah.zmanim.ui.place.LocationKeeper
 import app.fortyseah.zmanim.ui.place.LocationRules
 import app.fortyseah.zmanim.ui.place.LocationSource
@@ -80,9 +85,11 @@ sealed interface LuachPage {
         ALERTS,
         PLACE,
         CHANUKAH,
+        COMPASS,
         HOME_PAGE,
         CALENDAR,
         LANGUAGE,
+        TOUR,
         HELP,
         ABOUT,
         ADVANCED,
@@ -107,12 +114,19 @@ sealed interface LuachPage {
     ) : LuachPage
 }
 
-/** The first run's questions, in order; [ANOTHER_CITY] opens over [PLACE] to answer it again. */
-enum class SetupStep {
+/** The first run's pages, in order; [ANOTHER_CITY] opens over [PLACE] to answer it again. */
+enum class SetupStep(
+    /** Whether it is a question of its own, and so a part of the bar. */
+    val asks: Boolean = true,
+) {
     LANGUAGE,
     PLACE,
-    ANOTHER_CITY,
+    ANOTHER_CITY(asks = false),
     PRESET,
+
+    /** The end of the questions, which offers the tour. */
+    FINISH(asks = false),
+    TOUR(asks = false),
 }
 
 /** What this app keeps on the phone of its own. A released key never changes, or what he chose is lost. */
@@ -139,6 +153,12 @@ internal enum class LuachSetting(
     ALERTS("alerts"),
     NOTIFICATIONS_ASKED("alerts-asked"),
     ON_NEVER_SLEEPING_LIST("alerts-never-sleeping"),
+    BY_HEIGHT("netz-by-height"),
+    PLACE_OF_HEIGHT("place-of-height"),
+    HEIGHT("height"),
+    FACING_LINE("compass-line"),
+    FACING_LARGE("compass-large"),
+    TOUR_WAITS("tour-waits"),
 }
 
 /** The one object the phone holds behind the app's screens. All calls come from the main thread. */
@@ -185,10 +205,10 @@ class LuachModel(
         override val tellsOfMoves: Boolean get() = false
         override val keepsPicked: Boolean get() = true
 
-        override fun cautions(
+        override fun moved(
             from: Place,
             to: Place,
-        ) = false
+        ) = Unit
 
         override fun arrivedLate(place: Place) = Unit
     }
@@ -205,6 +225,16 @@ class LuachModel(
 
     /** Goes by wherever the phone is from now on, [place] at the moment. It needs no saving. */
     fun followPhone(place: Place) = locations.chooseDefaultPlace(place, LocationSource.PHONE)
+
+    /**
+     * Reads the height of [place] from the city list, for netz and shkiah as they are seen there, unless it is kept
+     * already or no height is gone by there.
+     */
+    suspend fun learnHeight(place: Place) {
+        if (!place.mayGoByHeight || shitos.height?.place == place) return
+        val meters = BundledPlaces.service().heightAt(place.latitude, place.longitude) ?: return
+        shitos.keepHeight(PlaceHeight(place, meters))
+    }
 
     fun removePlace(place: Place) = settings.putPlaces(LuachSetting.SAVED_PLACES, savedPlaces() - place)
 
@@ -225,31 +255,45 @@ class LuachModel(
     /** The zman whose sheet is open, and the civil date it is of. */
     var openZman: Pair<DayZman, LocalDate>? by mutableStateOf(null)
 
+    /** The questions are answered, but the tour was neither seen to its end nor turned down. */
+    private var tourWaits: Boolean by settings.switch(LuachSetting.TOUR_WAITS, atFirst = false)
+
     /** The first run is not over, and its [steps] show in place of the tabs. */
-    var settingUp: Boolean by mutableStateOf(!settings.isOn(LuachSetting.SETUP_DONE))
+    var settingUp: Boolean by mutableStateOf(!settings.isOn(LuachSetting.SETUP_DONE) || tourWaits)
         private set
 
     /** The first run's pages. Made when first shown, once the [phone] can say whether its language can be chosen. */
-    val steps by lazy { BackStack(if (phone.canChooseLanguage) SetupStep.LANGUAGE else SetupStep.PLACE) }
+    val steps by lazy { BackStack(if (tourWaits) SetupStep.FINISH else asked.first()) }
+
+    /** The questions this phone's first run asks. */
+    private val asked get() =
+        SetupStep.entries.filter { it.asks && (it != SetupStep.LANGUAGE || phone.canChooseLanguage) }
 
     /** Where [step] is among the questions, for its bar. */
-    fun progress(step: SetupStep): Progress {
-        val asked = SetupStep.entries.filter { it != SetupStep.ANOTHER_CITY && it >= steps.pages.first() }
-        return Progress(asked.count { it <= step }, asked.size)
-    }
+    fun progress(step: SetupStep) = Progress(asked.count { it <= step }, asked.size)
 
     /** The way back from [step]; null on the first. */
     fun stepBack(step: SetupStep): (() -> Unit)? =
         if (step == steps.pages.first()) null else ({ steps.closeOnTop(step) })
 
-    fun endSetup() {
+    /** The questions are answered. What is left of the first run is the tour, where the phone can play it. */
+    fun endQuestions() {
         store.transaction {
             settings.put(LuachSetting.SETUP_DONE, JsonPrimitive(true))
             // A new phone has nothing new to see.
             sawWhatsNew()
+            tourWaits = hasTour
         }
+        if (hasTour) steps.startOver(SetupStep.FINISH) else settingUp = false
+    }
+
+    /** Ends the first run with its tour, seen or turned down. */
+    fun endTour() {
+        tourWaits = false
         settingUp = false
     }
+
+    val hasTour: Boolean get() = phone.memoryDriver != null
 
     /** What to show once after an update; null until the next one. */
     fun whatsNew(): WhatsNew? = updateSince(settings.text(LuachSetting.WHATS_NEW_SEEN), phone.release)
@@ -279,12 +323,16 @@ class LuachModel(
         now: Instant,
         place: Place,
         seen: Set<String>,
-    ): Today =
-        shitos.clock.today(
-            now,
-            place,
-            TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen),
-        )
+    ): Today = shitos.clock.today(now, place, choices(seen))
+
+    /** What the home screen widgets show at [now] in [place]. */
+    fun atAGlance(
+        now: Instant,
+        place: Place,
+    ): AtAGlance = shitos.clock.atAGlance(now, place, choices(todays.seen))
+
+    private fun choices(seen: Set<String>) =
+        TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen)
 
     /** Where any zman of a civil date stands at [now] in [place]. */
     fun zmanFacts(

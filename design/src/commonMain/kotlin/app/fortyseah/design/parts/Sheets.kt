@@ -116,13 +116,15 @@ internal fun ExplainingSheet(
         // In a picture of the app the sheet rises inside the picture, not in a window over the phone.
         LaunchedEffect(state) { state.show() }
         Box(Modifier.fillMaxSize().background(BottomSheetDefaults.ScrimColor), Alignment.TopCenter) {
-            MaterialBottomSheet(
-                state = state,
-                onDismissRequest = onClose,
-                backHandlerEnabled = false,
-                containerColor = paper,
-                content = sheet,
-            )
+            ShowcasedSheet {
+                MaterialBottomSheet(
+                    state = state,
+                    onDismissRequest = onClose,
+                    backHandlerEnabled = false,
+                    containerColor = paper,
+                    content = sheet,
+                )
+            }
         }
     }
 }

@@ -1,7 +1,7 @@
 # 0066. Common parlance for halachic terms
 
 - Status: Accepted, amended by [0077](0077-shabbat-in-english-text.md), [0089](0089-yiddish-in-everyday-spoken-words.md), [0119](0119-a-reviewer-for-each-kind-of-fault.md), [0121](0121-kosherkotlin-first.md),
-  [0137](0137-the-agent-files-are-for-two-apps.md)
+  [0137](0137-the-agent-files-are-for-two-apps.md), [0155](0155-daily-learning-beyond-the-daf.md)
 - Date: 2026-12-18
 - Amends: [0015](0015-calendar-settings-first-run-and-reminders.md), [0020](0020-status-first-on-today.md),
   [0027](0027-booklet-bedikah-and-shailah-rules.md), [0035](0035-outside-review-display-fixes.md)

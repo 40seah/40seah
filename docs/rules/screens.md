@@ -13,7 +13,8 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 - Never put an opacity or alpha on text. Muted text is `textMuted`, an off control is `textDisabled`.
 - Colors come only from `LocalPalette`. Never write a `Color(0x...)` in a screen. A new color goes in `Palette`, with a
   value for each app: 40seah's, which `ContrastTest` reads, and the zmanim app's in `luachPalette`, which
-  `LuachPaletteTest` does. The one exception is the sky of the zmanim app's banner, whose colors are in `SkyColors`.
+  `LuachPaletteTest` does. The exceptions are the sky of the zmanim app's banner and widgets, whose colors are in
+  `SkyColors`, and its widgets' cards, whose `colors.xml` that test holds to the palette.
 - Right to left: ask `layoutIsRtl`, never `LocalLayoutDirection`. Mirrored icons and swipes come from the shared
   pieces (`LineIcon.FORWARD`/`BACK`, `Modifier.swipeToMove`).
 
@@ -31,7 +32,7 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
   order, as in setup, is a `StepPage` (ADR 0100); pages also swiped between, as in the tour, are a `StepPager` (ADR
   0101). A step that asks first uses `askFirst`.
 - Icons are `LineIcon`s shown with `LineIconView`. Never a `Canvas` or an image file for an icon. 40seah's own
-  icon is `AppMark`, from the launcher's layers (ADR 0134).
+  icons are `AppIcon`, and `AppMark` on Welcome, from the launcher's layers (ADRs 0134 and 0167).
 - Text that must fit uses `OneLine` or `WholeWords`. Never shrink text by hand. The one exception is the calendar's
   weeks, whose text `WeekLines` sizes, never under its normal size (ADR 0113).
 - Motion: never import `tween`, `spring` or `keyframes` in a screen. Take the spec from
@@ -55,6 +56,6 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 
 ## Before you call it done
 
-- `docker/dev.sh quick` passes.
+- `docker/dev.sh ci` passes.
 - A visible change is seen in English, Hebrew and Yiddish, light and dark: use the `see-the-app` skill, or
   `docker/dev.sh screenshots`.

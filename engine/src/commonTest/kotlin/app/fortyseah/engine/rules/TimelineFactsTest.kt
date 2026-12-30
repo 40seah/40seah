@@ -21,19 +21,23 @@ class TimelineFactsTest {
             Period(PeriodKind.PERMITTED, mikvah, null, Reason.NoEntries),
         )
 
+    private val night = OnahSlot(LocalDate(2027, 1, 11), Onah.NIGHT)
+
     private fun onah(
         start: Instant,
         end: Instant,
         bedikah: BedikahOnOnah? = BedikahOnOnah.REQUIRED,
         awaitedUntil: Instant? = null,
     ) = VesesOnah(
-        OnahSlot(LocalDate(2027, 1, 11), Onah.NIGHT),
+        night,
         HebrewLocalDate(5787, HebrewMonth.SHEVAT, 3),
         start,
         end,
         emptyList(),
         isApproximate = false,
-        startsSoonerHere = false,
+        beginsBy = null,
+        endsBy = null,
+        beginsIn = night,
         bedikah = bedikah,
         bedikahAwaitedUntil = awaitedUntil,
     )

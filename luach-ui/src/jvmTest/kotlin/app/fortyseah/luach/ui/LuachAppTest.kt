@@ -10,6 +10,7 @@ import app.fortyseah.design.res.skip
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.about_learning
 import app.fortyseah.luach.ui.res.chanukah_candles
 import app.fortyseah.luach.ui.res.chanukah_sunset
 import app.fortyseah.luach.ui.res.help_chanukah
@@ -18,6 +19,7 @@ import app.fortyseah.luach.ui.res.help_rounding
 import app.fortyseah.luach.ui.res.help_rounding_sides
 import app.fortyseah.luach.ui.res.place_remove
 import app.fortyseah.luach.ui.res.places_saved
+import app.fortyseah.luach.ui.res.preset_replace_confirm
 import app.fortyseah.luach.ui.res.preset_undo
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.siddur_soon
@@ -37,14 +39,15 @@ import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.headingsDrawn
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.shell.res.offer_dismiss
 import app.fortyseah.shell.res.section_help
-import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.shell.res.whats_new_in
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.TestPlaces.tzfat
 import app.fortyseah.testing.at
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CalendarTime
@@ -53,6 +56,7 @@ import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.place.BundledPlaces
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.sun_no_time
@@ -66,9 +70,12 @@ import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zman_latest_eating_chametz_about
 import app.fortyseah.zmanim.ui.res.zman_yours
+import app.fortyseah.zmanim.ui.res.zmanim_from_height
 import app.fortyseah.zmanim.ui.res.zmanim_options
+import app.fortyseah.zmanim.ui.res.zmanim_sea_level
 import app.fortyseah.zmanim.ui.text.title
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
@@ -101,6 +108,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             assertTrue(isChosen("Gra"))
             tap("Ba’al HaTanya")
             tap(string(DesignRes.string.setup_continue))
+            tap(string(ShellRes.string.offer_dismiss))
             assertTrue(texts().any { brooklyn.label!! in it }, "${texts()}")
             assertOnToday()
         }
@@ -119,6 +127,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) {
             repeat(2) { tap(string(DesignRes.string.setup_continue)) }
             tap(string(DesignRes.string.skip))
+            tap(string(ShellRes.string.offer_dismiss))
             assertOnToday()
         }
         assertEquals(
@@ -186,7 +195,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             tap(string(DesignRes.string.cancel))
             assertTrue(isChosen("Ateret Torah, 1 changed"))
             tap("Ba’al HaTanya")
-            tap(string(ShellRes.string.settings_replace))
+            tap(string(Res.string.preset_replace_confirm))
         }
         assertEquals("baal-hatanya", model.shitos.preset.authority.key)
         assertEquals(emptyList(), model.shitos.changed())
@@ -207,7 +216,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) {
             tap("Gra")
             val headings = MinhagGroup.entries.map { string(it.title) }
-            val list = listOf(headings[0], "Gra", "Ba’al HaTanya", headings[1], "Ateret Torah")
+            val list = listOf(headings[0], "Gra", headings[1], "Ba’al HaTanya", headings[2], "Ateret Torah")
             assertEquals(list, texts().filter { it in list }.distinct(), "${texts()}")
             tap("Ateret Torah")
         }
@@ -541,6 +550,66 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) { assertTrue("120 minutes after shkiah · Only l’chumra" in texts(), "${texts()}") }
         model.pages.push(LuachPage.Card.ZMANIM)
         onScreen(model) { assertTrue("120 minutes · Only l’chumra · Changed" in texts(), "${texts()}") }
+    }
+
+    @Test
+    fun aboutSaysWhoseSchedulesTheLearningGoesBy() {
+        val model = app.openAt()
+        model.pages.push(LuachPage.Card.ABOUT)
+        onScreen(model) { assertTrue(string(Res.string.about_learning) in texts(), "${texts()}") }
+    }
+
+    /** Read once a process, off the screen's thread; from there on a page reads a height from it by itself. */
+    private fun readTheCityList() = runBlocking { BundledPlaces.service() }
+
+    @Test
+    fun inATownOnAMountainHePicksWhetherNetzAndShkiahGoByItsHeight() {
+        readTheCityList()
+        val model = app.openAt(tzfat)
+        model.pages.push(LuachPage.Card.ZMANIM)
+        val bySea = string(ZmanimRes.string.zmanim_sea_level)
+        val byHeight = string(ZmanimRes.string.zmanim_from_height, "779")
+        onScreen(model) {
+            assertTrue(isChosen(bySea), "${texts()}")
+            scrollToFoot()
+            tap(byHeight)
+            assertTrue(isChosen(byHeight))
+        }
+        val shown = onScreen(model) { texts() }
+        assertTrue("18 minutes before shkiah · At sea level" in shown, "$shown")
+        val times = shown.filter { "Shkiah: " in it }
+        assertEquals(2, times.toSet().size, "each choice has its own times: $times")
+        assertTrue(app.open().shitos.byHeight)
+        model.pickPlace(brooklyn)
+        onScreen(model) { assertFalse(bySea in texts(), "there is nothing to pick there: ${texts()}") }
+    }
+
+    @Test
+    fun whileHeGoesByTheHeightTheNextTownsIsReadAsHeComesThere() {
+        readTheCityList()
+        val model = app.openAt(tzfat).apply { shitos.byHeight = true }
+        onScreen(model) {
+            assertNotNull(model.shitos.clock.heightOf(tzfat))
+            model.pickPlace(jerusalem)
+            render()
+            assertNotNull(model.shitos.clock.heightOf(jerusalem))
+        }
+    }
+
+    @Test
+    fun byHeightATimeSomeMinutesFromShkiahSaysThatItIsBySeaLevel() {
+        val model = TestApp("2026-12-11T08:00").openAt(tzfat).apply { goBy("120-minutes") }
+
+        fun lines() = onScreen(model.onZmanim()) { texts().filter { "before shkiah" in it || "after shkiah" in it } }
+        val level = lines()
+        assertTrue(level.any { "before" in it } && level.any { "after" in it }, "$level")
+        assertTrue(level.none { "sea level" in it }, "$level")
+        model.goByHeightOf(tzfat)
+        val high = lines()
+        assertEquals(level.map { it.replace("shkiah", "shkiah · At sea level") }, high)
+        model.openZman = Zman.SUNSET to LocalDate(2026, 12, 11)
+        val seen = string(ZmanimRes.string.zmanim_from_height, "779")
+        onScreen(model) { assertEquals(2, texts().count { it == seen }, "shkiah and its sheet: ${texts()}") }
     }
 
     @Test

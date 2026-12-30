@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -71,7 +72,7 @@ private fun Screens(model: LuachModel) {
         }
 
         else -> {
-            pages.SaveableStateProvider(PAGES) { Pages(model, now) }
+            pages.SaveableStateProvider(PAGES) { AppPages(model, now) }
         }
     }
 }
@@ -79,12 +80,15 @@ private fun Screens(model: LuachModel) {
 /** The key the saved state of the pages is kept under. */
 private const val PAGES = "pages"
 
+/** The tabs of [model] with what is open over them, as the app and the tour's pictures both show them. */
 @Composable
-private fun Pages(
+internal fun AppPages(
     model: LuachModel,
     now: Instant,
 ) {
     val place = model.locations.place ?: return
+    val byHeight = remember(model.revision) { model.shitos.byHeight }
+    LaunchedEffect(place, byHeight) { if (byHeight) model.learnHeight(place) }
     val open = model.pages.pages.last()
     TabFrame(LuachTab.entries, model.tab, model::selectTab, showTabs = open is LuachPage.Home) { modifier ->
         PageStack(model.pages.pages, onBack = model::back, isTab = { it is LuachPage.Home }) { page ->
@@ -118,7 +122,6 @@ private fun Pages(
     if (travel != null && open != LuachPage.Card.PLACE) {
         TravelDialog(
             travel,
-            caution = {},
             onUpdate = { model.pages.push(LuachPage.Card.PLACE) },
             onStayed = model.locations::stayedInPlace,
             onSeen = model.locations::sawTravel,
@@ -139,7 +142,7 @@ private fun SheetOf(
     now: Instant,
 ) {
     val sheet = remember(zman, date, model.revision, place, now) { model.zmanSheet(zman, date, place, now) }
-    ZmanSheetPage(sheet, place, model.shitos.rules, { model.openZman = null }) {
+    ZmanSheetPage(sheet, place, model.shitos.clock, { model.openZman = null }) {
         Section(null) {
             AlertsOfZman(model, zman)
             if (zman in TileGroup.DAY_ZMANIM) {

@@ -22,10 +22,10 @@ enum class ChanukahLighting(
     NIGHTFALL("nightfall", DayZmanim::nightfall),
 
     /** The practice of the Chazon Ish. */
-    TWENTY_MINUTES_AFTER_SUNSET("20-minutes", { it.sunset?.plus(CHAZON_ISH_MINUTES.minutes) }),
+    TWENTY_MINUTES_AFTER_SUNSET("20-minutes", { it.seenSunset?.plus(CHAZON_ISH_MINUTES.minutes) }),
 
     /** The practice of the Gra. */
-    SUNSET("sunset", DayZmanim::sunset),
+    SUNSET("sunset", DayZmanim::seenSunset),
     ;
 
     /** This time on [day], to the minute after, as it permits; null where the sun gives none. */

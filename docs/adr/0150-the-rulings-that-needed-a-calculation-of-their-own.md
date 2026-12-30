@@ -1,6 +1,6 @@
 # 0150. The rulings that needed a calculation of their own
 
-- Status: Accepted
+- Status: Accepted, amended by [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md)
 - Date: 2026-12-29
 - Amends: [0147](0147-each-minhag-follows-its-own-sefer.md) (what it left for later, but an onah in which she flies; and
   that after a miscarriage the app says to ask a rav about a vest kavua),
