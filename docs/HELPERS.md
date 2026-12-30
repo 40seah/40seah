@@ -1103,12 +1103,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/theme/LuachPalette.kt`
 
 - `luachPalette`: the zmanim app's colors, light and dark, where 40seah's are `Palette.of`. The home screen widgets'
-  `colors.xml` repeats those that turn dark with the phone.
+  `colors.xml` in `zmanimApp` repeats those that turn dark with the phone, and `LuachPaletteTest` holds it to them.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/theme/SkyColors.kt`
 
-- `SKY`, `SkyColors`: the banner's ground, text and caution at each part of the day.
-- `SkyInk`: the colors of what is written on a sky and on its chip, from `SkyColors.inks`.
+- `SKY`, `SkyColors`: the ground, text and caution of the banner and the widgets at each part of the day.
+- `SkyInk`: the colors of what is written on a sky, of what has passed there, and of a chip, from `SkyColors.inks`.
 - `SkyLight`: what shines alike by day and by night.
   - `SUN`, `MOON`, `MOON_SHADE`, `STAR`, `FLAME`: its colors.
 - `CAUTION_CHIP`, `ON_CAUTION_CHIP`: the chip of a zman that is over by his shita alone, on any sky.
@@ -1313,7 +1313,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `faces`, `Faces`: all that the zmanim app's home screen widgets say at a moment, from an `AtAGlance`, with the app's
   own names of the zmanim. It draws nothing, so it can be read with no screen open.
-- `NextFace`, `DayFace`, `DayRow`, `RestFace`, `RestTime`, `ZmanLine`: what each of them says, in their parts.
+- `NextFace`, `DayFace`, `DayRow`, `RestFace`, `FaceRest`, `FaceLine`: what each of them says, in their parts.
 - `noPlaceFace`, `NoPlaceFace`: what every widget says before he chose a city.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/widget/FacePictures.kt`
@@ -2103,7 +2103,7 @@ multiplatform module has (root `build.gradle.kts`).
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/PhoneAlarms.kt`
 
 - `PhoneAlarms`, `replace`, `show`, `exactAllowed`: an app's alarms, set in place of the last ones, and the notifications
-  they show.
+  they show; and whether the phone lets the app set an exact one, which the zmanim app's widgets ask too.
 - `AlarmStyle`: an app's own names for its alarms, its notifications' icon and color, whether a locked phone hides their
   words, and whether one leaves by itself once it is over. 40seah's is `REMINDERS`, beside `ReminderReceiver`, and the
   zmanim app's `ALERTS`, beside `AlertReceiver`.
@@ -2337,6 +2337,27 @@ every such test.
   and waits until the app is done with it, checks that one shows only until it is over, and runs a step on the main
   thread.
 - `HeldAlarm`: when an alarm goes, for how long after it may, and whether it wakes the phone.
+
+### `zmanimApp/src/androidTest/kotlin/app/fortyseah/zmanim/android/ZmanimPhoneTest.kt` _(selected)_
+
+- `ZmanimPhoneTest`: a `PhoneTest` of the zmanim app.
+  - `change`: changes what he set and waits until the app has planned ahead again.
+  - `model`: the screens' model of an app just installed, at a time in Brooklyn.
+  - `inEveryLanguage`: runs a test with the app in English, Hebrew and Yiddish, as `:screenkit`'s does.
+
+### `zmanimApp/src/androidTest/kotlin/app/fortyseah/zmanim/android/WidgetPhoneTest.kt` _(selected)_
+
+- `WidgetPhoneTest`: a home screen widget as a home screen draws it, in Android's own sizes for so many cells, with what
+  holds for every widget: nothing is cut, it runs from the right, a tap opens Today.
+  - `told`, `shown`: what the widget draws from at a time, and its views in a size.
+  - `atEveryTextSize`, `inLook`: with the phone's smallest, usual and largest text, and dark or light.
+  - `put`, `held`: puts it on a home screen, and what the phone then holds for it.
+  - `cuts`: what cannot be read whole in it.
+
+### `zmanim/src/commonTest/kotlin/app/fortyseah/zmanim/Todays.kt`
+
+- `startingChoices`, `leads`, `card`: what the zmanim app's Today starts with, the matter that leads its banner, and the
+  card of one kind.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
 

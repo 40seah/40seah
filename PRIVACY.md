@@ -18,8 +18,8 @@ next section. Everything after that is about 40seah, except Changes and Contact,
   shown on your phone, in storage that other apps cannot read, and leaves them out of the phone's backup and of what is
   copied to a new phone. Uninstalling the app or clearing its storage deletes them.
 - For the alerts it asks the phone for three things: to show notifications, which the phone asks you about when you save
-  your first alert, to ring at the exact minute, and to set the alerts again after the phone restarts. Your phone works
-  them out by itself, and nothing about them leaves it. An alert shows whole also on a locked phone: the zman and its
+  your first alert, to ring at the exact minute, which the widgets below use too, and to set the alerts again after the
+  phone restarts. Your phone works them out by itself, and nothing about them leaves it. An alert shows whole also on a locked phone: the zman and its
   time, how long before it the alert is, the shita it goes by, and the name of your place.
 - Share, on the Today page, hands the day's zmanim as text, with the name of your place, to the app you pick in your
   phone's own share sheet. Nothing is shared until you do.
@@ -27,7 +27,8 @@ next section. Everything after that is about 40seah, except Changes and Contact,
   permission only after you tap "Allow location", and you never have to allow it: you can pick a city from the list
   inside the app. The app reads the location only while it is open, and names it from that list.
 - A widget that you put on your home screen shows zmanim there, by the place saved in the app, without its name. Your
-  phone works them out by itself, and nothing about them leaves it. It needs no permission of its own.
+  phone works them out by itself, and nothing about them leaves it. To change with each minute it uses the permission
+  for the exact minute that the alerts have, and it needs no other.
 - The compass reads which way the phone points, only while its page is open. That needs no permission, and nothing of it is
   kept.
 - Report a problem, under Settings, About, opens your own email app with an email to help@40seah.org. It holds what you

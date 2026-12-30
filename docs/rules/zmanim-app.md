@@ -43,14 +43,20 @@ ADR 0160 says why.
   the widgets he put up.
 - Their alarm never wakes the phone, and is set only while a widget is up.
 - They have no settings of their own.
+- Their text is never under 12 dp, an AM or PM included. A text that grew with the phone's own text size would be cut in
+  a small widget, so this least is in dp. The 8 dp in `widget_sizes.xml` are only what Android wants a least size to be,
+  for a phone with small text and a room lower than any in Android's own table.
+- Before a text gets too small, what matters less is left out.
+- No text or picture is faded by alpha: what has passed is in `widget_muted` on a card and in `SkyInk.muted` on a sky.
 
 ## Words and look
 
 - A zman's English name is this app's own, "Sof zman Krias Shema", written once in `ZMAN_NAMES` (`LuachTexts.kt`) with
   the short one a tile has. Every screen asks `zmanName`, a tile `tileName`, and `zmanText` says how one is found
   (ADRs 0132 and 0139).
-- Its colors are `luachPalette` and, on the banner, `SkyColors`, never 40seah's. A new one has to pass
-  `LuachPaletteTest`.
+- Its colors are `luachPalette` and, on the banner and the widgets, `SkyColors`, never 40seah's. `colors.xml` repeats
+  those of a widget's card, which the phone turns dark by itself. A new one has to pass `LuachPaletteTest`, which holds
+  that file to the palette too.
 - A row's time stays at the end of its row, and a long name wraps beside it: `valueAtEnd`, or `titleWraps` on a
   `RowFrame`.
 - What he does to a tile with his finger, a screen reader can do by name.
@@ -61,6 +67,6 @@ ADR 0160 says why.
 - It cannot send anything. It has no `INTERNET` permission, and the manifest takes it out even if a library asks for it.
   Nothing that needs a network goes in.
 - It asks for approximate location and, for his alerts, to notify, to ring at the exact minute and to start after a
-  restart (ADR 0148). Another permission needs the owner's word first.
+  restart (ADR 0148). His widgets use the exact minute too (ADR 0160). Another permission needs the owner's word first.
 - It is neither backed up nor copied to a new phone.
 - PRIVACY.md has its whole policy in a section of its own, which changes with what the app does.
