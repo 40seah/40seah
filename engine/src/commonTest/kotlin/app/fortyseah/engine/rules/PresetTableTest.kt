@@ -39,6 +39,12 @@ class PresetTableTest {
         assertEquals(emptyList(), values.filter { "to her rav" in it })
     }
 
+    /** A number in brackets is a library's own, not the sefer's printed page (docs/rules/privacy.md). */
+    @Test
+    fun noCitationHasANumberInBrackets() {
+        assertEquals(emptyList(), PRESET_TABLE.filter { Regex("""\[\d""") in it })
+    }
+
     @Test
     fun everyPresetHasAValueForEveryRule() {
         PresetId.bases.forEach { preset ->
