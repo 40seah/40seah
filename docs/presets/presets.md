@@ -210,7 +210,7 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
   - Who holds it: SSH 184:2:3, p. שפ [387] ("בעונה בינונית צריך לפרוש לילה ויום"); 189:1:5, p. שצג [400]; p. קה [112]
   - Who holds otherwise: as Chassidish
 - `chabad`: Night and day (24 hours) of day 30, whatever the onset (`NIGHT_AND_DAY`)
-  - Who holds it: SAH 189 s.k. 1, p. קכו [27194:130] ("חוששת ליום ל' מתחלת הלילה ... עד סוף היום אפילו ראתה עכשיו בלילה"); KDT 8:7, p. כח [181658:44] (from the start of night 30 to the end of the day), and 9:3, p. לד [181658:50] (by day or by night alike); Hendel p. 172 [85199:168] (sunset to sunset); TK 24:29, p. תריא [26966:253] ("וכן יש להורות לנוהגים כשיטת שוע"ר"); Mivtza ("a full 24-hour time of separation, beginning at sunset"; website)
+  - Who holds it: SAH 189 s.k. 1, p. קכו [27194:130] ("חוששת ליום ל' מתחלת הלילה ... עד סוף היום אפילו ראתה עכשיו בלילה"); KDT 8:7, p. כח [181658:44] (from the start of night 30 to the end of the day), and 9:3, p. לד [181658:50] (by day or by night alike); Hendel p. 172 [85199:168] (sunset to sunset); TK 24:29, p. תריא [26966:253] ("וכך יש להורות לנוהגים כשיטת שוע"ר"); Mivtza ("a full 24-hour time of separation, beginning at sunset"; website)
   - Who holds otherwise: One onah, the sighting's: SA 184:2 with 189:1; ROY 2:6; RME 6:5. SAH Kuntres Acharon: "אין למחות ביד המקילין"
 - `mordechai-willig`: The onah of the sighting (`SIGHTING_ONAH`) **(inferred)**
   - Who holds it: Read off AM p. קכג [122], where he speaks of being together on the night of day 31 when onah beinonis is the day of day 30 ("אא"כ רוצה לשמש בליל ל"א (כשעונה בינונית ביום ל')"), so day 30 is kept by its one onah. He does not discuss a whole night and day
@@ -401,7 +401,7 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91 [89], and DT p. נט [
   - Who holds it: as Chassidish
   - Who holds otherwise: Not kept, as one may infer from SSH 184:2:14, p. שפא [388], and p. כב [29]: in days of doubt it is kept only before a vest kavua, the vest of the latest sighting and onah beinonis. Also as Chassidish
 - `chabad`: Not kept (`NOT_KEPT`); moot, as no vest has an Or Zarua onah
-  - Who holds it: moot here: no vest has an Or Zarua onah in this preset (`vestos.or-zarua`), so none is carried over
+  - Who holds it: moot here: no vest has an Or Zarua onah in this preset (`vestos.or-zarua-vestos`), so none is carried over
   - Who holds otherwise: Kept: BB 9:10
 - `mordechai-willig`: Kept (`KEPT`); moot, as no vest has an Or Zarua onah
   - Who holds it: moot here: no vest has an Or Zarua onah in this preset (`vestos.or-zarua-vestos`), so none is carried over
@@ -420,7 +420,7 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91 [89], and DT p. נט [
 
 - `chassidish`: Kept like the vest itself, so mikvah night moves by the vest's setting (`KEPT`) **(ADR 0147)**
   - Who holds it: NG Niddah 91:8, pp. תתכ to תתכא [52834:276 to 277]: some permit it through a rav, but the later poskim forbid it ("וכן נתפשט ההוראה"). BB 11:13, p. קטז [136]: where the rav requires separation, "לא תטבול באותו הלילה ... אלא תמתין עד יום המחרת"; Agurah (pos 67, "וכן המנהג להחמיר")
-  - Who holds otherwise: Ask a rav, the date kept (`ASK_RAV`): BB 18:6, 11:13 ("תעשה שאלת חכם"); OH 184:4 n. כ, p. כו [176959:30], and Berachas Yehudah 5:5, p. פח [658554:88] (a rav may permit, with a bedikah first). Waived: Megged 184:2 ("שפיר מקילין"). Maharsham 6:37 lenient; Chasam Sofer YD 179 stringent even for a vest that is not kavua (lenient only where there is no other way, "וכדי שלא תתגרש"); in practice "תלוי לפי ראות עיני המורה, ובפרט ברגילה לראות תמיד ביום" (BB 18 n. יז, p. ריט [239])
+  - Who holds otherwise: Ask a rav, the date kept (`ASK_RAV`): BB 18:6, 11:13 ("תעשה שאלת חכם"); OH 184:4 n. כ, p. כו [176959:30], and Berachas Yehudah 5:5, p. פח [658554:88] (a rav may permit, with a bedikah first). Waived: Megged 184:2 ("שפיר מקילין"). Maharsham 6:97 lenient; Chasam Sofer YD 179 stringent even for a vest that is not kavua (lenient only where there is no other way, "וכדי שלא תתגרש"); in practice "תלוי לפי ראות עיני המורה, ובפרט ברגילה לראות תמיד ביום" (BB 18 n. יז, p. ריט [239])
 - `general-ashkenazi`: Waived, with a bedikah before (`WAIVED_AFTER_BEDIKAH`); kept when she immerses on a night that was not planned, as no note told her of the bedikah **(cautious default)**
   - Who holds it: SSH 184:2:2, p. שפ [387] ("ובליל טבילה ... מותרת בעונה זו בלי התרה, אם עדיין אין לה הרגשה של סימני הגוף, ותבדוק קודם תשמיש"); p. כב [29]
   - Who holds otherwise: as Chassidish
@@ -466,7 +466,7 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
   - Who holds otherwise: She prepares that night: SA 199:4; ROY; RME. The next night: some communities (Code of Jewish Family Purity, p. 42; not read)
 - `shulchan-aruch`: Stays; she prepares that night, after Shabbos (`PREPARE_THAT_NIGHT`)
   - Who holds it: SA 199:4, p. רטז [239] ("חל טבילתה במוצאי שבת שאי אפשר לחוף מבעוד יום תחפוף בליל טבילתה"); ROY TH 3, Tevilah ד; RME DT p. קמד [153]
-  - Who holds otherwise: Rema 199:4: "ומכל מקום מנהג יפה הוא שתרחץ היטב בערב שבת ובמוצאי שבת תחוף ותסרוק מעט" (washes well on the eve; that night washes her hair and combs a little); Chassidish: prepares on the eve. Both, on the eve and again that night, as the law: Shach 199:6, pp. ריג to ריד [236, 237] ("ולענין דינא נראה דבכל ענין יש לה להשתטף בחמין ביום בערב שבת ... ולחזור ולהשתטף ולחוף בליל טבילתה אם הוא חול"), and 199:9, p. רטז [239] ("דכן הוא עיקר הדין"). When Motzaei Shabbos is Yom Tov, all agree she prepares on Erev Shabbos (SA 199:6, p. רטז [239])
+  - Who holds otherwise: Rema 199:4: "ומכל מקום מנהג יפה הוא שתרחץ היטב בערב שבת ובמוצאי שבת תחוף ותסרוק מעט" (washes well on the eve; that night washes her hair and combs a little); Chassidish: prepares on the eve. Both, on the eve and again that night, as the law: Shach 199:6, pp. ריג to ריד [236, 237] ("ולענין דינא נראה דבכל ענין יש לה להשתטף בחמין ביום בערב שבת ... ולחזור ולהשתטף ולחוף בליל טבילתה אם הוא חול"), and 199:9, p. רטז [239] ("דכך הוא עיקר הדין"). When Motzaei Shabbos is Yom Tov, all agree she prepares on Erev Shabbos (SA 199:6, p. רטז [239])
 - `ovadia-yosef`: Stays; she washes and combs that night (`PREPARE_THAT_NIGHT`)
   - Who holds it: TH 3, Dinei Tevilah ד, p. רלז [267] ("ואם חל ליל טבילתה במוצאי שבת ובמוצאי יום טוב שאי אפשר לחוף מבעוד יום תחפוף ותרחץ בליל טבילתה") and note, p. רלח [268] ("אבל מנהגנו בא"י כדברי מרן, שחופפת ורוחצת וטובלת בליל מוצאי שבת"); THK 18:17, p. רעו [275] ("ולכן תעשה כל הכנותיה במוצאי שבת אחר צאת הכוכבים"); YT 200-201:16 and n. טז, p. תקצג [597] ("אבל מנהגנו בא"י כדברי מרן, שחופפת ורוחצת וטובלת בליל מוצ"ש"); SA 199:4. When the night after Shabbos is Yom Tov she prepares on Friday: TH 3, p. רמא [271] ("ואם חל ליל טבילתה במוצאי שבת וחל בו יום טוב, שאי אפשר לחפוף ולרחוץ, תחפוף ותרחוץ בערב שבת")
   - Who holds otherwise: On the eve: Rema 199:4; BB. On other nights she begins by day ("המנהג הכשר שתתחיל לחפוף ולרחוץ מבעוד יום", same page)
@@ -477,7 +477,7 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 ### `separation.yom-tov-for-a-visitor`: Yom Tov kept in Israel or abroad only, on a visit
 
 - `chassidish`: Mikvah night and preparing for it go by Yom Tov where she is (`WHERE_SHE_IS`)
-  - Who holds it: The owner's decision (ADR 0162). On cutting the nails alone, which she does on chol hamoed: NG Yom Tov 32:10 n. כב, p. רמד [52820:244]
+  - Who holds it: The owner's decision (ADR 0162). A woman from Eretz Yisrael abroad: she cuts her nails on chol hamoed, and washes on the eve of the last day or at night, not on the second day: NG Yom Tov 32:10 n. כב, p. רמד [52820:244]
   - Who holds otherwise: From Eretz Yisrael, she prepares abroad on the second night itself, at home and in private (`SECOND_NIGHT_AT_HOME`): ROY
 - `general-ashkenazi`: Where she is, so abroad she prepares before the first day (`WHERE_SHE_IS`)
   - Who holds it: Yom Tov Sheni Kehilchaso 3:31, pp. קנג to קנד [199382:190 to 191], from R. Shlomo Zalman Auerbach, of a woman from Eretz Yisrael abroad; 1:23 n. עח, p. מה [82], of a woman from abroad, who prepares before Yom Tov, and on Friday when the second day is Monday
@@ -498,7 +498,7 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 ### `separation.vest-onah-on-mikvah-night`: The vest's own onah, or day 30
 
 - `chassidish`: Mikvah night moves (`MOVES`)
-  - Who holds it: BB 18:5, pp. ריח-ריט [238-239] ("לא תלך לטבילה, ואע"פ שיתנהגו בפרישות"); n. טו: the night of day 30 is stringent "כשראיית וסתה היתה בלילה", and "ואם ראיית וסתה היתה ביום תעשה ש"ח אי יכולה לטבול בליל ל'"; BB 11:13, p. קטז [136] ("תעשה שאלת חכם"); Chavas Daas biurim 184:13; Sidrei Taharah 184:14; Binas Adam; Chasam Sofer YD 170, 179; Chochmas Adam 108:7
+  - Who holds it: BB 18:5, pp. ריח-ריט [238-239] ("לא תלך לטבילה, ואע"פ שיתנהגו בפרישות בלילה"); n. טו: the night of day 30 is stringent "כשראיית וסתה היתה בלילה", and "ואם ראיית וסתה היתה ביום תעשה ש"ח אי יכולה לטבול בליל ל'"; BB 11:13, p. קטז [136] ("תעשה שאלת חכם"); Chavas Daas biurim 184:13; Sidrei Taharah 184:14; Binas Adam; Chasam Sofer YD 170, 179; Chochmas Adam 108:7
   - Who holds otherwise: Permitted: Knesses Yechezkel 33
 - `general-ashkenazi`: She immerses, and they stay apart that night (`STAYS_APART`) **(inferred)**
   - Who holds it: SSH 184:2:2, p. שפ [387]: relations are forbidden in the onah of the vest itself "אפילו בליל טבילה"; 197:2:1, p. תל [437], and p. שג [310]: when relations are not possible that night it is still a mitzvah to immerse, for the sake of other closeness ("מצוה לטבול משום שאר קריבות, ובלבד שיודע בנפשו שלא יבא לידי מכשול"). He does not join the two himself. The night of day 30 after a day onset: some permit it with a bedikah, "אך ראוי להחמיר, ובשעה"ד תש"ח" (189:1:5, p. שצג [400])
@@ -567,7 +567,7 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
   - Who holds it: Hendel ch. 5, 1:ז, p. 148 [85199:146] ("הטבילה מותרת בליל שבת ואסורה במוצאי שבת, ליל י' באב"); KDT 5:14, p. יח [181658:34] (not on Yom Kippur or Tisha B'Av, "שאסורה לטבול בהם"), which does not name a fast put off
   - Who holds otherwise: Disputed, with the practice lenient for childless couples: RME DT p. קעא, about the Friday night by his cross-reference
 - `shulchan-aruch`: Moves to the next night, as on any Tisha B'Av (`MOVES`) **(ADR 0147)**
-  - Who holds it: SA OC 554:1, p. ש [332 in OC vol. ח], forbids relations on Tisha B'Av, and 554:8, p. שד [336], has her not immerse on it ("הילכך לא תטבול בו וכן נהגו"), with no exception for a fast put off. SA OC 559:9, pp. שיח to שכ [350, 352], eases a put-off fast only for a ba'al bris. Pischei Taharah p. תקס [642562:575], with no exception either. (When the 9th itself is Shabbos, 554:19, p. שו [338], permits relations that Shabbos; Rema: "ויש אוסרים תשמיש המטה וכן נוהגין".) YT 195 n. רט, p. תלד [438], moves mikvah night from "ליל ת"ב" without distinction
+  - Who holds it: SA OC 554:1, p. ש [332 in OC vol. ח], forbids relations on Tisha B'Av, and 554:8, p. דש [336], has her not immerse on it ("הילכך לא תטבול בו וכן נהגו"), with no exception for a fast put off. SA OC 559:9, pp. שיח to שכ [350, 352], eases a put-off fast only for a ba'al bris. Pischei Taharah p. תקס [642562:575], with no exception either. (When the 9th itself is Shabbos, 554:19, p. שו [338], permits relations that Shabbos; Rema: "ויש אוסרים תשמיש המטה וכן נוהגין".) YT 195 n. רט, p. תלד [438], moves mikvah night from "ליל ת"ב" without distinction
   - Who holds otherwise: Ask a rav (Custom; no source found for the night of the fast itself, ADR 0046). RME DT p. קעא [180] records a dispute ("יש מתירים לטבול ולשמש, ויש אוסרים, ונוהגים להקל בזוגות חשוכי ילדים"); the sentence does not say which night, and YT p. תתסד [868], item ק, reads the parallel in Darchei Taharah as about the Shabbos itself (SA OC 554:19); by his own cross-reference, pp. רא to רב, it is about the Friday night (see [mordechai-eliyahu.md](mordechai-eliyahu.md); ADR 0046)
 - `ovadia-yosef`: Moves to the next night (`MOVES`), as the root **(ADR 0147)**
   - Who holds it: YT 195, note רט, p. תלד [438] ("ואם חל ליל טבילתה בליל יוהכ"פ או בליל ת"ב דוחים את הטבילה למוצאי כפור ות"ב"), with no exception for a fast put off; Chazon Ovadia, Taaniyos p. דש [655352:321], permits only the Friday night. Friday night, when Tisha B'Av is on Shabbos, stays, with relations: THK 14:6, p. ריט [218] ("ומתרת אף בתשמיש המטה באותו לילה"); TH 2, 14:3 note, pp. תעח to תעט [506 to 507] ("המורם מכל האמור שהעיקר כהשל"ה ורוב האחרונים להקל, להתיר לה לטבול בליל שבת ומותרים להזדווג בתשמיש המטה"); YT 195:211, p. תלד [438] ("ואפילו למנהגם, אם חל ליל טבילה בליל שבת, מותר בתשמיש המטה, ואין להחמיר")
@@ -690,16 +690,16 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
   - Who holds it: BB 9 n. ה, p. צד [114] ("אבל כמה אחרונים כתבו שאין נוהגין להחמיר כשיטת אביאסף", with SAH s.k. 12); BB 8 n. ב, p. עא [91] ("וכהיום אין לנשים שעה קבועה לראות וכל היום שראתה בו מקרי שעת וסתה"); Beis Yosef; Taz 184:2; Kreisi Upleisi 184:4; Chavas Daas; SAH 184 s.k. 7 to 12
   - Who holds otherwise: Shach 184:7; Nekudos Hakesef on Taz 184:2 (against the Taz's objection to the Aviasaf: "ולא קשה מידי ... אלא ודאי חשבינן שעות זמניות"). BB 8 n. ב cites both for "וכהיום אין לנשים שעה קבועה לראות". Bach; Chochmas Adam 108:2; Lechem Vesimlah 184
 - `general-ashkenazi`: Not followed (`NOT_KEPT`)
-  - Who holds it: SSH 184:2:6, pp. שפ to שפא [387 to 388] ("ומן הדין אין צריך להחמיר, רק המחמיר קדוש יאמר לו")
+  - Who holds it: SSH 184:2:6, p. שפ [387] ("ומן הדין אין צריך להחמיר, רק המחמיר קדוש יאמר לו")
   - Who holds otherwise: as Chassidish
 - `chabad`: Not followed (`NOT_KEPT`)
-  - Who holds it: KDT 8:8, p. כט [181658:45]: she keeps the whole onah, day or night, in which it began; SAH 184 s.k. 12 (as BB 9 n. ה cites it, "שאין נוהגין להחמיר כשיטת אביאסף")
+  - Who holds it: KDT 8:8, p. כט [181658:45]: she keeps the whole onah, day or night, in which it began; SAH 184 s.k. 12, p. לה [27194:39] ("לעולם העונה היא יום או לילה ולא י"ב שעות דוקא")
   - Who holds otherwise: Shach 184:7; Bach; Chochmas Adam 108:2
 - `shulchan-aruch`: Not followed (`NOT_KEPT`)
   - Who holds it: BY 184 ("ומכל מקום נראה שאין לחוש לכך מאחר שהפוסקים לא הזכירוהו"), as the Taz 184:2 quotes him; Taz 184:2 ("הלכה פסוקה בידינו שאסורה כל היום אפילו אם הוא יום ארוך"); ROY TH 2:1
   - Who holds otherwise: Bach; Shach 184:7; Chochmas Adam 108:2
 - `ovadia-yosef`: Not followed (`NOT_KEPT`)
-  - Who holds it: TH 1, 2:1 note, p. סג [113] ("שלעולם הפרישה יום או לילה ולא יותר. והכי נקטינן"; the margin heading there names the Aviasaf, but the passage speaks only of the onah before); THK 2:2; YT 184:2 note, p. צד [98] ("אנן בדידן אין לנו אלא דברי מרן שפסק כרוה"פ שלעולם הפרישה היא יום או לילה ולא יותר"); TH 1, summary, p. תקמח [598] ("ואינו צריך לפרוש ... או י"ב שעות כשיטת האביאסף")
+  - Who holds it: TH 1, 2:1 note, p. סג [113] ("שלעולם הפרישה יום או לילה ולא יותר. והכי נקטינן", of the Aviasaf's twelve hours); THK 2:2; YT 184:2 note, p. צד [98] ("אנן בדידן אין לנו אלא דברי מרן שפסק כרוה"פ שלעולם הפרישה היא יום או לילה ולא יותר"); TH 1, summary, p. תקמח [598] ("ואינו צריך לפרוש ... או י"ב שעות כשיטת האביאסף")
   - Who holds otherwise: Bach; Shach 184:7; Chochmas Adam 108:2
 - `mordechai-eliyahu`: Not followed (`NOT_KEPT`) **(owner's decision 7)**
   - Who holds it: Not discussed (searched "י"ב שעות", "12 שעות", "שתים עשרה שעות", "אביאסף": none on this). His onah is the whole day or night, "אף אם יש לה שעה קבועה לראיה" (DT p. נח [67]; DTH 6:1, p. 90 [88]). KSA 155:1, which KDH leaves without a note on this: "אסורה כל היום עד הלילה"; BY 184
@@ -966,7 +966,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
   - Who holds it: TH 1, 2:2, p. סה [115] ("חיבוק ונישוק מותר מן הדין"; "ומכל מקום לא יישן עמה במטה אחת באותה עונה, פן תראה באמצע השינה ולא תרגיש עד אור הבוקר"), and n. ב, p. עג [123] ("אבל שינה במטה אחת בקירוב בשר אסור ... והמחמיר שלא לישן עמה אף כשהוא בבגדו והיא בבגדה, תבוא עליו ברכה"); THK 2:9, pp. ל-לא [29-30] (one bed "בקרוב בשר"; "והמחמיר ... אפלו הוא בבגדו והיא בבגדה, תבוא עליו ברכה"); YT 184:4, p. צד [98]
   - Who holds otherwise: Hugging a stringency: BB 11:1. Forbidden: Taz 184:3
 - `mordechai-eliyahu`: Relations; hugging and kissing permitted, avoided if they may lead further; "ראוי" not to share a bed that night (`AFFECTION_PERMITTED`)
-  - Who holds it: DT pp. סא to סב [70 to 71] ("אסורים הם רק בתשמיש המטה, אבל בחיבוק ונישוק מותרים"; "ולהלכה נוהגים להתיר חיבוק ונישוק"; one bed: "וכן ראוי להזהר שלא לישן באותו הלילה במטה אחת") and DTH 6:14, p. 96 [94] ("להלכה נוהגים להתיר חבוק ונשוק"); DTH 6:14, p. 97 [95], posthumous only: for those who keep the onah before the vest, "טוב שיחמירו גם שלא לישן במטה אחת בעונה זו"; KDH 155 n. א, p. תקצז [619] ("מעקר הדין מתרות שאר קרבות, אך החושש שדבר זה יכשילנו בביאה ... ימנע מכך") and n. 1 ("ויזהרו גם שלא לישן במטה אחת")
+  - Who holds it: DT pp. סא to סב [70 to 71] ("אסורים הם רק בתשמיש המטה, אבל בחיבוק ונישוק מותרים"; "ולהלכה נוהגים להתיר חיבוק ונישוק"; one bed: "וכן ראוי להזהר שלא לישון באותו הלילה במטה אחת") and DTH 6:14, p. 96 [94] ("להלכה נוהגים להתיר חבוק ונשוק"); DTH 6:14, p. 97 [95], posthumous only: for those who keep the onah before the vest, "טוב שיחמירו גם שלא לישן במטה אחת בעונה זו"; KDH 155 n. א, p. תקצז [619] ("מעקר הדין מתרות שאר קרבות, אך החושש שדבר זה יכשילנו בביאה ... ימנע מכך") and n. 1 ("ויזהרו גם שלא לישן במטה אחת")
   - Who holds otherwise: Hugging a stringency: BB 11:1. Forbidden: Taz 184:3
 
 ### Note: `shulchan-aruch`
@@ -1508,22 +1508,22 @@ period, so a flow more than 7 days later does not add its own vestos.
 ### `separation.bedikah-after-sunset`: A bedikah after sunset, for the day of the seven days that ended
 
 - `chassidish`: Too late to count (`TOO_LATE`)
-  - Who holds it: BB 16:1 to 2, pp. קצו to קצז [216 to 217] ("ואחת סמוך לבין השמשות"); NG Niddah 56:10, p. תעה [52833:475]: where one of day 1 was in bein hashmashos and the days between had none, she may immerse only by the ruling of a chacham ("מתירין לה לטבול בהוראת חכם")
-  - Who holds otherwise: After the fact it counts in bein hashmashos: Shaarei Tohar 15 s.k. 5, as NG there n. טז and Shaar Habayis on BB 16:2, p. קצט [219], bring him
+  - Who holds it: BB 16:1, p. קצז [217]: the second of the day is "סמוך להשקיעה", and Shaar Habayis there, s.k. ד, p. קצח [218], "סמוך לבין השמשות"; NG Niddah 56:10, p. תעה [52833:475]: where one of day 1 was in bein hashmashos and the other days had none, she may immerse only by the ruling of a chacham ("מתירין לה לטבול בהוראת חכם"), and not where both day 1 and day 7 were so, 56:12, p. תעו [476]
+  - Who holds otherwise: Ask a rav, of a day 7 not checked until after sunset: BB 16:2, p. קצח [218] ("תשאל למורה אם יכולה לילך לטבילה בלילה"). After the fact it counts in bein hashmashos: Shaarei Tohar 15 s.k. 5, as NG there n. טז and Shaar Habayis on BB 16:2, p. קצט [219], bring him
 - `general-ashkenazi`: Too late to count (`TOO_LATE`)
   - Who holds it: SA 196:4, p. קסד [187] ("ואחת סמוך לבין השמשות"); SSH 196:4 s.k. ט, pp. רפה to רפו [50386:292 to 293]: where day 2 had one too, so that only a day is lost, "כדאי להחמיר ולדחות הטבילה למחר"
   - Who holds otherwise: After the fact, in bein hashmashos, where she would otherwise count again: the same SSH ("אפשר להקל")
 - `chabad`: Too late to count (`TOO_LATE`)
-  - Who holds it: TK 17:2, p. שא [26965:320] ("במקרים שהבדיקה מעכבת אינה מועילה הבדיקה שלאחר שקיעת החמה")
+  - Who holds it: TK 17:2, p. שא [26965:320] ("במקרים שהבדיקה מעכבת, אינה מועילה הבדיקה שלאחר שקיעת החמה")
   - Who holds otherwise: Once she immersed, one in bein hashmashos counts: TK 17:8*, p. שה [26965:324]; before that too, where there is need: n. 23 there
 - `shulchan-aruch`: After the fact, from day 2 on, it counts in bein hashmashos, three quarters of a mil, 13.5 seasonal minutes after sunset (`COUNTS_FROM_DAY_2_FOR_13_AND_A_HALF_MINUTES`); one of day 1 is too late **(ADR 0164; the minutes are those of `separation.hefsek-after-sunset`)**
-  - Who holds it: Pischei Taharah 196:5, p. תפ [642562:497] ("וביום השביעי נזכרה בבין השמשות, תבדוק את עצמה מיד ואם תמצא טהורה, תטבול"); Toras Hataharah p. רסג [607124:277] ("ואם בדקה ביום ראשון כראוי וביום שביעי בין השמשות עלו לה לנקיים"), both of day 7, where day 1 was checked in its time; of day 1, Toras Hataharah p. רנה [607124:269], from Igros Moshe: bein hashmashos does not serve for it, and for the days between it does after the fact
-  - Who holds otherwise: Up to about an hour, on every day: ROY, whom both bring; Toras Hataharah p. רנה leaves it in doubt. Too late on day 7 as well: Igros Moshe, as Toras Hataharah p. רנה brings it; RME
+  - Who holds it: Pischei Taharah 196:5, p. תפ [642562:497] ("וביום השביעי נזכרה בבין השמשות, תבדוק את עצמה מיד ואם תמצא טהורה, תטבול"); Toras Hataharah p. רסג [607124:277] ("ואם בדקה ביום ראשון כראוי וביום שביעי בין השמשות עלו לה לנקיים"), both of day 7, where day 1 was checked in its time; for the days between, Toras Hataharah p. רנה [607124:269], after the fact
+  - Who holds otherwise: Up to about an hour, on every day: ROY, whom both bring; Toras Hataharah p. רנה leaves it in doubt. Too late on day 1 and on day 7, if she did not check at all by day: Igros Moshe, as Toras Hataharah p. רנה brings it, who is left in doubt on day 7; the app follows it on day 1. Too late on every day: RME
 - `ovadia-yosef`: After the fact it counts up to about an hour after sunset, a seasonal hour (`COUNTS_FOR_AN_HOUR`) **(ADR 0164; the hour is seasonal as his minutes are, TH 2, p. רפז)**
   - Who holds it: THK 13:37, p. קצו [643051:195] ("כל עוד לא עברה כשעה אחת אחר שקיעת החמה, תבדוק עצמה מיד, ומועילה לה בדיקה זו בדיעבד אפלו אם ארע כן ביום השביעי"); TH 2, p. שלא [655321:359], also in Rabbeinu Tam's bein hashmashos, "דהיינו אחר שעה מהשקיעה"
   - Who holds otherwise: Bein hashmashos only: the root
 - `mordechai-eliyahu`: Too late to count (`TOO_LATE`)
-  - Who holds it: DT pp. קלד to קלה [161506:143 to 144]: the last of the day is before sunset. For a day 7 forgotten he has a way of his own: `separation.missed-bedikah-day`
+  - Who holds it: DT p. קלד [161506:143]: the last of the day is before sunset, and one for whom that is hard "תבדוק בלילה". For a day 7 forgotten he has a way of his own: `separation.missed-bedikah-day`
   - Who holds otherwise: Bein hashmashos: the root
 
 ### `separation.missed-bedikah-day`: Day 1 or day 7 of the seven days with no bedikah recorded
@@ -1613,7 +1613,7 @@ period, so a flow more than 7 days later does not add its own vestos.
   - Who holds it: KDT 5:14, p. יח [181658:34] ("(שאסורה לטבול בהם)"; she washes on the eve and again after the fast, then immerses); Hendel ch. 5, 1:ז, p. 148 [85199:146]
   - Who holds otherwise:
 - `shulchan-aruch`: Moves to the next night
-  - Who holds it: Relations are forbidden on those nights (SA OC 554:1, p. ש [183348:332]: "תשעה באב אסור ברחיצה וסיכה ונעילת הסנדל ותשמיש המיטה"; 615:1, p. קטז [147778:136]: "יום הכיפורים אסור בתשמיש המטה"); the tevilah waits for the next night: SA OC 554:8, p. שד [183348:336] ("אבל בזמן הזה אין טבילה בזמנה הילכך לא תטבול בו וכן נהגו"); 613:12, p. קיב [147778:132] ("בזמן הזה אסור לאשה לטבול ביום הכפורים אפילו הגיע זמן טבילתה בו ביום"); BY OC 554, p. רמב [149278:282] ("הלכך ימתין עד למחר ... וכל שכן ביום הכפורים או בתשעה באב והכי נקטינן"); ROY YT 195 n. רט, p. תלד [438] ("דוחים את הטבילה למוצאי כפור ות"ב"); RME DT p. קעא
+  - Who holds it: Relations are forbidden on those nights (SA OC 554:1, p. ש [183348:332]: "תשעה באב אסור ברחיצה וסיכה ונעילת הסנדל ותשמיש המיטה"; 615:1, p. קטז [147778:136]: "יום הכיפורים אסור בתשמיש המטה"); the tevilah waits for the next night: SA OC 554:8, p. דש [183348:336] ("אבל בזמן הזה אין טבילה בזמנה הילכך לא תטבול בו וכן נהגו"); 613:12, p. קיב [147778:132] ("בזמן הזה אסור לאשה לטבול ביום הכפורים אפילו הגיע זמן טבילתה בו ביום"); BY OC 554, p. רמב [149278:282] ("הלכך ימתין עד למחר ... וכל שכן ביום הכפורים או בתשעה באב והכי נקטינן"); ROY YT 195 n. רט, p. תלד [438] ("דוחים את הטבילה למוצאי כפור ות"ב"); RME DT p. קעא
   - Who holds otherwise:
 - `ovadia-yosef`: Moves to the next night
   - Who holds it: YT 195, note רט, p. תלד [438] ("דוחים את הטבילה למוצאי כפור ות"ב"); when 9 Av falls on Shabbos, a mikvah night on that Friday night is not moved (YT 195:211 and TH 2, 14:3 note, quoted under the Tisha B'Av row above)

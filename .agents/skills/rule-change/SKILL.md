@@ -33,7 +33,7 @@ entry (`HaflagahKept.AT_MOST_THREE_SHORTER(shorter = 3)`), any other in `FixedRu
 | `docs/presets/presets.md` | the row: a cell per root preset, value (the option's name in code) and who holds what |
 | `docs/presets/<preset>.md` | written again from the table: `docker/dev.sh gradle :ui:presetDocs` |
 | `ui/.../composeResources/values{,-he,-yi}/strings.xml` | `rule_<key>`, `option_<value>`, in all three; a `_short` one beside each too long for one line of the Custom list |
-| `ui/.../composeResources/values{,-he}/mekoros.xml` | `mekoros_<rule>_<preset>`, the ruling and where it is written; `mekoros_minhag_<preset>` for a new preset (ADR 0158) |
+| `ui/.../composeResources/values{,-he}/mekoros.xml` | the rule's texts: `mekoros_<rule>_what`, `_<preset>` for each preset with a ruling of its own, with its sefer, page and a quote, and `_other`; `mekoros_minhag_<preset>` for a new preset (ADR 0158) |
 | `engine/src/jvmTest/resources/fixtures/` | synthetic golden fixtures for each option that changes the result |
 | Tests | `SettingsTest`; `PresetTableTest` and `PresetDocsTest` must pass |
 | `docs/adr/` | a new record, through the `new-adr` skill |
