@@ -786,7 +786,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 
 - `chassidish`: No vest kavua (`NOT_KEPT`) **(ADR 0150)**
   - Who holds it: NG Niddah 95:1, pp. תתס to תתסא [52834:316 to 317]: by days, and every sighting in one onah ("ונתקבל הוראה כשיטה השניה", and its n. ד: "כן נתפשט הוראה בבי מדרשא", the Noda BiYehuda, the Chazon Ish and the Rav of Papa); BB 8:7 n. יא ("ולמעשה נוהגין לחשוב מספר הימים ולא העונות")
-  - Who holds otherwise: A vest kavua: R. David Tevele (in Noda BiYehuda Tinyana YD 83) and the Tiferes LeMoshe, in NG 95:1 n. א, p. תתנז [313]; lechumra: SSH, as in the General Ashkenazi cell
+  - Who holds otherwise: A vest kavua: the Tiferes LeMoshe, in NG 95:1 n. א, p. תתנז [313], who lists R. David Tevele (in Noda BiYehuda Tinyana YD 83) too, though by BB 8:7 n. יא he needs them all in one onah; right to be stringent once three came: "י"א", NG 95:2 and n. ו, p. תתסב [318]; lechumra: SSH, as in the General Ashkenazi cell
 - `general-ashkenazi`: Kept lechumra from four periods with three equal numbers of onahs between them, by day and by night in turn, beside the ordinary vestos; never kept before that (`LECHUMRA`) **(ADR 0150)**
   - Who holds it: SSH 189:13 n. א, pp. קיח to קיט [50386:125 to 126] ("אם כבר ראתה ג"פ למנין עונות שוה - כגון נ"ח עונות - הוי וסת קבוע"; "וכן נראה למעשה דכשרואים שנקבע במספר עונות שוה הוי וסת לעונות לחומרא"), from the Tiferes LeMoshe; both the first onah and the last are counted, from onset to onset (there: by day, and after 29 days by night, is 56 onahs)
   - Who holds otherwise: No vest kavua: the Pri Deah, from the Noda BiYehuda (there); NG, as in the Chassidish cell
@@ -831,9 +831,9 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 - `general-ashkenazi`: Kept once (`KEPT_ONCE`)
   - Who holds it: SSH 189:13:15, p. שצו [403]; p. קיט [126] ("אבל בוסת החודש לכ"ע אין החשש נעקר ע"י ראיה בנתיים")
   - Who holds otherwise: as Chassidish
-- `chabad`: Kept once (`KEPT_ONCE`): the Kitzur and TK keep it; the SAH, as BB reads him, does not
-  - Who holds it: KDT 8:14, p. לב [181658:48] ("אין ראיות אחרות שבינתיים מבטלות את חשש הראיה הקודמת"); TK 24:39, p. תרטז [26966:258]; Hendel p. 175 [85199:171] (two dates at once, the 1st and the 20th). A date not kavua is uprooted once its onah passes without a flow (KDT 8:12)
-  - Who holds otherwise: Uprooted when not kavua: SAH 189 s.k. 46, as BB 8:5 n. ט reads it. Only the latest flow's date: ROY THK 16:12, YT 189:2
+- `chabad`: Kept once (`KEPT_ONCE`)
+  - Who holds it: KDT 8:14, p. לב [181658:48] ("אין ראיות אחרות שבינתיים מבטלות את חשש הראיה הקודמת"); TK 24:39, p. תרטז [26966:258]; Hendel p. 175 [85199:171] (two dates at once, the 1st and the 20th). SAH 189 s.k. 43, p. קמג [27194:147] ("ואין שום וסת נעקר אלא כשהגיע יומו ולא ראתה בו"); once one of the two dates is kavua the other is uprooted, there, s.k. 46. A date not kavua is uprooted once its onah passes without a flow (KDT 8:12)
+  - Who holds otherwise: Only the latest flow's date: ROY THK 16:12, YT 189:2
 - `shulchan-aruch`: Kept once (`KEPT_ONCE`, the app's behaviour before this setting)
   - Who holds it: SA 189:2, p. סד [87] ("מיד אחר שראתה פעם אחת ליום ידוע לחודש ... חוששת לפעם אחרת לזה היום"; "נעקר בפעם אחת"); BY 189, p. נד [149282:89] ("אף על פי שראתה ביום אחר צריכה לחוש ליום שראתה בו קודם עד שיגיע יום הראוי לראות בו ולא תראה"); the Tur in the name of the Ramban, p. נה to נו [149282:90 to 91]; Rema 189:13, p. עד to עו [97 to 99] ("חוששת לאחד באייר מפני ראש חודש ניסן" after a sighting on 20 Nissan); Shach 189:31, p. עו [99] ("וחוששת נמי לעשרים באייר"); Bach 189, p. נו [149282:91] ("וחששא דעשרים באייר ודאי דחוששת בין ראתה באחד באייר בין לא ראתה"); Taz 189:18, p. עו [99] ("דגם בראתה בראש חודש אייר צריכה לחוש לט' וכ' באייר"); RME DTH 7:16 ("לא נעקר בראיתה החדשה")
   - Who holds otherwise: Only the latest flow's date: ROY THK 16:12, YT 189:2 (read off his definition). Not kept where the new flow came on the date of the flow before it: BY 189, d.h. אבל קשה, p. נה [149282:90] ("הלכך אינה חוששת לא לט' באייר ולא לעשרים בו"); the app keeps it, with the Bach, p. נו [149282:91] ("ודלא כבית יוסף שכתב דכשראתה בר"ח אייר לא היתה חוששת לעשרים באייר"), the Taz and the Shach (above)
@@ -1049,7 +1049,7 @@ line on it.
   - Who holds it: TK 24:62 to 63, pp. תרלא to תרלב [26966:273 to 274] ("כל עקירת ווסת קבוע היא דווקא על ידי בדיקה"); Hendel pp. 181 and 189 [85199:177 and 185], where one in the next onah counts too, if it shows that her period had not begun: the app counts only one within the onah itself, stricter
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: As Chassidish (`NEEDS_BEDIKAH`) **(ADR 0147)**
-  - Who holds it: Otzros HaHalacha p. 110 [60448:104], from SA 189:2 and 189:15; Or HaBayis 4:8, p. 50 [50542:65]; Heichalei Deah p. עח [625518:98]
+  - Who holds it: three times, SA 189:2 and 189:15; the bedikah, Otzros HaHalacha p. 110 [60448:104], from the Chavas Daas 189 s.k. 10 and later poskim; Or HaBayis 4:8, p. 50 [50542:65]; Heichalei Deah p. עח [625518:98]
   - Who holds otherwise: as Chassidish
 - `ovadia-yosef`: A pass counts only with a bedikah at its time (`NEEDS_BEDIKAH`), as its own posek rules; while a pass with none leaves it in doubt, the app keeps onah beinonis beside the kavua, stricter than TH 1, 2:6 note, which keeps none beside a kavua not uprooted **(owner's decision, ADR 0086: the preset follows its own posek)**
   - Who holds it: THK 16:9, p. רלז [236] ("אבל אם לא בדקה עצמה ... לא עקרה"); THK 16:8 and TH 1, 3:1, p. קלד [184], three misses
@@ -1086,7 +1086,7 @@ line on it.
 
 - `chassidish`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
   - Who holds it: BB 30:1, p. שעא [391] ("נקבע לה וסת שבכל יום א' של ד' שבועות יגיע וסתה"); the fourth: 30:2, pp. שעא to שעב [391 to 392] ("נשתנה הוסת לוסת הפלגה קבוע, ואין לה שוב וסת השבוע"), with n. ב (Chavos Daas 189 biurim 4, Sidrei Taharah s.k. 4)
-  - Who holds otherwise: Left in doubt at the fourth: Kreisi uPleisi s.k. 8 and Chochmas Adam 112:16 (BB 30 n. ב). Kept lechumra at three (`THREE_PERIODS`): the Chabad cell. Four, as a fixed interval needs (`FOUR_PERIODS`): the app before ADR 0086, with no sefer for it
+  - Who holds otherwise: Left in doubt at the fourth: Kreisi uPleisi s.k. 8 and Chochmas Adam 112:15, p. סג [183250:77] (BB 30 n. ב). Kept lechumra at three (`THREE_PERIODS`): the Chabad cell. Four, as a fixed interval needs (`FOUR_PERIODS`): the app before ADR 0086, with no sefer for it
 - `general-ashkenazi`: Three periods make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`)
   - Who holds it: SSH 189:6:2, p. שצד [401] ("ונקבע בג' ראיות כוסת החדש"); a fourth makes it a haflagah (189:6:3, there: "שראתה ד' פעמים תולין דהוא וסת הפלגה ואינו נידון כוסת השבוע"; p. קיב [119])
   - Who holds otherwise: Kept lechumra at three (`THREE_PERIODS`): the Chabad cell
@@ -1305,7 +1305,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
   - Who holds it: "יש מורין ... ראוי להחמיר", in the name of the Chazon Ish, since today most women's periods return within 24 months (BB 22 s.k. יב, p. רפה [305])
   - Who holds otherwise: No vest kavua within them (`NO_KAVUA`): SA 189:33; BB 22:4 and 22:6 ("אינה קובעת בהם וסת"). A vest kavua like any other, which the app has no option for: Igros Moshe YD 3:52, as cited for `vestos.kavua-after-birth`
 - `general-ashkenazi`: Kept lechumra (`LECHUMRA`)
-  - Who holds it: SSH 184:7:4, p. שפב [389] ("אך אין להקל כוסת קבוע אחר ג"פ לעקור וסת, רק לחוש לחומרא"); 189:33:5, p. תא [408]
+  - Who holds it: SSH 184:7:4, p. שפב [389] ("אך אין להקל כוסת קבוע אחר ג"פ לעקור וסת, רק לחוש לחומרא"); 189:33 in the shiurim, p. קנג [160] ("ולכאורה אם תקבע וסת יש לחוש ולהחמיר כוסת קבוע"). In the summary, 189:33:3, p. תא [408], even three are kept only as a vest not kavua
   - Who holds otherwise: as Chassidish
 - `chabad`: No vest kavua within them (`NO_KAVUA`) **(ADR 0147)**
   - Who holds it: KDT 11:1 to 3, p. לז [181658:53]; TK 24:98 to 100, pp. תרנד to תרנה [26966:296 to 297]; Hendel p. 185 [85199:181]
