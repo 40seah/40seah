@@ -38,4 +38,6 @@ class AndroidPhone(
             .setText(text)
             .startChooser()
     }
+
+    override val compass by lazy { AndroidCompass.of(activity) }
 }

@@ -161,7 +161,41 @@
     <string name="chanukah_before_shabbos">לפני נרות שבת</string>
     <string name="chanukah_after_shabbos">אחרי צאת השבת</string>
 
-    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from, and ADR 0156 those on height -->
+    <!-- The compass (ADR 0157) -->
+    <string name="compass">מצפן</string>
+    <string name="compass_mizrach">מזרח</string>
+    <string name="compass_yerushalayim_mark">ירושלים</string>
+    <string name="compass_n">צ</string>
+    <string name="compass_e">מז</string>
+    <string name="compass_s">ד</string>
+    <string name="compass_w">מע</string>
+    <string name="compass_north">צפון</string>
+    <string name="compass_northeast">צפון־מזרח</string>
+    <string name="compass_east">מזרח</string>
+    <string name="compass_southeast">דרום־מזרח</string>
+    <string name="compass_south">דרום</string>
+    <string name="compass_southwest">דרום־מערב</string>
+    <string name="compass_west">מערב</string>
+    <string name="compass_northwest">צפון־מערב</string>
+    <string name="compass_unknown">לא ידוע מכאן</string>
+    <string name="compass_ahead">%1$s לפניכם</string>
+    <string name="compass_right">%1$s מימינכם</string>
+    <string name="compass_behind">%1$s מאחוריכם</string>
+    <string name="compass_left">%1$s משמאלכם</string>
+    <string name="compass_none">אין מצפן בטלפון הזה. כאן הצפון למעלה: מצאו את הצפון בדרך אחרת, ולכו לפי המעלות.</string>
+    <string name="compass_rough">ייתכן שהמצפן אינו מדויק. הזיזו את הטלפון בצורת 8, הרחק ממתכת וממגנטים.</string>
+    <string name="compass_waiting">ממתינים למצפן של הטלפון</string>
+    <string name="compass_line">איך מחשבים את כיוון ירושלים</string>
+    <string name="compass_line_map">לפי המפה</string>
+    <string name="compass_line_map_about">לבוש, משנה ברורה</string>
+    <string name="compass_line_shortest">הדרך הקצרה ביותר</string>
+    <string name="compass_line_shortest_about">שולחן ערוך הרב</string>
+    <string name="compass_large">הסימן הגדול</string>
+    <string name="compass_large_by_place">לפי המקום שלכם</string>
+    <string name="compass_eretz_yisroel">בארץ ישראל פונים לירושלים.</string>
+    <string name="compass_yerushalayim">בירושלים וממש לידה האפליקציה אינה יכולה להראות לאיזה צד לפנות. בעיר עצמה פונים אל מקום המקדש.</string>
+
+    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from, and ADR 0156 those on height, 0157 those on the compass -->
     <string name="help_sources">מקורות</string>
     <string name="help_rounding">עיגול הזמנים</string>
     <string name="help_rounding_why_title">למה זמן כאן שונה בדקה מהלוח שלי?</string>
@@ -183,6 +217,14 @@
     <string name="help_height_luach_title">למה בלוח שלי עדיין כתוב זמן אחר?</string>
     <string name="help_height_luach">יש לוחות שהולכים לפי המקום הגבוה ביותר בעיר, והאפליקציה הולכת לפי הגובה שברשימה שלה. בדרך כלל ההבדל הוא שניות, אבל בעיר שבנויה על מדרון, כמו חיפה, הוא יכול להיות יותר מדקה. האפליקציה גם אינה מחשבת את ההרים שסביב העיר, שיכולים להסתיר את השמש.</string>
     <string name="help_height_sources">ישראל והזמנים, מאת הרב ישראל דוד הארפענעס, חלק ב, פרק ז, סימן א:\n\nעמ׳ 908: בדרך כלל הלוחות מחשבים לפי גובה פני הים, ולא ברור שכך ההלכה.\n\nאות ח, עמ׳ 913-914: עיר שעל ההר.\n\nאות י, עמ׳ 914-915: המקום הגבוה שבעיר.\n\nאות יב, עמ׳ 916: צאת הכוכבים, עלות השחר וחצות.\n\nבין השמשות, מאת הרב יחיאל מיכל טוקצינסקי, פרק ז, עמ׳ 60.\n\nשהגובה מוצע רק בארץ ישראל הוא בחירה של האפליקציה.</string>
+    <string name="help_compass">לאיזה צד פונים בתפילה</string>
+    <string name="help_compass_app_title">מה מראה האפליקציה?</string>
+    <string name="help_compass_app">בחוץ לארץ שני סימנים, גדול וקטן. ממערב לארץ ישראל הגדול הוא מזרח, והקטן הוא ירושלים לפי המפה. במקומות אחרים, כמו מלבורן או יוהנסבורג, ירושלים היא הסימן הגדול. אפשר לקבוע סימן גדול אחד לכל מקום, ולשנות את הדרך שבה מחשבים את כיוון ירושלים.\n\nבארץ ישראל יש סימן אחד, לירושלים. בירושלים וממש לידה אין סימן, כי האפליקציה אינה יודעת בדיוק היכן אתם עומדים.</string>
+    <string name="help_compass_shitos_title">מי סובר מה?</string>
+    <string name="help_compass_shitos">מזרח: ערוך השולחן. הרב הענקין כותב שבאמריקה פונים למזרח.\n\nירושלים לפי המפה, כיוון אחד לאורך כל הדרך: הלבוש, שהובא במשנה ברורה, והרב שלמה מילר. מברוקלין זה מעט דרומה ממזרח.\n\nירושלים בדרך הקצרה ביותר על פני כדור הארץ: האמונת חכמים, היעב״ץ, שולחן ערוך הרב והרב חיים קניבסקי. מברוקלין זה צפון־מזרח.\n\nשאלו את הרב לפי מי לנהוג.</string>
+    <string name="help_compass_phone_title">אפשר לסמוך על המצפן של הטלפון?</string>
+    <string name="help_compass_phone">כשהטלפון מונח שטוח, המצפן הולך לפי הקצה העליון שלו. כשמחזיקים אותו זקוף מול הפנים, הוא הולך לפי הכיוון שאליו אתם מסתכלים.\n\nהוא יכול לטעות בכמה מעלות, והרבה יותר ליד מתכת, רכב, רמקול או כיסוי עם מגנט. כשהטלפון מודיע שהמצפן שלו אינו מכוון, האפליקציה אומרת זאת. המעלות שבדף אינן תלויות בו.\n\nהאפליקציה הולכת לפי הצפון האמיתי. מצפן עם מחט הולך לפי המגנט של כדור הארץ, שיכול להיות רחוק ממנו בהרבה מעלות, ולכן השניים לא חייבים להתאים.</string>
+    <string name="help_compass_sources">מזרח: ערוך השולחן צד, ז. גבורות אליהו, סימן מג.\n\nלפי המפה: לבוש, במשנה ברורה צד, יא. הרב שלמה מילר, בגבורת משה על בבא בתרא, עמ׳ 81.\n\nהדרך הקצרה ביותר: אמונת חכמים, פרק כד. היעב״ץ, במור וקציעה, סימן קנ. שולחן ערוך הרב צד, ב. הרב חיים קניבסקי, במאיר עוז, חלק ד, עמ׳ 210 ו־219.\n\nכל השיטות: גבורת משה על בבא בתרא, מאת הרב גבריאל משה געץ, עמ׳ 68-70 ו־81-84. איך מודדים: ישורון, חלק ג, עמ׳ 586-598.\n\nאיזה סימן גדול בהתחלה הוא בחירה של האפליקציה.</string>
     <string name="help_alerts">איך ההתראות פועלות</string>
     <string name="help_alerts_rest_title">מתי אין התראה?</string>
     <string name="help_alerts_rest">בשבת וביום טוב, מהדלקת נרות ועד הבדלה. התראה שחלה אז אינה מגיעה, והבאה אחריה מגיעה לאחר ההבדלה. אין התראה גם ביום שאין בו הזמן, או כשהזמן כבוי.</string>

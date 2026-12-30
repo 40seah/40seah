@@ -33,6 +33,7 @@ import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.allShitos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
@@ -71,6 +72,23 @@ internal class TestPhone : LuachPhone {
     override fun openExactAlarmSetting() {
         exactAlarmRequests++
     }
+
+    override var compass: PhoneCompass? = null
+}
+
+/** A phone's compass that points where a test turns it, and knows whether anyone reads it. */
+internal class TestCompass : PhoneCompass {
+    private val heading = MutableStateFlow(Heading(0f, isRough = false))
+    val isRead get() = heading.subscriptionCount.value > 0
+
+    fun turnTo(
+        degrees: Float,
+        isRough: Boolean = false,
+    ) {
+        heading.value = Heading(degrees, isRough)
+    }
+
+    override fun headings(place: Place) = heading
 }
 
 /** The app on one phone, whose clock reads [now] in Brooklyn; [open] starts it, and again after it was closed. */

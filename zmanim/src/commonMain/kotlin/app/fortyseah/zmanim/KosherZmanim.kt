@@ -171,10 +171,14 @@ class KosherZmanim(
         meters: Int = 0,
     ): ComprehensiveZmanimCalendar =
         ComprehensiveZmanimCalendar(
-            GeoLocation(place.label.orEmpty(), place.latitude, place.longitude, meters.toDouble(), place.timeZone),
+            place.geoLocation(meters),
             date,
         ).apply { if (place.inIsrael) ateretTorahSunsetOffset = ATERET_TORAH_MINUTES_IN_ISRAEL }
 }
+
+/** The place as the library has one, that many [meters] above the sea. */
+internal fun Place.geoLocation(meters: Int = 0): GeoLocation =
+    GeoLocation(label.orEmpty(), latitude, longitude, meters.toDouble(), timeZone)
 
 /** The library's own are 40 minutes everywhere; its notes give these for Israel (ADR 0135). */
 private const val ATERET_TORAH_MINUTES_IN_ISRAEL = 25.0

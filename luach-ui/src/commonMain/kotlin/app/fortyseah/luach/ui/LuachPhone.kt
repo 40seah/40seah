@@ -15,6 +15,9 @@ interface LuachPhone :
     PhoneReminders {
     /** Opens the phone's own sheet to share a text by; null where it has none. */
     val share: ((String) -> Unit)? get() = null
+
+    /** Null where it has none. */
+    val compass: PhoneCompass? get() = null
 }
 
 /** Stands in where the phone supplies nothing: every member keeps its default. */

@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -42,6 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.min
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
@@ -72,6 +75,11 @@ fun CardPage(
 
 /** The height a page's body shows at once, for what has to be seen whole; none outside a page. */
 internal val LocalPageHeight = compositionLocalOf { Dp.Infinity }
+
+/** A square as wide as there is room, up to [widest], and whole on its page, such as a QR code or the compass. */
+@Composable
+fun Modifier.wholeSquare(widest: Dp): Modifier =
+    widthIn(max = min(widest, LocalPageHeight.current)).fillMaxWidth().aspectRatio(1f)
 
 /**
  * What every page with a foot stands on: a [top] row, a scrolling body told whether it is roomy enough for a picture,

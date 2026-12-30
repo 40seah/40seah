@@ -50,6 +50,14 @@ object TestPlaces {
     val miami = Place(25.7617, -80.1918, "America/New_York", label = "Miami")
     val pagoPago = Place(-14.2756, -170.702, "Pacific/Pago_Pago", label = "Pago Pago")
     val losAngeles = Place(34.0522, -118.2437, "America/Los_Angeles", label = "Los Angeles")
+
+    /** From here the shortest way to Yerushalayim sets out almost straight north. */
+    val vancouver = Place(49.2827, -123.1207, "America/Vancouver", label = "Vancouver, BC")
+    val buenosAires = Place(-34.6037, -58.3816, "America/Argentina/Buenos_Aires", label = "Buenos Aires")
+    val johannesburg = Place(-26.2041, 28.0473, "Africa/Johannesburg", label = "Johannesburg")
+
+    /** Nearly opposite Yerushalayim on the globe, where the shortest way there is not known. */
+    val oppositeYerushalayim = Place(-31.778, -144.765, "Pacific/Tahiti", label = "In the South Pacific")
 }
 
 /** The moment clocks at this place show [localDateTime], such as "2026-12-10T12:00". */
