@@ -30,6 +30,7 @@ import app.fortyseah.ui.res.mekoros_yours
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.zmanim.MinhagGroup
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The question mark at the top of [card]'s page, which opens its sources; nothing on a card with none. */
@@ -92,7 +93,7 @@ internal fun HalachaPage(
     val settings = model.rememberHalachic()
     val rule = SettingsCodec.rule(key)
     FullRuleName(key)
-    mekorosText(key, "what")?.let { TitledNote(stringResource(Res.string.mekoros_what), it, isHeading = true) }
+    MekorosNote(Res.string.mekoros_what, mekorosText(key, "what"))
     psakim(rule, settings).forEach { psak ->
         val label = stringResource(optionLabel(psak.option))
         Section(if (psak.isHers) stringResource(Res.string.mekoros_yours, label) else label) {
@@ -103,7 +104,7 @@ internal fun HalachaPage(
             }
         }
     }
-    mekorosText(key, "other")?.let { TitledNote(stringResource(Res.string.mekoros_other), it, isHeading = true) }
+    MekorosNote(Res.string.mekoros_other, mekorosText(key, "other"))
 }
 
 /** A minhag's name, and whose ruling it takes or that another rule decides; a tap opens where the ruling is written. */
@@ -119,12 +120,17 @@ private fun HolderRow(
         else -> stringResource(Res.string.mekoros_as, presetName(ruler))
     },
     stringResource(Res.string.mekoros_source),
-    holder.ruledBy?.let { mekorosText(key, it.key) }.orEmpty(),
+    holder.ruledBy
+        ?.let { mekorosText(key, it.key) }
+        ?.let { stringResource(it) }
+        .orEmpty(),
 )
 
-/** A [part] of the texts on the halacha of the rule [key], `mekoros_<rule>_<part>`, or null for one not written. */
+/** A [text] under its [title]; nothing for one not written. */
 @Composable
-private fun mekorosText(
-    key: String,
-    part: String,
-): String? = textNamedOrNull("mekoros_${key}_$part")?.let { stringResource(it) }
+private fun MekorosNote(
+    title: StringResource,
+    text: StringResource?,
+) {
+    if (text != null) TitledNote(stringResource(title), stringResource(text), isHeading = true)
+}

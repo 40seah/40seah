@@ -20,6 +20,12 @@ internal fun textNamed(name: String): StringResource = Res.allStringResources.na
 /** As [textNamed], or null where there is no string called [name]. */
 internal fun textNamedOrNull(name: String): StringResource? = Res.allStringResources.namedOrNull(name)
 
+/** `mekoros_<rule>_<part>`, or null for one not written; a [part] is "what", a preset's key or "other" (ADR 0158). */
+internal fun mekorosText(
+    rule: String,
+    part: String,
+): StringResource? = textNamedOrNull("mekoros_${rule}_$part")
+
 /** The text called [name] as a row of the Custom list has room for it: `<name>_short`, or the [full] text without one. */
 private fun shortTextNamed(
     name: String,

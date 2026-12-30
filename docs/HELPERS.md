@@ -624,8 +624,9 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
 
-- `textNamed`, `textNamedOrNull`: a string by its name, for the names built from a key below and for Mekoros's; or
+- `textNamed`, `textNamedOrNull`: a string by its name, for the names built from a key below; or
   null where there is none.
+- `mekorosText`: the text of a part of a rule's halacha in Mekoros, or null for one not written.
 - `ruleTitle`: a rule's title.
 - `groupTitle`: a topic's heading.
 - `optionLabel`: an option's label.
