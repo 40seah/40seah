@@ -47,7 +47,9 @@ bedikos of the seven clean days the app was not as they rule. Each ruling, with 
   move. In the engine `bedikahEnd` alone works out until when one counts, and `BedikahDate.tooLate` was `afterSunset`.
   While a bedikah still counts, one she taps is saved at that moment and she is not asked when it was.
 - **A day is raised as having no bedikah only once none can count for it,** and not from its sunset. The question then says
-  the time until which one counted (`MissingBedikah.countedUntil`).
+  the time until which one counted (`MissingBedikah.countedUntil`). In the same way a day whose bedikos all came too early
+  or too late counts as missed only once her latest entry is after that time, or is a mikvah, which ends the days before
+  it.
 - **A bedikah that counts outweighs her answer that she missed the day,** in every minhag: she can answer, and check after
   all while it is still time.
 - **A bedikah is of the day before only until the next day's may begin,** so in the far north, where the sun is back within

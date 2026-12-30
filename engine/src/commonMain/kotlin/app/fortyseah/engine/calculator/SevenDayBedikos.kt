@@ -37,8 +37,8 @@ internal class SevenDayBedikos(
     private var countedDays: Set<LocalDate> = dates.values.countedDays
 
     /**
-     * Days already over (an entry was made once none could count for them) whose recorded bedikos all count for no day,
-     * too early or late, where [SeparationRules.missedBedikahDay] asks her: missed too, but no night that stays moves.
+     * Days over by her latest entry (none could count for them any more, or it is a mikvah after them) whose bedikos all
+     * count for no day, where [SeparationRules.missedBedikahDay] asks her: missed too, but no night that stays moves.
      */
     var overUncounted: Set<LocalDate> = uncountedAndOver()
         private set
@@ -50,9 +50,9 @@ internal class SevenDayBedikos(
         if (latest == null || !sep.missedBedikahDay.asksHer) return emptySet()
         val then = clock.bedikahDate(latest.at, latest.place, sep, firstDays)
         // Her mikvah is at night, so the days before it are over, though one more bedikah might have counted.
-        val mikvahNight = clock.classify(latest.at, latest.place).dayDate.takeIf { latest.type == EntryType.MIKVAH }
+        val mikvahDay = clock.classify(latest.at, latest.place).dayDate.takeIf { latest.type == EntryType.MIKVAH }
         return dates.values.uncountedDays.filterTo(mutableSetOf()) {
-            then.isPast(it) || (mikvahNight != null && it < mikvahNight)
+            then.isPast(it) || (mikvahDay != null && it < mikvahDay)
         }
     }
 
