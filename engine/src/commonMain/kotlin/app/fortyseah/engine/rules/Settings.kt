@@ -179,6 +179,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -340,6 +341,15 @@ enum class KavuaAfterChanges {
 
     /** It is gone, also when they all came sooner or with no bedikah on its day (Am Mordechai 24, pp. 126-129). */
     GONE,
+}
+
+/** What becomes of a vest kavua of a fixed interval when [FixedRules.uprootingMisses] of them pass with no period. */
+enum class KavuaWithNoPeriod {
+    /** It is uprooted, as by as many passes, until a period comes on it again (SA 189:15; Shach; BB 8:12). */
+    UPROOTED_AFTER_THREE_INTERVALS,
+
+    /** They are one pass, and it is kept again from her next period (Maharshal, in Taz 189:31). */
+    KEPT_FROM_THE_NEXT_PERIOD,
 }
 
 /** Day 31 when it is her onah beinonis without day 30 before it (the options with day 31 alone). */
@@ -969,6 +979,7 @@ data class VestosRules(
     /** A yom hachodesh that comes sooner or later after a period than she has ever seen. */
     val outsideHerCycles: Kept,
     val kavuaAfterChanges: KavuaAfterChanges,
+    val kavuaWithNoPeriod: KavuaWithNoPeriod,
     val onahAfterTravel: OnahAfterTravel,
 )
 

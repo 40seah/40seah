@@ -166,6 +166,9 @@ internal class VestRecord(
     val pauses: List<Pause>
         field = mutableListOf()
     private var segment = 0
+
+    /** The onah a pregnancy was entered on, by the [Source.segment] it is in; after a birth that can hold periods too. */
+    private val pregnantFrom = mutableMapOf<Int, OnahSlot>()
     var paused: VestosPause? = null
         private set
     private var awaitingResume = false
@@ -192,6 +195,20 @@ internal class VestRecord(
     private val openPause: Pause? get() = pauses.lastOrNull()?.takeIf { it.isOpen }
 
     fun isPaused(slot: OnahSlot): Boolean = pauses.any { slot in it }
+
+    /**
+     * Whether nothing was seen after the period of [s], [through] that onah. Not so if she was with child, or gave birth
+     * or miscarried, before what she saw next: a pregnancy uproots no interval (BB 22:8 n. יח).
+     */
+    fun nothingSeenAfter(
+        s: Source,
+        through: OnahSlot,
+    ): Boolean {
+        val later = (sources + findings).filter { it.slot > s.slot && it.flow.period != s.flow.period }
+        val next = later.minByOrNull { it.slot }
+        val pregnant = pregnantFrom[s.segment].let { it != null && (next == null || it < next.slot) }
+        return (next == null || next.slot > through) && !pregnant && s.segment == (next?.segment ?: segment)
+    }
 
     /**
      * A birth or a miscarriage, in the flow in progress: vestos stop from it, and the months after it are counted by the
@@ -245,6 +262,7 @@ internal class VestRecord(
         openPause?.stopDates(stopsFrom)
         pause(item, stopsFrom)
         pregnancies += item.slot
+        pregnantFrom.getOrPut(segment) { item.slot }
     }
 
     /** Ordinary vestos from here, within the months after a birth, by [AfterBirth.WHILE_NURSING] (TH 1, 2:8). */

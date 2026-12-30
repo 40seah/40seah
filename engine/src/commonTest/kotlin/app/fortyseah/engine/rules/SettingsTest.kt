@@ -97,6 +97,7 @@ class SettingsTest {
                 "vestos.beside-kavua" to "stray-kept",
                 "vestos.kavua-uprooting" to "needs-bedikah",
                 "vestos.kavua-after-changes" to "comes-back",
+                "vestos.kavua-with-no-period" to "uprooted-after-three-intervals",
                 "vestos.weekday-vest" to "three-periods-in-full",
                 "vestos.sirug-vest" to "three-periods-in-full",
                 "vestos.step-past-the-month" to "lechumra",

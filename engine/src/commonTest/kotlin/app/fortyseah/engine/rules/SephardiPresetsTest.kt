@@ -376,12 +376,13 @@ class SephardiPresetsTest {
         h.sighting("2028-02-10T10:00")
 
         fun kept(settings: HalachicSettings) = h.timeline("2028-02-11", "2028-03-31", settings).onahs
-
-        fun ends(settings: HalachicSettings) =
-            settings.copy(vestos = settings.vestos.copy(longCyclesAfterAPause = LongCyclesAfterAPause.KEPT_AGAIN))
+        val ends =
+            customVestos(PresetId.MORDECHAI_ELIYAHU) {
+                it.copy(longCyclesAfterAPause = LongCyclesAfterAPause.KEPT_AGAIN)
+            }
         // He says so of day 30 alone, and of the rest that she starts anew (7:95), so its date is kept.
         assertEquals(setOf("hachodesh"), kept(rme).flatMap { it.kinds() }.toSet())
-        assertTrue(kept(ends(rme)).flatMap { it.kinds() }.any { "beinonis" in it })
+        assertTrue(kept(ends).flatMap { it.kinds() }.any { "beinonis" in it })
         // Three cycles past day 31 since the birth, and only the haflagah is kept again.
         h.sightings("10:00", "2028-03-16", "2028-04-21", "2028-05-25")
         val after = h.timeline("2028-05-26", "2028-07-05", rme).onahs.flatMap { it.kinds() }
@@ -605,7 +606,12 @@ class SephardiPresetsTest {
                 add(EntryType.BIRTH, "2027-01-10T10:00")
                 sightings("10:00", "2027-05-02", "2027-05-29", "2027-06-25", "2027-07-22")
             }
-        val kavua = h.timeline("2027-07-23", "2027-08-30", rme).kavuahs.single()
+        // Were no period to come, three intervals would end it sooner.
+        val settings =
+            customVestos(PresetId.MORDECHAI_ELIYAHU) {
+                it.copy(kavuaWithNoPeriod = KavuaWithNoPeriod.KEPT_FROM_THE_NEXT_PERIOD)
+            }
+        val kavua = h.timeline("2027-07-23", "2027-08-30", settings).kavuahs.single()
         assertEquals(KavuaKind.HAFLAGAH to 28, kavua.pattern.kind to kavua.pattern.value)
         val end = LocalDate.parse("2027-01-10").plusHebrewMonths(24)
         assertEquals(end, assertNotNull(kavua.uprootedFrom).toLocalDateTime(h.place.timeZone).date)
@@ -671,16 +677,21 @@ class SephardiPresetsTest {
         // A haflagah of 28 set before the pregnancy (DT p. 94): not from a period within the 24 months, only from one
         // after them.
         val end = endOfTwentyFourMonths
-        val h =
+
+        fun beforeThePregnancy() =
             History().apply {
                 sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25")
                 add(EntryType.PREGNANCY, "2027-04-20T10:00")
                 add(EntryType.BIRTH, "${birth}T10:00")
-                sighting("${end.plusDays(-10)}T10:00")
             }
+        val h = beforeThePregnancy().apply { sighting("${end.plusDays(-10)}T10:00") }
         assertFalse(h.keeps("kavua-haflagah28", end.plusDays(17)), "from the period within the 24 months")
         h.sighting("${end.plusDays(5)}T10:00")
         assertTrue(h.keeps("kavua-haflagah28", end.plusDays(32)), "from the first period after them")
+        // Though more than three intervals passed from the one within them, from which it was not kept.
+        val longBefore = beforeThePregnancy().apply { sighting("${end.plusDays(-100)}T10:00") }
+        longBefore.sighting("${end.plusDays(5)}T10:00")
+        assertTrue(longBefore.keeps("kavua-haflagah28", end.plusDays(32)))
     }
 
     @Test
