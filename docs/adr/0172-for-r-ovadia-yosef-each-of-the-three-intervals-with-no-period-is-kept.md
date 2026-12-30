@@ -27,7 +27,7 @@ That was not so for R. Ovadia Yosef's. The Yalkut Yosef, letter 28, pp. תשיח
   it is on the vest (Avnei Shoham p. רפד), so its own long interval sets nothing. Each passes with its own onah, so for a
   vest kavua of the night a period by day on the last of the three days comes after all of them passed.
 - **The days are counted on only until she sees again.** A period off them after one or two passed leaves those counted,
-  and no fourth day is kept. Both are inferred. For one from findings (ADR 0147's `FULL`) the next finding ends them too.
+  and no fourth day is kept. Both are inferred. Where bedikahs set the vest (ADR 0150), a finding ends them too.
 - **In a pregnancy she keeps them too,** until vestos stop, and they uproot nothing (ADR 0170). The Yalkut Yosef lets her
   keep only the first month's there where there is need. The app does not ask about it, and Mekoros says it.
 
