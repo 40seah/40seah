@@ -44,7 +44,10 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 
-/** About's page and its website link, and Report a problem (ADR 0095): where it opens from, and what an email and the copied prompt hold. */
+/**
+ * About's link to the website, and Report a problem (ADR 0095): where it opens from, and what an email and the copied
+ * prompt hold.
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 class ReportPageTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-24T17:00:00Z"))
