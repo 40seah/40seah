@@ -31,6 +31,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.about_website
 import app.fortyseah.ui.res.report_prompt_app
 import app.fortyseah.ui.res.report_prompt_end
 import app.fortyseah.ui.settings.SettingCard
@@ -89,6 +90,15 @@ class ReportPageTest : ScreenshotTests() {
     fun aboutOpensReportAProblem() {
         onCard(CardKind.ABOUT) { val _ = it.tapText(string(DiagnosticsRes.string.report_problem), it.settle(0L)) }
         assertEquals(Page.Setting(CardKind.REPORT), model.pages.stack.last())
+    }
+
+    @Test
+    fun aboutOpensTheWebsiteOnlyWhenTapped() {
+        onCard(CardKind.ABOUT) {
+            assertEquals(emptyList(), opened)
+            val _ = it.tapText(string(Res.string.about_website), it.settle(0L))
+        }
+        assertEquals(listOf("https://40seah.org/"), opened)
     }
 
     @Test

@@ -2137,7 +2137,7 @@ multiplatform module has (root `build.gradle.kts`).
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/About.kt`
 
 - `AboutChoices`: Settings' About card: the version, What's new, the source, the privacy policy, the license and the
-  app's own way to report a problem, with room for more. 40seah's `AboutCard` puts the pool under it.
+  app's own way to report a problem, with room for its own links and more. 40seah's `AboutCard` puts the pool under it.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AndroidApp.kt`
 

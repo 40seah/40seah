@@ -1105,6 +1105,6 @@
     <string name="search_tour">help introduction</string>
     <string name="search_sources">help sources seforim poskim</string>
     <string name="search_terms">help glossary words meaning</string>
-    <string name="search_about">version what’s new privacy policy license GitHub</string>
+    <string name="search_about">version what’s new privacy policy license GitHub website</string>
     <string name="search_report">help bug email contact</string>
 </resources>

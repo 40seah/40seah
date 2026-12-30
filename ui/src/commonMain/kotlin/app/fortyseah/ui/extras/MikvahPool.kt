@@ -39,6 +39,7 @@ import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.changelogs
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.about_website
 import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
 import app.fortyseah.ui.settings.CardRow
@@ -60,6 +61,7 @@ fun AboutCard(
         changelogs,
         report = { CardRow(CardKind.REPORT, onClick = onReport) },
         onVersion = { if (seah < SEAH) seah++ },
+        links = listOf(Res.string.about_website to "https://40seah.org/"),
     ) { if (seah > 0) MikvahPool(seah) }
 }
 
