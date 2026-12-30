@@ -56,7 +56,7 @@ enum class ShareResult {
     /** Sharing, but whether the other phone's code took her answer is not known yet. */
     WAITING,
     NOT_A_CODE,
-    UPDATE_BOTH,
+    UPDATE_THIS,
     OTHER_SERVER,
     SOMEONE_ANSWERED,
 

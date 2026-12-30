@@ -720,7 +720,6 @@
     <string name="sharing_camera_refused">Allow the camera in the phone’s settings to scan the code.</string>
     <string name="sharing_camera_failed">The camera did not open. Try again.</string>
     <string name="sharing_not_a_code">This isn’t a sharing code.</string>
-    <string name="sharing_update_both_first">Update the app on both phones first.</string>
     <string name="sharing_other_server">The other phone uses a different sync server. Set the same one on both phones first.</string>
     <string name="sharing_answered_hers">Someone else answered this code. On the other phone, show a new code.</string>
     <string name="sharing_answered_his">Someone else answered this code. Show a new code.</string>
@@ -741,7 +740,7 @@
     <string name="sharing_status_not_received">The other phone did not get your calendar. Show a new code there, then share again.</string>
     <string name="sharing_status_stopped_there">The other phone stopped showing your calendar.</string>
     <string name="sharing_status_ending">Sharing will end when this phone is online.</string>
-    <string name="sharing_status_update_both">Update the app on both phones</string>
+    <string name="sharing_status_update_other">Update the app on the other phone</string>
     <string name="sharing_status_update_this">Update the app on this phone</string>
     <string name="sharing_status_set_up_again">Sharing has to be set up again. Stop sharing, then share again.</string>
     <string name="sharing_status_too_big">This calendar is too big to share.</string>

@@ -727,13 +727,13 @@ class SharingTest {
             val receipt = assertNotNull(couple.sending.receipt)
             couple.answerByHand(receipt.copy(rules = Engine.RULES_NUMBER + 1))
             couple.herSharing.sync()
-            assertEquals(SharingLine.UPDATE_BOTH to true, hers.lineAndDot)
+            assertEquals(SharingLine.UPDATE_THIS to true, hers.lineAndDot)
             couple.sheAdds()
             couple.herSharing.sync()
             couple.hisSharing.sync()
             couple.sendByHand(number = 3, rules = Engine.RULES_NUMBER + 1)
             couple.hisSharing.sync()
-            assertEquals(SharingLine.UPDATE_BOTH to true, his.lineAndDot)
+            assertEquals(SharingLine.UPDATE_THIS to true, his.lineAndDot)
             assertEquals(3, couple.showing.number)
         }
 
@@ -750,11 +750,15 @@ class SharingTest {
             couple.his.shareState =
                 ShareState(couple.showing.copy(receipt = base64Url.encode(sealed)))
             relay.files[box.name] = sealed
+            couple.herSharing.sync()
+            assertEquals(SharingLine.UPDATE_OTHER to true, hers.lineAndDot)
             // No new file for him, only his own update.
             relay.files -= couple.keys().calendar.name
             couple.hisSharing.sync()
             val told = recordJson.decodeFromString<Receipt>(assertIs<Opened.Content>(couple.opened(box)).text)
             assertEquals(receipt.copy(rules = Engine.RULES_NUMBER), told)
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
