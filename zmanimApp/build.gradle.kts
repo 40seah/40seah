@@ -16,25 +16,6 @@ android {
     }
 }
 
-// Android looks for Hebrew and Yiddish under their old codes alone. The root build file copies the modules' texts so.
-abstract class AliasLanguages : Sync() {
-    @get:OutputDirectory
-    abstract val folder: DirectoryProperty
-}
-
-val aliasAndroidLanguages =
-    tasks.register<AliasLanguages>("aliasAndroidLanguages") {
-        for ((language, old) in listOf("he" to "iw", "yi" to "ji")) {
-            from("src/main/res/values-$language") { into("values-$old") }
-            from("src/main/res/drawable-$language-nodpi") { into("drawable-$old-nodpi") }
-        }
-        into(folder)
-    }
-
-androidComponents {
-    onVariants { it.sources.res?.addGeneratedSourceDirectory(aliasAndroidLanguages, AliasLanguages::folder) }
-}
-
 dependencies {
     implementation(project(":luach-ui"))
     implementation(libs.kotlinx.coroutines.core)
