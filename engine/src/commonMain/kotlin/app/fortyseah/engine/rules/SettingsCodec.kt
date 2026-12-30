@@ -275,6 +275,9 @@ object SettingsCodec {
             life.choice<PregnancyStops>("in-pregnancy", {
                 it.pregnancyStops
             }, { r, v -> r.copy(pregnancyStops = v) }),
+            life.choice<KavuaMissedInPregnancy>("kavua-missed-in-pregnancy", {
+                it.kavuaMissedInPregnancy
+            }, { r, v -> r.copy(kavuaMissedInPregnancy = v) }),
             life.choice<EarlyPregnancyBeinonis>("beinonis-in-early-pregnancy", {
                 it.beinonisInEarlyPregnancy
             }, { r, v -> r.copy(beinonisInEarlyPregnancy = v) }),

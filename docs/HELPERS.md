@@ -1804,9 +1804,19 @@ keep the exact moment.
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `Pause.stopsDatesOn`: whether a pause stops a vest kavua of a date or a weekday on an onah.
 - `nothingSeenAfter`: whether nothing was seen after a period through an onah, and she was not with child meanwhile.
+- `missCountsOn`: whether an onah of a vest kavua that passes counts toward uprooting it, by the setting not in a
+  pregnancy.
+- `vestosEnd`: the onah of the next period, with which the vestos of the one before it end.
+- `kavuaEnd`: where the onahs of a vest kavua after a period or a finding end, with what she sees next.
+- `isWithChild`: whether she is in a pregnancy she entered.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 - `daysTo`, `onsetOf`, `onsetBefore`, `cycleAt`: the days from a source to an onah, where its period or the one before
   began, and the days from there. `cycleForKavuaAt`: the cycles that count three in a row.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/SetKavua.kt` _(selected)_
+
+- `onahsAfter`: every onah of an interval that is a vest kavua, from a period on while no other comes, by the setting one
+  or three (ADR 0172). `endOf`: the last onah of so many of its intervals.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_
 
@@ -2324,6 +2334,7 @@ The `:testing` module holds the fixtures every module's tests share, of either a
   write them.
 - `rulesUnlike`: the values of the rules in which one preset's or Custom's settings differ from another's.
 - `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
+- `slotsKeptFor`: the onahs kept for a reason of one code.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an Or Zarua onah.
 
 ### `testing/src/jvmMain/kotlin/app/fortyseah/testing/CpuTime.kt`
@@ -2502,6 +2513,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `offers`: whether a screen reader finds a text of the resources on a scene, such as a button.
 - `swipeToNextPage`: a finger's swipe to the next page of a pager in a phone's window, and what it does settled.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
+- `tapTopmost`: the same on the topmost layer that shows the text.
 - `tapInPullDown`: a tap on an icon in a page's pull-down, which it opens first if closed; on `AppScene` too.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
 - `topmost`: the node showing a text on the topmost layer of a scene, such as a page still sliding in.

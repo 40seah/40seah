@@ -51,7 +51,7 @@ internal class KavuaFinder(
         val set = mutableListOf<SetKavua>()
         for ((pattern, sources) in patterns) {
             if (!areItsOwn(sources, pattern, set)) continue
-            val k = SetKavua(pattern, sources, record.pauses, flows)
+            val k = SetKavua(pattern, sources, record.pauses, flows, intervalsKept(pattern))
             val over =
                 when {
                     // Kept only lechumra, an interval from findings is followed by findings alone; in full, by periods too.
@@ -91,6 +91,14 @@ internal class KavuaFinder(
         }
         return set
     }
+
+    /** How many onahs in a row of the interval [pattern] she keeps while no period comes: one, or by the setting three. */
+    private fun intervalsKept(pattern: KavuaPattern): Int =
+        if (ves.kavuaWithNoPeriod == KavuaWithNoPeriod.THREE_KEPT_THEN_UPROOTED && !pattern.kind.steps) {
+            fixed.uprootingMisses
+        } else {
+            1
+        }
 
     /**
      * Whether [sources] are enough for [pattern], less the first if it came on one of [earlier] in full (Shach 189:18,
@@ -184,7 +192,7 @@ internal class KavuaFinder(
 
         /**
          * Counts one miss of its onah, or of both [onahs] of one Rosh Chodesh, and with enough sets it aside after them.
-         * By the setting, a pass with no bedikah during it does not count, and is noted for her to say.
+         * By the settings, a pass in a pregnancy does not count, nor one with no bedikah in it, noted for her to say.
          */
         fun miss(onahs: List<OnahSlot>) {
             // A pass she may have seen on, unchecked, starts the count of passes again, the stricter side.
@@ -194,7 +202,7 @@ internal class KavuaFinder(
                 misses = 0
                 return
             }
-            if (++misses < fixed.uprootingMisses) return
+            if (!onahs.all(record::missCountsOn) || ++misses < fixed.uprootingMisses) return
             k.setAside(onahs.last().plusOnahs(1))
         }
 
@@ -212,16 +220,25 @@ internal class KavuaFinder(
 
         /**
          * Sets a fixed interval aside once enough of them passed from [s], the first on [due], with nothing seen (SA
-         * 189:15). Only that first onah is kept, so only it needs a bedikah.
+         * 189:15). By that setting only the first onah is kept, so only it needs a bedikah (Peiros HaIlan 189:15).
          */
         fun passWithNoPeriod(
             s: Source,
             due: OnahSlot,
         ) {
-            if (ves.kavuaWithNoPeriod == KavuaWithNoPeriod.KEPT_FROM_THE_NEXT_PERIOD || p.kind.steps) return
+            if (ves.kavuaWithNoPeriod != KavuaWithNoPeriod.UPROOTED_AFTER_THREE_INTERVALS || p.kind.steps) return
             if (k.uprootedAt != null || !checked(due)) return
             val end = k.endOf(due, times = fixed.uprootingMisses)
             if (record.nothingSeenAfter(s, through = end)) k.setAside(end.plusOnahs(1))
+        }
+
+        /** Each of its onahs [due] after [s] passed with no period on it. */
+        fun pass(
+            s: Source,
+            due: List<OnahSlot>,
+        ) {
+            due.forEach { if (k.uprootedAt == null) miss(listOf(it)) }
+            due.firstOrNull()?.let { passWithNoPeriod(s, it) }
         }
 
         fun hit(slot: OnahSlot) {
@@ -246,16 +263,26 @@ internal class KavuaFinder(
                     if (isLeft) k.expect(slot, expected) else k.endForGood(slot.plusOnahs(1))
                     return isLeft
                 }
+
+                /** Its onahs due after [s]: the next, and those counted on from it until she sees again. */
+                fun dueAfter(s: Source): List<OnahSlot> {
+                    val end = record.kavuaEnd(p, s)
+                    return k.onahsAfter(s, expected).filterIndexed { i, due -> i == 0 || end == null || due <= end }
+                }
                 if (!goesOnAfter(k.setSlot)) return
                 for (j in start + 1 until kavuaSources.size) {
                     val s = kavuaSources[j]
                     if (k.waitsAt(s.slot)) continue
                     val previous = kavuaSources.previousOf(j)
-                    val due = previous?.let { k.after(it, expected) }
+                    val due = previous?.let(::dueAfter).orEmpty()
                     // A period before its onah, even on its day, never reached it (p. 82), and from one that came while
                     // it waited none passes, though one that comes on it is on it (DT p. 81).
-                    val passed = due != null && s.slot > due && !k.waitsAt(previous.slot)
-                    val keeps = s.slot == due && (k.uprootedAt == null || comesBack(s.slot))
+                    val passed = due.filter { it < s.slot && previous != null && !k.waitsAt(previous.slot) }
+                    previous?.let { pass(it, passed) }
+                    // After the months after a birth, one miss from the first period after them ends it (DT p. 94).
+                    if (k.waitedBetween(last.slot, s.slot)) misses = fixed.uprootingMisses - 1
+                    // One set aside comes back only from a period, not from a day counted on with none.
+                    val keeps = s.slot in due && (k.uprootedAt == null || (s.slot == due.first() && comesBack(s.slot)))
                     // By its whole cycle, though the period before it bled again since. Where that is not known, as for
                     // the first after a pause or a wait, it is not off it.
                     val onIt =
@@ -264,10 +291,6 @@ internal class KavuaFinder(
                             ?.takeUnless { k.waitsAt(it.slot) }
                             ?.let { k.after(it, expected) }
                             ?.let { s.slot == it }
-                    if (k.uprootedAt == null && passed) {
-                        miss(listOf(due))
-                        passWithNoPeriod(previous, due)
-                    }
                     when {
                         keeps -> {
                             hit(s.slot)
@@ -283,21 +306,13 @@ internal class KavuaFinder(
                         }
                     }
                     if (k.uprootedAt != null) continue
-                    if (passed || s.slot == due) expected += p.step
+                    if (passed.isNotEmpty() || s.slot in due) expected += p.step
                     if (!goesOnAfter(s.slot)) return
                     last = s
                 }
-                // Its next onah, passed with no period entered: with no bedikah in it, in doubt now; else,
-                // with one miss to go, it sets it aside.
-                val next = k.after(last, expected)
-                if (next != null && k.uprootedAt == null && !k.pausedAt(next)) {
-                    if (!checked(next)) {
-                        k.passedUnchecked(next)
-                    } else if (misses + 1 >= fixed.uprootingMisses) {
-                        k.setAside(next.plusOnahs(1))
-                    }
-                    passWithNoPeriod(last, next)
-                }
+                // Its next onahs, passed with no period entered: with no bedikah in one, in doubt now; else, once it is
+                // the last miss to go, it sets it aside.
+                pass(last, dueAfter(last).takeWhile { !k.pausedAt(it) })
             }
 
             else -> {

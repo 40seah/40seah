@@ -521,6 +521,12 @@ fun ImageComposeScene.tapText(
     time: Long,
 ): Long = settle(tapOn(nodeShowing(text), time))
 
+/** The same on the topmost layer that shows [text], such as a line of a dialog. */
+fun ImageComposeScene.tapTopmost(
+    text: String,
+    time: Long,
+): Long = settle(tapOn(topmost(text)!!, time))
+
 /** Types [text] into the [field]th text field, counted from 0, after what [after] ends, or at its start. */
 fun ImageComposeScene.type(
     field: Int,

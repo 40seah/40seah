@@ -110,8 +110,7 @@ class AppScene internal constructor(
 
     /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
     fun tap(text: String) {
-        time = scene.tapOn(scene.topmost(text)!!, time)
-        render()
+        time = scene.tapTopmost(text, time)
     }
 
     /** Taps the page's own [text], where a layer over it, such as the bar of tabs, says the same. */

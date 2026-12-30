@@ -10,11 +10,10 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
+import app.fortyseah.screenkit.tapTopmost
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
-import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.shell.res.Res
@@ -129,7 +128,7 @@ class ShellScreensTest : ScreenshotTests() {
         fun lineOpens(pauses: Boolean): Int {
             val phone = Phone(pausesWhenUnused = pauses)
             whileComposed(content = permissions(phone)) {
-                it.settle(it.tapOn(it.topmost(string(Res.string.notif_keep))!!, it.settle(0)))
+                it.tapTopmost(string(Res.string.notif_keep), it.settle(0))
             }
             return phone.opened
         }

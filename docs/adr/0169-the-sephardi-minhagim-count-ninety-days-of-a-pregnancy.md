@@ -1,6 +1,6 @@
 # 0169. The Sephardi minhagim count ninety days of a pregnancy
 
-- Status: Accepted
+- Status: Accepted; amended by [0170](0170-a-vest-kavua-missed-in-a-pregnancy-counts-by-each-sefer.md)
 - Date: 2026-12-30
 - Amends: [0034](0034-outside-review-engine-fixes.md) (the three months of a pregnancy are Hebrew months),
   [0044](0044-shulchan-aruch-and-sephardi-presets.md) (the values of the Sephardi presets),

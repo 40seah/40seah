@@ -7,6 +7,8 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.FindingsSetAVest
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
+import app.fortyseah.engine.rules.KavuaMissedInPregnancy
+import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.KavuaWithin24Months
 import app.fortyseah.engine.rules.MonthsAfterBirth
 import app.fortyseah.engine.rules.OnahSlot
@@ -80,7 +82,9 @@ internal open class Stretch(
 
     val isOpen: Boolean get() = until == null
 
-    operator fun contains(slot: OnahSlot): Boolean = slot >= from && until.let { it == null || slot < it }
+    fun endsAfter(slot: OnahSlot): Boolean = until.let { it == null || slot < it }
+
+    operator fun contains(slot: OnahSlot): Boolean = slot >= from && endsAfter(slot)
 }
 
 /** A stretch in which vestos are stopped, for a pregnancy, a birth or a miscarriage. */
@@ -167,13 +171,17 @@ internal class VestRecord(
         field = mutableListOf()
     private var segment = 0
 
-    /** The onah a pregnancy was entered on, by the [Source.segment] it is in; after a birth that can hold periods too. */
-    private val pregnantFrom = mutableMapOf<Int, OnahSlot>()
     var paused: VestosPause? = null
         private set
     private var awaitingResume = false
     val pregnancies: List<OnahSlot>
         field = mutableListOf()
+
+    /** Each pregnancy from its beginning, also before vestos stop in it, or never entered but for how it ended. */
+    private val withChild = mutableListOf<Stretch>()
+
+    /** Whether she is in a pregnancy she entered, while the entries are walked. */
+    val isWithChild: Boolean get() = withChild.lastOrNull()?.isOpen == true
 
     /** Each time a bedikah found blood, with the flow it was in. */
     val bloodOnBedikah: List<Pair<Flow, EntryMoment>>
@@ -187,14 +195,41 @@ internal class VestRecord(
     val known: OnahSlot get() = listOfNotNull(sources.lastOrNull(), findings.lastOrNull()).maxOf { it.slot }
 
     /** The flows a vest kavua from [findings] meets: one that a finding began, or was in, is that finding's. */
-    val afterFindings: List<Source> get() = sources.filter { s -> findings.none { it.flow == s.flow } }
-
-    val kavuaAfterFindings: List<Source> get() = afterFindings.filter { it.countsForKavua }
+    val kavuaAfterFindings: List<Source>
+        get() = sources.filter { s -> s.countsForKavua && findings.none { it.flow == s.flow } }
 
     /** The pause vestos are in now, while the entries are walked. */
     private val openPause: Pause? get() = pauses.lastOrNull()?.takeIf { it.isOpen }
 
     fun isPaused(slot: OnahSlot): Boolean = pauses.any { slot in it }
+
+    /**
+     * Where the vestos of [s] end: vestos that belong to the latest period end when the next period begins; blood on a
+     * bedikah keeps its own through the flow that follows it (THK 2:8).
+     */
+    fun vestosEnd(s: Source): OnahSlot? =
+        sources
+            .dropWhile { it != s }
+            .drop(1)
+            .firstOrNull { !s.keptOnce || it.flow != s.flow }
+            ?.slot
+
+    /**
+     * Where the onahs of a vest kavua of [pattern] after [s] end: with its vestos, or for one from [findings] (BB 10:7)
+     * with the next finding or, kept in full, the next period too, also one with a finding in it.
+     */
+    fun kavuaEnd(
+        pattern: KavuaPattern,
+        s: Source,
+    ): OnahSlot? {
+        if (!pattern.fromFindings) return vestosEnd(s)
+        val next = if (pattern.lechumra) findings else findings + sources.filter { it.flow != s.flow }
+        return next.map { it.slot }.filter { it > s.slot }.minOrNull()
+    }
+
+    /** Whether an onah of a vest kavua that passes on [slot] counts toward uprooting it. */
+    fun missCountsOn(slot: OnahSlot): Boolean =
+        ves.kavuaMissedInPregnancy == KavuaMissedInPregnancy.COUNTS || withChild.none { slot in it || slot == it.until }
 
     /**
      * Whether nothing was seen after the period of [s], [through] that onah. Not so if she was with child, or gave birth
@@ -206,22 +241,24 @@ internal class VestRecord(
     ): Boolean {
         val later = (sources + findings).filter { it.slot > s.slot && it.flow.period != s.flow.period }
         val next = later.minByOrNull { it.slot }
-        val pregnant = pregnantFrom[s.segment].let { it != null && (next == null || it < next.slot) }
-        return (next == null || next.slot > through) && !pregnant && s.segment == (next?.segment ?: segment)
+        val pregnant = withChild.any { (next == null || it.from < next.flow.period) && it.endsAfter(s.slot) }
+        return (next == null || next.slot > through) && !pregnant
     }
 
     /**
-     * A birth or a miscarriage, in the flow in progress: vestos stop from it, and the months after it are counted by the
-     * setting. A miscarriage is on a day of the pregnancy counted from [mikvahDay], that of her last period, if known.
+     * A birth or a miscarriage, in the flow in progress: vestos stop, and its months go by the setting; a miscarriage by
+     * its day from [mikvahDay], that of her last period, if known. A pregnancy not entered went from [began].
      */
     fun birth(
         item: EntryMoment,
         mikvahDay: LocalDate?,
+        began: OnahSlot,
     ) {
         val e = item.entry
         flows.last().ofBirth = true
         // A pregnancy that has not stopped them yet never will.
         openPause?.takeIf { it.from > item.slot }?.let(pauses::remove)
+        withChildFrom(began).until = item.slot
         // No interval counts across it, even from a sighting in a pregnancy whose pause goes on.
         if (openPause == null) {
             pause(item, item.slot)
@@ -251,19 +288,27 @@ internal class VestRecord(
         if (ves.afterBirth == AfterBirth.KAVUA_WITHIN_24_MONTHS) pauses.last().kavuaUntil = end
     }
 
-    /** A pregnancy: vestos stop from it, or by the setting from some time after [lastMikvahDate]. */
+    /**
+     * A pregnancy that went from [began]: vestos stop from its entry, or by the setting from some time after
+     * [lastMikvahDate].
+     */
     fun pregnancy(
         item: EntryMoment,
         lastMikvahDate: LocalDate?,
+        began: OnahSlot,
     ) {
         // By the setting, from some months or days after the last mikvah, or from the entry if later.
         val from = ves.pregnancyStops.from?.let { from -> lastMikvahDate?.let { OnahSlot(from(it), Onah.NIGHT) } }
         val stopsFrom = maxOf(item.slot, from ?: item.slot)
+        withChildFrom(began)
         openPause?.stopDates(stopsFrom)
         pause(item, stopsFrom)
         pregnancies += item.slot
-        pregnantFrom.getOrPut(segment) { item.slot }
     }
+
+    /** The pregnancy she is in, or a new one from [began]. */
+    private fun withChildFrom(began: OnahSlot): Stretch =
+        withChild.lastOrNull()?.takeIf { it.isOpen } ?: Stretch(began).also { withChild += it }
 
     /** Ordinary vestos from here, within the months after a birth, by [AfterBirth.WHILE_NURSING] (TH 1, 2:8). */
     fun stoppedNursing(item: EntryMoment) {
