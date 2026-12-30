@@ -39,14 +39,27 @@ internal class HomeWidgets(
             val shown = WIDGETS.associateWith { manager.getAppWidgetIds(ComponentName(app, it.javaClass)) }
             if (shown.values.all { it.isEmpty() }) return@withLock alarms.cancel(minute)
             val isExact = AlarmManagerCompat.canScheduleExactAlarms(alarms)
+            // Before the drawing, so that one that fails does not end them all.
+            wakeNextMinute(isExact)
             val drawing = withContext(Dispatchers.Main) { drawing(isExact) }
             for ((widget, ids) in shown) {
                 ids.filter { resized == null || it == resized }.forEach { id ->
-                    manager.updateAppWidget(id) { widget.views(drawing, it.toSizeF()) }
+                    manager.draw(id) { widget.views(drawing, it) }
                 }
             }
-            wakeNextMinute(isExact)
         }
+
+    /** Draws the widget [id], unless he has just taken it away, which the library does not allow for. */
+    private fun AppWidgetManager.draw(
+        id: Int,
+        views: (SizeF) -> RemoteViews,
+    ) {
+        try {
+            updateAppWidget(id) { views(it.toSizeF()) }
+        } catch (failure: RuntimeException) {
+            if (getAppWidgetInfo(id) != null) throw failure
+        }
+    }
 
     /** What they say now. On the main thread, as the model is. */
     private fun drawing(isExact: Boolean): Drawing {

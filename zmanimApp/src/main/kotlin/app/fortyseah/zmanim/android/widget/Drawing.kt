@@ -89,7 +89,7 @@ internal class Drawing(
     }
 
     private val openToday: PendingIntent by lazy {
-        PendingIntent.getActivity(context, 0, MainActivity.onToday(context), PendingIntent.FLAG_IMMUTABLE)
+        PendingIntent.getActivity(context, ON_TODAY, MainActivity.onToday(context), PendingIntent.FLAG_IMMUTABLE)
     }
 
     /** What every widget of [size] says before he chose a city. */
@@ -152,6 +152,9 @@ internal class Drawing(
         /** In dp, how high and how wide a widget has room for wide edges. */
         const val TALL = 150f
         const val SLIM = 150f
+
+        /** The code of the pending tap, which is 0 for an alert's. */
+        private const val ON_TODAY = 1
     }
 }
 

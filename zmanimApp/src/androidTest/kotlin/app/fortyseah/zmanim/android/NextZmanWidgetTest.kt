@@ -1,10 +1,14 @@
 package app.fortyseah.zmanim.android
 
+import android.app.ActivityManager
+import android.app.AlarmManager
 import android.app.Instrumentation
+import android.app.PendingIntent
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.text.Spanned
@@ -21,6 +25,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.children
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.LuachTab
 import app.fortyseah.luach.ui.widget.Faces
@@ -29,6 +35,7 @@ import app.fortyseah.luach.ui.widget.faces
 import app.fortyseah.luach.ui.widget.noPlaceFace
 import app.fortyseah.luach.ui.widget.skyPicture
 import app.fortyseah.places.Place
+import app.fortyseah.shell.toFront
 import app.fortyseah.store.Store
 import app.fortyseah.store.openDriver
 import app.fortyseah.testing.HeldAlarm
@@ -40,11 +47,19 @@ import app.fortyseah.testing.TestPlaces.tzfat
 import app.fortyseah.testing.at
 import app.fortyseah.zmanim.AtAGlance
 import app.fortyseah.zmanim.Authority
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.android.widget.Drawing
 import app.fortyseah.zmanim.android.widget.NextZmanWidget
 import app.fortyseah.zmanim.android.widget.composed
 import app.fortyseah.zmanim.android.widget.cutCorners
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.test.AfterTest
@@ -52,10 +67,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /** The widget of the next zman, as a home screen draws it, and the app that keeps it right. */
 class NextZmanWidgetTest : ZmanimPhoneTest() {
@@ -286,20 +303,68 @@ class NextZmanWidgetTest : ZmanimPhoneTest() {
 
     private fun assertOpensToday(told: Told) {
         val opened = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
-        val shown = told.shown(SIZES.getValue("4x1").first())
         try {
             for (tab in listOf(LuachTab.SETTINGS, LuachTab.LUACH)) {
-                onMain { app.model.selectTab(tab) }
-                onMain { assertTrue(shown.findViewById<View>(android.R.id.background).performClick()) }
+                onMain {
+                    app.model.selectTab(tab)
+                    app.model.openZman = Zman.SUNSET to brooklyn.dateOf(app.model.now())
+                }
+                tap(told)
                 opened.waitForActivityWithTimeout(LIMIT.inWholeMilliseconds)
                 instrumentation.waitForIdleSync()
                 waitFor("Today") { onMain { app.model.tab } == LuachTab.TODAY }
+                assertNull(onMain { app.model.openZman }, "a sheet covers Today")
             }
             assertNotNull(opened.lastActivity)
         } finally {
             instrumentation.removeMonitor(opened)
             onMain { opened.lastActivity?.finish() }
         }
+    }
+
+    private val tasks get() = context.getSystemService(ActivityManager::class.java).appTasks
+
+    private fun isOpen() =
+        onMain { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).isNotEmpty() }
+
+    /** The app opened from the widget with none of it open yet, as its alone in the phone's list of recent apps. */
+    private fun openFromTheWidget() {
+        tasks.forEach { it.finishAndRemoveTask() }
+        waitFor("end of what was open") { tasks.isEmpty() }
+        tap(told(MORNING))
+        waitFor("app from the widget") { isOpen() }
+    }
+
+    private fun tap(told: Told) {
+        val shown = told.shown(SIZES.getValue("4x1").first())
+        onMain { assertTrue(shown.findViewById<View>(android.R.id.background).performClick()) }
+    }
+
+    private fun goHome() {
+        shell("input keyevent HOME")
+        waitFor("home screen") { !isOpen() }
+    }
+
+    @Test
+    fun itsIconGoesBackToTheAppThatTheWidgetOpened() {
+        openFromTheWidget()
+        goHome()
+        context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName))
+        waitFor("app from its icon") { isOpen() }
+        assertEquals(listOf(1), tasks.map { checkNotNull(it.taskInfo).numActivities })
+    }
+
+    @Test
+    fun anAlertStillOpensTheAppWhereItWas() {
+        openFromTheWidget()
+        onMain { app.model.selectTab(LuachTab.LUACH) }
+        goHome()
+        // As PhoneAlarms has it: the phone would hand out the widget's own if the two were alike.
+        val alert = context.toFront(MainActivity::class.java)
+        PendingIntent.getActivity(context, 0, alert, PendingIntent.FLAG_IMMUTABLE).send()
+        waitFor("app from the alert") { isOpen() }
+        assertEquals(LuachTab.LUACH, onMain { app.model.tab })
+        assertEquals(listOf(1), tasks.map { checkNotNull(it.taskInfo).numActivities })
     }
 
     private fun waitFor(
@@ -433,6 +498,60 @@ class NextZmanWidgetTest : ZmanimPhoneTest() {
     /** What the phone holds for the widget [id], as its home screen would draw it. */
     private fun held(id: Int): List<String> = onMain { host.createView(context, id, manager.getAppWidgetInfo(id)).said }
 
+    /** What the widget should say in its first size, by the app's own model. */
+    private fun expected(place: Place): Faces =
+        onMain {
+            composed(app, uses24HourClock = false) {
+                app.model.run { checkNotNull(faces(atAGlance(now(), place), place, shitos.chanukah)) }
+            }
+        }
+
+    @Test
+    fun oneTakenAwayWhileTheyAreDrawnDoesNotStopTheOthers() {
+        val before = app.model.locations.place
+        val (gone, stays) = put() to put()
+        try {
+            waitFor("first drawing") { listOf(gone, stays).all { held(it).isNotEmpty() } }
+            change { model.pickPlace(brooklyn) }
+            val atFirst = held(stays)
+            context.getSystemService(AlarmManager::class.java).cancel(
+                PendingIntent.getBroadcast(
+                    context,
+                    0,
+                    Intent(MINUTE).setClassName(context, "app.fortyseah.zmanim.android.widget.MinuteReceiver"),
+                    PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
+            assertEquals(emptyList(), alarms(MINUTE))
+            val isRead = CompletableDeferred<Unit>()
+            runBlocking {
+                // The main thread, on which they are composed, is kept busy until the alarm tells that they were read.
+                val busy =
+                    launch(Dispatchers.Main) {
+                        app.model.pickPlace(jerusalem)
+                        app.planning?.cancel()
+                        runBlocking { isRead.await() }
+                    }
+                val redraw = async(Dispatchers.Default) { runCatching { app.widgets.redraw() } }
+                val hasAlarm =
+                    withTimeoutOrNull(5.seconds) {
+                        while (alarms(MINUTE).isEmpty()) delay(50.milliseconds)
+                        true
+                    }
+                host.deleteAppWidgetId(gone)
+                isRead.complete(Unit)
+                busy.join()
+                assertNull(redraw.await().exceptionOrNull())
+                assertEquals(true, hasAlarm, "the next minute's alarm comes before the drawing")
+            }
+            assertEquals(1, alarms(MINUTE).size)
+            val said = held(stays)
+            assertTrue(expected(jerusalem).next.short in said && said != atFirst, "$said, at first $atFirst")
+        } finally {
+            if (before != null) change { model.pickPlace(before) }
+        }
+    }
+
     @Test
     fun whatHeChangesInTheAppIsDrawnAtOnce() {
         val before = app.model.locations.place
@@ -443,14 +562,8 @@ class NextZmanWidgetTest : ZmanimPhoneTest() {
             val shown =
                 listOf(brooklyn, jerusalem).map { place ->
                     change { model.pickPlace(place) }
-                    val expected =
-                        onMain {
-                            composed(app, uses24HourClock = false) {
-                                app.model.run { faces(atAGlance(now(), place), place, shitos.chanukah) }
-                            }
-                        }
                     val said = held(id)
-                    assertTrue(assertNotNull(expected).next.short in said, "$said")
+                    assertTrue(expected(place).next.short in said, "$said")
                     said
                 }
             assertTrue(shown[0] != shown[1], "$shown")

@@ -31,7 +31,9 @@ class MainActivity : AppActivity<AndroidPhone>() {
     }
 
     private fun openAsAsked(intent: Intent) {
-        if (intent.action == ON_TODAY) model.selectTab(LuachTab.TODAY)
+        if (!intent.getBooleanExtra(ON_TODAY, false)) return
+        model.openZman = null
+        model.selectTab(LuachTab.TODAY)
     }
 
     override fun onStart() {
@@ -44,13 +46,16 @@ class MainActivity : AppActivity<AndroidPhone>() {
     override fun Screens() = LuachApp(model)
 
     companion object {
-        private const val ON_TODAY = "app.fortyseah.zmanim.action.TODAY"
+        private const val ON_TODAY = "today"
 
-        /** Opens the app on Today, whatever was open in it. */
+        /**
+         * Opens the app on Today, whatever was open in it, as an extra to what its icon does: with another action the
+         * icon would open a second one over it. The phone tells a pending one from an alert's only by its code.
+         */
         internal fun onToday(context: Context): Intent =
             context
                 .toFront(MainActivity::class.java)
-                .setAction(ON_TODAY)
+                .putExtra(ON_TODAY, true)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }
