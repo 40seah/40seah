@@ -214,7 +214,7 @@ internal class VestRecord(
     ): Boolean {
         val later = (sources + findings).filter { it.slot > s.slot && it.flow.period != s.flow.period }
         val next = later.minByOrNull { it.slot }
-        val pregnant = withChild.any { (next == null || it.from < next.slot) && it.endsAfter(s.slot) }
+        val pregnant = withChild.any { (next == null || it.from < next.flow.period) && it.endsAfter(s.slot) }
         return (next == null || next.slot > through) && !pregnant
     }
 

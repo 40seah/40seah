@@ -658,6 +658,20 @@ class SephardiPresetsTest {
     }
 
     @Test
+    fun afterTwentyFourMonthsADateKavuaWhoseFirstDateFallsInANewPregnancyIsGoneAfterTheNext() {
+        // That date does not count (ADR 0170), so the one after the miscarriage is as the first.
+        val h = dateKavuaThenABirth()
+        val first = hebrewDay(10, endOfTwentyFourMonths)
+        h.sighting("${first.plusDays(-20)}T10:00")
+        h.hefsek("${first.plusDays(-14)}T16:00")
+        h.add(EntryType.MISCARRIAGE, "${first.plusDays(3)}T10:00")
+        h.hefsek("${first.plusDays(9)}T17:00")
+        val second = hebrewDay(10, first.plusDays(1))
+        assertTrue(h.keeps(DATE_KAVUA, second))
+        assertFalse(h.keeps(DATE_KAVUA, hebrewDay(10, second.plusDays(1))))
+    }
+
+    @Test
     fun afterTwentyFourMonthsADateKavuaWhoseFirstDateFallsInAFlowIsMissedAsUsual() {
         // A flow from two days before its first date: that date is not tested, so the next miss is only the first.
         val h = dateKavuaThenABirth()

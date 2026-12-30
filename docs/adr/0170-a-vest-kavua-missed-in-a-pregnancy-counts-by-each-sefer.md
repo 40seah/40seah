@@ -60,6 +60,8 @@ Every page is in its cell of `docs/presets/presets.md`. `VestRecord.missCountsOn
   and one of an interval from her next period.
 - Where a period off a vest kavua is kept beside it (`STRAY_KEPT`), a vest that stands again also means no onah beinonis
   after such a period, as for any vest kavua. The app kept it while it took the vest as uprooted.
+- In every minhag, Chassidish and Chabad too, three intervals with no period leave a vest kavua as it was where she bled
+  only in the two weeks before the pregnancy was entered.
 - `Engine.RULES_NUMBER` goes up to 18, so a couple who share have to update both phones, and the release's notes have to
   say what changes in entries already saved.
 - The texts of Mekoros call only the points still inferred the app's own reading.

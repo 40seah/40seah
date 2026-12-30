@@ -1136,6 +1136,17 @@ class KavuaTest {
     }
 
     @Test
+    fun aPeriodThatBeganWithAStainIsBeforeThePregnancyThatGoesFromIt() {
+        // Three intervals pass, then a stain, the period a day later, and weeks later a pregnancy with no mikvah entered.
+        PresetId.bases.map { Presets.of(it).uprootedByPasses() }.forEach { settings ->
+            val h = fourWeeksWithAHefsek().apply { shailah("2027-07-19T10:00", ShailahOutcome.NIDDAH) }
+            h.sighting("2027-07-20T10:00")
+            h.add(EntryType.PREGNANCY, "2027-08-10T10:00")
+            assertTrue(h.isSetAsideBy("2027-08-10T10:00", settings, KavuaKind.HAFLAGAH))
+        }
+    }
+
+    @Test
     fun aPregnancyWeeksAfterAPeriodWithNoMikvahDoesNotGoFromTheMikvahBeforeIt() {
         // 15 Elul, Tishrei and Cheshvan pass between the two periods, so they count.
         val h = onThe15thAndHerMikvah().apply { sighting("2027-11-20T10:00") }
