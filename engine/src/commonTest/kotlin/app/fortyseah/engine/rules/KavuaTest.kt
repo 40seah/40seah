@@ -986,6 +986,31 @@ class KavuaTest {
     }
 
     @Test
+    fun onceUprootedOnlyTheFirstOfTheThreeDaysBringsItBack() {
+        // Uprooted by days 20, 39 and 58 from 1 March, and then a period on 28 April and one more.
+        fun isBackBy(seen: String): Boolean {
+            val next = LocalDate.parse(seen).plusDays(19)
+            return nothingUntil("2027-04-28").apply { sighting("${seen}T10:00") }.keeps20On("$next", threeKept)
+        }
+        assertTrue(isBackBy("2027-05-17"), "day 20")
+        assertFalse(isBackBy("2027-06-05"), "day 39")
+    }
+
+    @Test
+    fun aDayAfterVestosStopIsNoneOfTheThree() {
+        // Here a miss in a pregnancy counts, but day 58 from 1 March, 27 April, comes after the miscarriage.
+        val h = every20Days().apply { add(EntryType.MISCARRIAGE, "2027-04-20T10:00") }
+        assertFalse(h.isSetAsideBy("2027-06-19T10:00", threeKept))
+    }
+
+    @Test
+    fun anIntervalThatStepsIsKeptOnlyOnItsNextDay() {
+        // 25, 27, 29 and 31 days, so 33 is next.
+        val kept = longerEachTime(5).timeline("2027-04-22", "2027-12-30", threeKept)
+        assertEquals(listOf("day of 2027-05-23"), kept.slotsKeptFor("kavua-dilug-haflagah"))
+    }
+
+    @Test
     fun forRavOvadiaYosefTheThreeAreKeptInAPregnancyAndDoNotUprootIt() {
         // An interval of 28 is kept on days 28, 55 and 82 (Yalkut Yosef, letter 28, p. תשיח).
         val settings = roy.uprootedByPasses()
