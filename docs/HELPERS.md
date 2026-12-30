@@ -136,7 +136,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `playing`: the even clock of a drawing that plays through once and times its own parts, such as the confetti or the
   sun's way over the zmanim app's banner.
 - `fadingColor`: a color that fades to its new value as a status changes, at once when animations are off.
-- `Modifier.pulsing`: swells what needs a look a few times, not at all when animations are off.
+- `Modifier.pulsing`: swells what needs a look a few times once it is on, such as a banner's new name or the compass's
+  degrees; not at all when animations are off.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Lists.kt`
 
@@ -2582,6 +2583,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `goByHeightOf`: has it go by a town and its height.
 - `onScreen`: that app on screen while a test works it.
 - `named`: draws a page with the app's own names of the zmanim, as every one of its screens has, nothing moving unless asked.
+- `showing`: one of its cards, as a page for `named`.
 - `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, nothing moving, on a `WHOLE_PAGE`
   if asked; `risen` raises a sheet whole, and `timesAtTheEnd` checks that every time on a page stands at the end of its
   row.

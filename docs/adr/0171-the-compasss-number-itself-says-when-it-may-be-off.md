@@ -24,4 +24,7 @@ be read the same way.
 
 - Nothing says "this is accurate" any more, neither on the page nor to a screen reader, which reads "Compass, 66°" or
   "Compass, about 66°", and the warning when it comes. Help still says that not every piece of metal is found.
-- The tour's page of the compass begins with the gray number and the warning, and ends with the number alone.
+- On the tour's page of the pull-down the compass opens with the gray number and the warning, and ends with the number
+  alone. With less motion that page stops before the compass, as before.
+- "About" is small, so that the page needs no more room than with the mark. Room is not kept for it: on the narrowest
+  phones, or with large text, the number can go under the city's name when it comes.

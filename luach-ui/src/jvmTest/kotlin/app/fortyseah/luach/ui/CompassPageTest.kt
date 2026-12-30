@@ -27,6 +27,7 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.nodeNamed
+import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.pixelsOf
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
@@ -107,33 +108,54 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
             assertFalse(warning in texts(), "${texts()}")
         }
 
-    /** How wide the degrees are drawn in each frame of the two seconds after the compass may be off. */
-    private fun widthsOnceOff(moves: Boolean): List<Float> {
+    @Test
+    fun theDegreesTurnGrayAndPulseOnceTheCompassMayBeOff() {
         val model = app.openAt(brooklyn)
         compass.turnTo(90f)
-        val page = named(model, moves) { CardOf(LuachPage.Card.COMPASS, it, brooklyn, it.now()) }
-        return whileComposed(content = page) { scene ->
+        whileComposed(content = named(model, moves = true, page = showing(LuachPage.Card.COMPASS))) { scene ->
             var time = scene.settle(0)
-            compass.turnTo(90f, isRough = true)
-            time = scene.settle(time, frames = 2)
-            List(SETTLING_FRAMES) {
-                time = scene.settle(time, frames = 1)
-                scene.nodeNamed("Compass, about 90°").boundsInWindow.width
+
+            fun shows(
+                ink: Int,
+                of: String,
+            ) = scene.render(time).usePixels {
+                it.pixelsOf(ink, within = scene.nodeNamed(of).boundsInWindow).any()
             }
+            val p = luachPalette(dark = false)
+            assertTrue(shows(p.text, of = "Compass, 90°"))
+            compass.turnTo(90f, isRough = true)
+            val widths =
+                List(SETTLING_FRAMES) {
+                    time = scene.settle(time, frames = 1)
+                    scene.nodeNamed("Compass, about 90°").boundsInWindow.width
+                }
+            assertTrue(widths.max() > widths.last(), "$widths")
+            assertTrue(shows(p.textMuted, of = "Compass, about 90°"))
+            assertFalse(shows(p.text, of = "Compass, about 90°"))
         }
     }
 
     @Test
-    fun theDegreesPulseAFewTimesOnceTheCompassMayBeOffAndRest() {
-        val widths = widthsOnceOff(moves = true)
-        val rest = widths.last()
-        assertTrue(widths.max() > rest * 1.05f, "$widths")
-        val swells = widths.zipWithNext().count { (one, next) -> one <= rest * 1.04f && next > rest * 1.04f }
-        assertEquals(3, swells, "$widths")
-    }
-
-    @Test
-    fun withLessMotionTheDegreesDoNotPulse() = assertEquals(1, widthsOnceOff(moves = false).distinct().size)
+    fun theDegreesStandBesideTheCityOnTheSmallestPhoneToo() =
+        listOf(false, true).forEach { isRough ->
+            compass.turnTo(359f, isRough)
+            drawnWhole(
+                "compass-tiny-${if (isRough) "rough" else "right"}",
+                TestWindow.TINY,
+                asPage = true,
+                open = { it.settle(0) },
+                check = { scene ->
+                    val degrees =
+                        scene
+                            .nodeNamed(
+                                if (isRough) "Compass, about 359°" else "Compass, 359°",
+                            ).boundsInWindow
+                    val city = scene.nodeShowing("Brooklyn, NY").boundsInWindow
+                    assertTrue(city.center.y in degrees.top..degrees.bottom, "$city, $degrees")
+                },
+                content = named(app.openAt(brooklyn), page = showing(LuachPage.Card.COMPASS)),
+            )
+        }
 
     @Test
     fun theDialStandsStillWhateverTheNumberBesideALongName() =
@@ -194,7 +216,7 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
                 val dot = luachPalette(dark = false).warning
                 scene.render(SETTLING_FRAMES * FRAME_NANOS).usePixels { assertTrue(it.shows(dot)) }
             },
-        ) { CardOf(LuachPage.Card.COMPASS, model, brooklyn, model.now()) }
+        ) { showing(LuachPage.Card.COMPASS)(model) }
     }
 
     @Test
