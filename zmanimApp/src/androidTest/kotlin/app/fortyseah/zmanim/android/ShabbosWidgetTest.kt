@@ -39,7 +39,9 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
         context: Context,
     ): List<Told> =
         super.moments(isRtl, context) +
-            listOf(ACHAREI_KEDOSHIM, CHOL_HAMOED_SUKKOS, YOM_TOV, SHABBOS).map { told(it, isRtl, context = context) } +
+            listOf(ACHAREI_KEDOSHIM, CHOL_HAMOED_SUKKOS, YOM_TOV, ON_YOM_TOV_NEXT_TO_SHABBOS, SHABBOS).map {
+                told(it, isRtl, context = context)
+            } +
             told(SHAVUOS, isRtl, place = london, context = context) +
             told("2026-06-19T12:00", isRtl, place = tromso, context = context)
 
@@ -63,7 +65,8 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
     @Test
     fun itHasTheParshaTheCandlesAndTheEnd() =
         inEveryLanguage { language, _ ->
-            for (now in listOf(MORNING, FRIDAY_NIGHT, YOM_TOV, YOM_TOV_NEXT_TO_SHABBOS, CHOL_HAMOED_SUKKOS)) {
+            val yomTov = listOf(YOM_TOV, YOM_TOV_NEXT_TO_SHABBOS, ON_YOM_TOV_NEXT_TO_SHABBOS)
+            for (now in listOf(MORNING, FRIDAY_NIGHT, CHOL_HAMOED_SUKKOS) + yomTov) {
                 val told = told(now)
                 val face = told.face
                 val times = listOf(face.candles, face.ends).map { it.line }.flatMap { listOf(it.name, it.time) }
@@ -199,6 +202,7 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
         /** Before the last days of Pesach, a Wednesday and a Thursday, and before a Thursday and a Friday. */
         const val YOM_TOV = "2027-04-26T12:00"
         const val YOM_TOV_NEXT_TO_SHABBOS = "2028-10-04T12:00"
+        const val ON_YOM_TOV_NEXT_TO_SHABBOS = "2027-04-22T12:00"
 
         /** Before a Wednesday and a Thursday whose nights begin after ten in London. */
         const val SHAVUOS = "2028-05-30T12:00"

@@ -249,9 +249,13 @@ private class TodayCalculator(
 
     private fun comingRest(): ComingRest {
         val (window, ends) = restFrom(evening)
+        val lightings =
+            (listOf(window.eve) + window.days.map { it.date })
+                .filter { clock.lightsCandlesBeforeSunsetOn(it, place) }
+                .map { times.fact(Zman.CANDLE_LIGHTING, it) }
         return ComingRest(
             days = window.days,
-            candles = times.fact(Zman.CANDLE_LIGHTING, window.eve),
+            candles = lightings.firstOrNull { it.state == ZmanState.AHEAD } ?: lightings.last(),
             ends = ends,
             parsha = window.days.firstNotNullOfOrNull { it.parsha },
         )

@@ -47,6 +47,10 @@ look, the app's own sky, and approved the design on 29 December 2026, with no in
   large widget of the next zman, or under that line, beside the Hebrew date over the day's list, and under the title of a
   large widget of Shabbos. Nothing gives way for it. Where a text would get smaller, or the day's arc would have to go,
   the city is left out. A row and a square never have it.
+- **The candles of a Shabbos right after Yom Tov.** Once those that begin the rest are lit, the widget of Shabbos has the
+  next that must be lit before shkiah, such as Friday's when Yom Tov is on Thursday and Friday, with their day. When these
+  too are lit they stay there, as passed. Candles lit after nightfall, for a second night or on Motzei Shabbos, are never
+  on it.
 - **A short name says what its time is.** A small widget has nothing else beside the time, so it says "The fast begins" or
   "The fast ends", and not "Fast", which stays the name beside the banner's dots.
 - **What has passed is paler, by a color of its own and not by alpha,** and the zman before says that it has passed, as

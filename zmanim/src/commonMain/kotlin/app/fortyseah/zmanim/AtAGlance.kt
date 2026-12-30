@@ -19,7 +19,10 @@ data class AtAGlance(
 /** The Shabbos or Yom Tov that is on, or that comes first; days in a row are one. */
 data class ComingRest(
     val days: List<CalendarDay>,
-    /** The candles that are lit before the first of [days]. */
+    /**
+     * The first candles still to be lit before sunset, for the first of [days] or on a Friday of Yom Tov for Shabbos, or
+     * else the last that were. Those lit after nightfall are not among them.
+     */
     val candles: ZmanFact,
     val ends: RestEnd,
     /** Null where none of [days] is a Shabbos with one. */

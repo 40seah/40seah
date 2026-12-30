@@ -306,6 +306,16 @@ class FacesTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
+    fun onYomTovBeforeShabbosFridaysCandlesHaveTheirDay() {
+        val expected = mapOf("22T12:00" to "Fri 7:25\u00A0PM, false", "23T21:00" to "Fri 7:25\u00A0PM, true")
+        val candles =
+            expected.mapValues { (at) ->
+                rest("2027-04-$at").second.run { "${candles.line.time}, $candlesAreOver" }
+            }
+        assertEquals(expected, candles)
+    }
+
+    @Test
     fun theDaysRowsSayWhatItsTilesSay() =
         inEveryLanguage { language, _ ->
             val model = model("2026-12-29T13:00")

@@ -2,6 +2,7 @@ package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
 import app.fortyseah.testing.EARLY_TZEIS
+import app.fortyseah.testing.LEADING_MATTERS
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.at
 import app.fortyseah.testing.thorough
@@ -39,10 +40,7 @@ class AtAGlanceTest {
 
     @Test
     fun itsTodayIsTheAppsOwn() {
-        val moments =
-            listOf("08:40", "13:00", "17:30", "23:00").map { "2026-12-29T$it" } +
-                listOf("2027-01-01T13:09", "2027-04-21T09:20", "2027-05-16T21:40")
-        for (at in moments) {
+        for (at in LEADING_MATTERS.keys) {
             assertEquals(clock.today(brooklyn.at(at), brooklyn, his), glance(at).today, at)
         }
     }
@@ -201,6 +199,62 @@ class AtAGlanceTest {
         assertEquals(days, glance("2027-04-23T12:00").rest.dates)
         // Rosh Hashana 5785 was on the same days of the week, and its Shabbos has a parsha.
         assertEquals(JewishCalendar.Parsha.HAAZINU, glance("2024-10-02T12:00").rest.parsha)
+    }
+
+    /** At each time the day of the candles that it has, and whether they are lit already. */
+    private fun assertCandles(
+        place: Place,
+        vararg expected: Pair<String, Pair<LocalDate, ZmanState>>,
+    ) {
+        for ((at, candles) in expected) {
+            val shown = glance(at, place = place).rest.candles
+            assertEquals(candles, shown.date to shown.state, "$at at ${place.label}")
+        }
+    }
+
+    @Test
+    fun onYomTovBeforeShabbosTheNextCandlesAreThoseOfFriday() {
+        // Pesach 5787 is Thursday and Friday; in Eretz Yisroel Friday is Chol HaMoed.
+        val (wednesday, friday) = LocalDate(2027, 4, 21) to LocalDate(2027, 4, 23)
+        assertCandles(
+            brooklyn,
+            "2027-04-21T12:00" to (wednesday to ZmanState.AHEAD),
+            "2027-04-21T19:22" to (wednesday to ZmanState.AHEAD),
+            "2027-04-21T19:26" to (friday to ZmanState.AHEAD),
+            "2027-04-22T12:00" to (friday to ZmanState.AHEAD),
+            // Those of the second night are lit after nightfall.
+            "2027-04-22T19:30" to (friday to ZmanState.AHEAD),
+            "2027-04-22T23:00" to (friday to ZmanState.AHEAD),
+            "2027-04-23T19:20" to (friday to ZmanState.AHEAD),
+            "2027-04-23T19:30" to (friday to ZmanState.PASSED),
+            "2027-04-24T12:00" to (friday to ZmanState.PASSED),
+        )
+        assertEquals(brooklyn.at("2027-04-23T19:25"), glance("2027-04-22T12:00").rest.candles.at)
+        assertEquals(LocalDate(2027, 4, 27), glance("2027-04-24T23:00").rest.candles.date)
+        assertCandles(
+            TestPlaces.jerusalem,
+            "2027-04-21T12:00" to (wednesday to ZmanState.AHEAD),
+            "2027-04-22T12:00" to (wednesday to ZmanState.PASSED),
+            "2027-04-22T23:00" to (friday to ZmanState.AHEAD),
+            "2027-04-24T12:00" to (friday to ZmanState.PASSED),
+        )
+    }
+
+    @Test
+    fun withNoOtherCandlesBeforeSunsetTheFirstStay() {
+        val evenings =
+            mapOf(
+                "an ordinary Shabbos" to LocalDate(2027, 1, 1),
+                "the last days of Pesach, Wednesday and Thursday" to LocalDate(2027, 4, 27),
+                "Shabbos, then Pesach on Sunday and Monday" to LocalDate(2025, 4, 11),
+            )
+        for ((name, eve) in evenings) {
+            val days = glance("${eve}T12:00").rest.dates
+            assertEquals(eve, days.first().eveningBefore(), name)
+            for (at in days.flatMap { listOf("${it.eveningBefore()}T23:00", "${it}T12:00") }) {
+                assertCandles(brooklyn, at to (eve to ZmanState.PASSED))
+            }
+        }
     }
 
     @Test
