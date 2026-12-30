@@ -854,7 +854,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/BedikosModel.kt` _(selected)_
 
 - `BedikosModel`, `checkOff`: the seven days' bedikos: the week so far, a tick checked off (the reminder's Done button
-  too), saved as of now or, once that day's sunset is past, at its usual time, and her answer about a day with none.
+  too), saved as of now or, once none counts for that day, at its usual time, and her answer about a day with none.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ShailahsModel.kt` _(selected)_
 
@@ -1339,7 +1339,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   (ADR 0156), and `mayGoByHeight`, whether a place may at all. `DayZmanim`'s `seenSunrise` and `seenSunset` are as they
   are told; a zman is counted from `sunrise` and `sunset`.
 - `dawnForTheDay`: dawn for what has to be done by day, the later one where the rules have the earlier (ADR 0147).
-- `threeQuartersOfAMilAfterSunset`: the end of 13.5 seasonal minutes after sunset; null where the sun does not set.
+- `seasonalMinutesAfterSunset`: so many seasonal minutes after sunset; null where the sun does not set.
 - `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and
   `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and `isRabbeinuTamBeinHashmashos`.
 
@@ -1411,7 +1411,6 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `library`, `TZEIS_SHITOS`, `ShitaList`: every shita KosherKotlin has for a luach time, but chatzos, and for tzeis, the
   common ones and the others. `LibraryShitosTest` checks that none is missing.
-- `THREE_QUARTERS_OF_A_MIL`: tzeis 13.5 seasonal minutes after sunset, which `HalachicClock` reads too.
 - `Authority`: whose shita a time is, where the library tells it by a name.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimPreset.kt`
@@ -1521,10 +1520,12 @@ keep the exact moment.
   setting, and whether a later bedikah made up for that last day.
 - `keptOn`: the bedikos she is reminded of on a date (ADR 0103). The status, the occasions and the snapshot all go
   through it.
-- `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the
-  seven days a bedikah is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah
-  entry's day by id, the days they count for or not, and a day's deadline. The calculator alone calls `bedikahDates`;
-  everything else reads its result as `Timeline.bedikahDates`.
+- `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`: the day of the seven days a bedikah is
+  for, whether it came too late to count or before its bedikah may begin, every bedikah entry's day by id, and the days
+  they count for or not. The calculator alone calls `bedikahDates`; everything else reads its result as
+  `Timeline.bedikahDates`.
+- `bedikahDeadline`, `bedikahEnd`: a day's deadline, its sunset, which is what she is told; and until when a bedikah of it
+  counts after the fact, by the setting (ADR 0164). `Timeline.firstDays`: the days that stood as day 1, for `bedikahEnd`.
 - `missedBedikahDates`: the days she said she did not check on.
 - `bedikahStart`: from when a day's bedikah counts, sunrise or dawn by the setting.
 - `morningBedikahFrom`: from when the app reminds of the morning bedikah, sunrise in every minhag: its reminder and the
@@ -1576,7 +1577,7 @@ keep the exact moment.
     days, filed by the engine, those of the day a bedikah made now is one of, and those an onah calls for.
   - `dayInProgress`: the day whose card and ring are today's, not always the calendar's `date` (ADR 0123).
   - `bedikahDay`, `bedikahOver`: the day Today's bedikos are of, the one that ended until the next day's bedikah may
-    begin; and whether a day's sunset is past, when one checked off is saved at its usual time that day.
+    begin; and whether it is too late for one of a day, when one checked off is saved at its usual time that day.
     `SevenDay.isToday`: whether an entry made now is still of that day.
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `morningBedikahFrom`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when

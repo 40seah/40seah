@@ -180,7 +180,7 @@ class Snapshot internal constructor(
 
     /** A bedikah made now, for the day in progress. */
     private val bedikahNow: BedikahDate by lazy {
-        clock.bedikahDate(now, place, settings.separation.bedikahFrom)
+        clock.bedikahDate(now, place, settings.separation, timeline.firstDays)
     }
 
     /** The day a bedikah checked off now is of: the one in progress, or the day before until its bedikah may begin. */
@@ -257,9 +257,8 @@ class Snapshot internal constructor(
     /** When [date]'s bedikah is due by at [place]: its sunset. */
     fun bedikahDeadline(date: LocalDate): Instant = clock.bedikahDeadline(date, place)
 
-    /** Whether it is too late now for a bedikah of [date]: its sunset is past. */
-    fun bedikahOver(date: LocalDate): Boolean =
-        date < bedikahNow.date || (date == bedikahNow.date && bedikahNow.afterSunset)
+    /** Whether it is too late now for a bedikah of [date] to count, by her minhag: at its sunset, or some time after it. */
+    fun bedikahOver(date: LocalDate): Boolean = bedikahNow.isPast(date)
 
     /** The day the bedikah entry [entryId] is for; null for an entry that is no bedikah. */
     fun bedikahDayOf(entryId: String): LocalDate? = timeline.bedikahDates[entryId]?.date
@@ -359,7 +358,7 @@ class Snapshot internal constructor(
             EntryType.PREGNANCY, EntryType.STOPPED_NURSING, EntryType.MISSED_BEDIKAH -> WhenWasIt.Known
         }
 
-    /** In the seven days, once the sunset of [bedikahDay] is past: a bedikah now is too late for it, or makes up for it. */
+    /** In the seven days, once [bedikahDay] is over: a bedikah now is too late for it, or makes up for it. */
     private fun timeOfBedikah(): WhenWasIt {
         val tooLate = sevenDaysNow != null && bedikahOver(bedikahDay) && today.beforeMikvah == null
         return if (tooLate) WhenWasIt.TimeOf(bedikahDay) else nowOrKnown()

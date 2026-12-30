@@ -133,4 +133,6 @@ data class MissingBedikah(
     val checkFirst: Boolean = false,
     /** One made since makes up for it, so nothing is missing. */
     val madeUp: Boolean = false,
+    /** Until when one after its sunset counted; null where none did. */
+    val countedUntil: Instant? = null,
 )

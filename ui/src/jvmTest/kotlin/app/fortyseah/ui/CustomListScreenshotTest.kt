@@ -42,6 +42,8 @@ class CustomListScreenshotTest : ScreenshotTests() {
             "vestos.long-cycles",
             "vestos.beinonis-bedikah-days",
             "vestos.reminder-bedikah-until",
+            "separation.missed-bedikah-day",
+            "separation.bedikah-after-sunset",
         )
 
     @Composable

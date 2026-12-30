@@ -1,6 +1,7 @@
 # 0162. The app answers for each minhag, and leaves no rule to her rav
 
-- Status: Accepted, amended by [0163](0163-an-onah-after-a-trip-is-a-setting.md)
+- Status: Accepted, amended by [0163](0163-an-onah-after-a-trip-is-a-setting.md),
+  amended by [0164](0164-days-with-no-bedikah-and-one-after-sunset-by-each-sefer.md)
 - Date: 2026-12-29
 - Amends: [0147](0147-each-minhag-follows-its-own-sefer.md) (that a rule may be left to her rav, and the values below),
   [0087](0087-her-ravs-answers-are-saved-beside-the-preset.md) (when the page of her rav's answers is there, and what it

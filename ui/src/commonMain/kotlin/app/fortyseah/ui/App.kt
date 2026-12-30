@@ -315,7 +315,7 @@ private fun TabPage(
             val waits = whatsNew != null || model.locations.travel != null || model.rememberConfirming().any()
             LaunchedEffect(waits) { if (!waits) model.setup.askNew() }
             missing?.let { m ->
-                MissingBedikahDialog(m, model.rememberHalachic().separation) { checked ->
+                MissingBedikahDialog(m, model.rememberHalachic().separation, state.place.timeZone) { checked ->
                     missing = null
                     checked?.let { model.bedikos.answerMissingBedikah(m.date, it) }
                 }

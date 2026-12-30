@@ -1,6 +1,6 @@
 # 0128. The app asks when it was
 
-- Status: Accepted
+- Status: Accepted, amended by [0164](0164-days-with-no-bedikah-and-one-after-sunset-by-each-sefer.md)
 - Date: 2026-12-28
 - Amends: [0120](0120-a-mikvah-may-be-entered-before-its-night.md) (which nights a mikvah is asked about, and the room
   the foot takes) and [0027](0027-booklet-bedikah-and-shailah-rules.md) (a tick after sunset), and in part

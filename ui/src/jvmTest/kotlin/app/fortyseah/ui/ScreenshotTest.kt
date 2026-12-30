@@ -447,7 +447,7 @@ class ScreenshotTest : ScreenshotTests() {
     /** The longest lines, chips and rows that name a city, in the shortest upright window and the narrowest. */
     @Test
     fun theLongestTextsNamingACityAreWholeAtTheLargestFont() {
-        val afterSunset = BedikahDate(thursday, afterSunset = true, tooEarly = null)
+        val afterSunset = BedikahDate(thursday, tooLate = true, tooEarly = null)
         val late = ticked.copy(entry = bedikah.copy(place = brooklyn), fact = BedikahFact(bedikah.id, afterSunset))
         val ticks = listOf(late, late.copy(slot = DAY_SLOTS.last()))
         val full = states.getValue("2-onah")
