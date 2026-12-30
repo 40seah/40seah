@@ -17,6 +17,8 @@ internal class SetKavua(
     private val sources: List<Source>,
     private val pauses: List<Pause>,
     private val flows: Flows,
+    /** How many of its fixed intervals in a row are kept while no period comes, by `KavuaWithNoPeriod`. */
+    private val intervalsKept: Int,
 ) {
     val setSlot: OnahSlot = sources.last().slot
     val setAt: Instant = sources.last().at
@@ -115,22 +117,37 @@ internal class SetKavua(
             flows.afterInterval(s, OnahSlot(s.slot.dayDate, pattern.onah), interval)
         }
 
+    /** For intervals: every onah kept from [s] while no period comes, the first of them numbered [interval]. */
+    fun onahsAfter(
+        s: Source,
+        interval: Int,
+    ): List<OnahSlot> = after(s, interval)?.let { inARow(it, intervalsKept) }.orEmpty()
+
     /**
-     * The last onah of so many [times] its fixed interval, the first of them [due], each counted from the one before.
-     * In days they end with the whole last day, so three of 20 with day 58 (BB 8:12).
+     * The last onah of so many [times] its fixed interval, the first of them [due]. In days they end with the whole last
+     * day, so three of 20 with day 58 (BB 8:12).
      */
     fun endOf(
         due: OnahSlot,
         times: Int,
-    ): OnahSlot {
-        val n = pattern.value
-
-        fun last(next: (OnahSlot) -> OnahSlot) = generateSequence(due, next).elementAt(times - 1)
-        return when {
-            pattern.kind == KavuaKind.EQUAL_ONAHS -> last { it.onahNumbered(n) }
-            pattern.inOnahs -> last { it.plusOnahs(n) }
-            else -> last { it.copy(dayDate = it.dayDate.dayNumbered(n)) }.copy(onah = Onah.DAY)
+    ): OnahSlot =
+        inARow(due, times).last().let {
+            if (pattern.inOnahs || pattern.kind == KavuaKind.EQUAL_ONAHS) it else it.copy(onah = Onah.DAY)
         }
+
+    /** So many [times] its fixed interval, the first of them [due], each counted from the one before. */
+    private fun inARow(
+        due: OnahSlot,
+        times: Int,
+    ): List<OnahSlot> {
+        val n = pattern.value
+        return generateSequence(due) {
+            when {
+                pattern.kind == KavuaKind.EQUAL_ONAHS -> it.onahNumbered(n)
+                pattern.inOnahs -> it.plusOnahs(n)
+                else -> it.copy(dayDate = it.dayDate.dayNumbered(n))
+            }
+        }.take(times).toList()
     }
 
     fun setAside(from: OnahSlot) {

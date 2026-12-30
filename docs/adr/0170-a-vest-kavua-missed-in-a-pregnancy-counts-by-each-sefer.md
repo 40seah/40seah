@@ -29,14 +29,17 @@ then.
   | Chabad | `COUNTS`, as before | TK 24:97, p. תרנג |
   | General Ashkenazi | `DOES_NOT_COUNT` | SSH 189:33, pp. קנא to קנב |
   | General Sephardi | `DOES_NOT_COUNT` | Toras Hataharah p. כב |
+  | R. Ovadia Yosef | `DOES_NOT_COUNT` | Avnei Shoham pp. רפג to רפד, with other Sephardi poskim |
   | R. Mordechai Eliyahu | `DOES_NOT_COUNT` | It follows from DT pp. פג and פה |
 
-  In the sefarim of R. Mordechai Willig and R. Ovadia Yosef nothing was found on it, so each takes his root's value.
+  In Am Mordechai nothing was found on it, so R. Mordechai Willig takes his root's value. R. Ovadia Yosef's own sefarim
+  do not rule on it either. Avnei Shoham writes it of the Beis Yosef's shita, by which the Yalkut Yosef has her keep an
+  interval (ADR 0172).
 - **She keeps the onah in every minhag.** Only whether its passing uproots the vest changes. Since the rule is lechumra,
   one that passed with no bedikah still leaves the vest in doubt, with onah beinonis beside it, and starts the count of
   three again.
-- **It is for every kind of vest kavua.** An interval passes at most once until her next period, so there it matters
-  only when two periods came off it before.
+- **It is for every kind of vest kavua.** An interval passes once until her next period, so there it matters
+  only when two periods came off it before, or where three of them are kept (ADR 0172).
 - **The months go from the mikvah of her last period** until vestos stop, or until a birth or a miscarriage, also where
   the pregnancy itself was never entered. Where that mikvah was not entered they go from the period itself, which is the
   stricter side. Bleeding in the two weeks before the entry was already in the pregnancy, and is not that period.
@@ -44,8 +47,8 @@ then.
   they uproot no vest where she bled only days before the pregnancy, or its end, was entered, as Bneh Beisecha 22:8 has it.
 - **What ADR 0168 inferred.** That a pregnancy does not uproot an interval is now from a sefer for General Ashkenazi and
   the Sephardi minhagim, and still inferred for Chabad. That Chabad's three intervals are three times as many onahs is
-  from TK 24:47 and 24:62 together. That only the first of the three days needs a bedikah is still inferred. The Bach
-  on the Tur 189, p. סג, writes that the other two are not kept, but no sefer was found that says it of the bedikah.
+  from TK 24:47 and 24:62 together. That only the first of the three days needs a bedikah is in Peiros HaIlan
+  189:15, p. קפב, since the other two are not kept.
 - **What ADR 0169 inferred.** That the ninety days go from the mikvah night is in Derech Bas Ami p. רצד for General
   Sephardi, and for R. Ovadia Yosef in Taharas Habayis 1, p. פז. That it is so with a vest kavua too, which R. Mordechai
   Eliyahu does not say, is in Derech Bas Ami p. רצט and Divrei David 1, p. קמג.

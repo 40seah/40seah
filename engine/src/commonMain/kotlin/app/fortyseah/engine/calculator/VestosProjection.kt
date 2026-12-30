@@ -91,15 +91,7 @@ internal class VestosProjection(
         // The onahs before onah beinonis that `ONAH_BEFORE_BEINONIS` keeps, with the period that set each.
         val dayBeforeFor = LinkedHashMap<OnahSlot, Source>()
         for ((i, s) in record.sources.withIndex()) {
-            // Vestos that belong to the latest period end when the next period begins; blood on a bedikah keeps its
-            // own through the flow that follows it (THK 2:8).
-            val until =
-                record.sources
-                    .subList(i + 1, record.sources.size)
-                    .firstOrNull {
-                        !s.keptOnce ||
-                            it.flow != s.flow
-                    }?.slot
+            val until = record.vestosEnd(s)
 
             fun keep(slot: OnahSlot) = until == null || slot <= until
 
@@ -206,8 +198,9 @@ internal class VestosProjection(
             }
             for (k in inEffect) {
                 val n = k.nextInterval[s.slot] ?: continue
-                val slot = k.after(s, n) ?: continue
-                if (keep(slot) && k.inEffectAt(slot)) add(slot, k.reasonOn(slot, s), paused, lead)
+                k.onahsAfter(s, n).filter { keep(it) && k.inEffectAt(it) }.forEach { slot ->
+                    add(slot, k.reasonOn(slot, s), paused, lead)
+                }
             }
 
             // Yom hachodesh: kept whether or not another period comes first, by the setting, unless one comes on a
@@ -251,10 +244,7 @@ internal class VestosProjection(
                 val later = if (k.pattern.lechumra) record.findings else record.findings + record.afterFindings
                 val until = later.filter { it.slot > f.slot }.minOfOrNull { it.slot }
                 val n = k.nextInterval[f.slot] ?: continue
-                val slot = k.after(f, n) ?: continue
-                if ((until == null || slot <= until) &&
-                    k.inEffectAt(slot)
-                ) {
+                k.onahsAfter(f, n).filter { (until == null || it <= until) && k.inEffectAt(it) }.forEach { slot ->
                     add(slot, k.reasonOn(slot, f), record::isPaused, 0)
                 }
             }

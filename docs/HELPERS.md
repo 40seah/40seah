@@ -1806,9 +1806,15 @@ keep the exact moment.
 - `nothingSeenAfter`: whether nothing was seen after a period through an onah, and she was not with child meanwhile.
 - `missCountsOn`: whether an onah of a vest kavua that passes counts toward uprooting it, by the setting not in a
   pregnancy.
+- `vestosEnd`: the onah of the next period, with which the vestos of the one before it end.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 - `daysTo`, `onsetOf`, `onsetBefore`, `cycleAt`: the days from a source to an onah, where its period or the one before
   began, and the days from there. `cycleForKavuaAt`: the cycles that count three in a row.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/SetKavua.kt` _(selected)_
+
+- `onahsAfter`: every onah of an interval that is a vest kavua, from a period on while no other comes, by the setting one
+  or three (ADR 0172). `endOf`: the last onah of so many of its intervals.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_
 

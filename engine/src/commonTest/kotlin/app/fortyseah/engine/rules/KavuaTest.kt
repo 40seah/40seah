@@ -926,6 +926,80 @@ class KavuaTest {
         assertTrue(nothingUntil("2027-08-10").keeps20On("2027-08-29", kept.uprootedByPasses()))
     }
 
+    /** By the option that keeps each of the three days, where a pass counts with no bedikah. */
+    private val threeKept =
+        customVestos { it.copy(kavuaWithNoPeriod = KavuaWithNoPeriod.THREE_KEPT_THEN_UPROOTED) }.uprootedByPasses()
+
+    private val roy = Presets.of(PresetId.OVADIA_YOSEF)
+
+    @Test
+    fun forRavOvadiaYosefEachOfTheThreeIntervalsWithNoPeriodIsKept() {
+        // "לדעת הב"י חוששת ליום כ' מהיום הראוי (דהיינו ליום ל"ט מראייתה האחרונה)", then day 58 (Avnei Shoham p. רפד).
+        val days = listOf("day of 2027-03-20", "day of 2027-04-08", "day of 2027-04-27")
+
+        fun daysKept(settings: HalachicSettings) =
+            every20Days().timeline("2027-03-02", "2027-06-30", settings).slotsKeptFor("kavua-haflagah20")
+        (PresetId.bases - setOf(PresetId.OVADIA_YOSEF, PresetId.CHABAD)).forEach {
+            assertEquals(days.take(1), daysKept(Presets.of(it)), "$it")
+        }
+        // No more than three, whether a pass counts only with a bedikah or without one.
+        listOf(roy, roy.uprootedByPasses()).forEach { assertEquals(days, daysKept(it)) }
+    }
+
+    @Test
+    fun whereEachOfTheThreeIsKeptEachIsAPassThatNeedsItsBedikah() {
+        val checks = listOf("2027-03-20", "2027-04-08", "2027-04-27")
+
+        // Each is known to have had none once anything later is entered.
+        fun isUprooted(checked: List<String>) =
+            every20Days()
+                .apply { (checked + "2027-04-28").forEach { bedikah("${it}T12:00") } }
+                .isSetAsideBy("2027-04-29T10:00", roy)
+        assertTrue(isUprooted(checks))
+        checks.forEach { assertFalse(isUprooted(checks - it), "none on $it") }
+        // Two passes and then a period off it: one more pass uproots it.
+        val h = nothingUntil("2027-04-14")
+        assertFalse(h.isSetAsideBy("2027-05-03T10:00", threeKept))
+        assertTrue(h.isSetAsideBy("2027-05-04T10:00", threeKept))
+    }
+
+    @Test
+    fun aPeriodOnTheSecondOrTheThirdOfTheDaysKeptIsOnTheVestKavua() {
+        // "ואם ראתה בה חוזרת לוסתה ואינו נעקר אלא בג"פ" (Avnei Shoham p. רפד), so its interval of 39 days sets nothing.
+        listOf("2027-04-08" to "2027-04-27", "2027-04-27" to "2027-05-16").forEach { (seen, next) ->
+            val t = nothingUntil(seen).timeline(next, "2027-06-30", threeKept)
+            assertEquals(listOf("kavua-haflagah20"), t.kinds("day of $next"))
+            assertTrue(t.onahs.none { onah -> onah.kinds().any { it.startsWith("haflagah") } }, seen)
+        }
+        // By the other option day 39 is a period off it.
+        val off = nothingUntil("2027-04-08").timeline("2027-05-16", "2027-05-16", passes)
+        assertTrue("haflagah39" in off.kinds("day of 2027-05-16"))
+    }
+
+    @Test
+    fun aPeriodEndsTheDaysCountedOnFromTheOneBeforeIt() {
+        // Also one that sets no vest kavua: day 58 from 1 March is not kept, nor a pass.
+        val h = nothingUntil("2027-04-12")
+        h.entries += h.entries.removeLast().copy(countsForKavua = false)
+        assertFalse(h.keeps20On("2027-04-27", threeKept))
+        assertFalse(h.isSetAsideBy("2027-04-29T10:00", threeKept))
+    }
+
+    @Test
+    fun forRavOvadiaYosefTheThreeAreKeptInAPregnancyAndDoNotUprootIt() {
+        // An interval of 28 is kept on days 28, 55 and 82 (Yalkut Yosef, letter 28, p. תשיח).
+        val settings = roy.uprootedByPasses()
+        val h = fourWeeksWithAHefsek()
+        h.mikvah("2027-04-08T22:30")
+        h.add(EntryType.PREGNANCY, "2027-05-01T10:00")
+        val t = h.timeline("2027-03-26", "2027-12-31", settings)
+        assertEquals(
+            listOf("day of 2027-04-21", "day of 2027-05-18", "day of 2027-06-14"),
+            t.slotsKeptFor("kavua-haflagah28"),
+        )
+        assertFalse(h.isSetAsideBy("2027-12-31T10:00", settings, KavuaKind.HAFLAGAH))
+    }
+
     @Test
     fun aPeriodThatDoesNotCountForKavuaIsStillAPeriodThatCame() {
         val h = nothingUntil("2027-04-05")

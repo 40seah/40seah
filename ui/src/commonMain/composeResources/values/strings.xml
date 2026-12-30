@@ -306,6 +306,8 @@
     <string name="rule_vestos_kavua_with_no_period_short">No period comes</string>
     <string name="option_uprooted_after_three_intervals">Uprooted once three intervals pass with no period, until a period comes on that interval again. Where a pass needs a bedikah, one on the first of the three days is enough</string>
     <string name="option_uprooted_after_three_intervals_short">After 3 intervals</string>
+    <string name="option_three_kept_then_uprooted">All three days are kept, each counted from the one before, with a bedikah on each where a pass needs one. If no period comes on any of them, it is uprooted, until one comes on that interval again</string>
+    <string name="option_three_kept_then_uprooted_short">All 3 days kept</string>
     <string name="option_kept_from_the_next_period">Kept again from the next period, however long none came</string>
     <string name="option_kept_from_the_next_period_short">From next period</string>
     <string name="rule_vestos_weekday_vest">How many periods set a weekday vest</string>

@@ -349,6 +349,9 @@ enum class KavuaWithNoPeriod {
     /** It is uprooted, as by as many passes, until a period comes on it again (SA 189:15; Shach; BB 8:12). */
     UPROOTED_AFTER_THREE_INTERVALS,
 
+    /** She keeps the day of each, counted from the one before, and only then is it uprooted (Beis Yosef; YT letter 28). */
+    THREE_KEPT_THEN_UPROOTED,
+
     /** They are one pass, and it is kept again from her next period (Maharshal, in Taz 189:31). */
     KEPT_FROM_THE_NEXT_PERIOD,
 }

@@ -200,6 +200,17 @@ internal class VestRecord(
 
     fun isPaused(slot: OnahSlot): Boolean = pauses.any { slot in it }
 
+    /**
+     * Where the vestos of [s] end: vestos that belong to the latest period end when the next period begins; blood on a
+     * bedikah keeps its own through the flow that follows it (THK 2:8).
+     */
+    fun vestosEnd(s: Source): OnahSlot? =
+        sources
+            .dropWhile { it != s }
+            .drop(1)
+            .firstOrNull { !s.keptOnce || it.flow != s.flow }
+            ?.slot
+
     /** Whether an onah of a vest kavua that passes on [slot] counts toward uprooting it. */
     fun missCountsOn(slot: OnahSlot): Boolean =
         ves.kavuaMissedInPregnancy == KavuaMissedInPregnancy.COUNTS || withChild.none { slot in it }

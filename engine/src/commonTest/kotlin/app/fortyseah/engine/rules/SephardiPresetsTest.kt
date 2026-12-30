@@ -185,6 +185,7 @@ class SephardiPresetsTest {
                 "vestos.onah-after-travel",
                 "vestos.long-cycles",
                 "vestos.yom-hachodesh-after-new-flow",
+                "vestos.kavua-with-no-period",
                 "vestos.during-the-onah",
                 "vestos.kavua-after-birth",
                 "vestos.bedikah-blood",
