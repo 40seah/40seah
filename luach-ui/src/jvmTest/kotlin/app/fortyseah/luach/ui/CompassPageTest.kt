@@ -33,6 +33,7 @@ import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapInPullDown
 import app.fortyseah.screenkit.usePixels
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.melbourne
@@ -83,28 +84,56 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
         onCompass {
             compass.turnTo(127.2f)
             render()
-            assertEquals("Compass, 127°, Seems accurate", told())
+            assertEquals("Compass, 127°", told())
             compass.turnTo(127.7f)
             render()
-            assertEquals("Compass, 127°, Seems accurate", told(), "it does not flicker")
+            assertEquals("Compass, 127°", told(), "it does not flicker")
             compass.turnTo(359.9f)
             render()
-            assertEquals("Compass, 0°, Seems accurate", told())
+            assertEquals("Compass, 0°", told())
         }
 
     @Test
-    fun theMarkBesideTheDegreesAndTheWarningSayTogetherThatTheCompassMayBeOff() =
+    fun theDegreesAreToldAsAboutWhileTheWarningSaysThatTheCompassMayBeOff() =
         onCompass {
             val warning = string(Res.string.compass_rough)
             compass.turnTo(90f, isRough = true)
             render()
-            assertEquals("Compass, 90°, May be off", told())
+            assertEquals("Compass, about 90°", told())
             assertTrue(warning in texts(), "${texts()}")
             compass.turnTo(90f)
             render()
-            assertEquals("Compass, 90°, Seems accurate", told())
+            assertEquals("Compass, 90°", told())
             assertFalse(warning in texts(), "${texts()}")
         }
+
+    /** How wide the degrees are drawn in each frame of the two seconds after the compass may be off. */
+    private fun widthsOnceOff(moves: Boolean): List<Float> {
+        val model = app.openAt(brooklyn)
+        compass.turnTo(90f)
+        val page = named(model, moves) { CardOf(LuachPage.Card.COMPASS, it, brooklyn, it.now()) }
+        return whileComposed(content = page) { scene ->
+            var time = scene.settle(0)
+            compass.turnTo(90f, isRough = true)
+            time = scene.settle(time, frames = 2)
+            List(SETTLING_FRAMES) {
+                time = scene.settle(time, frames = 1)
+                scene.nodeNamed("Compass, about 90°").boundsInWindow.width
+            }
+        }
+    }
+
+    @Test
+    fun theDegreesPulseAFewTimesOnceTheCompassMayBeOffAndRest() {
+        val widths = widthsOnceOff(moves = true)
+        val rest = widths.last()
+        assertTrue(widths.max() > rest * 1.05f, "$widths")
+        val swells = widths.zipWithNext().count { (one, next) -> one <= rest * 1.04f && next > rest * 1.04f }
+        assertEquals(3, swells, "$widths")
+    }
+
+    @Test
+    fun withLessMotionTheDegreesDoNotPulse() = assertEquals(1, widthsOnceOff(moves = false).distinct().size)
 
     @Test
     fun theDialStandsStillWhateverTheNumberBesideALongName() =
@@ -159,7 +188,7 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
             open = { it.settle(0) },
             check = { scene ->
                 assertTrue(
-                    scene.nodeNamed("Compass, 270°, Seems accurate").boundsInWindow.height > 0f,
+                    scene.nodeNamed("Compass, 270°").boundsInWindow.height > 0f,
                     "the degrees too",
                 )
                 val dot = luachPalette(dark = false).warning
@@ -207,7 +236,7 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
             }
         onCompass {
             assertTrue(string(Res.string.compass_waiting) in texts(), "${texts()}")
-            assertNull(told(), "nothing says that it seems accurate")
+            assertNull(told(), "no degrees are told")
             assertTrue(string(Res.string.help_compass_phone_title) in icons(), "${icons()}")
         }
     }

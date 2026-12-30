@@ -53,6 +53,7 @@ import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.fadingColor
 import app.fortyseah.design.theme.layoutIsRtl
 import app.fortyseah.design.theme.motion
+import app.fortyseah.design.theme.pulsing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -226,21 +227,10 @@ private fun HintedName(
     before: Boolean,
     onClick: () -> Unit,
 ) {
-    val pulse = remember { Animatable(1f) }
-    val beat = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
-    val still = LocalReduceMotion.current
-    LaunchedEffect(Unit) {
-        if (still) return@LaunchedEffect
-        repeat(PULSES) {
-            pulse.animateTo(PULSED, beat)
-            pulse.animateTo(1f, beat)
-        }
-    }
-
     @Composable
     fun Arrow() = LineIconView(LineIcon.FORWARD, ink, Modifier.scale(if (before) -1f else 1f, 1f), Sizes.InlineIcon)
     Row(
-        Modifier.scale(pulse.value).press(onClick),
+        Modifier.pulsing().press(onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (before) Arrow()
@@ -271,9 +261,6 @@ val BannerPadding = Space.Large
 private const val HINT_AFTER = 3500L
 private const val STILL_HINT_AFTER = 400L
 private const val HINT_LASTS = 3800L
-
-private const val PULSES = 3
-private const val PULSED = 1.08f
 
 private const val OTHER_DOT = 0.4f
 private const val STILL_TO_PASS = 0.25f

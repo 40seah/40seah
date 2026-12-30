@@ -2,10 +2,8 @@ package app.fortyseah.luach.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,12 +51,12 @@ import app.fortyseah.design.parts.sayChanges
 import app.fortyseah.design.parts.wholeSquare
 import app.fortyseah.design.text.named
 import app.fortyseah.design.theme.LineIcon
-import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.motion
+import app.fortyseah.design.theme.pulsing
 import app.fortyseah.luach.ui.model.Side
 import app.fortyseah.luach.ui.model.sideOf
 import app.fortyseah.luach.ui.model.steadyDegrees
@@ -66,13 +64,12 @@ import app.fortyseah.luach.ui.model.turnedTo
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.allStringResources
 import app.fortyseah.luach.ui.res.compass
+import app.fortyseah.luach.ui.res.compass_about
 import app.fortyseah.luach.ui.res.compass_e
 import app.fortyseah.luach.ui.res.compass_eretz_yisroel
 import app.fortyseah.luach.ui.res.compass_large
 import app.fortyseah.luach.ui.res.compass_large_by_place
 import app.fortyseah.luach.ui.res.compass_line
-import app.fortyseah.luach.ui.res.compass_looks_off
-import app.fortyseah.luach.ui.res.compass_looks_right
 import app.fortyseah.luach.ui.res.compass_n
 import app.fortyseah.luach.ui.res.compass_none
 import app.fortyseah.luach.ui.res.compass_rough
@@ -245,7 +242,7 @@ private fun Dial(
 }
 
 /**
- * The degrees of the phone's [heading], after a mark of whether its compass seems right or [isRough], and a question mark
+ * The degrees of the phone's [heading], told as "about" and with a pulse once the compass [isRough], and a question mark
  * that opens why. It is as wide before the phone says and at any number, so that nothing moves as he turns.
  */
 @Composable
@@ -260,34 +257,28 @@ private fun HeadingOfPhone(
     var asksWhy by rememberSaveable { mutableStateOf(false) }
     val p = LocalPalette.current
     val style = MaterialTheme.typography.titleLarge
-    val widest = rememberTextMeasurer().measure(degreesText(WIDEST), style).size.width
+    val widest = rememberTextMeasurer().measure(aboutText(WIDEST), style).size.width
     val compass = stringResource(Res.string.compass)
     val why = stringResource(Res.string.help_compass_phone_title)
-    val number = degrees?.let { degreesText(it) }
-    val (mark, ink, words) =
-        if (isRough) {
-            Triple(LineIcon.WARNING, p.warning, stringResource(Res.string.compass_looks_off))
-        } else {
-            Triple(LineIcon.CHECK, p.textMuted, stringResource(Res.string.compass_looks_right))
-        }
-    Row(
-        Modifier.clearAndSetSemantics { if (number != null) contentDescription = "$compass, $number, $words" },
-        horizontalArrangement = Arrangement.spacedBy(Space.Small),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (number == null) Spacer(Modifier.size(Sizes.Icon)) else LineIconView(mark, color(ink))
-        Text(
-            number.orEmpty(),
-            Modifier.widthIn(min = with(LocalDensity.current) { widest.toDp() }),
-            color = color(p.text),
-            style = style,
-        )
-    }
+    val number = degrees?.let { if (isRough) aboutText(it) else degreesText(it) }
+    Text(
+        number.orEmpty(),
+        Modifier
+            .pulsing(isRough)
+            .clearAndSetSemantics { if (number != null) contentDescription = "$compass, $number" }
+            .widthIn(min = with(LocalDensity.current) { widest.toDp() }),
+        color = color(if (isRough) p.textMuted else p.text),
+        textAlign = TextAlign.End,
+        style = style,
+    )
     IconAction(LineIcon.QUESTION, why, { asksWhy = true })
     if (asksWhy) BottomSheet({ asksWhy = false }, why) { Note(stringResource(Res.string.help_compass_phone)) }
 }
 
 private const val WIDEST = 359
+
+@Composable
+private fun aboutText(degrees: Int): String = stringResource(Res.string.compass_about, degreesText(degrees))
 
 /** What stands for a mark on the dial, beside its name: the head of the arrow, or the dot. */
 @Composable

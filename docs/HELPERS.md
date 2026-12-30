@@ -136,6 +136,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `playing`: the even clock of a drawing that plays through once and times its own parts, such as the confetti or the
   sun's way over the zmanim app's banner.
 - `fadingColor`: a color that fades to its new value as a status changes, at once when animations are off.
+- `Modifier.pulsing`: swells what needs a look a few times, not at all when animations are off.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Lists.kt`
 
