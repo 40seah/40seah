@@ -26,13 +26,13 @@ import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.groupTitle
+import app.fortyseah.ui.settings.mekorosText
 import app.fortyseah.ui.settings.optionLabel
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.settings.shortRuleTitle
 import app.fortyseah.ui.settings.textNamed
-import app.fortyseah.ui.settings.textNamedOrNull
 import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.ui.text.title
 import kotlin.test.Test
@@ -52,7 +52,7 @@ class MekorosTest : ScreenshotTests() {
             SettingsCodec.rules
                 .first { rule ->
                     PresetId.bases.map { it.key }.plus(listOf("what", "other")).all {
-                        textNamedOrNull("mekoros_${rule.key}_$it") == null
+                        mekorosText(rule.key, it) == null
                     }
                 }.key,
         )
@@ -121,7 +121,8 @@ class MekorosTest : ScreenshotTests() {
             val written =
                 psakim(SettingsCodec.rule(duringTheOnah.key), model.settings.halachic())
                     .flatMap { it.holders }
-                    .count { textNamedOrNull("mekoros_${duringTheOnah.key}_${it.ruledBy?.key}") != null }
+                    .mapNotNull { it.ruledBy }
+                    .count { mekorosText(duringTheOnah.key, it.key) != null }
             assertEquals(written, texts().count { it == string(Res.string.mekoros_source) })
             val source = string(textNamed("mekoros_vestos_during_the_onah_ovadia_yosef"))
             assertTrue(source !in texts())
@@ -242,8 +243,13 @@ class MekorosTest : ScreenshotTests() {
     fun everyPageInLightAndDark() =
         inEveryLanguage { language, rtl ->
             pages.forEach { (name, page) -> lightAndDark("mekoros-$name-$language", rtl, content = page) }
-            val halacha = pages.getValue("halacha")
-            val source = middleOf(rtl, halacha) { string(presetTitle(PresetId.OVADIA_YOSEF)) in textsOf(it) }
-            lightAndDark("mekoros-opened-$language", rtl, tap = source, content = halacha)
+            val (fullest, minhag) =
+                SettingsCodec.rules
+                    .flatMap { rule -> PresetId.bases.map { rule.key to it } }
+                    .maxBy { (rule, preset) -> mekorosText(rule, preset.key)?.let { string(it).length } ?: 0 }
+            val halacha = @Composable { SettingCard(Card.Halacha(fullest), model, NoPlatform) }
+            val source = middleOf(rtl, halacha) { string(presetTitle(minhag)) in textsOf(it) }
+            val height = 3 * TestWindow.PHONE.height
+            lightAndDark("mekoros-opened-$language", rtl, height = height, tap = source, content = halacha)
         }
 }

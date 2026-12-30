@@ -9,7 +9,8 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.string
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
-import app.fortyseah.ui.settings.textNamedOrNull
+import app.fortyseah.ui.settings.mekorosText
+import app.fortyseah.ui.settings.textNamed
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -56,9 +57,9 @@ class MekorosTextTest : ScreenshotTests() {
         val minhagim = PresetId.bases.map { "minhag_${it.key}" }
         val halachos =
             SettingsCodec.rules.flatMap { rule ->
-                (rulers(rule) + "what" + "other").map { "${rule.key}_$it" }
+                (rulers(rule) + "what" + "other").mapNotNull { mekorosText(rule.key, it)?.key }
             }
-        val shown = (minhagim + halachos).mapNotNull { textNamedOrNull("mekoros_$it")?.key }
+        val shown = minhagim.map { textNamed("mekoros_$it").key } + halachos
         assertEquals(emptySet(), shownIn("en").keys - shown.toSet() - words.map { "mekoros_$it" }.toSet())
     }
 
@@ -67,7 +68,7 @@ class MekorosTextTest : ScreenshotTests() {
     fun aWrittenTopicHasEveryText() {
         val missing =
             SettingsCodec.rules.filter { it.group in written }.flatMap { rule ->
-                (rulers(rule) + "what").map { "mekoros_${rule.key}_$it" }.filter { textNamedOrNull(it) == null }
+                (rulers(rule) + "what").filter { mekorosText(rule.key, it) == null }.map { "${rule.key} $it" }
             }
         assertEquals(emptyList(), missing)
     }
@@ -75,19 +76,19 @@ class MekorosTextTest : ScreenshotTests() {
     /** The table of presets shortens a sefer's name and gives its number in Otzar; a text does neither. */
     @Test
     fun noTextHasTheTablesShorthand() {
-        val shorthand = Regex("""\b(BB|SSH|SAH|TK|KDT|DT|DTH|TH|AM|ROY|RME|NG|SA|OH)\b|\[\d""")
+        val shorthand = Regex("""\b(BB|SSH|SAH|TK|KDT|DT|DTH|KDH|TH|THK|YT|AM|ROY|RME|NG|SA|KSA|BY|PT|OH)\b|\[\d""")
         listOf("en", "he").forEach { language ->
             assertEquals(emptyMap(), shownIn(language).filterValues { shorthand.containsMatchIn(it) }, language)
         }
     }
 
     @Test
-    fun bothLanguagesCiteAsManyPagesAndQuoteTheSameWords() {
+    fun bothLanguagesCiteTheSamePagesAndQuoteTheSameWords() {
         val hebrew = shownIn("he")
         shownIn("en").forEach { (key, english) ->
             val inHebrew = hebrew.getValue(key)
-            assertEquals(Regex("""\bpp?\. """).findAll(english).count(), Regex("עמ׳ ").findAll(inHebrew).count(), key)
-            assertEquals(quotes(english, '“', '”'), quotes(inHebrew, '”', '“'), key)
+            assertEquals(pages(english), pages(inHebrew), key)
+            assertEquals(quotes(english), quotes(inHebrew), key)
         }
     }
 
@@ -99,10 +100,13 @@ class MekorosTextTest : ScreenshotTests() {
         assertEquals(emptyMap(), ownWords.filterValues { turned.containsMatchIn(it) })
     }
 
-    /** What [text] quotes, each between [open] and [close]. */
-    private fun quotes(
-        text: String,
-        open: Char,
-        close: Char,
-    ): List<String> = Regex("$open([^$close]*)$close").findAll(text).map { it.groupValues[1] }.toList()
+    /** The pages [text] cites, in order, each with the last of its range. */
+    private fun pages(text: String): List<List<String>> =
+        Regex("""(?:\bpp?\.|עמ׳) ([\dא-ת]+)(?: (?:to|עד) ([\dא-ת]+))?""")
+            .findAll(text)
+            .map {
+                it.destructured.toList()
+            }.toList()
+
+    private fun quotes(text: String): List<String> = Regex("“[^”]*”").findAll(text).map { it.value }.toList()
 }

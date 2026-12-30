@@ -38,9 +38,8 @@ bedikos of the seven clean days the app was not as they rule. Each ruling, with 
   | The others | Too late, as it was (`TOO_LATE`) | Their cells: a bedikah the count needs has to be before sunset. Where their sefarim are lenient after the fact it is on a condition: by a chacham's ruling (Chassidish), once she immersed or where there is need (Chabad), or where she would otherwise count again (General Ashkenazi, SSH 196:4 s.k. ט, who holds it is worth being stricter where only a day is lost). This rule goes by the day and the time alone, so it does not have them |
 
   - The bein hashmashos is the one a hefsek after sunset goes by (ADR 0150).
-  - **Not on day 1 for General Sephardi.** Both sefarim are lenient on a day 7 where day 1 was checked in its time (pp.
-    תפ, רסג). Toras Hataharah p. רנה brings from Igros Moshe that bein hashmashos does not serve for day 1 or day 7 if
-    she did not check at all by day, and is left in doubt on day 7. R. Ovadia Yosef's ruling is on every day.
+  - **Not on day 1 for General Sephardi.** Both sefarim are lenient on a day 7 where day 1 was checked in its time, and
+    Toras Hataharah brings that bein hashmashos does not serve for day 1. R. Ovadia Yosef's ruling is on every day.
     `Timeline.firstDays` has each day that stood as day 1, also one she missed.
   - R. Ovadia Yosef writes "about an hour". It is a seasonal hour, as his minutes for the hefsek are seasonal (TH 2, p.
     רפז).

@@ -258,7 +258,7 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
   - Who holds it: SSH 189:1:4, p. שצג [400] (one who never sees until after day 30 keeps days 30 and 31 like any other); 189:13:16, p. שצו [403] ("אינו נעקר אפילו לא ראתה בו בג"פ")
   - Who holds otherwise: as Chassidish
 - `chabad`: Always kept; only a vest kavua exempts (`ALWAYS_KEPT`)
-  - Who holds it: TK 24:26, p. תרט [26966:251] ("בין אם הוא יותר משלושים יום, מכל מקום מכיון שלא קבעה לעצמה וסת עליה לחשוש לעונה בינונית"); KDT 8:10, p. ל [181658:46] (while she has no vest kavua she keeps all three)
+  - Who holds it: TK 24:26, p. תרט [26966:251] ("ובין אם הוא יותר משלושים יום, מכל מקום מכיון שלא קבעה לעצמה ווסת עליה לחשוש לעונה בינונית"); KDT 8:10, p. ל [181658:46] (while she has no vest kavua she keeps all three)
   - Who holds otherwise: After three cycles longer than 30 days: Sidrei Taharah 189:20; Igros Moshe YD 3:46; ROY (YT 189:1). Two or more days from day 30, three times: RME DT p. סז
 - `mordechai-willig`: After three periods in a row that began on day 31 or later, or three by day 29, day 30 is not kept (`AFTER_THREE_PAST_30_OR_BY_29`), until three in a row come off that side. Held as a vest kavua is: bleeding again before the seven clean days are over counts neither for it nor against it, cycles before a pause and after it do not set it together, once set it lasts through one, and it waits while vestos are stopped, as in a pregnancy, and holds again after a birth or a miscarriage **(inferred)**
   - Who holds it: AM p. קכט [128], of a woman who never sees before day 31 ("א"צ, דיש לה וסת קבוע דלא פחות מל"א, שהוא וסת שלילי, ואשה שיש לה וסת א"צ לחוש לעו"ב"); p. קכד [123] ("ולעולם גם בלי הצירוף הזה מותר, וא"צ לפרוש"); (website), shiur 51. Of one who three times saw by day 29, AM p. קכט [128] ("ולכאורה נ"מ גם באשה שהוחזקה ג"פ לראות לא יותר מכ"ט יום ... וא"צ לחוש לעונה בינונית"), and his conclusion, p. קל [129] ("ונראה דגם בוסת שלילי לימים יש דין וסת קבוע וא"צ לחוש לוסת אחר או לעו"ב"), which the preset follows **(owner's decision, ADR 0145)**. Its end and the pause follow from "יש דין וסת קבוע"; p. קכט [128]: "כל ששינתה ג"פ נעקר וסת קבוע". He counts by where a full period began ("דתלוי בתחילת הוסת הגמור ולא בכתמים", AM p. קטו [114], said of stains, also in the clean days). While vestos are stopped nothing sets it, p. קכא [120] ("ממעוברת ומניקה, דקיי"ל ... דאינה קובעת וסת, דאינו אלא כמקרה"), and afterwards a vest kavua is as it was, SA 189:34, p. צח [121] ("ימי העיבור וההנקה חוזרות לחוש לוסתן הראשון"). He does not speak of cycles on both sides of a pregnancy: those that set it do not join, as עומק הטהרה, siman לו, p. רסא [166626:265], writes of a vest kavua ("לקבוע ווסת חדש מצירוף ראיות של קודם עיבור ואחר עיבור אי אפשר"), and those that end it do, as Noda BiYehuda Tinyana YD 86, p. קי [174583:331], by the view that the vest kavua is kept again once nursing ends ("ומיחשב עקירה ומצטרף עם שתי עקירות ראשונות שקודם העיבור והרי נעקר ג"פ")
@@ -478,18 +478,18 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 - `chassidish`: Mikvah night and preparing for it go by Yom Tov where she is (`WHERE_SHE_IS`)
   - Who holds it: The owner's decision (ADR 0162). A woman from Eretz Yisrael abroad: she cuts her nails on chol hamoed, and washes on the eve of the last day or at night, not on the second day: NG Yom Tov 32:10 n. כב, p. רמד [52820:244]
-  - Who holds otherwise: From Eretz Yisrael, she prepares abroad on the second night itself, at home and in private (`SECOND_NIGHT_AT_HOME`): ROY
+  - Who holds otherwise: From Eretz Yisrael, she prepares abroad on the second night itself, at home and in private (`SECOND_NIGHT_AT_HOME`): ROY. A woman from abroad in Eretz Yisrael who will return keeps the second day: NG Yom Tov 57:10, p. שצו [52820:396]; Yom Tov Sheni Kehilchaso 2:1, pp. קו to קח [199382:143 to 145]; Avkas Rochel 26 [627566:147]; Chazon Ovadia, Yom Tov, p. קלג [655364:141]; Maamar Mordechai, Moadim 66:43, p. 525 [643103:510]
 - `general-ashkenazi`: Where she is, so abroad she prepares before the first day (`WHERE_SHE_IS`)
   - Who holds it: Yom Tov Sheni Kehilchaso 3:31, pp. קנג to קנד [199382:190 to 191], from R. Shlomo Zalman Auerbach, of a woman from Eretz Yisrael abroad; 1:23 n. עח, p. מה [82], of a woman from abroad, who prepares before Yom Tov, and on Friday when the second day is Monday
   - Who holds otherwise: as Chassidish
 - `chabad`: As Chassidish (`WHERE_SHE_IS`)
-  - Who holds it: The owner's decision (ADR 0162); nothing found in the Chabad sefarim
+  - Who holds it: The owner's decision (ADR 0162). Of melacha in general, SAH OC 496:7: one from Eretz Yisrael may not do it abroad on the second day, "אפילו בצנעא", even if he will return; and 496:11, p. 1134 [26530:253], of those from abroad in Eretz Yisrael: "אע״פ שדעתן לחזור אין עושין אלא יום א׳ כבני א״י ויש חולקין". Nothing found on preparing for the mikvah
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: As Chassidish (`WHERE_SHE_IS`)
-  - Who holds it: The owner's decision (ADR 0162); nothing found in SA or its commentaries
+  - Who holds it: The owner's decision (ADR 0162). Of melacha in general, SA OC 496:3, p. ח [183348:40]: "בני ארץ ישראל שבאו לחוצה לארץ אסורים לעשות מלאכה ביום טוב שני ביישוב אפילו דעתו לחזור". Nothing found on preparing for the mikvah
   - Who holds otherwise: as Chassidish
 - `ovadia-yosef`: From Eretz Yisrael, she prepares abroad on the second night itself, at home and in private, and not before Yom Tov; on Shabbos night, before it, and from abroad in Eretz Yisrael, as the root (`SECOND_NIGHT_AT_HOME`) **(ADR 0150)**
-  - Who holds it: YT 200 n. כז, pp. תרה to תרו [687329:609 to 610] ("הרי היא עושה זאת בביתה בצינעא, ואמאי ל״ת כ״ז בליל יו״ט שני שאצלה הוא יום חול בצינעא"; "אבל לדידן אין להקל בזה לעשות ההכנות מערב יו״ט")
+  - Who holds it: YT 200 n. כז, pp. תרה to תרו [687329:609 to 610] ("הרי היא עושה זאת בביתה בצינעא, ואמאי ל״ת כ״ז בליל יו״ט שני שאצלה הוא יום חול לגבי מלאכות בצינעא"; "אבל לדידן אין להקל בזה לעשות ההכנות מערב יו״ט")
   - Who holds otherwise: Before the first day: GA and RME
 - `mordechai-eliyahu`: Where she is, so abroad she prepares before the first day (`WHERE_SHE_IS`)
   - Who holds it: Maamar Mordechai, Moadim 66:36 to 37, p. 524 [643103:509], unless she is sure she can prepare privately on the second day; for Sephardim and Ashkenazim
@@ -1455,7 +1455,7 @@ period, so a flow more than 7 days later does not add its own vestos.
 
 - `chassidish`: The day after (`LATER_DAY`): see "Hefsek time and moch dachuk"
   - Who holds it: Kaneh Bosem 2, YD 75, p. קכא [106118:249], for those who keep Rabbeinu Tam too, and [620165:199]; Berachas Yehudah 17:25, p. רעג [658554:273]; Shefa Taharah 196 ב, p. רכ [645174:243], from Divrei Yatziv YD 98
-  - Who holds otherwise: The day before, up to 13.5 seasonal minutes after sunset (`EARLIER_DAY_13_AND_A_HALF_MINUTES`): ROY. She makes it, notes how many minutes after sunset it was, and asks: BB 15:2, p. קפ [200], and 15:11, p. קפו [206]
+  - Who holds otherwise: The day before, up to 13.5 seasonal minutes after sunset (`EARLIER_DAY_13_AND_A_HALF_MINUTES`): ROY. Up to nine minutes, after the fact: Igros Moshe YD 4, 17:26, p. ר [21840:246]. She makes it, notes how many minutes after sunset it was, and asks: BB 15:2, p. קפ [200], and 15:11, p. קפו [206]
 - `general-ashkenazi`: The day after (`LATER_DAY`): see "Hefsek time and moch dachuk"
   - Who holds it: SSH 196:1:10, p. רעז [284] ("ולמעשה יש להתיר עד השקיעה"); Shevet Halevi 10, YD 144:1, p. קיג [106857:119], against being lenient after sunset for the hefsek
   - Who holds otherwise: The day before, up to 13.5 seasonal minutes after sunset (`EARLIER_DAY_13_AND_A_HALF_MINUTES`): ROY. At sunset or right after it she asks: the same SSH; up to a minute or two after the fact, heard from R. Wosner: Chayei Halevi 196, p. שסב [637248:364]
