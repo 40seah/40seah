@@ -131,4 +131,6 @@ private fun HolderRow(
 private fun MekorosNote(
     title: StringResource,
     text: StringResource?,
-) = text?.let { TitledNote(stringResource(title), stringResource(it), isHeading = true) }
+) {
+    if (text != null) TitledNote(stringResource(title), stringResource(text), isHeading = true)
+}
