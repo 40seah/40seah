@@ -150,7 +150,10 @@ class NextZmanWidget : HomeWidget() {
             line,
         )
 
-        fun chipBeside(its: Words) = chip(face, width / 2, height - foot) { listOf(its) + others(it) to width }
+        fun chipBeside(
+            its: Words,
+            over: Int = 0,
+        ) = chip(face, width / 2, height - foot) { listOf(its) + others(it, over = over) to width }
 
         fun free(words: List<Words>) = height - foot - words.sumOf { high(it, width) }
         val arc = pixels(R.dimen.widget_arc_height)
@@ -158,10 +161,11 @@ class NextZmanWidget : HomeWidget() {
         val isBeside = !isAcross && size.width >= ARC_BESIDE && size.height >= Drawing.TALL
         val wide = if (isBeside) pixels(R.dimen.widget_arc_width) else width
         val title = if (isBeside) name.copy(end = wide + gap) else name
-        val chip = chipBeside(title)
+        val wanted = chipBeside(title).takeIf { isBeside }
+        val over = wanted?.let { underArc(it, width, height - foot) { listOf(title) + others(wanted, over = it) } } ?: 0
+        // Again, as the figure beside it may have got smaller.
+        val chip = chipBeside(title, over)
         addChip(views, R.id.widget_chip_beside, face, chip)
-
-        val over = if (isBeside && chip != null) underArc(title, others(chip).first(), chip, width) else 0
 
         fun words(line: Words?) = listOf(title) + others(chip, line, over)
         val line = lineWithPlace(face, width) { free(words(it)) >= if (isAcross) arc + gap else 0 } ?: line(face)
@@ -190,17 +194,25 @@ class NextZmanWidget : HomeWidget() {
         return frame(size, views, place)
     }
 
-    /** How much lower than right under [name] the [figure] has to be, for the [chip] beside it to be under the small arc. */
+    /**
+     * How much lower than right under the name the figure has to be, for the [chip] beside it to be under the small arc.
+     * [texts] are the two and what is under them when it is so much lower: they may get smaller for it.
+     */
     private fun Drawing.underArc(
-        name: Words,
-        figure: Words,
         chip: Chip,
         width: Int,
+        room: Int,
+        texts: (Int) -> List<Words>,
     ): Int {
         // The arc's picture has some room under its line already.
         val arc = pixels(R.dimen.widget_arc_height) - pixels(R.dimen.widget_gap_small)
         val pill = high(chip.text, chip.size, chip.width) + 2 * pixels(R.dimen.widget_chip_edge)
-        return (arc - high(name, width) - (high(figure, width) - pill) / 2).coerceAtLeast(0)
+
+        fun lower(than: Int): Int {
+            val (name, figure) = stacked(texts(than), width, room).map { high(it, width) }
+            return maxOf(than, arc - name - (figure - than - pill) / 2)
+        }
+        return generateSequence(0, ::lower).zipWithNext().first { (one, next) -> one == next }.first
     }
 
     private fun line(face: NextFace): Words? = face.line?.let { Words(R.id.widget_line, it, lines = 2) }
@@ -291,12 +303,24 @@ class NextZmanWidget : HomeWidget() {
         val sizes =
             words.zip(shares(words, width, height)).mapNotNull { (one, its) ->
                 when {
-                    one == words.first() || one.isChip -> sizeIn(one, width, its)
-                    R.id.widget_chip_beside in one.beside -> sizeIn(left, width, its)
-                    else -> null
+                    one == words.first() || one.isChip -> {
+                        sizeIn(one, width, its)
+                    }
+
+                    R.id.widget_chip_beside in one.beside -> {
+                        sizeIn(
+                            left,
+                            width,
+                            high(sized(one, width, its), width) - one.more,
+                        )
+                    }
+
+                    else -> {
+                        null
+                    }
                 }
             }
-        val least = pixels(R.dimen.widget_text).coerceAtMost(pixels(R.dimen.widget_text_least))
+        val least = pixels(R.dimen.widget_text_least)
         return chip(text, most, warns = face.isOver, size = minOf(wanted.size, sizes.min().coerceAtLeast(least)))
     }
 

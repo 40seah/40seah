@@ -48,9 +48,9 @@ class ShabbosWidget : HomeWidget() {
             row.forEachIndexed { i, time ->
                 val after = row.drop(i + 1).sumOf { it.width + gap }
                 val line = layout(R.layout.widget_rest_row)
-                val its = if (time.isPassed) face.ink.muted else ink
-                stack(line, listOf(time.name, time.time), its, time.width, room, isCentered = true)
-                line.setIcon(R.id.widget_icon, time.icon, its, R.dimen.widget_icon_large)
+                val color = if (time.isPassed) face.ink.muted else ink
+                stack(line, listOf(time.name, time.time), color, time.width, room, isCentered = true)
+                line.setIcon(R.id.widget_icon, time.icon, color, R.dimen.widget_icon_large)
                 views.addView(time.holder, line)
                 views.place(time.holder, width - after - time.width, top, after, height - top - room, isRtl)
             }

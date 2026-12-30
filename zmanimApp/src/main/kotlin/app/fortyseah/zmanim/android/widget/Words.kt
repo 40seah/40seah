@@ -68,7 +68,7 @@ private fun Drawing.textIn(
 
 /** How wide [words] are on one line, in pixels, with all the room they want. */
 internal fun Drawing.wide(words: Words): Int {
-    val size = pixels(words.size)
+    val size = most(words.size)
     return wide(textIn(words, size), paint(size, words.isBold))
 }
 
@@ -177,7 +177,7 @@ internal fun Drawing.high(
     val inside = words.inside(width)
 
     fun most(): Int {
-        val wanted = pixels(words.size)
+        val wanted = most(words.size)
         val longest = longestWord(textIn(words, wanted), paint(wanted, words.isBold))
         return if (longest <= inside) wanted else (wanted * inside / longest).toInt() - 1
     }
@@ -203,6 +203,13 @@ internal fun Drawing.shares(
     return most.zip(least) { a, b -> b + ((a - b) * share.coerceAtMost(1f)).toInt() }
 }
 
+/** [words] in the sizes they have under each other in [room]. */
+internal fun Drawing.stacked(
+    words: List<Words>,
+    width: Int,
+    room: Int,
+): List<Words> = words.zip(shares(words, width, room)) { one, its -> if (one.isChip) one else sized(one, width, its) }
+
 /**
  * Writes [all] under each other, from the top or in the middle, and [last] over the lowest [under] pixels. Each text
  * gets smaller until it fits its place.
@@ -219,12 +226,13 @@ internal fun Drawing.stack(
 ) {
     val words = all + listOfNotNull(last)
     val room = height - under
-    val high = shares(words, width, room)
+    val written = stacked(words, width, room)
+    // As high as they are written: a text that got smaller may leave some of its share, and its picture stands beside it.
+    val high = written.map { high(it, width) }
     var top = if (isCentered) ((room - high.sum()) / 2).coerceAtLeast(0) else 0
-    for ((one, its) in words.zip(high)) {
-        if (one == last) top = room - its
-        val written = if (one.isChip) one else sized(one, width, its.coerceAtMost(height - top))
-        views.place(written, if (one.isChip) top else top + one.more, height - top - its, color, isRtl)
+    for ((one, its) in written.zip(high)) {
+        if (one.view == last?.view) top = room - its
+        views.place(one, if (one.isChip) top else top + one.more, height - top - its, color, isRtl)
         top += its
     }
 }

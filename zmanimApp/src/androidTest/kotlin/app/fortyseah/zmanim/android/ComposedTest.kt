@@ -3,6 +3,7 @@ package app.fortyseah.zmanim.android
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalLocale
+import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.design.text.appLanguageOf
 import app.fortyseah.design.text.timeText
 import app.fortyseah.luach.ui.text.title
@@ -27,7 +28,7 @@ class ComposedTest : ZmanimPhoneTest() {
     fun aTextIsReadWithNoScreenOpen() {
         val texts =
             mapOf(
-                "en" to listOf("in 42\u00A0min", "Sefiras HaOmer"),
+                ENGLISH to listOf("in 42\u00A0min", "Sefiras HaOmer"),
                 "he" to listOf("בעוד 42\u00A0דק׳", "ספירת העומר"),
                 "yi" to listOf("אין 42\u00A0מינוט", "ספירת העומר"),
             )

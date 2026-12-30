@@ -44,8 +44,8 @@ ADR 0160 says why.
 - Their alarm never wakes the phone, and is set only while a widget is up.
 - They have no settings of their own.
 - Their text is never under 12 dp, an AM or PM included. A text that grew with the phone's own text size would be cut in
-  a small widget, so this least is in dp. The 8 dp in `widget_sizes.xml` are only what Android wants a least size to be,
-  for a phone with small text and a room lower than any in Android's own table.
+  a small widget, so this least is in dp. The 8 dp in `widget_sizes.xml` are only for a room lower than any in Android's
+  own table. The app sets every size; Android's own fitting is never used.
 - Before a text gets too small, what matters less is left out.
 - No text or picture is faded by alpha: what has passed is in `widget_muted` on a card and in `SkyInk.muted` on a sky.
 

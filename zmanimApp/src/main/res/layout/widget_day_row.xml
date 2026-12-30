@@ -27,7 +27,6 @@
         android:layout_marginStart="@dimen/widget_row_gap"
         android:background="@drawable/widget_pill"
         android:backgroundTint="?attr/widgetAccent"
-        android:maxLines="1"
         android:paddingHorizontal="@dimen/widget_chip_side"
         android:paddingVertical="@dimen/widget_chip_edge"
         android:textColor="?attr/widgetOnAccent" />

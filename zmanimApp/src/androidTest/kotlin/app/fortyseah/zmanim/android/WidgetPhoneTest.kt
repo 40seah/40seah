@@ -297,9 +297,6 @@ abstract class WidgetPhoneTest(
         val ends = each.map { lines.getLineEnd(it) }
         val inner = width - compoundPaddingLeft - compoundPaddingRight
         val high = height - compoundPaddingTop - compoundPaddingBottom
-        // With the phone's smallest text it is smaller from the start; in the lowest rooms it gives way by up to a dp.
-        val (most, step) = listOf(R.dimen.widget_text, R.dimen.widget_text_step).map(resources::getDimension)
-        val least = minOf(resources.getDimension(R.dimen.widget_text_least), most - step)
         val next = room.texts.firstOrNull { it !== this && Rect.intersects(it.written(room), written(room)) }
         val why =
             when {
@@ -308,7 +305,7 @@ abstract class WidgetPhoneTest(
                 lines.height > high -> "is ${lines.height} high in $high"
                 each.any { lines.getLineMax(it) > inner + 1 } -> "is too wide"
                 ends.dropLast(1).any { !text[it - 1].isWhitespace() } -> "breaks inside a word"
-                sizeRead < least -> "is too small"
+                sizeRead < resources.getDimension(R.dimen.widget_text_least) -> "is too small"
                 next != null -> "is over '${next.text}'"
                 else -> null
             }

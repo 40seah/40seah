@@ -184,13 +184,20 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
                 R.id.widget_after_icon to R.id.widget_after_name,
                 R.id.widget_passed_icon to R.id.widget_passed_name,
             )
-        val told = told(MORNING)
-        for (size in sizes) {
-            val room = told.shown(size)
-            for ((picture, text) in pictures) {
-                val its = room.all.find { it.id == picture }?.middleIn(room) ?: continue
-                val texts = room.findViewById<TextView>(text).written(room).centerY()
-                assertTrue(abs(its - texts) <= told.drawing.pixels(1f), "$size: $its, $texts")
+        inEveryLanguage { language, isRtl ->
+            atEveryTextSize { scale, scaled ->
+                for (now in LEADING_MATTERS.keys) {
+                    val told = told(now, isRtl, context = scaled)
+                    for (size in sizes) {
+                        val room = told.shown(size, scaled)
+                        for ((picture, text) in pictures) {
+                            val its = room.all.find { it.id == picture }?.middleIn(room) ?: continue
+                            val texts = room.findViewById<TextView>(text).written(room).centerY()
+                            val at = "$now, $size in $language at $scale"
+                            assertTrue(abs(its - texts) <= told.drawing.pixels(1f), "$at: $its, $texts")
+                        }
+                    }
+                }
             }
         }
     }
