@@ -67,7 +67,8 @@ Every page is in its cell of `docs/presets/presets.md`. `VestRecord.missCountsOn
 
 - For General Ashkenazi and the Sephardi minhagim a vest kavua that the app dropped in a pregnancy is kept again, also
   from entries already saved: one of a date or a weekday after the months of nursing, or at once after a miscarriage,
-  and one of an interval from her next period.
+  and one of an interval from her next period after a miscarriage, or after a birth from the first one after those
+  months.
 - Where a period off a vest kavua is kept beside it (`STRAY_KEPT`), a vest that stands again also means no onah beinonis
   after such a period, as for any vest kavua. The app kept it while it took the vest as uprooted.
 - In every minhag, Chassidish and Chabad too, three intervals with no period leave a vest kavua as it was where she bled

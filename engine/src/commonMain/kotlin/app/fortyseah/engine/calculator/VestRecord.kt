@@ -195,9 +195,8 @@ internal class VestRecord(
     val known: OnahSlot get() = listOfNotNull(sources.lastOrNull(), findings.lastOrNull()).maxOf { it.slot }
 
     /** The flows a vest kavua from [findings] meets: one that a finding began, or was in, is that finding's. */
-    val afterFindings: List<Source> get() = sources.filter { s -> findings.none { it.flow == s.flow } }
-
-    val kavuaAfterFindings: List<Source> get() = afterFindings.filter { it.countsForKavua }
+    val kavuaAfterFindings: List<Source>
+        get() = sources.filter { s -> s.countsForKavua && findings.none { it.flow == s.flow } }
 
     /** The pause vestos are in now, while the entries are walked. */
     private val openPause: Pause? get() = pauses.lastOrNull()?.takeIf { it.isOpen }
