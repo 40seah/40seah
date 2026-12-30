@@ -5,8 +5,8 @@
 
 ## Context
 
-A second reader checked every row of the four preset docs (`docs/presets/`) against the page images in Otzar
-HaChochma. Most findings were citations and wording. Some found that a preset's value was not what its sefarim say,
+A second reader checked every row of the four preset docs (`docs/presets/`) against the printed
+page. Most findings were citations and wording. Some found that a preset's value was not what its sefarim say,
 and the owner decided those on 15 December 2026.
 
 ## Decision

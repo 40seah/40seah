@@ -17,7 +17,7 @@
 Only for 40seah. After ADR 0147 a few rules were still left to her rav, where her minhag's sefer sends her to one or
 has no ruling. The app then went by a stricter side and said "ask your rav". On 29 December 2026 the owner went through
 what was left and decided each: the app gives an answer, and asks nothing. In a rare case she asks by herself, and the
-app does not step in. Each ruling, with its page, is in its cell of `docs/presets/presets.md`, read on the page images.
+app does not step in. Each ruling, with its page, is in its cell of `docs/presets/presets.md`, read on the page.
 
 ## Decision
 

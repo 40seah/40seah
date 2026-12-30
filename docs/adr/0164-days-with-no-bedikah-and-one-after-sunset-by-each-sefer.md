@@ -11,7 +11,7 @@
 ## Context
 
 Only for 40seah. By the owner's rule each minhag follows its own sefer, also where it is the more lenient side (ADR
-0147). The sefarim were read again on the page images for the texts of the Mekoros pages, and in three places on the
+0147). The sefarim were read again on the page for the texts of the Mekoros pages, and in three places on the
 bedikos of the seven clean days the app was not as they rule. Each ruling, with its page, is in its cell of
 `docs/presets/presets.md`.
 

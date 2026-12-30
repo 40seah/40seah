@@ -47,13 +47,13 @@ by the place where she is, with a note to ask her rav where it began sooner ther
   goes to one on another clock (`onAnotherClock`), found by the phone or picked by her. During the first setup nothing
   is remembered. A phone that shows another's calendar works it out from the places of its entries, as it does her place
   (ADR 0102).
-- **A place counts only for an onah that was on when she left it,** there or where she is now, with a stop on the way as
-  without one. The sefarim speak of a woman who travels on the day of her vest ("הנוסעת ממדינה למדינה ביום הוסת", SSH
-  184:2:7), and Vestos Behalacha 184:4, siman 11, p. רסז [612303:290], on Shevet HaLevi, has a vest's day after the day
-  of the trip go by the place where she is ("אזלינן בתר המקום שהיא נמצאת בו עתה"); so too p. ער [293]. So on a flight
-  from New York to Jerusalem with a night in London, the onah of the day she flies on lasts until it has ended in
-  Jerusalem and in London, and New York no longer counts. With a change of planes during the onah she left both while it
-  was on, and both count. No sefer found speaks of a stop by name.
+- **A place counts only for an onah that was on when she left it,** there or where she is now, with a stop on the way
+  as without one. The sefarim speak of a woman who travels on the day of her vest ("הנוסעת ממדינה למדינה ביום הוסת",
+  SSH 184:2:7), and Vestos Behalacha 184:4, siman 11, p. רסז, on Shevet HaLevi, has a vest's day after the day of the
+  trip go by the place where she is ("אזלינן בתר המקום שהיא נמצאת בו עתה"); so too p. ער. So on a flight from New York
+  to Jerusalem with a night in London, the onah of the day she flies on lasts until it has ended in Jerusalem and in
+  London, and New York no longer counts. With a change of planes during the onah she left both while it was on, and
+  both count. No sefer found speaks of a stop by name.
 - **A city left again within the hour was picked by mistake** (`withoutMistakes`), and never counts. The hour is the
   app's own number, on what a mistake is and not on an onah: no trip reaches another clock and leaves it in less.
   Places are remembered for two days, more than an onah lasts at any two places, so none is dropped while it counts.

@@ -17,7 +17,7 @@ from their own place; [0074](0074-one-source-of-truth-for-every-calculation.md) 
 night go by the place of the entry they follow, and the hefsek deadline by the sighting's. So after a flight her mikvah
 night stayed at the old place's nightfall, and a mikvah recorded at the new place's nightfall was judged early. On 20
 December 2026 the owner decided that times are always where she is, with "ask your rav" only after travel east, and then
-only across time zones. Bneh Beisecha (Otzar 611015) treats only that case and leaves it to a rav: 18:10 with note כא
+only across time zones. Bneh Beisecha treats only that case and leaves it to a rav: 18:10 with note כא
 (printed pp. רכא to רכב) for mikvah night, whether she waits to make up the hours, where Kinyan Torah is strict and
 Shevet HaLevi lenient; and siman 9, the paragraph after note יא (printed pp. צו to צז), for onahs, where Migdalos
 Merkachim keeps both places' onah. It says nothing of travel west, of the hefsek's time or of recounting the days. R.

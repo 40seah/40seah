@@ -63,6 +63,6 @@ a future preset needs another value.
 ## Consequences
 
 Nothing the engine computes changes, and no stored data or text changes. The rows in `docs/presets/` for the numbers
-in `FixedRules` are not written yet: each needs its quotes read from the sefarim's page images, and none is disputed
+in `FixedRules` are not written yet: each needs its quotes read from the sefarim's pages, and none is disputed
 among the presets today. A contributor who needs a new halachic number puts it on its option, or in `FixedRules` with
 its source, never in the calculator.

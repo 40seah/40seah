@@ -14,8 +14,8 @@
 
 [0041](0041-presets-as-layers-bneh-beisecha.md) made presets layers: a root names every rule, and a child is its
 root's `copy()` with a few overrides. Chassidish was the one root, and a Shulchan Aruch root for the Sephardi presets
-was to come later. The owner had the sefarim of the Mechaber, R. Ovadia Yosef and R. Mordechai Eliyahu read from the
-page images in Otzar HaChochma, one row per rule, and decided the open questions in December 2026.
+was to come later. The owner had the sefarim of the Mechaber, R. Ovadia Yosef and R. Mordechai Eliyahu read on the
+printed page, one row per rule, and decided the open questions in December 2026.
 
 ## Decision
 

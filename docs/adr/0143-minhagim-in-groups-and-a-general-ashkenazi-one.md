@@ -27,7 +27,7 @@ while no phone in use changes with the update.
 ## Decision
 
 - **General Ashkenazi** (`PresetId.GENERAL_ASHKENAZI`, `general-ashkenazi`) is a root preset by Shiurei Shevet Halevi,
-  read on the page images. Its cells are in the table of rulings, each with its place there. Where he does not rule, it
+  read on the page. Its cells are in the table of rulings, each with its place there. Where he does not rule, it
   has Chassidish's stricter side. A bedikah counts from dawn as he rules, and dawn stays at 19.8°, though that is the
   lenient side for it. The old key `standard-ashkenazi` still means Chassidish (ADR 0028), so it is not used.
 - **What he rules is its value, and she can change it** (the owner, 28 December 2026). Where no option had his ruling

@@ -7,11 +7,11 @@
 
 ## Context
 
-The app counted a sighting after sunset as the next day for the days before the hefsek, which BB 14:3 brings only
-as "ויש מחמירין" (n. ו*: those who follow the Geonim as a stringency everywhere). BB's own ruling, "מפי גדולי
-הוראה" (n. ו), counts it as the day before until Rabbeinu Tam's bein hashmashos, since by his reckoning it is still
-day; in bein hashmashos itself "תעשה שאלת חכם" (n. ז). The owner read the notes on the page images (611015, pp. קעו
-to קעז [196 to 197]) and decided on 15 December 2026 that the Chassidish preset follows BB here.
+The app counted a sighting after sunset as the next day for the days before the hefsek, which BB 14:3 brings only as
+"ויש מחמירין" (n. ו*: those who follow the Geonim as a stringency everywhere). BB's own ruling, "מפי גדולי הוראה" (n.
+ו), counts it as the day before until Rabbeinu Tam's bein hashmashos, since by his reckoning it is still day; in bein
+hashmashos itself "תעשה שאלת חכם" (n. ז). The owner read the notes on the printed page (pp. קעו to קעז) and decided on
+15 December 2026 that the Chassidish preset follows BB here.
 
 ## Decision
 
@@ -31,7 +31,7 @@ to קעז [196 to 197]) and decided on 15 December 2026 that the Chassidish pres
   counts the day after and is flagged: a leniency does not rest on a guess.
 - It changes only the five days. For vestos a sighting after sunset stays a night onset (BB 9:2).
 - The Shulchan Aruch root, and with it R. Ovadia Yosef and R. Mordechai Eliyahu, keep `LATER_DAY` until their
-  sefarim are read for this in Otzar by the owner.
+  sefarim are read for this by the owner.
 
 ## Consequences
 
