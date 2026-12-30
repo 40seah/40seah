@@ -6,7 +6,7 @@
     <string name="type_mikvah">טבילה</string>
     <string name="type_shailah">שאלה</string>
     <string name="type_bedikah">בדיקה</string>
-    <string name="type_pregnancy">הריון</string>
+    <string name="type_pregnancy">היריון</string>
     <string name="type_birth">לידה</string>
     <string name="type_miscarriage">הפלה</string>
     <string name="type_stopped_nursing">הפסקת הנקה</string>
@@ -45,7 +45,7 @@
     <string name="status_next_onah">[העונה](onah) הבאה · %1$s</string>
     <string name="onah_when_day">%1$s ביום</string>
     <string name="status_shailah_pending">שאלה מ־%1$s ממתינה לתשובה</string>
-    <string name="status_vestos_paused_pregnancy">[חישוב הווסתות מושהה](vestos_paused) בזמן ההריון</string>
+    <string name="status_vestos_paused_pregnancy">[חישוב הווסתות מושהה](vestos_paused) בזמן ההיריון</string>
     <string name="status_vestos_paused_birth">[חישוב הווסתות מושהה](vestos_paused) עד הראייה הבאה</string>
     <string name="status_caution_mikvah_early">[טבילה](mikvah) לפני [ליל הטבילה](mikvah_night) · יש לשאול [רב](rav)</string>
     <string name="status_caution_hefsek_too_early">[הפסק טהרה](hefsek) לפני היום המוקדם ביותר אינו נחשב</string>
@@ -175,7 +175,7 @@
     <string name="group_onah_beinonis">עונה בינונית</string>
     <string name="group_or_zarua">אור זרוע</string>
     <string name="group_haflagah">הפלגה</string>
-    <string name="group_pregnancy_and_birth">הריון ולידה</string>
+    <string name="group_pregnancy_and_birth">היריון ולידה</string>
     <string name="section_general">כללי</string>
     <string name="section_halacha">הלכה</string>
     <string name="section_places">מקומות</string>
@@ -302,8 +302,8 @@
     <string name="rule_vestos_kavua_with_no_period_short">כשאינה רואה</string>
     <string name="option_uprooted_after_three_intervals">נעקר אחרי שלוש הפלגות בלי ראייה, עד שתראה שוב בהפלגה הזאת. במקום שצריך בדיקה כדי לעקור, די בבדיקה ביום הראשון מן השלושה</string>
     <string name="option_uprooted_after_three_intervals_short">אחרי שלוש הפלגות</string>
-    <string name="option_three_kept_then_uprooted">חוששים לכל שלושת הימים, כל אחד נמנה מן הקודם, ובמקום שצריך בדיקה כדי לעקור, צריך בכל אחד מהם. אם לא ראתה באף אחד מהם, הוא נעקר, עד שתראה שוב בהפלגה הזאת</string>
-    <string name="option_three_kept_then_uprooted_short">שלושה ימים</string>
+    <string name="option_three_kept_then_uprooted">חוששים ליום של כל אחת משלוש הפלגות, כל אחד נמנה מן הקודם. אם עברו כולם בלי ראייה, הוא נעקר, עד שתראה שוב בהפלגה הזאת</string>
+    <string name="option_three_kept_then_uprooted_short">כל שלושת הימים</string>
     <string name="option_kept_from_the_next_period">חוששים לו שוב מן הראייה הבאה, גם אם לא ראתה זמן רב</string>
     <string name="option_kept_from_the_next_period_short">מהראייה הבאה</string>
     <string name="rule_vestos_weekday_vest">כמה ראיות קובעות וסת לימי השבוע</string>
@@ -489,7 +489,7 @@
     <string name="rule_vestos_long_cycles_short">אורך המחזור</string>
     <string name="option_always_kept">תמיד נוהגת; רק וסת קבוע עוקר אותה</string>
     <string name="option_always_kept_short">תמיד נוהגת</string>
-    <string name="rule_vestos_long_cycles_after_a_pause">מחזורים ארוכים או קצרים, אחרי הריון, לידה או הפלה</string>
+    <string name="rule_vestos_long_cycles_after_a_pause">מחזורים ארוכים או קצרים, אחרי היריון, לידה או הפלה</string>
     <string name="rule_vestos_long_cycles_after_a_pause_short">מחזורים אחרי לידה</string>
     <string name="option_kept_again">שוב חוששת לעונה בינונית</string>
     <string name="option_kept_again_short">שוב חוששת</string>
@@ -545,19 +545,19 @@
     <string name="rule_vestos_yom_hachodesh_carried_short">בזמן ראייה מאוחרת</string>
     <string name="rule_vestos_outside_her_cycles">יום החודש שחל מוקדם או מאוחר מכל המחזורים שהיו לה, אחרי שלושה מחזורים</string>
     <string name="rule_vestos_outside_her_cycles_short">מחוץ למחזורים שלה</string>
-    <string name="rule_vestos_in_pregnancy">הווסתות פוסקים בהריון</string>
-    <string name="rule_vestos_in_pregnancy_short">הווסתות פוסקים בהריון</string>
+    <string name="rule_vestos_in_pregnancy">הווסתות פוסקים בהיריון</string>
+    <string name="rule_vestos_in_pregnancy_short">הווסתות פוסקים בהיריון</string>
     <string name="option_at_three_months">משלושה חודשים</string>
     <string name="option_at_three_months_short">משלושה חודשים</string>
     <string name="option_after_90_days">אחרי 90 יום מליל הטבילה האחרון</string>
     <string name="option_after_90_days_short">אחרי 90 יום</string>
     <string name="option_when_entered">מהיום שנרשם</string>
     <string name="option_when_entered_short">מהיום שנרשם</string>
-    <string name="rule_vestos_kavua_missed_in_pregnancy">וסת קבוע שעבר בלי ראייה בתחילת הריון</string>
-    <string name="rule_vestos_kavua_missed_in_pregnancy_short">עקירה בהריון</string>
+    <string name="rule_vestos_kavua_missed_in_pregnancy">וסת קבוע שעבר בלי ראייה בתחילת היריון</string>
+    <string name="rule_vestos_kavua_missed_in_pregnancy_short">עקירה בהיריון</string>
     <string name="option_counts">נחשב לעקירתו, כמו בכל זמן</string>
     <string name="option_counts_short">נחשב</string>
-    <string name="option_does_not_count">אינו נחשב, ולכן הריון אינו עוקר את הווסת הקבוע</string>
+    <string name="option_does_not_count">אינו נחשב, ולכן היריון אינו עוקר את הווסת הקבוע</string>
     <string name="option_does_not_count_short">אינו נחשב</string>
     <string name="rule_vestos_kavua_after_birth">וסת קבוע תוך כ״ד חודש מלידה</string>
     <string name="rule_vestos_kavua_after_birth_short">וסת קבוע אחר לידה</string>
@@ -611,8 +611,8 @@
     <string name="option_stray_kept_short">חוששת גם לה</string>
     <string name="option_stray_and_beinonis_kept">חוששת גם ליום החודש ולהפלגה שלה, וגם לעונה בינונית, אף כשהווסת הקבוע עובר לפני יום ל׳</string>
     <string name="option_stray_and_beinonis_kept_short">וגם לעונה בינונית</string>
-    <string name="rule_vestos_beinonis_in_early_pregnancy">עונה בינונית בתחילת הריון, כשאין ראייה</string>
-    <string name="rule_vestos_beinonis_in_early_pregnancy_short">תחילת הריון</string>
+    <string name="rule_vestos_beinonis_in_early_pregnancy">עונה בינונית בתחילת היריון, כשאין ראייה</string>
+    <string name="rule_vestos_beinonis_in_early_pregnancy_short">תחילת היריון</string>
     <string name="option_days_60_and_90">ימים ל׳, ס׳ וצ׳</string>
     <string name="option_days_60_and_90_short">ימים ל׳, ס׳ וצ׳</string>
     <string name="option_after_three_past_30">לא אחרי שלושה מחזורים מיום ל״א ואילך</string>
@@ -917,7 +917,7 @@
     <string name="term_or_zarua">[העונה](onah) שלפני עונת וסת, שחוששים לה גם כן, לשיטת האור זרוע (מהראשונים). אם הווסת ביום, חוששים גם ללילה שלפניו. האם חוששים לה, ולפני אילו וסתות, תלוי ב[מנהג](minhag).</string>
     <string name="term_bedikah_onah">כש[בבדיקות](bedikah) נמצא דם זמן קבוע לפני הווסת, שלוש פעמים, יש פוסקים שחוששים גם ל[עונה](onah) שבאותו מרחק לפני כל וסת. האפליקציה מראה אותה רק כש[המנהג](minhag) חושש לה.</string>
     <string name="term_bein_hashmashos">הזמן שאחרי השקיעה, שבו ספק אם עדיין יום או כבר לילה. אילו דקות נחשבות בין השמשות תלוי ב[מנהג](minhag). [ראייה](sighting) בזמן זה נחשבת כראייה בלילה.</string>
-    <string name="term_vestos_paused">אחרי רישום לידה או הפלה, ובהריון מהזמן שלפי המנהג שלכם, האפליקציה מפסיקה לחשב [וסתות](vestos) עד [הראייה](sighting) הבאה. לפי המנהג שלכם, וסת קבוע של תאריך או של יום בשבוע יכול לחזור קודם.</string>
+    <string name="term_vestos_paused">אחרי רישום לידה או הפלה, ובהיריון מהזמן שלפי המנהג שלכם, האפליקציה מפסיקה לחשב [וסתות](vestos) עד [הראייה](sighting) הבאה. לפי המנהג שלכם, וסת קבוע של תאריך או של יום בשבוע יכול לחזור קודם.</string>
     <string name="term_zmanim">זמני היום ההלכתיים, כמו [עלות השחר](dawn), שקיעה ו[צאת הכוכבים](nightfall), לפי המיקום. הלוח מחשב לפיהם את [העונות](onah), [הפסק הטהרה](hefsek) ו[ליל הטבילה](mikvah_night).</string>
     <string name="term_nightfall">הזמן שבו יוצאים שלושה כוכבים, תחילת הלילה להלכה. [ליל הטבילה](mikvah_night) וסוף [שבעה נקיים](seven_clean_days) נקבעים לפיו. כמה זמן אחרי השקיעה תלוי ב[מנהג](minhag), ואפשר לשנות זאת בהגדרות, תחת זמנים.</string>
     <string name="term_candle_lighting">זמן הדלקת נרות שבת ויום טוב, לפני השקיעה. בערבים אלה עושים לפניו את [הפסק הטהרה](hefsek), וגם את ההכנה ל[טבילה](mikvah).</string>
@@ -1005,10 +1005,10 @@
     <string name="how_to_shailah_3_detail">בחרו את תשובתו והקישו על "שמירה". השורה עם השאלות הפתוחות, למעלה, מציגה את כולן.</string>
     <string name="how_to_shailah_note">כל עוד [השאלה](shailah) פתוחה, גם אחרי הטבילה עדיין אסורה. בתשובה "טהור" הכול כאילו לא נשאלה השאלה. בתשובה "נדה" ימי הנדה נספרים ממנה, אלא אם עדיין מחכים להפסק טהרה. [כתם](spotting) מלפני הפסק הטהרה אינו שאלה פתוחה.</string>
 
-    <string name="how_to_pregnancy">רישום הריון או לידה</string>
-    <string name="how_to_pregnancy_1">הקישו על "עוד…" ובחרו "הריון", "לידה" או "הפלה"</string>
+    <string name="how_to_pregnancy">רישום היריון או לידה</string>
+    <string name="how_to_pregnancy_1">הקישו על "עוד…" ובחרו "היריון", "לידה" או "הפלה"</string>
     <string name="how_to_pregnancy_2">בדקו את היום והשעה, והקישו על "שמירה"</string>
-    <string name="how_to_pregnancy_note">אחרי לידה או הפלה האפליקציה מפסיקה לחשב [וסתות](vestos); בהריון היא מפסיקה בזמן שלפי המנהג שלכם. החישוב חוזר עם הראייה הבאה. לפי המנהג שלכם, וסת קבוע של תאריך או של יום בשבוע יכול לחזור קודם.</string>
+    <string name="how_to_pregnancy_note">אחרי לידה או הפלה האפליקציה מפסיקה לחשב [וסתות](vestos); בהיריון היא מפסיקה בזמן שלפי המנהג שלכם. החישוב חוזר עם הראייה הבאה. לפי המנהג שלכם, וסת קבוע של תאריך או של יום בשבוע יכול לחזור קודם.</string>
 
     <string name="how_to_calendar">איך קוראים את לוח השנה</string>
     <string name="how_to_colors">צבעים</string>

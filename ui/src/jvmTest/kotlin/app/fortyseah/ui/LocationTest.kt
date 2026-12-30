@@ -22,10 +22,9 @@ import app.fortyseah.screenkit.scrollToFoot
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
+import app.fortyseah.screenkit.tapTopmost
 import app.fortyseah.screenkit.textsDrawn
-import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -207,9 +206,7 @@ class LocationTest : ScreenshotTests() {
         val picked = mutableListOf<Place>()
         val content = @Composable { Column { WhereChoices(model, takesPhonesPlace) { picked += it } } }
         whileComposed(content = content) { scene ->
-            val time = scene.settle(0)
-            val allow = scene.topmost(string(ZmanimRes.string.location_allow))!!
-            scene.settle(scene.tapOn(allow, time)).also {
+            scene.tapTopmost(string(ZmanimRes.string.location_allow), scene.settle(0)).also {
                 platform.locationAllowed = true
                 model.locations.foundPlace(jerusalem)
                 scene.settle(it)

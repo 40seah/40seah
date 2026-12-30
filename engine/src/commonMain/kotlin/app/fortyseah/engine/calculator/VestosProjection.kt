@@ -198,7 +198,8 @@ internal class VestosProjection(
             }
             for (k in inEffect) {
                 val n = k.nextInterval[s.slot] ?: continue
-                k.onahsAfter(s, n).filter { keep(it) && k.inEffectAt(it) }.forEach { slot ->
+                val end = record.kavuaEnd(k.pattern, s)
+                k.onahsAfter(s, n).filter { (end == null || it <= end) && k.inEffectAt(it) }.forEach { slot ->
                     add(slot, k.reasonOn(slot, s), paused, lead)
                 }
             }
@@ -237,14 +238,12 @@ internal class VestosProjection(
             }
         }
 
-        // A vest kavua set by blood found on bedikahs: each interval from a finding (BB 10:7), until the next one, or
-        // in full the next period too.
+        // A vest kavua set by blood found on bedikahs: each interval from a finding (BB 10:7).
         for (f in record.findings) {
             for (k in kavuahs.filter { it.pattern.fromFindings }) {
-                val later = if (k.pattern.lechumra) record.findings else record.findings + record.afterFindings
-                val until = later.filter { it.slot > f.slot }.minOfOrNull { it.slot }
+                val end = record.kavuaEnd(k.pattern, f)
                 val n = k.nextInterval[f.slot] ?: continue
-                k.onahsAfter(f, n).filter { (until == null || it <= until) && k.inEffectAt(it) }.forEach { slot ->
+                k.onahsAfter(f, n).filter { (end == null || it <= end) && k.inEffectAt(it) }.forEach { slot ->
                     add(slot, k.reasonOn(slot, f), record::isPaused, 0)
                 }
             }

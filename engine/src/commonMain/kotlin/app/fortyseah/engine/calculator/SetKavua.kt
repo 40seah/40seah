@@ -17,7 +17,6 @@ internal class SetKavua(
     private val sources: List<Source>,
     private val pauses: List<Pause>,
     private val flows: Flows,
-    /** How many of its fixed intervals in a row are kept while no period comes, by `KavuaWithNoPeriod`. */
     private val intervalsKept: Int,
 ) {
     val setSlot: OnahSlot = sources.last().slot
@@ -84,6 +83,12 @@ internal class SetKavua(
             .map { p -> Stretch(p.from).also { it.until = p.kavuaUntil } }
 
     fun waitsAt(slot: OnahSlot): Boolean = waits.any { slot in it }
+
+    /** Whether it waited, and no more, between the periods on [before] and [slot]. */
+    fun waitedBetween(
+        before: OnahSlot,
+        slot: OnahSlot,
+    ): Boolean = waits.any { before < it.from && !it.endsAfter(slot) }
 
     /** Where it is set aside now, if nothing brings it back. */
     val uprootedAt: OnahSlot? get() = aside.lastOrNull()?.takeIf { it.isOpen }?.from

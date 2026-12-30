@@ -16,6 +16,7 @@ import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
 import app.fortyseah.testing.rulesUnlike
 import app.fortyseah.testing.slots
+import app.fortyseah.testing.slotsKeptFor
 import app.fortyseah.testing.tenthsFromShevat
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
@@ -356,7 +357,7 @@ class SephardiPresetsTest {
 
         fun day30After(date: String): Boolean {
             val from = LocalDate.parse(date)
-            return h.timeline("$from", "${from.plusDays(35)}", roy).onahs.any { "beinonis30" in it.kinds() }
+            return h.timeline("$from", "${from.plusDays(35)}", roy).slotsKeptFor("beinonis30").isNotEmpty()
         }
         assertFalse(day30After("2027-06-14"))
         h.sightings("10:00", "2027-07-11", "2027-08-07", "2027-09-03")
@@ -455,8 +456,8 @@ class SephardiPresetsTest {
         val h = kavuaThenAStrayFlow().apply { sighting("2027-05-27T10:00") }
         val t = h.timeline("2027-05-28", "2027-07-10", kavuaOnly)
         assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-06-23"))
-        assertTrue(t.onahs.any { "hachodesh" in it.kinds() }, "${t.slots()}")
-        assertTrue(t.onahs.any { "haflagah33" in it.kinds() }, "${t.slots()}")
+        assertTrue(t.slotsKeptFor("hachodesh").isNotEmpty(), "${t.slots()}")
+        assertTrue(t.slotsKeptFor("haflagah33").isNotEmpty(), "${t.slots()}")
     }
 
     @Test
@@ -518,7 +519,7 @@ class SephardiPresetsTest {
         assertEquals(listOf("day of 2027-02-01"), once.timeline("2027-01-25", "2027-02-10", roy).vestSlots())
         // Three periods in a row without one end it (inferred from SA 189:2).
         listOf("2027-03-25", "2027-04-22", "2027-05-20").forEach { h.sighting("${it}T10:00") }
-        assertTrue(h.timeline("2027-06-01", "2027-07-01", roy).onahs.none { "bedikah-onah" in it.kinds() })
+        assertEquals(emptyList(), h.timeline("2027-06-01", "2027-07-01", roy).slotsKeptFor("bedikah-onah"))
     }
 
     @Test
@@ -569,7 +570,7 @@ class SephardiPresetsTest {
             val t = kavuaThenAStrayFlow().timeline("2027-04-26", "2027-06-30", settings)
             assertEquals(listOf("hachodesh"), t.kinds("day of 2027-05-25"))
             assertEquals(listOf("haflagah32"), t.kinds("day of 2027-05-26"))
-            assertTrue(t.onahs.none { "beinonis30" in it.kinds() })
+            assertEquals(emptyList(), t.slotsKeptFor("beinonis30"))
         }
     }
 
@@ -633,9 +634,7 @@ class SephardiPresetsTest {
     @Test
     fun aVestKavuaFromBeforeThePregnancyWaitsUntilTwentyFourMonthsAfterTheBirth() {
         val h = dateKavuaThenABirth()
-        val kavua = { from: String, to: String ->
-            h.timeline(from, to, rme).onahs.filter { DATE_KAVUA in it.kinds() }
-        }
+        val kavua = { from: String, to: String -> h.timeline(from, to, rme).slotsKeptFor(DATE_KAVUA) }
         assertEquals(emptyList(), kavua("2028-06-01", "2028-07-31"))
         // It waits as long once her periods come back, six months after the birth.
         h.sighting("2028-05-01T10:00")
@@ -699,6 +698,9 @@ class SephardiPresetsTest {
         assertFalse(h.keeps("kavua-haflagah28", end.plusDays(17)), "from the period within the 24 months")
         h.sighting("${end.plusDays(5)}T10:00")
         assertTrue(h.keeps("kavua-haflagah28", end.plusDays(32)), "from the first period after them")
+        // Once: "ואם לא יגיע, דינה כבעלת וסת שאינו קבוע" (DT p. פה), though it is one miss alone.
+        h.sighting("${end.plusDays(40)}T10:00")
+        assertFalse(h.keeps("kavua-haflagah28", end.plusDays(67)), "it did not come on its day")
         // Though more than three intervals passed from the one within them, from which it was not kept.
         val longBefore = beforeThePregnancy().apply { sighting("${end.plusDays(-100)}T10:00") }
         longBefore.sighting("${end.plusDays(5)}T10:00")

@@ -14,7 +14,7 @@ import app.fortyseah.screenkit.middle
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.tapOn
+import app.fortyseah.screenkit.tapAt
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.whileComposed
@@ -242,17 +242,28 @@ class MekorosTest : ScreenshotTests() {
                 SettingsCodec.rules
                     .flatMap { rule -> PresetId.bases.map { rule.key to it } }
                     .maxBy { (rule, preset) -> mekorosText(rule, preset.key)?.let { string(it).length } ?: 0 }
-            val halacha = @Composable { SettingCard(Card.Halacha(fullest), model, NoPlatform) }
-            val height = 3 * TestWindow.PHONE.height
-            // The page is taller than a phone, so its row is found where the picture has it.
-            val source =
-                whileComposed(TestWindow.PHONE.width, height, rtl = rtl, content = halacha) { scene ->
-                    val row = scene.topmost(string(presetTitle(minhag)))!!
-                    val middle = row.boundsInRoot.middle()
-                    scene.settle(scene.tapOn(row, time = 0L))
-                    assertTrue(string(mekorosText(fullest, minhag.key)!!) in scene.texts(), language)
-                    middle
-                }
-            lightAndDark("mekoros-opened-$language", rtl, height = height, tap = source, content = halacha)
+            opened("opened-$language", rtl, fullest, minhag)
+            opened("no-period-$language", rtl, "vestos.kavua-with-no-period", PresetId.OVADIA_YOSEF)
+            opened("missed-$language", rtl, "vestos.kavua-missed-in-pregnancy", PresetId.OVADIA_YOSEF)
         }
+
+    /** The page of the halacha [key] with the source of [minhag] opened, whole, so the picture is taller than a phone. */
+    private fun opened(
+        name: String,
+        rtl: Boolean,
+        key: String,
+        minhag: PresetId,
+    ) {
+        val halacha = @Composable { SettingCard(Card.Halacha(key), model, NoPlatform) }
+        val height = 3 * TestWindow.PHONE.height
+        // Its row is found where the picture has it.
+        val source =
+            whileComposed(TestWindow.PHONE.width, height, rtl = rtl, content = halacha) { scene ->
+                val middle = scene.topmost(string(presetTitle(minhag)))!!.boundsInRoot.middle()
+                scene.settle(scene.tapAt(middle, time = 0L))
+                assertTrue(string(mekorosText(key, minhag.key)!!) in scene.texts(), name)
+                middle
+            }
+        lightAndDark("mekoros-$name", rtl, height = height, tap = source, content = halacha)
+    }
 }

@@ -10,6 +10,7 @@ import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.key
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.onah
+import app.fortyseah.testing.slotsKeptFor
 import app.fortyseah.testing.tenthsFromShevat
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
@@ -446,7 +447,7 @@ class KavuaTest {
         val sameDate = dates.last().plusHebrewMonths(1)
         val t = h.timeline("${dates.last().plusDays(1)}", "${sameDate.plusDays(2)}")
         assertTrue("hachodesh" in t.kinds("day of $sameDate"))
-        assertTrue(t.onahs.any { "beinonis30" in it.kinds() })
+        assertTrue(t.slotsKeptFor("beinonis30").isNotEmpty())
     }
 
     @Test
@@ -794,7 +795,7 @@ class KavuaTest {
         h.sightings("10:00", "2027-04-28", "2027-06-02", "2027-07-03")
         val aside = h.timeline("2027-07-04", "2027-08-10", passes)
         assertTrue(aside.kavuahs.single().uprootedBy(h.at("2027-08-01T12:00")))
-        assertTrue(aside.onahs.none { "kavua-equal-onahs" in it.kinds() })
+        assertEquals(emptyList(), aside.slotsKeptFor("kavua-equal-onahs"))
         // Onah 56 from 3 July by day is the night after 30 July; onah 56 from then is the day of 27 August.
         h.sighting("2027-07-30T22:00")
         val back = h.timeline("2027-07-31", "2027-08-31", passes)
@@ -926,6 +927,14 @@ class KavuaTest {
         assertTrue(nothingUntil("2027-08-10").keeps20On("2027-08-29", kept.uprootedByPasses()))
     }
 
+    /** Every minhag, where a pass counts with no bedikah. */
+    private val everyMinhagByPasses = PresetId.bases.map { Presets.of(it).uprootedByPasses() }
+
+    /** The entry last made is of a period that sets no vest kavua. */
+    private fun History.lastSetsNoVestKavua() {
+        entries += entries.removeLast().copy(countsForKavua = false)
+    }
+
     /** By the option that keeps each of the three days, where a pass counts with no bedikah. */
     private val threeKept =
         customVestos { it.copy(kavuaWithNoPeriod = KavuaWithNoPeriod.THREE_KEPT_THEN_UPROOTED) }.uprootedByPasses()
@@ -980,9 +989,40 @@ class KavuaTest {
     fun aPeriodEndsTheDaysCountedOnFromTheOneBeforeIt() {
         // Also one that sets no vest kavua: day 58 from 1 March is not kept, nor a pass.
         val h = nothingUntil("2027-04-12")
-        h.entries += h.entries.removeLast().copy(countsForKavua = false)
+        h.lastSetsNoVestKavua()
         assertFalse(h.keeps20On("2027-04-27", threeKept))
         assertFalse(h.isSetAsideBy("2027-04-29T10:00", threeKept))
+    }
+
+    @Test
+    fun aPeriodEndsTheDaysCountedOnFromAFinding() {
+        // 28 days from findings, the last on 25 March, and a period on 29 April that sets no vest kavua.
+        val h = findings(fourWeeksApart).apply { sighting("2027-04-29T10:00") }
+        h.lastSetsNoVestKavua()
+        val settings = roy.uprootedByPasses()
+        val t = h.timeline("2027-04-01", "2027-07-31", settings)
+        assertEquals(listOf("day of 2027-04-21"), t.slotsKeptFor("kavua-haflagah28"))
+        assertFalse(h.isSetAsideBy("2027-07-31T10:00", settings, KavuaKind.HAFLAGAH))
+        // And after a period that does, a finding ends the days counted on from it.
+        val later = findings(fourWeeksApart).apply { sighting("2027-04-29T10:00") }
+        later.bloodOnBedikah("2027-05-20T10:00")
+        assertEquals(
+            listOf("day of 2027-06-16", "day of 2027-07-13"),
+            later.timeline("2027-05-21", "2027-07-31", settings).slotsKeptFor("kavua-haflagah28"),
+        )
+    }
+
+    @Test
+    fun eachOfTheThreeDaysPassesWithItsOwnOnah() {
+        // Of a vest kavua of the night: a period by day on day 58 comes after the third of them passed.
+        fun isUprooted(settings: HalachicSettings): Boolean {
+            val nights = listOf("2027-01-02", "2027-01-21", "2027-02-09", "2027-02-28")
+            val h = History().apply { nights.forEach { sighting("${it}T22:00") } }
+            h.sighting("2027-04-27T10:00")
+            return h.isSetAsideBy("2027-04-27T10:00", settings)
+        }
+        assertTrue(isUprooted(threeKept))
+        assertFalse(isUprooted(passes))
     }
 
     @Test
@@ -1028,7 +1068,7 @@ class KavuaTest {
     @Test
     fun aPeriodThatDoesNotCountForKavuaIsStillAPeriodThatCame() {
         val h = nothingUntil("2027-04-05")
-        h.entries += h.entries.removeLast().copy(countsForKavua = false)
+        h.lastSetsNoVestKavua()
         h.sighting("2027-04-28T10:00")
         assertTrue(h.keeps20On("2027-05-17"), "one miss of three")
         // But one that does not count for vestos at all is no period for them.
@@ -1095,7 +1135,7 @@ class KavuaTest {
             entries.forEach { (type, at) -> h.add(type, at) }
             return h.isSetAsideBy(time, settings, KavuaKind.HAFLAGAH)
         }
-        PresetId.bases.map { Presets.of(it).uprootedByPasses() }.forEach { settings ->
+        everyMinhagByPasses.forEach { settings ->
             assertTrue(isUprooted(settings, now))
             // Also one entered only after they passed.
             listOf("2027-05-01T10:00", "2027-07-20T10:00").forEach { at ->
@@ -1181,8 +1221,6 @@ class KavuaTest {
         }
     }
 
-    private fun Timeline.slotsKeptFor(code: String) = onahs.filter { code in it.kinds() }.map { "${it.slot}" }
-
     private fun History.daysOf15(
         from: String,
         to: String,
@@ -1193,9 +1231,7 @@ class KavuaTest {
     fun onlyWhatPassesInThePregnancyIsNotCounted() {
         val settings = ashkenazi.uprootedByPasses()
         // 15 Elul and 15 Tishrei pass before the mikvah, 15 Cheshvan and 15 Kislev in the pregnancy, 15 Teves after it.
-        val h = onThe15th().apply { sighting("2027-10-20T10:00") }
-        h.hefsek("2027-10-25T17:00")
-        h.mikvah("2027-11-01T22:30")
+        val h = onThe15th().apply { cycle("2027-10-20T10:00") }
         h.add(EntryType.PREGNANCY, "2027-12-01T10:00")
         assertFalse(h.isSetAsideBy("2027-12-20T10:00", settings))
         h.add(EntryType.MISCARRIAGE, "2028-01-05T10:00")
@@ -1225,8 +1261,12 @@ class KavuaTest {
         val h = onThe15th().apply { sighting("2027-11-18T10:00") }
         h.add(EntryType.PREGNANCY, "2027-11-20T10:00")
         assertFalse(h.isSetAsideBy("2027-11-20T10:00", ashkenazi.uprootedByPasses()))
+        // Also where the mikvah after that bleeding was entered.
+        val mikvah = onThe15th().apply { cycle("2027-11-18T10:00") }
+        mikvah.add(EntryType.PREGNANCY, "2027-12-01T10:00")
+        assertFalse(mikvah.isSetAsideBy("2027-12-01T10:00", ashkenazi.uprootedByPasses()))
         // Nor do three intervals uproot one, in any minhag.
-        PresetId.bases.map { Presets.of(it).uprootedByPasses() }.forEach { settings ->
+        everyMinhagByPasses.forEach { settings ->
             listOf(EntryType.PREGNANCY, EntryType.MISCARRIAGE, EntryType.BIRTH).forEach { entered ->
                 val interval = fourWeeksWithAHefsek().apply { sighting("2027-07-20T10:00") }
                 assertTrue(interval.isSetAsideBy("2027-07-25T10:00", settings, KavuaKind.HAFLAGAH))
@@ -1239,7 +1279,7 @@ class KavuaTest {
     @Test
     fun aPeriodThatBeganWithAStainIsBeforeThePregnancyThatGoesFromIt() {
         // Three intervals pass, then a stain, the period a day later, and weeks later a pregnancy with no mikvah entered.
-        PresetId.bases.map { Presets.of(it).uprootedByPasses() }.forEach { settings ->
+        everyMinhagByPasses.forEach { settings ->
             val h = fourWeeksWithAHefsek().apply { shailah("2027-07-19T10:00", ShailahOutcome.NIDDAH) }
             h.sighting("2027-07-20T10:00")
             h.add(EntryType.PREGNANCY, "2027-08-10T10:00")
@@ -1259,9 +1299,7 @@ class KavuaTest {
     fun aPregnancyGoesFromTheMikvahWhereItIsKnownAndNotFromAStain() {
         val settings = ashkenazi.uprootedByPasses()
         // 15 Tishrei passes in the seven clean days, before the mikvah; 15 Elul and 15 Cheshvan are the others.
-        val h = onThe15th().apply { sighting("2027-10-10T10:00") }
-        h.hefsek("2027-10-14T17:00")
-        h.mikvah("2027-10-21T22:30")
+        val h = onThe15th().apply { cycle("2027-10-10T10:00") }
         h.add(EntryType.MISCARRIAGE, "2027-11-10T10:00")
         assertTrue(h.isSetAsideBy("2027-11-17T10:00", settings))
         // A stain after three dates passed is not her last period.
@@ -1269,6 +1307,14 @@ class KavuaTest {
         stain.shailah("2027-11-20T10:00", ShailahOutcome.NIDDAH)
         stain.add(EntryType.PREGNANCY, "2027-12-10T10:00")
         assertFalse(stain.isSetAsideBy("2027-12-10T10:00", settings))
+    }
+
+    @Test
+    fun theOnahOfTheMiscarriageIsStillOfThePregnancy() {
+        // 15 Elul and Tishrei pass before the mikvah, and she miscarries by day on 15 Cheshvan.
+        val h = onThe15th().apply { cycle("2027-10-20T10:00") }
+        h.add(EntryType.MISCARRIAGE, "2027-11-15T10:00")
+        assertFalse(h.isSetAsideBy("2027-11-20T10:00", ashkenazi.uprootedByPasses()))
     }
 
     @Test
@@ -1284,9 +1330,7 @@ class KavuaTest {
     fun aPassInAPregnancyWithNoBedikahStillStartsTheCountAgain() {
         // 15 Elul and Tishrei pass before the pregnancy, 15 Cheshvan in it and 15 Kislev after a miscarriage.
         fun isUprooted(vararg checked: String): Boolean {
-            val h = onThe15th().apply { sighting("2027-10-20T10:00") }
-            h.hefsek("2027-10-25T17:00")
-            h.mikvah("2027-11-01T22:30")
+            val h = onThe15th().apply { cycle("2027-10-20T10:00") }
             h.add(EntryType.MISCARRIAGE, "2027-11-25T10:00")
             checked.forEach { h.bedikah("${it}T12:00") }
             return h.isSetAsideBy("2027-12-17T10:00", ashkenazi)
@@ -1312,7 +1356,9 @@ class KavuaTest {
         val settings = ashkenazi.uprootedByPasses()
         assertFalse(isUprooted(settings, "2027-06-15T10:00"))
         assertTrue(isUprooted(passes, "2027-06-15T10:00"))
-        // Nor when she bleeds after it, before the pregnancy is entered or after.
+        // And in every minhag she keeps it again from her next period (BB 22:8 n. יח).
+        assertFalse(isUprooted(passes, "2027-06-15T10:00", "2027-07-26"))
+        // Nor is it when she bleeds after it, before the pregnancy is entered or after.
         assertFalse(isUprooted(settings, "2027-06-30T10:00", "2027-06-25"))
         assertFalse(isUprooted(settings, "2027-06-15T10:00", "2027-06-25", "2027-07-26"))
     }

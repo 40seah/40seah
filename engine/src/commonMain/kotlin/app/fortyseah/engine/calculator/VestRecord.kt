@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.FindingsSetAVest
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.KavuaMissedInPregnancy
+import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.KavuaWithin24Months
 import app.fortyseah.engine.rules.MonthsAfterBirth
 import app.fortyseah.engine.rules.OnahSlot
@@ -179,6 +180,9 @@ internal class VestRecord(
     /** Each pregnancy from its beginning, also before vestos stop in it, or never entered but for how it ended. */
     private val withChild = mutableListOf<Stretch>()
 
+    /** Whether she is in a pregnancy she entered, while the entries are walked. */
+    val isWithChild: Boolean get() = withChild.lastOrNull()?.isOpen == true
+
     /** Each time a bedikah found blood, with the flow it was in. */
     val bloodOnBedikah: List<Pair<Flow, EntryMoment>>
         field = mutableListOf()
@@ -211,9 +215,22 @@ internal class VestRecord(
             .firstOrNull { !s.keptOnce || it.flow != s.flow }
             ?.slot
 
+    /**
+     * Where the onahs of a vest kavua of [pattern] after [s] end: with its vestos, or for one from [findings] (BB 10:7)
+     * with the next finding or, kept in full, the next period too.
+     */
+    fun kavuaEnd(
+        pattern: KavuaPattern,
+        s: Source,
+    ): OnahSlot? {
+        if (!pattern.fromFindings) return vestosEnd(s)
+        val next = if (pattern.lechumra) findings else findings + afterFindings
+        return next.map { it.slot }.filter { it > s.slot }.minOrNull()
+    }
+
     /** Whether an onah of a vest kavua that passes on [slot] counts toward uprooting it. */
     fun missCountsOn(slot: OnahSlot): Boolean =
-        ves.kavuaMissedInPregnancy == KavuaMissedInPregnancy.COUNTS || withChild.none { slot in it }
+        ves.kavuaMissedInPregnancy == KavuaMissedInPregnancy.COUNTS || withChild.none { slot in it || slot == it.until }
 
     /**
      * Whether nothing was seen after the period of [s], [through] that onah. Not so if she was with child, or gave birth

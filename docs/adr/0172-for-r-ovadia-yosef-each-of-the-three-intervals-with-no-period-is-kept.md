@@ -21,12 +21,13 @@ That was not so for R. Ovadia Yosef's. The Yalkut Yosef, letter 28, pp. תשיח
   its own, since it answers the same question.
 - **General Sephardi stays as it was.** Its sefarim disagree: Toras Hataharah p. קטו keeps only the first, Avnei Shoham p.
   רפג and Yosef Tohar p. רמט write that Sephardim are strict. By the owner's rule the general preset takes the lenient
-  side, and the preset of a posek who is strict overrides it. R. Mordechai Eliyahu keeps only the first (Darchei Taharah p.
-  עב).
+  side, and the preset of a posek who is strict overrides it (ADR 0162). R. Mordechai Eliyahu keeps only the
+  first (Darchei Taharah p. עב).
 - **Each of the three is an onah of the vest kavua in full.** It needs its bedikah, and its passing is one miss. A period on
-  it is on the vest (Avnei Shoham p. רפד), so its own long interval sets nothing.
+  it is on the vest (Avnei Shoham p. רפד), so its own long interval sets nothing. Each passes with its own onah, so for a
+  vest kavua of the night a period by day on the last of the three days comes after all of them passed.
 - **The days are counted on only until she sees again.** A period off them after one or two passed leaves those counted,
-  and no fourth day is kept. Both are inferred.
+  and no fourth day is kept. Both are inferred. For one from findings (ADR 0147's `FULL`) the next finding ends them too.
 - **In a pregnancy she keeps them too,** until vestos stop, and they uproot nothing (ADR 0170). The Yalkut Yosef lets her
   keep only the first month's there where there is need. The app does not ask about it, and Mekoros says it.
 

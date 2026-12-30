@@ -110,7 +110,6 @@ internal class SeparationWalk(
      * null where it was not entered.
      */
     private var periodsMikvahDate: LocalDate? = null
-    private var isPregnant = false
 
     /** Each hefsek's place of the mikvah that counted for it, as [mikvah] finds it. */
     val mikvahsAt: Map<String, Place>
@@ -130,14 +129,12 @@ internal class SeparationWalk(
                 sighting(item, setsVestos = false)
                 record.birth(item, periodsMikvahDate, pregnancyBegan(item))
                 periodsMikvahDate = null
-                isPregnant = false
             }
 
             EntryType.PREGNANCY -> {
                 // Bleeding shortly before it was already in the pregnancy.
                 if (periodFrom?.let { isWeeksAfter(it, item) } == true) endPeriodWithNoMikvah()
                 record.pregnancy(item, lastMikvahDate, pregnancyBegan(item))
-                isPregnant = true
             }
 
             EntryType.STOPPED_NURSING -> {
@@ -300,21 +297,25 @@ internal class SeparationWalk(
         isRestart: Boolean,
     ): LocalDate = sep.dayOf(item.moment, item.entry.type, isRestart)
 
+    /** Whether a pregnancy goes from the period in progress: not where it came in one, nor from a stain alone. */
+    private fun aPregnancyGoesFromThisPeriod(): Boolean =
+        !record.isWithChild && record.isMoreThanAStain(checkNotNull(periodFrom))
+
     /** The period still open, if there is one, is over: no mikvah of it was entered. */
     private fun endPeriodWithNoMikvah() {
-        if (cycle != null && !isPregnant && record.isMoreThanAStain(checkNotNull(periodFrom))) periodsMikvahDate = null
+        if (cycle != null && aPregnancyGoesFromThisPeriod()) periodsMikvahDate = null
     }
 
     /**
      * When the pregnancy entered, or ended, by [item] began: at the mikvah of her last period, or where that was not
      * entered at the period itself, the stricter side. Bleeding shortly before [item] was already in the pregnancy.
      */
-    private fun pregnancyBegan(item: EntryMoment): OnahSlot =
-        periodsMikvahDate?.let { OnahSlot(it, Onah.NIGHT) }
-            ?: record.flows
-                .map { it.period }
-                .lastOrNull { isWeeksAfter(it, item) && record.isMoreThanAStain(it) }
-            ?: item.slot
+    private fun pregnancyBegan(item: EntryMoment): OnahSlot {
+        val periods = record.flows.map { it.period }.filter(record::isMoreThanAStain)
+        val last = periods.lastOrNull { isWeeksAfter(it, item) } ?: return item.slot
+        val mikvah = periodsMikvahDate?.let { OnahSlot(it, Onah.NIGHT) }
+        return mikvah?.takeIf { night -> periods.lastOrNull { it < night } == last } ?: last
+    }
 
     private fun startCycle(
         item: EntryMoment,
@@ -602,7 +603,7 @@ internal class SeparationWalk(
         if (current.pendingShailahIds.isNotEmpty()) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null
         lastMikvahDate = item.slot.dayDate
-        if (!isPregnant && record.isMoreThanAStain(checkNotNull(periodFrom))) periodsMikvahDate = lastMikvahDate
+        if (aPregnancyGoesFromThisPeriod()) periodsMikvahDate = lastMikvahDate
         cycles +=
             current.copy(
                 mikvahId = e.id,

@@ -266,7 +266,7 @@ internal class KavuaFinder(
 
                 /** Its onahs due after [s]: the next, and those counted on from it until she sees again. */
                 fun dueAfter(s: Source): List<OnahSlot> {
-                    val end = record.vestosEnd(s)
+                    val end = record.kavuaEnd(p, s)
                     return k.onahsAfter(s, expected).filterIndexed { i, due -> i == 0 || end == null || due <= end }
                 }
                 if (!goesOnAfter(k.setSlot)) return
@@ -279,6 +279,8 @@ internal class KavuaFinder(
                     // it waited none passes, though one that comes on it is on it (DT p. 81).
                     val passed = due.filter { it < s.slot && previous != null && !k.waitsAt(previous.slot) }
                     previous?.let { pass(it, passed) }
+                    // After the months after a birth, one miss from the first period after them ends it (DT p. 94).
+                    if (k.waitedBetween(last.slot, s.slot)) misses = fixed.uprootingMisses - 1
                     // One set aside comes back only from a period, not from a day counted on with none.
                     val keeps = s.slot in due && (k.uprootedAt == null || (s.slot == due.first() && comesBack(s.slot)))
                     // By its whole cycle, though the period before it bled again since. Where that is not known, as for

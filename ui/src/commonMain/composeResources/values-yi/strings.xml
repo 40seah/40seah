@@ -298,7 +298,7 @@
     <string name="rule_vestos_kavua_with_no_period_short">ווען זי זעהט נישט</string>
     <string name="option_uprooted_after_three_intervals">אפגערייסן נאך דריי הפלגות אן א ראיה, ביז עס קומט נאכאמאל א ראיה מיט די הפלגה. וואו מען דארף א בדיקה צום אפרייסן, איז גענוג איינע אויפן ערשטן פון די דריי טעג</string>
     <string name="option_uprooted_after_three_intervals_short">נאך דריי הפלגות</string>
-    <string name="option_three_kept_then_uprooted">מען היט אפ אלע דריי טעג, יעדן גערעכנט פונעם פריערדיגן. וואו מען דארף א בדיקה צום אפרייסן, דארף מען איינע אויף יעדן פון זיי. אויב עס קומט נישט קיין ראיה אויף קיין איינעם פון זיי, איז עס אפגערייסן, ביז עס קומט נאכאמאל א ראיה מיט די הפלגה</string>
+    <string name="option_three_kept_then_uprooted">מען היט אפ דעם טאג פון יעדע פון דריי הפלגות, געציילט פונעם פריערדיגן. אויב אלע גייען אדורך אן א ראיה, איז עס אפגערייסן, ביז עס קומט נאכאמאל א ראיה מיט די הפלגה</string>
     <string name="option_three_kept_then_uprooted_short">אלע דריי טעג</string>
     <string name="option_kept_from_the_next_period">מען היט עס נאכאמאל אפ פון די קומענדיגע ראיה, אויך ווען זי האט לאנג נישט געזעהן</string>
     <string name="option_kept_from_the_next_period_short">פון נעקסטן מאל</string>
@@ -551,10 +551,10 @@
     <string name="option_when_entered_short">ווען מען שרייבט איין</string>
     <string name="rule_vestos_kavua_missed_in_pregnancy">א וסת קבוע וואס איז אדורך אן א ראיה אין אנהייב הריון</string>
     <string name="rule_vestos_kavua_missed_in_pregnancy_short">אפרייסן ביי הריון</string>
-    <string name="option_counts">רעכנט זיך צום אפרייסן, אזוי ווי אלעמאל</string>
-    <string name="option_counts_short">רעכנט זיך</string>
-    <string name="option_does_not_count">רעכנט זיך נישט, און א הריון רייסט נישט אפ דעם וסת קבוע</string>
-    <string name="option_does_not_count_short">רעכנט זיך נישט</string>
+    <string name="option_counts">ציילט צום אפרייסן, אזוי ווי אלעמאל</string>
+    <string name="option_counts_short">ציילט</string>
+    <string name="option_does_not_count">ציילט נישט, דערפאר רייסט א הריון נישט אפ דעם וסת קבוע</string>
+    <string name="option_does_not_count_short">ציילט נישט</string>
     <string name="rule_vestos_kavua_after_birth">א וסת קבוע אין די כ״ד חדשים נאך א לידה</string>
     <string name="rule_vestos_kavua_after_birth_short">וסת קבוע נאך א לידה</string>
     <string name="option_exempt_24_months">ווערט נישט קבוע; א ראיה דעמאלט איז שלא בווסת</string>

@@ -433,6 +433,9 @@ fun VesesOnah.kinds(): List<String> = reasons.map { it.code() }
 fun Timeline.vestSlots(): List<String> =
     onahs.filter { onah -> onah.reasons.any { it !is Reason.Before } }.map { it.slot.toString() }
 
+/** The onahs kept for a reason of [code], in order. */
+fun Timeline.slotsKeptFor(code: String): List<String> = onahs.filter { code in it.kinds() }.map { it.slot.toString() }
+
 /** The kinds of the flags, in time order. */
 fun Timeline.flagKinds(): List<FlagKind> = flags.map { it.kind }
 
