@@ -249,7 +249,8 @@ private fun restFace(
         place = placeName(place),
         candles = restTime(candles.at, plainShabbos, tz) { zmanLine(candles, it) },
         candlesAreOver = candles.state == ZmanState.PASSED,
-        ends = restTime(end, plainShabbos, tz) { FaceLine(LineIcon.STARS, ends, it) },
+        // The name of a Shabbos's end says its day already.
+        ends = restTime(end, plainShabbos = last.isShabbos, tz) { FaceLine(LineIcon.STARS, ends, it) },
         ink = SKY.getValue(Sky.SUNSET).inks(),
     )
 }

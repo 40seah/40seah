@@ -98,7 +98,13 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
                 val shown = told.shown(size)
                 val all = shown.said.joinToString(" ")
                 assertEquals(cells != "2x1", after.name in all && after.time in all, "after, in $cells, $size: $all")
-                assertEquals(cells in LARGE, passed.said in shown.said, "passed, in $cells, $size: $all")
+                // The narrowest has no room for it with the word that it has passed.
+                val hasPassed = cells in LARGE && size.width > 276f
+                assertEquals(
+                    hasPassed,
+                    passed.said.oneSpaced in shown.said.map { it.oneSpaced },
+                    "passed, in $cells, $size: $all",
+                )
                 val isUpright = size.width / size.height < 3
                 val arc = cells in LARGE
                 if (isUpright || !arc) assertEquals(arc, told.hasArc(size), "the arc, in $cells, $size")
@@ -129,7 +135,10 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
                         // Where it has no room for the word, it is not there.
                         val passed = shown.texts.singleOrNull { it.id == R.id.widget_passed_name } ?: continue
                         val at = "$now, $size in $language at $scale: ${passed.text}"
-                        assertTrue(checkNotNull(told.faces).passed in passed.text, at)
+                        assertTrue(checkNotNull(told.faces).passed in passed.text.oneSpaced, at)
+                        // On the line of its time.
+                        val ofTime = listOf(passed.text.indexOfFirst(Char::isDigit), passed.text.lastIndex)
+                        assertEquals(1, ofTime.map(passed.layout::getLineForOffset).distinct().size, at)
                         assertEquals(told.face.ink.muted, passed.currentTextColor, at)
                     }
                 }
@@ -148,6 +157,22 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
                     // A text view steps by whole dp.
                     assertTrue(left < name + told.drawing.pixels(1f), "$size in $language at $scale: $left, $name")
                 }
+            }
+        }
+
+    @Test
+    fun howLongIsLeftIsUnderTheArcBesideTheName() =
+        inEveryLanguage { language, isRtl ->
+            atEveryTextSize { scale, scaled ->
+                val told = told(MORNING, isRtl, context = scaled)
+                val size = SizeF(380f, 176f)
+                assertTrue(told.hasArc(size))
+                val room = told.shown(size, scaled)
+                val top = room.findViewById<View>(R.id.widget_pill).upTo(room).sumOf { it.top }
+                // Where skyPicture draws the ground that the sun rises from.
+                val ground =
+                    told.drawing.pixels(R.dimen.widget_edge) + 0.78f * told.drawing.pixels(R.dimen.widget_arc_height)
+                assertTrue(top > ground, "$language at $scale: $top, $ground")
             }
         }
 
@@ -306,7 +331,7 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
         assertFalse(held(id).has(R.id.widget_line))
         val size = rooms.getValue("4x2").first()
         manager.updateAppWidgetOptions(id, options(size))
-        waitFor("drawing in $size") { onMain { held(id).layOut(size) }.has(R.id.widget_line) }
+        waitFor("drawing in $size") { held(id).let { onMain { it.layOut(size) } }.has(R.id.widget_line) }
     }
 
     /** What the app itself hands to a drawing. */
@@ -316,7 +341,7 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
             val id = put()
             inEveryLanguage { language, isRtl ->
                 change { model.pickPlace(brooklyn) }
-                val shown = held(id)
+                val shown = held(id).let { onMain { it.layOut(sizes.first()) } }
                 val direction = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
                 assertEquals(direction, shown.findViewById<View>(android.R.id.background).layoutDirection, language)
                 assertEquals(app.alarms.exactAllowed, shown.has(R.id.widget_left), language)
@@ -353,14 +378,8 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
         val size = SizeF(screen.widthPixels / screen.density, screen.heightPixels / screen.density)
         val told = told(MORNING)
         assertTrue(told.hasArc(size))
-        val sky =
-            onMain {
-                told
-                    .shown(size)
-                    .findViewById<ImageView>(R.id.widget_sky)
-                    .drawable
-                    .toBitmap()
-            }
+        val shown = told.shown(size)
+        val sky = onMain { shown.findViewById<ImageView>(R.id.widget_sky).drawable.toBitmap() }
         assertTrue(4 * sky.byteCount < 6 * screen.widthPixels * screen.heightPixels, "${sky.byteCount} for one of four")
     }
 

@@ -39,19 +39,20 @@ class ShabbosWidget : HomeWidget() {
 
         val over = over(content) + (place?.let { high(it, width) } ?: 0)
         val rows = content.rows
-        val high = rows.map { high(it, content.column) }
+        val gap = pixels(R.dimen.widget_gap)
+        val high = rows.map { high(it) }
         val more = (height - over - high.sum()).coerceAtLeast(0) / rows.size
         var top = over
         for ((row, its) in rows.zip(high)) {
             val room = its + more
             row.forEachIndexed { i, time ->
-                val start = (content.look.columns - row.size + i) * (content.column + pixels(R.dimen.widget_gap))
+                val after = row.drop(i + 1).sumOf { it.width + gap }
                 val line = layout(R.layout.widget_rest_row)
                 val its = if (time.isPassed) face.ink.muted else ink
-                stack(line, listOf(time.name, time.time), its, content.column, room, isCentered = true)
+                stack(line, listOf(time.name, time.time), its, time.width, room, isCentered = true)
                 line.setIcon(R.id.widget_icon, time.icon, its, R.dimen.widget_icon_large)
                 views.addView(time.holder, line)
-                views.place(time.holder, start, top, width - start - content.column, height - top - room, isRtl)
+                views.place(time.holder, width - after - time.width, top, after, height - top - room, isRtl)
             }
             top += room
         }
@@ -110,14 +111,15 @@ class ShabbosWidget : HomeWidget() {
         val icon: LineIcon?,
         val name: Words,
         val time: Words,
+        /** In pixels, of the row. */
+        val width: Int,
         val isPassed: Boolean,
     )
 
-    /** All that is written, in a [width], and each time in a [column]. */
+    /** All that is written, in a [width]. */
     private data class Content(
         val look: Look,
         val width: Int,
-        val column: Int,
         val title: Words?,
         val times: List<Time>,
     ) {
@@ -139,12 +141,17 @@ class ShabbosWidget : HomeWidget() {
                 lines = 2,
                 end = if (look.title == TitleAt.BEFORE) width - column else 0,
             )
-        val times =
-            listOf(
-                time(R.id.widget_candles, face.candles, look, column, isPassed = face.candlesAreOver),
-                time(R.id.widget_ends, face.ends, look, column),
-            )
-        return Content(look, width, column, title.takeIf { look.title != TitleAt.NOWHERE }, times)
+        val candles = time(R.id.widget_candles, face.candles, look, column, isPassed = face.candlesAreOver)
+        val times = listOf(candles, time(R.id.widget_ends, face.ends, look, column))
+        if (look.title != TitleAt.NOWHERE) return Content(look, width, title, times)
+        return Content(look, width, title = null, if (look.isWide) withRoom(times) else times)
+    }
+
+    /** One of the two [times] that is too long for its half takes what it needs from the other's. */
+    private fun Drawing.withRoom(times: List<Time>): List<Time> {
+        val least = pixels(R.dimen.widget_text_least)
+        val more = times.map { time -> (0..time.width).firstOrNull { fits(time.time, least, time.width + it) } ?: 0 }
+        return times.zip(more) { time, its -> time.copy(width = time.width + 2 * its - more.sum()) }
     }
 
     private fun Drawing.time(
@@ -181,6 +188,7 @@ class ShabbosWidget : HomeWidget() {
                 start = start,
                 said = said(time, isPassed = isPassed),
             ),
+            width,
             isPassed,
         )
     }
@@ -194,8 +202,8 @@ class ShabbosWidget : HomeWidget() {
         val figure = pixels(content.look.figure)
         val leastTime = if (content.look.day == DayAt.BEFORE_TIME) (figure * Drawing.MUCH_LARGER).toInt() else least
         val title = content.title?.let { largest(it, least, content.width) ?: return null } ?: least
-        val name = content.times.minOf { largest(it.name, least, content.column) ?: return null }
-        val time = content.times.minOf { largest(it.time, leastTime, content.column) ?: return null }
+        val name = content.times.minOf { largest(it.name, least, it.width) ?: return null }
+        val time = content.times.minOf { largest(it.time, leastTime, it.width) ?: return null }
         return (STEPS downTo 0).firstNotNullOfOrNull { step ->
             fun size(
                 least: Int,
@@ -217,7 +225,7 @@ class ShabbosWidget : HomeWidget() {
         time: Int,
     ): Content {
         val times = content.times.map { it.copy(name = it.name.copy(exact = name), time = it.time.copy(exact = time)) }
-        val names = times.map { high(it.name, content.column) }
+        val names = times.map { high(it.name, it.width) }
         val level = times.zip(names) { one, its -> one.copy(name = one.name.copy(more = names.max() - its)) }
         return content.copy(
             title = content.title?.copy(exact = title),
@@ -225,10 +233,7 @@ class ShabbosWidget : HomeWidget() {
         )
     }
 
-    private fun Drawing.high(
-        row: List<Time>,
-        width: Int,
-    ): Int = row.maxOf { high(it.name, width) + high(it.time, width) }
+    private fun Drawing.high(row: List<Time>): Int = row.maxOf { high(it.name, it.width) + high(it.time, it.width) }
 
     /** How much of the height the title takes from the times. */
     private fun Drawing.over(content: Content): Int =
@@ -238,7 +243,7 @@ class ShabbosWidget : HomeWidget() {
             ?: 0
 
     private fun Drawing.high(content: Content): Int {
-        val times = over(content) + content.rows.sumOf { high(it, content.column) }
+        val times = over(content) + content.rows.sumOf { high(it) }
         return maxOf(times, content.title?.let { high(it, content.width) } ?: 0)
     }
 

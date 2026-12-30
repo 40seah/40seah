@@ -109,16 +109,15 @@ internal fun Drawing.fitsWhole(
 /** What is left for the text itself in a [width]. */
 private fun Words.inside(width: Int): Int = (width - start - end).coerceAtLeast(1)
 
-/** The size in pixels of [words] in a place [width] wide and [high]: as large as fits, by the steps of a text view. */
-private fun Drawing.sizeIn(
+/** The size in pixels of [words] in a place [width] wide and [high]: as large as fits. */
+internal fun Drawing.sizeIn(
     words: Words,
     width: Int,
     high: Int,
 ): Int {
     val floor = pixels(R.dimen.widget_text_floor)
-    val steps = floor..most(words.size) step pixels(R.dimen.widget_text_step)
-    return steps.reversed().firstOrNull { fits(words, it, width) && high(words.copy(exact = it), width) <= high }
-        ?: floor
+    return (most(words.size) downTo floor)
+        .firstOrNull { fits(words, it, width) && high(words.copy(exact = it), width) <= high } ?: floor
 }
 
 /** How wide [text] of [size] pixels is on one line. */
@@ -188,7 +187,7 @@ internal fun Drawing.high(
 }
 
 /** How high each of [words] is under the others in [room]. What it is short of takes from each a share over its least. */
-private fun Drawing.shares(
+internal fun Drawing.shares(
     words: List<Words>,
     width: Int,
     room: Int,
@@ -198,13 +197,6 @@ private fun Drawing.shares(
     val share = (room - least.sum()).toFloat() / (most.sum() - least.sum()).coerceAtLeast(1)
     return most.zip(least) { a, b -> b + ((a - b) * share.coerceIn(0f, 1f)).toInt() }
 }
-
-/** The size in pixels that each of [words] gets from [stack] in [room]. */
-internal fun Drawing.sizes(
-    words: List<Words>,
-    width: Int,
-    room: Int,
-): List<Int> = words.zip(shares(words, width, room)) { one, its -> sizeIn(one, width, its) }
 
 /**
  * Writes [all] under each other, from the top or in the middle, and [last] over the lowest [under] pixels. Each text

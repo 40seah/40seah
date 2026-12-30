@@ -133,33 +133,41 @@ class NextZmanWidget : HomeWidget() {
         val (width, height) = setInside(views, size)
         val gap = pixels(R.dimen.widget_gap)
         val name = Words(R.id.widget_name, face.words, R.dimen.widget_text_title, lines = NAME_LINES)
-        val foot = addFoot(views, face, width)
+        val foot = addFoot(views, face, size, width)
 
         fun others(
             chip: Chip?,
             line: Words? = line(face),
+            over: Int = 0,
         ) = listOfNotNull(
             figure(face, R.dimen.widget_figure_large)
                 .copy(
                     least = R.dimen.widget_figure_least,
                     end = if (chip == null) 0 else chip.width + gap,
+                    more = over,
                     beside = listOf(R.id.widget_chip_beside),
                 ),
             line,
         )
-        val chip = chip(face, width / 2, height - foot) { listOf(name) + others(it) to width }
-        addChip(views, R.id.widget_chip_beside, face, chip)
 
-        fun free(line: Words?) = height - foot - (others(chip, line) + name).sumOf { high(it, width) }
+        fun chipBeside(its: Words) = chip(face, width / 2, height - foot) { listOf(its) + others(it) to width }
+
+        fun free(words: List<Words>) = height - foot - words.sumOf { high(it, width) }
         val arc = pixels(R.dimen.widget_arc_height)
-        val isAcross = free(line(face)) >= arc + gap
-        val line = lineWithPlace(face, width) { free(it) >= if (isAcross) arc + gap else 0 } ?: line(face)
-        if (line == null) views.setViewVisibility(R.id.widget_line, View.GONE)
-        val others = others(chip, line)
-        val free = free(line)
+        val isAcross = free(listOf(name) + others(chipBeside(name))) >= arc + gap
         val isBeside = !isAcross && size.width >= ARC_BESIDE && size.height >= Drawing.TALL
         val wide = if (isBeside) pixels(R.dimen.widget_arc_width) else width
-        val words = listOf(if (isBeside) name.copy(end = wide + gap) else name) + others
+        val title = if (isBeside) name.copy(end = wide + gap) else name
+        val chip = chipBeside(title)
+        addChip(views, R.id.widget_chip_beside, face, chip)
+
+        val over = if (isBeside && chip != null) underArc(title, others(chip).first(), chip, width) else 0
+
+        fun words(line: Words?) = listOf(title) + others(chip, line, over)
+        val line = lineWithPlace(face, width) { free(words(it)) >= if (isAcross) arc + gap else 0 } ?: line(face)
+        if (line == null) views.setViewVisibility(R.id.widget_line, View.GONE)
+        val words = words(line)
+        val free = free(words)
         stack(views, words, face.ink.text, width, height, under = if (isAcross) foot + free else foot)
 
         val side = pixels(R.dimen.widget_side)
@@ -182,6 +190,19 @@ class NextZmanWidget : HomeWidget() {
         return frame(size, views, place)
     }
 
+    /** How much lower than right under [name] the [figure] has to be, for the [chip] beside it to be under the small arc. */
+    private fun Drawing.underArc(
+        name: Words,
+        figure: Words,
+        chip: Chip,
+        width: Int,
+    ): Int {
+        // The arc's picture has some room under its line already.
+        val arc = pixels(R.dimen.widget_arc_height) - pixels(R.dimen.widget_gap_small)
+        val pill = high(chip.text, chip.size, chip.width) + 2 * pixels(R.dimen.widget_chip_edge)
+        return (arc - high(name, width) - (high(figure, width) - pill) / 2).coerceAtLeast(0)
+    }
+
     private fun line(face: NextFace): Words? = face.line?.let { Words(R.id.widget_line, it, lines = 2) }
 
     /** The city beside the line under the time, or else under it where it [hasRoom]; null if a text would give way for it. */
@@ -198,22 +219,26 @@ class NextZmanWidget : HomeWidget() {
     }
 
     /**
-     * The zman that has passed, where its half of [width] has room for it with the word that it has, and the one after it.
-     * Gives how high the foot is, with its line.
+     * The zman that has passed, where each half of [width] has room, this one's for the word that it has passed too, and
+     * the one after it. Gives how high the foot is, with its line.
      */
     private fun Drawing.addFoot(
         views: RemoteViews,
         face: NextFace,
+        size: SizeF,
         width: Int,
     ): Int {
         val (text, muted) = face.ink.run { text to muted }
         val picture = pixels(R.dimen.widget_icon) + pixels(R.dimen.widget_gap_small)
         val half = (width - pixels(R.dimen.widget_gap)) / 2 - picture
+        val after = after(face)
         val passed =
             face.passed
+                ?.takeIf { size.width >= Drawing.WIDE }
+                // That it has passed stays beside its time, on one line.
+                ?.let { it.copy(time = it.time.replace(' ', '\u00A0')) }
                 ?.let { Words(R.id.widget_passed_name, nameAndTime(it), lines = 2) }
-                ?.takeIf { fits(it, pixels(it.least), half) }
-        val after = after(face)
+                ?.takeIf { listOfNotNull(it, after).all { one -> fits(one, pixels(one.least), half) } }
         views.setImageViewColorFilter(R.id.widget_divider, text)
         views.setIcon(R.id.widget_passed_icon, face.passed?.icon.takeIf { passed != null }, muted)
         views.setIcon(R.id.widget_after_icon, face.after?.icon, text)
@@ -248,7 +273,7 @@ class NextZmanWidget : HomeWidget() {
 
     /**
      * How long is left, no wider than [most]; null where it does not say. Its text is no larger than the name gets, the
-     * first of the texts that stand [beside] it, or with it, in a width and a [height].
+     * first of the texts that stand [beside] it, or with it, in a width and a [height], and no higher than its place.
      */
     private fun Drawing.chip(
         face: NextFace,
@@ -261,8 +286,17 @@ class NextZmanWidget : HomeWidget() {
         val (texts, width) = beside(wanted)
         // It gives way with the others first.
         val words = texts.map { if (it.isChip) it.copy(exact = null) else it }
-        val sizes = words.zip(sizes(words, width, height)).filter { (one) -> one == words.first() || one.isChip }
-        return chip(text, most, warns = face.isOver, size = minOf(wanted.size, sizes.minOf { it.second }))
+        val left = Words(R.id.widget_left, text, more = 2 * pixels(R.dimen.widget_chip_edge))
+        val sizes =
+            words.zip(shares(words, width, height)).mapNotNull { (one, its) ->
+                when {
+                    one == words.first() || one.isChip -> sizeIn(one, width, its)
+                    R.id.widget_chip_beside in one.beside -> sizeIn(left, width, its)
+                    else -> null
+                }
+            }
+        val least = pixels(R.dimen.widget_text).coerceAtMost(pixels(R.dimen.widget_text_least))
+        return chip(text, most, warns = face.isOver, size = minOf(wanted.size, sizes.min().coerceAtLeast(least)))
     }
 
     /** Puts [chip] into [holder], or takes that away without one. */

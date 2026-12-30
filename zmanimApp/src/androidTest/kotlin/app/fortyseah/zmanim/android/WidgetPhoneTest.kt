@@ -485,3 +485,6 @@ abstract class WidgetPhoneTest(
             )
     }
 }
+
+/** This, with a space also where a line may not be broken. */
+internal val CharSequence.oneSpaced: String get() = "$this".replace('\u00A0', ' ')

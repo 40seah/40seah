@@ -16,6 +16,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.at
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assume.assumeTrue
 import kotlin.test.assertNotNull
@@ -30,9 +31,16 @@ abstract class ZmanimPhoneTest : PhoneTest() {
     protected fun change(what: suspend ZmanimApplication.() -> Unit) {
         val before = app.planning
         onMain { app.what() }
-        val planning = assertNotNull(app.planning)
-        assertNotSame(before, planning)
-        runBlocking { planning.join() }
+        assertNotSame(before, app.planning)
+        // One gives way to the next, which the phone may ask for meanwhile.
+        runBlocking {
+            withTimeout(LIMIT) {
+                do {
+                    val planning = assertNotNull(app.planning)
+                    planning.join()
+                } while (planning.isCancelled)
+            }
+        }
     }
 
     /** The screens' model of an app that was just installed, at the time [now] in Brooklyn. */

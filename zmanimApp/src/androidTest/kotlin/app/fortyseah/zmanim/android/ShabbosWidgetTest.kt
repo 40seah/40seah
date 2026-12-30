@@ -146,7 +146,7 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
             }
         }
 
-    private val TextView.plain: String get() = "$text".replace('\u00A0', ' ')
+    private val TextView.plain: String get() = text.oneSpaced
 
     @Test
     fun thePicturesAreThereWhereTheyHaveRoom() {
@@ -214,6 +214,6 @@ class ShabbosWidgetTest : WidgetPhoneTest("ShabbosWidget", ShabbosWidget(), "2x2
         val THREE_CELLS_ON_ITS_SIDE = SizeF(411f, 51f)
 
         /** All that is said, as one text. */
-        fun oneLine(texts: List<String>) = texts.joinToString(" ").replace(marks, "").replace('\u00A0', ' ')
+        fun oneLine(texts: List<String>) = texts.joinToString(" ").replace(marks, "").oneSpaced
     }
 }
