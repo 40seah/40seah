@@ -6,13 +6,14 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.assertContrast
 import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.parts.AppIcon
+import app.fortyseah.ui.parts.LAYER_TO_ICON
 import org.jetbrains.skia.Bitmap
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Where a phone's cut of a launcher icon begins, in the 1024 units of its file. */
-private const val TILE_START = 171
+/** The side of a launcher icon's file, in its units, and of the iPhone's image, in pixels. */
+private const val ICON = 1024
 
 /** The app's icons, each drawn at the 1024 pixels the iPhone's has: README.md copies the images it saves there. */
 class LauncherIconTest : ScreenshotTests() {
@@ -41,20 +42,21 @@ class LauncherIconTest : ScreenshotTests() {
         assertEquals(HomeIcon.entries - HomeIcon.LETTERS, points.keys.toList())
         points.forEach { (icon, point) ->
             drawn(icon) { image ->
-                fun at(unit: Int) = ((unit - TILE_START) * 1.5f / SCALE).dp
+                // The picture is the middle of the layer, which is larger by LAYER_TO_ICON.
+                fun at(unit: Int) = (((unit - ICON / 2) * LAYER_TO_ICON + ICON / 2) / SCALE).dp
                 val (x, y) = point
                 assertContrast("${icon.name} on the tile", image.at(at(x), at(y)), image.at(15.dp, 15.dp), 3.0)
             }
         }
     }
 
-    /** Saves [icon] as `icon-<its name on the phone>` and gives its picture to [read]. */
+    /** Saves [icon] as `icon-<its set on the iPhone>` and gives its picture to [read]. */
     private fun drawn(
         icon: HomeIcon,
         read: (Bitmap) -> Unit,
     ) {
-        val side = 1024 / SCALE
-        themed("icon-${icon.phoneName}", width = side, height = side, read = read) {
+        val side = ICON / SCALE
+        themed("icon-${icon.onIphone ?: "AppIcon"}", width = side, height = side, read = read) {
             AppIcon(icon, side.dp, RectangleShape)
         }
     }
@@ -68,24 +70,30 @@ class LauncherIconTest : ScreenshotTests() {
                 .map { it.value }
                 .toList()
 
-        // The name the ring has kept from before there was a choice (AndroidIcon).
-        val names = HomeIcon.entries.map { if (it == HomeIcon.RING) "MainActivity" else it.phoneName }
-        assertEquals(names, aliases.map { it.substringAfter("android:name=\".").substringBefore('"') })
-        assertEquals(listOf(true) + List(names.size - 1) { false }, aliases.map { "enabled=\"false\"" !in it })
+        fun each(attribute: String) = aliases.map { it.substringAfter("android:$attribute=\"").substringBefore('"') }
+        assertEquals(HomeIcon.entries.map { ".${it.onAndroid}" }, each("name"))
+        assertEquals(HomeIcon.entries.map { launcherIcon(it) }, each("icon"))
+        assertEquals(setOf(".FortySeahActivity"), each("targetActivity").toSet())
+        val on = HomeIcon.entries.zip(aliases).filter { (_, alias) -> "enabled=\"false\"" !in alias }
+        assertEquals(listOf(HomeIcon.RING), on.map { it.first })
         assertTrue(aliases.all { "android.intent.category.LAUNCHER" in it })
 
         val sets = SourceScan.firstGroup(Regex("ALTERNATE_APPICON_NAMES: (.+)"), "iosApp/project.yml").split(" ")
-        assertEquals((HomeIcon.entries - HomeIcon.LETTERS).map { it.phoneName }, sets)
+        assertEquals(HomeIcon.entries.mapNotNull { it.onIphone }, sets)
         val catalog = SourceScan.file("iosApp/iosApp/Assets.xcassets")
         sets.forEach { assertTrue(catalog.resolve("$it.appiconset/$it.png").isFile, "$it has no image") }
     }
+
+    /** The launcher icon of [icon] in Android's resources; the letters' has the plain name. */
+    private fun launcherIcon(icon: HomeIcon) =
+        "@mipmap/ic_launcher" + if (icon == HomeIcon.LETTERS) "" else "_${icon.name.lowercase()}"
 
     /** Compose draws the foreground too and reads no resource named in it, so the other files repeat its outlines. */
     @Test
     fun theOneColorAndNotificationIconsHaveTheSameLetters() {
         val (_, disc, _, mem, geresh) = paths("ic_launcher_foreground")
         assertEquals(listOf(disc + mem + geresh), paths("ic_launcher_monochrome"))
-        assertEquals(listOf(mem, geresh), paths("ic_stat_reminder"))
+        assertEquals(listOf(mem, geresh), paths("ic_stat_letters"))
     }
 
     @Test

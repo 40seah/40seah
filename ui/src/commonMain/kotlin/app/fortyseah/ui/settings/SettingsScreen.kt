@@ -39,6 +39,7 @@ import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.rememberCalendarView
 import app.fortyseah.ui.rememberFlag
+import app.fortyseah.ui.rememberFromPhone
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
 import app.fortyseah.ui.rememberShitos
@@ -47,6 +48,7 @@ import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.auto_save_explain
 import app.fortyseah.ui.res.auto_save_off
 import app.fortyseah.ui.res.auto_save_seconds
+import app.fortyseah.ui.res.icon_explain
 import app.fortyseah.ui.res.lookup_offline
 import app.fortyseah.ui.res.lookup_offline_note
 import app.fortyseah.ui.res.lookup_phone_note
@@ -120,7 +122,7 @@ fun SettingsScreen(
         }
         Section(stringResource(Res.string.section_privacy)) {
             Opens(CardKind.APP_LOCK, onOff(model.rememberFlag(Flag.APP_LOCK)))
-            model.rememberHomeIcon(platform)?.let { Opens(CardKind.APP_ICON, stringResource(it.title)) }
+            model.rememberFromPhone { platform.homeIcon }?.let { Opens(CardKind.APP_ICON, stringResource(it.title)) }
             if (model.offers(CardKind.BACKUP)) {
                 // While backup is on, the row says when it last ran; otherwise On or Off.
                 val record = remember(revision) { platform.backupRecord() }
@@ -288,6 +290,7 @@ fun SettingCard(
             }
 
             CardKind.APP_ICON -> {
+                Note(stringResource(Res.string.icon_explain))
                 AppIconChoices(model, platform)
             }
 

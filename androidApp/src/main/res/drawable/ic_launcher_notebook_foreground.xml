@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A closed notebook with a strap. Also the icon in one color, so what is cut out of it is open (ADR 0167). -->
+<!-- A closed notebook with a strap. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"

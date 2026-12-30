@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app icon's own drawing on a reminder, without the empty room a launcher icon has around it. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/ic_launcher_notebook_foreground"
     android:inset="-50%" />

@@ -45,6 +45,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.restoreFrom
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Flag
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
@@ -116,6 +117,17 @@ class SetupQuestionsTest {
         model.nextStep()
         assertNull(model.setup.current)
         assertAsksNothing()
+    }
+
+    @Test
+    fun anIphoneSetUpBeforeThereWasAChoiceOfIconsIsNotAskedForOne() {
+        phone.homeIcon = HomeIcon.LETTERS
+        phone.pausesWhenUnused = null
+        fromBefore()
+        val model = opened()
+        model.setup.sawWhatsNew()
+        model.setup.askNew()
+        assertNull(model.setup.current)
     }
 
     @Test

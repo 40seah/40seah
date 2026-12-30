@@ -7,8 +7,8 @@ import app.fortyseah.ui.model.ReminderKind
 import kotlinx.datetime.TimeZone
 
 /**
- * A phone on version 0.1.4 that may let reminders come, stop an app left unopened, keep a list as Samsung does, and let
- * an app choose its language or, with a [homeIcon], its icon. With a [memoryDriver] it has the tour, as real phones do.
+ * A phone on version 0.1.4 that may let reminders come, stop an app left unopened, keep a list as Samsung does and let an
+ * app choose its language. It has a backup by a [backupName], an icon to change by a [homeIcon], a tour by a [memoryDriver].
  */
 open class ReminderPhone(
     override var notificationsAllowed: Boolean? = true,

@@ -6,7 +6,6 @@ set -euo pipefail
 WORKTREE=${WORKTREE:?run this through inside.sh}
 BENCH_DIR=${BENCH_DIR:?run this through inside.sh}
 APP_ID=${APP_ID:?run this through inside.sh}
-ACTIVITY=${ACTIVITY:?run this through inside.sh}
 INSIDE=$WORKTREE/docker/tools/inside.sh
 BENCH_PY=$WORKTREE/docker/tools/bench.py
 APKS=$WORKTREE/androidApp/build/outputs/apk
@@ -139,7 +138,7 @@ count() {
 count_runs() {
   install_build debug
   # -D holds the app until the debugger attaches, so the cold start is counted from its first call.
-  adb shell am start -D -n "$ACTIVITY" >/dev/null
+  adb shell am start -D -n "$("$INSIDE" app activity)" >/dev/null
   sleep 2
   count coldStart sleep 10
   for s in "${scenarios[@]}"; do
@@ -156,11 +155,13 @@ time_runs() {
   "$INSIDE" app restart
   sleep 10
   adb shell cmd package compile -f -m speed-profile "$APP_ID" >/dev/null
+  local activity
+  activity=$("$INSIDE" app activity)
   for _ in $(seq $STARTS); do
     adb shell am force-stop "$APP_ID"
     adb shell 'echo 3 > /proc/sys/vm/drop_caches'
     sleep 1
-    adb shell am start -W -n "$ACTIVITY" | grep TotalTime >>"$BENCH_DIR/coldStart.times.txt"
+    adb shell am start -W -n "$activity" | grep TotalTime >>"$BENCH_DIR/coldStart.times.txt"
     sleep 2
   done
   # A minute of no input draws almost nothing, so it is only counted.

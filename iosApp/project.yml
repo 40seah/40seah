@@ -56,7 +56,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
-        # Android's icon at 1024 px, opaque as Apple requires; README.md shows how it is drawn.
+        # The store's icon at 1024 px, opaque as Apple requires; README.md shows how it is drawn.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # The others she can pick in the app, by HomeIcon's names (ADR 0167). The App Store shows the one above.
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: RingIcon CalendarIcon NotebookIcon PageIcon CheckIcon DiscIcon

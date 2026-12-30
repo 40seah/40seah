@@ -681,7 +681,7 @@
 
     <!-- The app icon -->
     <string name="settings_app_icon">App icon</string>
-    <string name="icon_explain">The app's picture on your phone. Its reminders have it too.</string>
+    <string name="icon_explain">The app’s picture on your phone. Its reminders have it too.</string>
     <string name="icon_ring">Ring</string>
     <string name="icon_notebook">Notebook</string>
     <string name="icon_page">Page</string>
@@ -690,7 +690,7 @@
     <string name="icon_letters">מ׳</string>
     <string name="icon_store">As in the app store</string>
     <string name="icon_title">Change the icon?</string>
-    <string name="icon_closes">The app closes. Open it again from its new icon.</string>
+    <string name="icon_closes">The app closes. Open it again from its new icon, which can take a few seconds to show.</string>
     <string name="icon_confirm">Change</string>
 
     <!-- Backup -->
@@ -1062,6 +1062,8 @@
     <string name="how_to_privacy_1_detail">The app then opens only with your fingerprint, face or screen lock.</string>
     <string name="how_to_privacy_2">Turn on Hide notification details</string>
     <string name="how_to_privacy_2_detail">On a locked phone notifications say only Reminder, Shabbos or Yom Tov. With this on, they say only Reminder when it is unlocked too.</string>
+    <string name="how_to_privacy_3">Under App icon, pick the app’s picture</string>
+    <string name="how_to_privacy_3_detail">All but מ׳ are plain pictures, which say nothing of what the app is.</string>
     <string name="how_to_privacy_note">What you enter stays on this phone, unless you share it or make a backup or a file of it.</string>
 
     <string name="how_to_sharing">Share your calendar with your husband</string>

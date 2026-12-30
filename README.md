@@ -118,7 +118,7 @@ ImageMagick:
 ```sh
 docker/dev.sh gradle :ui:jvmChecksTest --tests "*LauncherIconTest" --rerun
 for image in ui/build/screenshots/icon-*.png; do
-  icon=$(basename "$image" .png | sed 's/^icon-//; s/^LettersIcon$/AppIcon/')
+  icon=$(basename "$image" .png); icon=${icon#icon-}
   magick "$image" -alpha off -strip "iosApp/iosApp/Assets.xcassets/$icon.appiconset/$icon.png"
 done
 ```

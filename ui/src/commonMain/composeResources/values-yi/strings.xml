@@ -673,7 +673,7 @@
 
     <!-- The app icon -->
     <string name="settings_app_icon">אייקאן פון דער עפ</string>
-    <string name="icon_explain">דאס בילד פון דער עפ אויף אייער פאון. די דערמאנונגען האבן עס אויך.</string>
+    <string name="icon_explain">דאס בילדל פון דער עפ אויף אייער פאון. די דערמאנונגען האבן עס אויך.</string>
     <string name="icon_ring">רינג</string>
     <string name="icon_notebook">העפט</string>
     <string name="icon_page">בלאט</string>
@@ -682,8 +682,8 @@
     <string name="icon_letters">מ׳</string>
     <string name="icon_store">ווי אין עפ סטאר</string>
     <string name="icon_title">טוישן דעם אייקאן?</string>
-    <string name="icon_closes">די עפ וועט זיך פארמאכן. עפנט עס נאכאמאל פון דעם נייעם אייקאן.</string>
-    <string name="icon_confirm">טוישט</string>
+    <string name="icon_closes">די עפ וועט זיך פארמאכן. עפנט עס נאכאמאל פון דעם נייעם אייקאן. עס קען נעמען א פאר סעקונדעס ביז מען זעט אים.</string>
+    <string name="icon_confirm">טוישן</string>
 
     <!-- Backup -->
     <string name="settings_backup">באקאפ</string>
@@ -1052,6 +1052,8 @@
     <string name="how_to_privacy_1_detail">דערנאך עפנט זיך די עפ נאר מיט אייער פינגער, פנים אדער סקרין שלאס.</string>
     <string name="how_to_privacy_2">שטעלט אן "באהאלטן פרטים אין מעלדונגען"</string>
     <string name="how_to_privacy_2_detail">אויף א פארשלאסענעם פאון זאגן די מעלדונגען נאר "דערמאנונג", "שבת" אדער "יום טוב". ווען דאס איז אן, זאגן זיי נאר "דערמאנונג" אויך ווען ער איז אפן.</string>
+    <string name="how_to_privacy_3">אונטער "אייקאן פון דער עפ", קלויבט אויס א בילדל</string>
+    <string name="how_to_privacy_3_detail">אלע חוץ מ׳ זענען פשוטע בילדלעך, וואס זאגן נישט וואס די עפ איז.</string>
     <string name="how_to_privacy_note">וואס איר פארשרייבט בלייבט אויף דעם פאון, חוץ אויב איר שעירט עס אדער מאכט דערפון א באקאפ אדער א פייל.</string>
 
     <string name="how_to_sharing">שעירן אייער קאלענדאר מיט אייער מאן</string>
@@ -1087,7 +1089,7 @@
     <string name="search_shabbos">יום טוב שטיל</string>
     <string name="search_discreet">פריוואט פריוואטקייט ווערטער</string>
     <string name="search_app_lock">פאסווארט קאד פינגער פנים</string>
-    <string name="search_app_icon">לאגא בילד סימבאל האום סקרין באהאלטן</string>
+    <string name="search_app_icon">לאגא בילד בילדל סימבאל האום סקרין באהאלטן</string>
     <string name="search_backup">גוגל עפל קלאוד צוריקשטעלן</string>
     <string name="search_sharing">מאן ווייב סינק צווייטער פאון אויפהערן סערווער</string>
     <string name="search_export">סעיוו פייל קאפיע פאסווארט נייער פאון אימפארט</string>

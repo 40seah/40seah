@@ -32,6 +32,7 @@ import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
+import app.fortyseah.ui.res.icon_explain
 import app.fortyseah.ui.res.notif_about
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.section_reminders
@@ -79,7 +80,7 @@ fun FirstRun(
                 model,
                 stringResource(Res.string.app_name),
                 stringResource(Res.string.welcome_line),
-                picture = { SoftShape(SoftOutline.TWELVE) { AppMark(HomeIcon.LETTERS) } },
+                picture = { SoftShape(SoftOutline.TWELVE) { AppMark() } },
                 button = Res.string.welcome_start,
                 centered = true,
             ) {
@@ -170,9 +171,12 @@ fun FirstRun(
                 step,
                 model,
                 stringResource(CardKind.APP_ICON.title),
-                stringResource(DesignRes.string.setup_later_in_settings),
+                stringResource(Res.string.icon_explain),
                 picture = null,
-            ) { AppIconChoices(model, platform) }
+            ) {
+                AppIconChoices(model, platform)
+                Note(stringResource(DesignRes.string.setup_later_in_settings))
+            }
         }
 
         SetupStep.REMINDERS -> {

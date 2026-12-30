@@ -27,10 +27,11 @@ app's icons to be similar, so there the app cannot start with another: the owner
   knows the app: so an update leaves the icon in its place there, as the ring. An alias once released is never renamed
   or removed, or a phone that has it on would lose the app's icon.
 - **Android closes the app for it.** It does so by itself to an app opened from an icon that is gone. So the card asks
-  first, and the app then closes at once.
+  first, and the app then closes at once. Android 8 and 9 show the new icon only about ten seconds later, so the card says
+  that it can take a little.
 - **On an iPhone the others are alternate icons** (`IosIcon`, `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`). It
-  starts on the מ׳. Setup asks before its question on reminders (`SetupStep.ICON`), and iOS says itself that the icon
-  changed. Whoever has the app already is not asked again, and finds it in Settings.
+  starts on the מ׳. A new phone's setup asks before its question on reminders (`SetupStep.ICON`), and iOS says itself
+  that the icon changed. Whoever has the app already is not asked, and finds it in Settings and in Help, FAQ.
 - **A reminder has the icon she has.** On Android it is the same drawing in one color (`onReminders`), read as each
   reminder shows. An iPhone does so by itself.
 - **Welcome keeps the מ׳,** which she has just seen in the store. The picture of a locked phone in setup has her icon.
@@ -39,6 +40,8 @@ app's icons to be similar, so there the app cannot start with another: the owner
 
 - After the update the icon of whoever has the app on Android turns from the מ׳ into the ring. On an iPhone nothing
   changes.
+- Another home screen than Google's may drop the icon when it changes, which was not tried. The app is then in the list of
+  all apps.
 - What the choice does not change: the name under the icon, and on Android the icon in the phone's own list of apps and
   in recent apps after a tap on a reminder, which is the ring.
 - The image in Google Play is uploaded by hand and stays the מ׳.

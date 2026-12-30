@@ -43,7 +43,7 @@ A value or piece that is missing is added here, once.
   - `Tiny`, `Small`: a key's swatch; icon tiles.
   - `Chip`: a chip of one line or more.
   - `Card`, `Sheet`: a section's card; the calendar's month sheet.
-  - `AppMark`: the app icon's tile, on Welcome and a locked phone.
+  - `AppMark`: the app icon's tile on Welcome.
   - `Tile`, `Banner`: a large tile, and the zmanim app's banner.
 - `Sizes`: fixed sizes of the shared pieces.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
@@ -274,10 +274,10 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
-- `AppMark`: one of the app's icons on its raised, rounded tile at any size, as on Welcome, the picture of a locked phone
-  and the App icon card.
-- `AppIcon`: one of the app's icons alone, cut to a shape, from the layers of Android's launcher icon, which the build copies from
-  androidApp.
+- `AppMark`: the store's icon on its raised, rounded tile on Welcome.
+- `AppIcon`: one of the app's icons as a row's tile, or cut to another size and shape, from the layers of Android's
+  launcher icon, which the build copies from androidApp.
+- `LAYER_TO_ICON`: how much larger such a layer is than what the phone shows of it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
 
@@ -931,8 +931,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Platform`, `NoPlatform`: everything 40seah asks of the phone, and a phone that supplies nothing (desktop, tests). A
   screen takes the one part it uses, not `Platform`.
-- `PhoneBackup`, `PhoneFiles`, `PhoneScanner`, `PhoneLock`, `PhoneIcon`: the parts only 40seah uses. The rest are `PhoneLocator`,
-  `PhoneDisplay`, `PhoneLanguage`, `PhoneReminders` and `PhoneApp`.
+- `PhoneBackup`, `PhoneFiles`, `PhoneScanner`, `PhoneLock`, `PhoneIcon`: the parts only 40seah uses. The rest are
+  `PhoneLocator`, `PhoneDisplay`, `PhoneLanguage`, `PhoneReminders` and `PhoneApp`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
@@ -2073,9 +2073,9 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `PhoneAlarms`, `replace`, `show`, `exactAllowed`: an app's alarms, set in place of the last ones, and the notifications
   they show.
-- `AlarmStyle`: an app's own names for its alarms, its notifications' icon, read as each one shows, and color, whether a locked phone hides their
-  words, and whether one leaves by itself once it is over. 40seah's is `REMINDERS`, beside `ReminderReceiver`, and the
-  zmanim app's `ALERTS`, beside `AlertReceiver`.
+- `AlarmStyle`: an app's own names for its alarms, its notifications' color and their icon, which it reads as each one
+  shows, whether a locked phone hides their words, and whether one leaves by itself once it is over. 40seah's is
+  `REMINDERS`, beside `ReminderReceiver`, and the zmanim app's `ALERTS`, beside `AlertReceiver`.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AlarmReceiver.kt`
 
@@ -2453,6 +2453,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `pickMinhag`: opens a minhag's group and taps it there, in Settings or in setup.
 - `withCustomOfHerOwn`: a model on Custom, with a rule and a nightfall she set herself.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
+- `finishSetup`: goes through what is left of setup and gives its steps, for a test of what it asks.
 - `startedLater`: the app as it starts on a phone in use a minute after the last save, as after an update.
 - `appOn`: the app on a `SharingTestPhone`, past its first run unless told not, whose syncs and waits run in virtual
   time.

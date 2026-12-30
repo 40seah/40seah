@@ -18,11 +18,10 @@ internal class IosIcon(
     override val homeIcon: HomeIcon?
         get() =
             if (app.supportsAlternateIcons) {
-                HomeIcon.entries.firstOrNull { it.phoneName == app.alternateIconName } ?: HomeIcon.LETTERS
+                HomeIcon.entries.first { it.onIphone == app.alternateIconName }
             } else {
                 null
             }
 
-    override fun changeIcon(to: HomeIcon) =
-        app.setAlternateIconName(to.phoneName.takeIf { to != HomeIcon.LETTERS }) { scope.launch { onChanged() } }
+    override fun changeIcon(to: HomeIcon) = app.setAlternateIconName(to.onIphone) { scope.launch { onChanged() } }
 }

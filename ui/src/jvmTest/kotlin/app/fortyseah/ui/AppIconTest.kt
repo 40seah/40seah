@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import app.fortyseah.design.res.cancel
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -73,20 +74,15 @@ class AppIconTest : ScreenshotTests() {
         drawnStill(model) { assertFalse(title in texts()) }
     }
 
-    /** The steps of a first run on [phone], in order, of a calendar of its own or [fromAnotherPhone]. */
+    /** The steps of a first run on [phone], of a calendar of its own or [fromAnotherPhone]. */
     private fun steps(
         phone: Platform,
         fromAnotherPhone: Boolean = false,
     ): List<SetupStep> {
-        val model = AppModel(freshStore(TestClock(now)), phone, TestClock(now))
+        val clock = TestClock(now)
+        val model = AppModel(freshStore(clock), phone, clock)
         model.locations.chooseDefaultPlace(brooklyn)
-        return buildList {
-            while (true) {
-                val step = model.setup.current ?: break
-                add(step)
-                model.setup.nextStep(step, fromAnotherPhone)
-            }
-        }
+        return model.finishSetup(fromAnotherPhone)
     }
 
     @Test
@@ -98,6 +94,17 @@ class AppIconTest : ScreenshotTests() {
         assertFalse(SetupStep.ICON in steps(iPhone, fromAnotherPhone = true))
     }
 
+    /** The gold beside the letter is in no other icon that is on the page. */
+    @Test
+    fun theLockedPhoneInSetupHasTheIconSheHas() {
+        val model = sampleModel(now)
+        listOf(android to false, iPhone to true).forEach { (phone, letters) ->
+            themed("app-icon-locked-${phone.homeIcon}", read = { assertEquals(letters, it.shows(GERESH)) }) {
+                FirstRun(SetupStep.REMINDERS, model, phone, now)
+            }
+        }
+    }
+
     @Test
     fun theCardAndTheQuestionInEveryLanguage() =
         inEveryLanguage { suffix, rtl ->
@@ -105,4 +112,15 @@ class AppIconTest : ScreenshotTests() {
             lightAndDark("app-icon-card-$suffix", rtl) { SettingCard(CardKind.APP_ICON, model, android) }
             lightAndDark("app-icon-setup-$suffix", rtl) { FirstRun(SetupStep.ICON, model, iPhone, now) }
         }
+
+    @Test
+    fun theCardIsWholeInEveryWindow() {
+        val model = sampleModel(now, phone = android)
+        wholeInEveryWindow("app-icon", mapOf("card" to { SettingCard(CardKind.APP_ICON, model, android) }))
+    }
+
+    private companion object {
+        /** The color of the geresh of ic_launcher_foreground.xml. */
+        const val GERESH = 0xEDB23F
+    }
 }

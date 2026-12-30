@@ -68,6 +68,7 @@ import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.calendar.rememberTints
 import app.fortyseah.ui.model.Flag
+import app.fortyseah.ui.model.HomeIcon
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.TestingNotice
@@ -115,7 +116,7 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 class TabsScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-11T17:00:00Z")
     private val clock = TestClock(now)
-    private val platform = NoPlatform
+    private val platform = ReminderPhone(homeIcon = HomeIcon.RING)
 
     private fun model(at: Instant = now) = sampleModel(at)
 
@@ -447,7 +448,12 @@ class TabsScreenshotTest : ScreenshotTests() {
     @Test
     fun setupIsWholeInEveryWindow() {
         val phone =
-            ReminderPhone(hasNeverSleepingList = true, canChooseLanguage = true, memoryDriver = tourDriver)
+            ReminderPhone(
+                hasNeverSleepingList = true,
+                canChooseLanguage = true,
+                memoryDriver = tourDriver,
+                homeIcon = HomeIcon.LETTERS,
+            )
         val nowhere = AppModel(freshStore(clock), asksForLocation, clock)
         val inBrooklyn = AppModel(freshStore(clock), phone, clock).apply { locations.chooseDefaultPlace(brooklyn) }
         val pages: Map<String, @Composable () -> Unit> =
