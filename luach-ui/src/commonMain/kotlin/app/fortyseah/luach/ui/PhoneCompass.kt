@@ -1,13 +1,12 @@
 package app.fortyseah.luach.ui
 
-import app.fortyseah.luach.ui.model.CompassCheck
 import app.fortyseah.places.Place
 import kotlinx.coroutines.flow.Flow
 
 /** Which way one looks who holds the phone, flat or up in front of him: [degrees] from true north, clockwise. */
 data class Heading(
     val degrees: Float,
-    /** The compass may be off: it is not yet set, or metal or a magnet is near it ([CompassCheck]). */
+    /** The compass may be off: it is not yet set, or metal or a magnet is near it. */
     val isRough: Boolean,
 )
 

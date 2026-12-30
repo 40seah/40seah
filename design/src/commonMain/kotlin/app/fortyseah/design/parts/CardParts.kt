@@ -44,7 +44,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
@@ -84,7 +83,7 @@ internal val LocalPageHeight = compositionLocalOf { Dp.Infinity }
 @Composable
 fun Modifier.wholeSquare(
     widest: Dp,
-    under: Dp = 0.dp,
+    under: Dp = Dp.Hairline,
 ): Modifier = widthIn(max = min(widest, LocalPageHeight.current - under)).fillMaxWidth().aspectRatio(1f)
 
 /**
