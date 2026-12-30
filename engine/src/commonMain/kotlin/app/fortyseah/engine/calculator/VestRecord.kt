@@ -217,14 +217,14 @@ internal class VestRecord(
 
     /**
      * Where the onahs of a vest kavua of [pattern] after [s] end: with its vestos, or for one from [findings] (BB 10:7)
-     * with the next finding or, kept in full, the next period too.
+     * with the next finding or, kept in full, the next period too, also one with a finding in it.
      */
     fun kavuaEnd(
         pattern: KavuaPattern,
         s: Source,
     ): OnahSlot? {
         if (!pattern.fromFindings) return vestosEnd(s)
-        val next = if (pattern.lechumra) findings else findings + afterFindings
+        val next = if (pattern.lechumra) findings else findings + sources.filter { it.flow != s.flow }
         return next.map { it.slot }.filter { it > s.slot }.minOrNull()
     }
 

@@ -1010,6 +1010,15 @@ class KavuaTest {
             listOf("day of 2027-06-16", "day of 2027-07-13"),
             later.timeline("2027-05-21", "2027-07-31", settings).slotsKeptFor("kavua-haflagah28"),
         )
+        // A period with blood on a bedikah in it ends them where it began: day 82 from 21 April, 11 July, was never due.
+        val within = findings(fourWeeksApart)
+        listOf("2027-04-21T10:00", "2027-07-09T10:00").forEach(within::sighting)
+        within.bloodOnBedikah("2027-07-13T10:00")
+        assertEquals(
+            listOf("day of 2027-05-18", "day of 2027-06-14"),
+            within.timeline("2027-04-22", "2027-07-12", settings).slotsKeptFor("kavua-haflagah28"),
+        )
+        assertFalse(within.isSetAsideBy("2027-07-13T10:00", settings, KavuaKind.HAFLAGAH))
         // Kept lechumra, it goes by findings alone: a period before its day leaves that day (BB 10:7).
         val lechumra = customVestos { it.copy(findingsSetAVest = FindingsSetAVest.LECHUMRA) }.uprootedByPasses()
         val sooner = findings(fourWeeksApart).apply { sighting("2027-04-10T10:00") }

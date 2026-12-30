@@ -40,14 +40,16 @@ then.
 - **She keeps the onah in every minhag.** Only whether its passing uproots the vest changes. Since the rule is lechumra,
   one that passed with no bedikah still leaves the vest in doubt, with onah beinonis beside it, and starts the count of
   three again.
-- **It is for every kind of vest kavua.** An interval passes once until her next period, so there it matters
-  only when two periods came off it before, or where three of them are kept (ADR 0172). And it matters only until that
-  period: in every minhag an interval is counted again from her first period after the pregnancy, as before this record,
-  also where three intervals had already passed before the pregnancy (Avnei Shoham p. רפג; DT p. פה).
+- **It is for every kind of vest kavua.** An interval passes once until her next period, so there it matters only when
+  two periods came off it before, or where three of them are kept (ADR 0172). And it matters only until that period: in
+  every minhag an interval is counted again from her first period after the pregnancy, or after the months of nursing
+  where those hold it back, as before this record, also where three intervals had already passed before the pregnancy
+  (Avnei Shoham p. רפג; DT p. פה).
 - **The onah of the birth or the miscarriage itself** is still of the pregnancy.
 - **The months go from the mikvah of her last period** until vestos stop, or until a birth or a miscarriage, also where
-  the pregnancy itself was never entered. Where that mikvah was not entered they go from the period itself, which is the
-  stricter side. Bleeding in the two weeks before the entry was already in the pregnancy, and is not that period.
+  the pregnancy itself was never entered. Where that mikvah was not entered, or bleeding with a mikvah of its own came
+  after it, they go from the period itself, which is the stricter side. Bleeding in the two weeks before the entry was
+  already in the pregnancy, and is not that period.
 - **One answer to when she was with child.** The three intervals of ADR 0168 go by the same months, in every minhag. So
   they uproot no vest where she bled only days before the pregnancy, or its end, was entered, as Bneh Beisecha 22:8 has it.
 - **What ADR 0168 inferred.** That a pregnancy does not uproot an interval is now from a sefer for General Ashkenazi and

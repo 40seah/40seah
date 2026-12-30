@@ -298,7 +298,7 @@
     <string name="rule_vestos_kavua_with_no_period_short">ווען זי זעהט נישט</string>
     <string name="option_uprooted_after_three_intervals">אפגערייסן נאך דריי הפלגות אן א ראיה, ביז עס קומט נאכאמאל א ראיה מיט די הפלגה. וואו מען דארף א בדיקה צום אפרייסן, איז גענוג איינע אויפן ערשטן פון די דריי טעג</string>
     <string name="option_uprooted_after_three_intervals_short">נאך דריי הפלגות</string>
-    <string name="option_three_kept_then_uprooted">מען היט אפ דעם טאג פון יעדע פון דריי הפלגות, געציילט פונעם פריערדיגן. אויב אלע גייען אדורך אן א ראיה, איז עס אפגערייסן, ביז עס קומט נאכאמאל א ראיה מיט די הפלגה</string>
+    <string name="option_three_kept_then_uprooted">מען היט אפ דעם טאג פון יעדע פון דריי הפלגות, געציילט פונעם פריערדיגן, מיט א בדיקה וואו מען דארף. אויב אלע גייען אדורך אן א ראיה, איז עס אפגערייסן, ביז עס קומט נאכאמאל א ראיה מיט די הפלגה</string>
     <string name="option_three_kept_then_uprooted_short">אלע דריי טעג</string>
     <string name="option_kept_from_the_next_period">מען היט עס נאכאמאל אפ פון די קומענדיגע ראיה, אויך ווען זי האט לאנג נישט געזעהן</string>
     <string name="option_kept_from_the_next_period_short">פון נעקסטן מאל</string>
