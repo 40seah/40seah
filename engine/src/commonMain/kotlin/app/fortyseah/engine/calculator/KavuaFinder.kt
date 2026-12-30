@@ -184,7 +184,7 @@ internal class KavuaFinder(
 
         /**
          * Counts one miss of its onah, or of both [onahs] of one Rosh Chodesh, and with enough sets it aside after them.
-         * By the setting, a pass with no bedikah during it does not count, and is noted for her to say.
+         * By the settings, a pass in a pregnancy does not count, nor one with no bedikah in it, noted for her to say.
          */
         fun miss(onahs: List<OnahSlot>) {
             // A pass she may have seen on, unchecked, starts the count of passes again, the stricter side.
@@ -194,7 +194,7 @@ internal class KavuaFinder(
                 misses = 0
                 return
             }
-            if (++misses < fixed.uprootingMisses) return
+            if (!onahs.all(record::missCountsOn) || ++misses < fixed.uprootingMisses) return
             k.setAside(onahs.last().plusOnahs(1))
         }
 
@@ -290,10 +290,10 @@ internal class KavuaFinder(
                 // Its next onah, passed with no period entered: with no bedikah in it, in doubt now; else,
                 // with one miss to go, it sets it aside.
                 val next = k.after(last, expected)
-                if (next != null && k.uprootedAt == null && !k.pausedAt(next) && record.missCountsOn(next)) {
+                if (next != null && k.uprootedAt == null && !k.pausedAt(next)) {
                     if (!checked(next)) {
                         k.passedUnchecked(next)
-                    } else if (misses + 1 >= fixed.uprootingMisses) {
+                    } else if (misses + 1 >= fixed.uprootingMisses && record.missCountsOn(next)) {
                         k.setAside(next.plusOnahs(1))
                     }
                     passWithNoPeriod(last, next)
@@ -343,9 +343,9 @@ internal class KavuaFinder(
                             hit(on)
                         }
 
-                        // Not tested while vestos are stopped (SA 189:34) or, by the setting, sooner in a pregnancy, nor
-                        // while she was still niddah from an early period, when such a date is carried (p. 91).
-                        due.any { k.datesPausedAt(it) || !record.missCountsOn(it) } -> {
+                        // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a
+                        // period that came early, when such a date is carried (p. 91).
+                        due.any(k::datesPausedAt) -> {
                             sinceDue = 0
                         }
 

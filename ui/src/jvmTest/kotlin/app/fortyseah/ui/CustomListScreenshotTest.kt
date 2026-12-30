@@ -38,6 +38,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
             "vestos.onah-after-travel",
             "vestos.kavua-after-changes",
             "vestos.kavua-with-no-period",
+            "vestos.kavua-missed-in-pregnancy",
             "vestos.vest-kavua",
             "vestos.outside-her-cycles",
             "vestos.long-cycles",

@@ -552,10 +552,10 @@
     <string name="option_when_entered">מהיום שנרשם</string>
     <string name="option_when_entered_short">מהיום שנרשם</string>
     <string name="rule_vestos_kavua_missed_in_pregnancy">וסת קבוע שעבר בלי ראייה בתחילת הריון</string>
-    <string name="rule_vestos_kavua_missed_in_pregnancy_short">לא ראתה בהריון</string>
+    <string name="rule_vestos_kavua_missed_in_pregnancy_short">עקירה בהריון</string>
     <string name="option_counts">נחשב לעקירתו, כמו בכל זמן</string>
     <string name="option_counts_short">נחשב</string>
-    <string name="option_does_not_count">אינו נחשב, והווסת הקבוע חוזר אחר הלידה</string>
+    <string name="option_does_not_count">אינו נחשב, ולכן הריון אינו עוקר את הווסת הקבוע</string>
     <string name="option_does_not_count_short">אינו נחשב</string>
     <string name="rule_vestos_kavua_after_birth">וסת קבוע תוך כ״ד חודש מלידה</string>
     <string name="rule_vestos_kavua_after_birth_short">וסת קבוע אחר לידה</string>

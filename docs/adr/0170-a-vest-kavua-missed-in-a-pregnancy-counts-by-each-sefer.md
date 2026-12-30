@@ -32,11 +32,16 @@ then.
   | R. Mordechai Eliyahu | `DOES_NOT_COUNT` | It follows from DT pp. פג and פה |
 
   In the sefarim of R. Mordechai Willig and R. Ovadia Yosef nothing was found on it, so each takes his root's value.
-- **She keeps the onah in every minhag.** Only whether its passing uproots the vest changes.
+- **She keeps the onah in every minhag.** Only whether its passing uproots the vest changes. Since the rule is lechumra,
+  one that passed with no bedikah still leaves the vest in doubt, with onah beinonis beside it, and starts the count of
+  three again.
 - **It is for every kind of vest kavua.** An interval passes at most once until her next period, so there it matters
   only when two periods came off it before.
-- **The months go from the mikvah of her last period** until vestos stop, or until a birth or a miscarriage. Where that
-  mikvah was not entered they go from the period itself, which is the stricter side.
+- **The months go from the mikvah of her last period** until vestos stop, or until a birth or a miscarriage, also where
+  the pregnancy itself was never entered. Where that mikvah was not entered they go from the period itself, which is the
+  stricter side. Bleeding in the two weeks before the entry was already in the pregnancy, and is not that period.
+- **One answer to when she was with child.** The three intervals of ADR 0168 go by the same months, in every minhag. So
+  they uproot no vest where she bled only days before the pregnancy was entered, as Bneh Beisecha 22:8 has it.
 - **What ADR 0168 inferred.** That a pregnancy does not uproot an interval is now from a sefer for General Ashkenazi and
   the Sephardi minhagim, and still inferred for Chabad. That Chabad's three intervals are three times as many onahs is
   from TK 24:47 and 24:62 together. That only the first of the three days needs a bedikah is still inferred. The Bach
@@ -50,7 +55,11 @@ Every page is in its cell of `docs/presets/presets.md`. `VestRecord.missCountsOn
 
 ## Consequences
 
-- For General Ashkenazi and the Sephardi minhagim a vest kavua that the app dropped in a pregnancy is kept again after
-  the months of nursing, or at once after a miscarriage, also from entries already saved. So `Engine.RULES_NUMBER` goes
-  up to 18, a couple who share have to update both phones, and the release's notes have to say so.
-- The texts of Mekoros no longer call these points the app's own reading, but for the ones still inferred.
+- For General Ashkenazi and the Sephardi minhagim a vest kavua that the app dropped in a pregnancy is kept again, also
+  from entries already saved: one of a date or a weekday after the months of nursing, or at once after a miscarriage,
+  and one of an interval from her next period.
+- Where a period off a vest kavua is kept beside it (`STRAY_KEPT`), a vest that stands again also means no onah beinonis
+  after such a period, as for any vest kavua. The app kept it while it took the vest as uprooted.
+- `Engine.RULES_NUMBER` goes up to 18, so a couple who share have to update both phones, and the release's notes have to
+  say what changes in entries already saved.
+- The texts of Mekoros call only the points still inferred the app's own reading.

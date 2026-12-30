@@ -556,11 +556,11 @@
     <string name="option_when_entered">From the day it is entered</string>
     <string name="option_when_entered_short">Stop once entered</string>
     <string name="rule_vestos_kavua_missed_in_pregnancy">A vest kavua that passes with no period early in a pregnancy</string>
-    <string name="rule_vestos_kavua_missed_in_pregnancy_short">Missed in pregnancy</string>
+    <string name="rule_vestos_kavua_missed_in_pregnancy_short">Uprooting in pregnancy</string>
     <string name="option_counts">Counts toward uprooting it, as at any other time</string>
-    <string name="option_counts_short">Counts</string>
-    <string name="option_does_not_count">Does not count, so the vest kavua returns after the birth</string>
-    <string name="option_does_not_count_short">Does not count</string>
+    <string name="option_counts_short">Counted</string>
+    <string name="option_does_not_count">Does not count, so a pregnancy does not uproot the vest kavua</string>
+    <string name="option_does_not_count_short">Not counted</string>
     <string name="rule_vestos_kavua_after_birth">A vest kavua within 24 months of a birth</string>
     <string name="rule_vestos_kavua_after_birth_short">Vest kavua after birth</string>
     <string name="option_exempt_24_months">Not set; a period then is irregular</string>

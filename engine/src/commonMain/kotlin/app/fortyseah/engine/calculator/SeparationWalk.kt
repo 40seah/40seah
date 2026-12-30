@@ -128,7 +128,7 @@ internal class SeparationWalk(
             EntryType.BIRTH, EntryType.MISCARRIAGE -> {
                 flags += Flag(FlagKind.LIFE_EVENT, e.at, e.id)
                 sighting(item, setsVestos = false)
-                record.birth(item, periodsMikvahDate)
+                record.birth(item, periodsMikvahDate, pregnancyBegan(item))
                 periodsMikvahDate = null
                 isPregnant = false
             }
@@ -136,7 +136,7 @@ internal class SeparationWalk(
             EntryType.PREGNANCY -> {
                 // Bleeding shortly before it was already in the pregnancy.
                 if (periodFrom?.let { isWeeksAfter(it, item) } == true) endPeriodWithNoMikvah()
-                record.pregnancy(item, lastMikvahDate, periodsMikvahDate)
+                record.pregnancy(item, lastMikvahDate, pregnancyBegan(item))
                 isPregnant = true
             }
 
@@ -304,6 +304,17 @@ internal class SeparationWalk(
     private fun endPeriodWithNoMikvah() {
         if (cycle != null && !isPregnant && record.isMoreThanAStain(checkNotNull(periodFrom))) periodsMikvahDate = null
     }
+
+    /**
+     * When the pregnancy entered, or ended, by [item] began: at the mikvah of her last period, or where that was not
+     * entered at the period itself, the stricter side. Bleeding shortly before [item] was already in the pregnancy.
+     */
+    private fun pregnancyBegan(item: EntryMoment): OnahSlot =
+        periodsMikvahDate?.let { OnahSlot(it, Onah.NIGHT) }
+            ?: record.flows
+                .map { it.period }
+                .lastOrNull { isWeeksAfter(it, item) && record.isMoreThanAStain(it) }
+            ?: item.slot
 
     private fun startCycle(
         item: EntryMoment,

@@ -81,7 +81,9 @@ internal open class Stretch(
 
     val isOpen: Boolean get() = until == null
 
-    operator fun contains(slot: OnahSlot): Boolean = slot >= from && until.let { it == null || slot < it }
+    fun endsAfter(slot: OnahSlot): Boolean = until.let { it == null || slot < it }
+
+    operator fun contains(slot: OnahSlot): Boolean = slot >= from && endsAfter(slot)
 }
 
 /** A stretch in which vestos are stopped, for a pregnancy, a birth or a miscarriage. */
@@ -168,15 +170,13 @@ internal class VestRecord(
         field = mutableListOf()
     private var segment = 0
 
-    /** The onah a pregnancy was entered on, by the [Source.segment] it is in; after a birth that can hold periods too. */
-    private val pregnantFrom = mutableMapOf<Int, OnahSlot>()
     var paused: VestosPause? = null
         private set
     private var awaitingResume = false
     val pregnancies: List<OnahSlot>
         field = mutableListOf()
 
-    /** Each pregnancy from its beginning, also before vestos stop in it. */
+    /** Each pregnancy from its beginning, also before vestos stop in it, or never entered but for how it ended. */
     private val withChild = mutableListOf<Stretch>()
 
     /** Each time a bedikah found blood, with the flow it was in. */
@@ -214,23 +214,24 @@ internal class VestRecord(
     ): Boolean {
         val later = (sources + findings).filter { it.slot > s.slot && it.flow.period != s.flow.period }
         val next = later.minByOrNull { it.slot }
-        val pregnant = pregnantFrom[s.segment].let { it != null && (next == null || it < next.slot) }
-        return (next == null || next.slot > through) && !pregnant && s.segment == (next?.segment ?: segment)
+        val pregnant = withChild.any { (next == null || it.from < next.slot) && it.endsAfter(s.slot) }
+        return (next == null || next.slot > through) && !pregnant
     }
 
     /**
-     * A birth or a miscarriage, in the flow in progress: vestos stop from it, and the months after it are counted by the
-     * setting. A miscarriage is on a day of the pregnancy counted from [mikvahDay], that of her last period, if known.
+     * A birth or a miscarriage, in the flow in progress: vestos stop, and its months go by the setting; a miscarriage by
+     * its day from [mikvahDay], that of her last period, if known. A pregnancy not entered went from [began].
      */
     fun birth(
         item: EntryMoment,
         mikvahDay: LocalDate?,
+        began: OnahSlot,
     ) {
         val e = item.entry
         flows.last().ofBirth = true
         // A pregnancy that has not stopped them yet never will.
         openPause?.takeIf { it.from > item.slot }?.let(pauses::remove)
-        withChild.lastOrNull()?.takeIf { it.isOpen }?.until = item.slot
+        withChildFrom(began).until = item.slot
         // No interval counts across it, even from a sighting in a pregnancy whose pause goes on.
         if (openPause == null) {
             pause(item, item.slot)
@@ -261,24 +262,26 @@ internal class VestRecord(
     }
 
     /**
-     * A pregnancy: vestos stop from it, or by the setting from some time after [lastMikvahDate]. It began with the mikvah
-     * of her last period, on [periodsMikvahDate], or where that is not known counts from the period itself.
+     * A pregnancy that went from [began]: vestos stop from its entry, or by the setting from some time after
+     * [lastMikvahDate].
      */
     fun pregnancy(
         item: EntryMoment,
         lastMikvahDate: LocalDate?,
-        periodsMikvahDate: LocalDate?,
+        began: OnahSlot,
     ) {
         // By the setting, from some months or days after the last mikvah, or from the entry if later.
         val from = ves.pregnancyStops.from?.let { from -> lastMikvahDate?.let { OnahSlot(from(it), Onah.NIGHT) } }
         val stopsFrom = maxOf(item.slot, from ?: item.slot)
-        val began = periodsMikvahDate?.let { OnahSlot(it, Onah.NIGHT) } ?: sources.lastOrNull()?.slot ?: item.slot
-        if (withChild.lastOrNull()?.isOpen != true) withChild += Stretch(began)
+        withChildFrom(began)
         openPause?.stopDates(stopsFrom)
         pause(item, stopsFrom)
         pregnancies += item.slot
-        pregnantFrom.getOrPut(segment) { item.slot }
     }
+
+    /** The pregnancy she is in, or a new one from [began]. */
+    private fun withChildFrom(began: OnahSlot): Stretch =
+        withChild.lastOrNull()?.takeIf { it.isOpen } ?: Stretch(began).also { withChild += it }
 
     /** Ordinary vestos from here, within the months after a birth, by [AfterBirth.WHILE_NURSING] (TH 1, 2:8). */
     fun stoppedNursing(item: EntryMoment) {

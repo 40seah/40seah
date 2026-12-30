@@ -10,10 +10,14 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.headingsDrawn
-import app.fortyseah.screenkit.middleOf
+import app.fortyseah.screenkit.middle
 import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.tapOn
+import app.fortyseah.screenkit.texts
+import app.fortyseah.screenkit.topmost
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.ui.model.psakim
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.mekoros_as
@@ -239,8 +243,16 @@ class MekorosTest : ScreenshotTests() {
                     .flatMap { rule -> PresetId.bases.map { rule.key to it } }
                     .maxBy { (rule, preset) -> mekorosText(rule, preset.key)?.let { string(it).length } ?: 0 }
             val halacha = @Composable { SettingCard(Card.Halacha(fullest), model, NoPlatform) }
-            val source = middleOf(rtl, halacha) { string(presetTitle(minhag)) in textsOf(it) }
             val height = 3 * TestWindow.PHONE.height
+            // The page is taller than a phone, so its row is found where the picture has it.
+            val source =
+                whileComposed(TestWindow.PHONE.width, height, rtl = rtl, content = halacha) { scene ->
+                    val row = scene.topmost(string(presetTitle(minhag)))!!
+                    val middle = row.boundsInRoot.middle()
+                    scene.settle(scene.tapOn(row, time = 0L))
+                    assertTrue(string(mekorosText(fullest, minhag.key)!!) in scene.texts(), language)
+                    middle
+                }
             lightAndDark("mekoros-opened-$language", rtl, height = height, tap = source, content = halacha)
         }
 }

@@ -1280,7 +1280,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `chassidish`: A date that passes with no period before vestos stop counts toward uprooting the vest kavua, as at any other time (`COUNTS`). One of an interval passes at most once in a pregnancy, so a pregnancy does not uproot it by itself
   - Who holds it: BB 22:8 n. יח, pp. רפו to רפז [306 to 307] ("ואע"פ שאנו רואים דהנשים פוסקות מלראות תיכף בתחלת ימי עיבורן וידענו דהסיבה שלא ראתה הוא מחמת העיבור מ"מ נחשב לעקירת הוסת"; "ופשוט דרק וסת החודש קבוע יכול לעקר בג' חדשים הראשונים")
   - Who holds otherwise: It does not count (`DOES_NOT_COUNT`): as General Ashkenazi
-- `general-ashkenazi`: It does not count (`DOES_NOT_COUNT`), lechumra, of a date and of an interval alike. She keeps the onah all the same, and her vest returns after the birth
+- `general-ashkenazi`: It does not count (`DOES_NOT_COUNT`), lechumra, of a date and of an interval alike. She keeps the onah all the same. One that passed with no bedikah still leaves the vest in doubt, as `vestos.kavua-uprooting` has it, and starts the count again
   - Who holds it: SSH 189:33, pp. קנא to קנב [158 to 159] ("לענין עקירת וסת שקודם העיבור יש להחמיר דאע"פ שלא ראתה בג' חדשים ראשונים - אינו עקירה ... כיון דהרגילות שאין רואים דם בג' חדשים - יש לחוש נמי לחומרא שאינו עקירה"); Chut Shani 189:33, p. קלו [194103:143] ("שאם לא ראתה באותם הג' חדשים פשיטא דאינה עוקרת וסתה"), and p. תיח [425]; Mishmeres Hataharah (R. M. M. Karp) 189, p. רנ [168362:502] ("ואף בג' חודשים הראשונים כשאינה רואה לא נעקר וסתה"); Pischei Teshuvos 189, p. ריג [85824:238] ("לא נעקר וסתה שהיה לה קודם וצריכה לחשוש לאחר הלידה")
   - Who holds otherwise: It counts (`COUNTS`): BB, as Chassidish; TK, as Chabad
 - `chabad`: As Chassidish (`COUNTS`)

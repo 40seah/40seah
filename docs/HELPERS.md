@@ -1804,6 +1804,8 @@ keep the exact moment.
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `Pause.stopsDatesOn`: whether a pause stops a vest kavua of a date or a weekday on an onah.
 - `nothingSeenAfter`: whether nothing was seen after a period through an onah, and she was not with child meanwhile.
+- `missCountsOn`: whether an onah of a vest kavua that passes counts toward uprooting it, by the setting not in a
+  pregnancy.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 - `daysTo`, `onsetOf`, `onsetBefore`, `cycleAt`: the days from a source to an onah, where its period or the one before
   began, and the days from there. `cycleForKavuaAt`: the cycles that count three in a row.
