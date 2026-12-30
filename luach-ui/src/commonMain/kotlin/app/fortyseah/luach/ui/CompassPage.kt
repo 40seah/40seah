@@ -2,7 +2,11 @@ package app.fortyseah.luach.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,7 +19,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,13 +32,17 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.center
 import androidx.compose.ui.unit.toOffset
+import app.fortyseah.design.parts.BottomSheet
 import app.fortyseah.design.parts.Choices
+import app.fortyseah.design.parts.IconAction
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.Section
@@ -40,6 +50,8 @@ import app.fortyseah.design.parts.inView
 import app.fortyseah.design.parts.sayChanges
 import app.fortyseah.design.parts.wholeSquare
 import app.fortyseah.design.text.named
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
@@ -47,14 +59,18 @@ import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.motion
 import app.fortyseah.luach.ui.model.Side
 import app.fortyseah.luach.ui.model.sideOf
+import app.fortyseah.luach.ui.model.steadyDegrees
 import app.fortyseah.luach.ui.model.turnedTo
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.allStringResources
+import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.compass_e
 import app.fortyseah.luach.ui.res.compass_eretz_yisroel
 import app.fortyseah.luach.ui.res.compass_large
 import app.fortyseah.luach.ui.res.compass_large_by_place
 import app.fortyseah.luach.ui.res.compass_line
+import app.fortyseah.luach.ui.res.compass_looks_off
+import app.fortyseah.luach.ui.res.compass_looks_right
 import app.fortyseah.luach.ui.res.compass_n
 import app.fortyseah.luach.ui.res.compass_none
 import app.fortyseah.luach.ui.res.compass_rough
@@ -62,6 +78,9 @@ import app.fortyseah.luach.ui.res.compass_s
 import app.fortyseah.luach.ui.res.compass_w
 import app.fortyseah.luach.ui.res.compass_waiting
 import app.fortyseah.luach.ui.res.compass_yerushalayim
+import app.fortyseah.luach.ui.res.help_compass_phone
+import app.fortyseah.luach.ui.res.help_compass_phone_title
+import app.fortyseah.luach.ui.text.degreesText
 import app.fortyseah.luach.ui.text.directionText
 import app.fortyseah.luach.ui.text.markName
 import app.fortyseah.places.Place
@@ -91,7 +110,7 @@ internal fun CompassPage(
     if (facing.marks.isNotEmpty()) {
         val heading = headingOf(compass, place, model.inFront)
         val isRough by remember(heading) { derivedStateOf { heading.value?.isRough == true } }
-        Dial(facing, heading, hasCompass = compass != null)
+        Dial(facing, heading, isRough, hasCompass = compass != null)
         if (compass == null) Note(stringResource(Res.string.compass_none))
         if (isRough) Note(stringResource(Res.string.compass_rough), Modifier.sayChanges())
         Section(null) {
@@ -155,13 +174,14 @@ private fun headingOf(
         .collectAsState(null)
 
 /**
- * The dial of [facing], which turns under the phone's [heading]; without one, north stays at the top. The line under it
- * says on which side the large mark is, or that a phone which [hasCompass] has not said yet.
+ * The dial of [facing], which turns under the phone's [heading], told over it; without one, north stays at the top. The
+ * line under it says on which side the large mark is, or that a phone which [hasCompass] has not said yet.
  */
 @Composable
 private fun Dial(
     facing: Facing,
     heading: State<Heading?>,
+    isRough: Boolean,
     hasCompass: Boolean,
 ) = Column(Modifier.fillMaxWidth().padding(Space.Large), horizontalAlignment = Alignment.CenterHorizontally) {
     var turn by remember { mutableFloatStateOf(0f) }
@@ -178,6 +198,7 @@ private fun Dial(
         ).mapValues { (_, letter) -> measurer.measure(stringResource(letter), MaterialTheme.typography.titleMedium) }
     val p = LocalPalette.current
     val marks = facing.marks.mapNotNull { mark -> facing.degreesOf(mark)?.let { mark to it } }.toMap()
+    if (hasCompass) HeadingLine(heading, isRough)
     // Nothing is said of the drawing: the line under it and the rows say what it shows.
     Canvas(Modifier.inView().wholeSquare(Sizes.Dial)) {
         drawCircle(color(p.surface))
@@ -218,6 +239,65 @@ private fun Dial(
         style = MaterialTheme.typography.titleMedium,
     )
 }
+
+/**
+ * Over the dial, at the end: the degrees of the phone's [heading], whether its compass seems right or [isRough], and a
+ * question mark that opens why.
+ */
+@Composable
+private fun HeadingLine(
+    heading: State<Heading?>,
+    isRough: Boolean,
+) = FlowRow(
+    Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(Space.Small, Alignment.End),
+    itemVerticalAlignment = Alignment.CenterVertically,
+) {
+    val degrees by remember(heading) {
+        var told: Int? = null
+        derivedStateOf { heading.value?.let { steadyDegrees(told, it.degrees) }.also { told = it } }
+    }
+    var asksWhy by rememberSaveable { mutableStateOf(false) }
+    val p = LocalPalette.current
+    val why = stringResource(Res.string.help_compass_phone_title)
+    if (degrees != null) {
+        Beside {
+            LineIconView(
+                if (isRough) LineIcon.WARNING else LineIcon.CHECK,
+                color(if (isRough) p.warning else p.textMuted),
+                size = Sizes.InlineIcon,
+            )
+            Text(
+                stringResource(if (isRough) Res.string.compass_looks_off else Res.string.compass_looks_right),
+                color = color(p.textMuted),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+    Beside {
+        degrees?.let {
+            val text = degreesText(it)
+            val said = "${stringResource(Res.string.compass)}, $text"
+            Text(
+                text,
+                Modifier.clearAndSetSemantics { contentDescription = said },
+                color = color(p.text),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        IconAction(LineIcon.QUESTION, why, { asksWhy = true })
+    }
+    if (asksWhy) BottomSheet({ asksWhy = false }, why) { Note(stringResource(Res.string.help_compass_phone)) }
+}
+
+/** Things that stay on one line together. */
+@Composable
+private fun Beside(content: @Composable RowScope.() -> Unit) =
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Space.Small),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
 
 /** What stands for a mark on the dial, beside its name: the head of the arrow, or the dot. */
 @Composable

@@ -659,6 +659,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 - `markName`: what the compass points out, Yerushalayim or mizrach.
 - `directionText`: where a mark is from a place, "Southeast · 127°", or that it is not known.
+- `degreesText`: a direction in whole degrees, "127°", a full circle told as 0.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/AlertTexts.kt`
 

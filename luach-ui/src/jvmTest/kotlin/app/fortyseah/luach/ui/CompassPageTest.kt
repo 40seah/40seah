@@ -9,12 +9,16 @@ import app.fortyseah.luach.ui.res.compass_large
 import app.fortyseah.luach.ui.res.compass_large_by_place
 import app.fortyseah.luach.ui.res.compass_line
 import app.fortyseah.luach.ui.res.compass_line_shortest
+import app.fortyseah.luach.ui.res.compass_looks_off
+import app.fortyseah.luach.ui.res.compass_looks_right
 import app.fortyseah.luach.ui.res.compass_none
 import app.fortyseah.luach.ui.res.compass_right
 import app.fortyseah.luach.ui.res.compass_rough
 import app.fortyseah.luach.ui.res.compass_unknown
 import app.fortyseah.luach.ui.res.compass_waiting
 import app.fortyseah.luach.ui.res.compass_yerushalayim
+import app.fortyseah.luach.ui.res.help_compass_phone
+import app.fortyseah.luach.ui.res.help_compass_phone_title
 import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
@@ -69,6 +73,44 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
             compass.turnTo(85f)
             render()
             assertTrue(string(Res.string.compass_ahead, "Mizrach") in texts(), "${texts()}")
+        }
+
+    @Test
+    fun theDegreesOverTheDialAreWhereThePhonePoints() =
+        onCompass {
+            fun told() = icons().filter { it.startsWith(string(Res.string.compass)) }
+            compass.turnTo(127.2f)
+            render()
+            assertEquals(listOf("Compass, 127°"), told())
+            compass.turnTo(127.7f)
+            render()
+            assertEquals(listOf("Compass, 127°"), told(), "it does not flicker")
+            compass.turnTo(359.9f)
+            render()
+            assertEquals(listOf("Compass, 0°"), told())
+        }
+
+    @Test
+    fun besideTheDegreesItSaysWhetherTheCompassIsOffAsTheWarningDoes() =
+        onCompass {
+            val signs = listOf(Res.string.compass_looks_right, Res.string.compass_looks_off, Res.string.compass_rough)
+
+            fun said() = signs.filter { string(it) in texts() }
+            compass.turnTo(90f, isRough = false)
+            render()
+            assertEquals(listOf(Res.string.compass_looks_right), said())
+            compass.turnTo(90f, isRough = true)
+            render()
+            assertEquals(listOf(Res.string.compass_looks_off, Res.string.compass_rough), said())
+        }
+
+    @Test
+    fun theQuestionMarkOpensWhyACompassCanBeOff() =
+        onCompass {
+            val why = string(Res.string.help_compass_phone)
+            assertFalse(why in texts())
+            tapIcon(string(Res.string.help_compass_phone_title))
+            assertTrue(why in texts(), "${texts()}")
         }
 
     @Test
