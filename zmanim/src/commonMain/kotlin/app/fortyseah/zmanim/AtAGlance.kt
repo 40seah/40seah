@@ -20,8 +20,8 @@ data class AtAGlance(
 data class ComingRest(
     val days: List<CalendarDay>,
     /**
-     * The candles lit before sunset, of the first day whose sunset is still to come, or else the last: for the first of
-     * [days], or on a Friday of Yom Tov for Shabbos. Those lit after nightfall are not among them.
+     * The candles lit before sunset, of the first day whose sunset, or what stands in its place, is not over; else the
+     * last. Such are the first of [days]' own and a Friday of Yom Tov's, and none that are lit after nightfall.
      */
     val candles: ZmanFact,
     val ends: RestEnd,

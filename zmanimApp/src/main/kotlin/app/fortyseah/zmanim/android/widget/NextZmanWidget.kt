@@ -161,7 +161,7 @@ class NextZmanWidget : HomeWidget() {
         val isBeside = !isAcross && size.width >= ARC_BESIDE && size.height >= Drawing.TALL
         val wide = if (isBeside) pixels(R.dimen.widget_arc_width) else width
         val title = if (isBeside) name.copy(end = wide + gap) else name
-        val wanted = chipBeside(title).takeIf { isBeside }
+        val wanted = if (isBeside) chipBeside(title) else null
         val over = wanted?.let { underArc(it, width, height - foot) { listOf(title) + others(wanted, over = it) } } ?: 0
         // Again, as the figure beside it may have got smaller.
         val chip = chipBeside(title, over)

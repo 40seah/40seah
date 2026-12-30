@@ -183,10 +183,7 @@ private class TodayCalculator(
         return !isShabbos && candles.at?.let { now >= it - CHANUKAH_LEADS_BEFORE } == true
     }
 
-    private fun isOver(
-        zman: Zman,
-        date: LocalDate = this.date,
-    ) = times.timeOf(zman, date)?.let { now >= it } == true
+    private fun isOver(zman: Zman) = times.timeOf(zman, date)?.let { now >= it } == true
 
     /** On Erev Pesach by day, until candles are lit, or shkiah where they are lit later. */
     private fun chametz(): Chametz? {
@@ -254,7 +251,10 @@ private class TodayCalculator(
         val (window, ends) = restFrom(evening)
         val lightings =
             (listOf(window.eve) + window.days.map { it.date }).filter { clock.lightsCandlesBeforeSunsetOn(it, place) }
-        val lighting = lightings.firstOrNull { !isOver(Zman.SUNSET, it) } ?: lightings.last()
+        // By the sunset that each is counted from, also where the sun never sets and no list has it.
+        val lighting =
+            lightings.firstOrNull { day -> Zman.SUNSET.on(times.sun(day).times)?.let { now < it } ?: true }
+                ?: lightings.last()
         return ComingRest(
             days = window.days,
             candles = times.fact(Zman.CANDLE_LIGHTING, lighting),
@@ -554,7 +554,7 @@ private class TodayCalculator(
      * (89:1), and mincha from mincha gedolah to shkiah (233:1): of today, or once shkiah has passed, of the next day.
      */
     private fun dayBar(): DayBar? {
-        val day = if (times.timeOf(Zman.SUNSET, date)?.let { now >= it } == true) date.dayOfNightAfter() else date
+        val day = if (isOver(Zman.SUNSET)) date.dayOfNightAfter() else date
 
         fun at(zman: DayZman) = times.timeOf(zman, day)
         val netz = at(Zman.SUNRISE)

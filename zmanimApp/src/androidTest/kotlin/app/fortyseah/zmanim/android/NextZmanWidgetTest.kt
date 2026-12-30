@@ -154,7 +154,7 @@ class NextZmanWidgetTest : WidgetPhoneTest("NextZmanWidget", NextZmanWidget(), "
                     val shown = told.shown(size, scaled)
                     val (left, name) =
                         listOf(R.id.widget_left, R.id.widget_name).map { shown.findViewById<TextView>(it).textSize }
-                    // A text view steps by whole dp.
+                    // A pill that got smaller leaves the time more width, and it may then take a little of the name's height.
                     assertTrue(left < name + told.drawing.pixels(1f), "$size in $language at $scale: $left, $name")
                 }
             }

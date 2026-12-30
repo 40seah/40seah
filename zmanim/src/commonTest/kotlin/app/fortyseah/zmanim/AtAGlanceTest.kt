@@ -299,6 +299,43 @@ class AtAGlanceTest {
     }
 
     @Test
+    fun whereTheSunNeverSetsTheNextCandlesComeAtTheSunsetThatStandsInItsPlace() {
+        // Shavuos 5787 is Friday and Shabbos.
+        val (thursday, friday) = LocalDate(2027, 6, 10) to LocalDate(2027, 6, 11)
+        val tromso = TestPlaces.tromso
+        val day = clock.sunDay(thursday, tromso)
+        assertEquals(SunKind.NEVER_SETS, day.kind)
+        val (lighting, sunset) = listOf(Zman.CANDLE_LIGHTING, Zman.SUNSET).map { checkNotNull(it.on(day.times)) }
+        val expected =
+            mapOf(
+                lighting - 1.minutes to (thursday to ZmanState.AHEAD),
+                lighting to (thursday to ZmanState.PASSED),
+                sunset - 1.minutes to (thursday to ZmanState.PASSED),
+                sunset to (friday to ZmanState.AHEAD),
+                tromso.at("2027-06-11T12:00") to (friday to ZmanState.AHEAD),
+                tromso.at("2027-06-12T12:00") to (friday to ZmanState.PASSED),
+            )
+        val shown =
+            expected.mapValues { (at) ->
+                clock
+                    .atAGlance(at, tromso, his)
+                    .rest.candles
+                    .run { date to state }
+            }
+        assertEquals(expected, shown)
+    }
+
+    @Test
+    fun whereTheSunNeverRisesTheFirstCandlesStayWithNoTime() {
+        val south = TestPlaces.tromso.run { copy(latitude = -latitude) }
+        for (at in listOf("2027-06-10T12:00", "2027-06-11T12:00")) {
+            val candles = glance(at, place = south).rest.candles
+            assertEquals(SunKind.NEVER_RISES, candles.sun, at)
+            assertEquals(LocalDate(2027, 6, 10) to null, candles.run { date to this.at }, at)
+        }
+    }
+
+    @Test
     fun everyNightOfAYearHasOneToComeWithinTheWeek() {
         val nights = 0..365 step if (thorough) 1 else 13
         for (place in TestPlaces.run { listOf(brooklyn, helsinki, tromso, longyearbyen) }) {

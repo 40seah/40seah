@@ -50,8 +50,9 @@ look, the app's own sky, and approved the design on 29 December 2026, with no in
   the city is left out. A row and a square never have it.
 - **The candles of a Shabbos right after Yom Tov.** From its lighting time until shkiah, the widget of Shabbos shows a
   lighting as passed. At shkiah it goes on to the next that must be before shkiah, such as Friday's when Yom Tov is on
-  Thursday and Friday, with its day. The last one stays, as passed. Candles lit after nightfall, for a second night or on
-  Motzei Shabbos, are never on it.
+  Thursday and Friday, with its day. The last one stays, as passed. Where the sun never sets, shkiah is the one that the
+  lighting is counted from. Where there is none, as where the sun never rises, the first lighting stays. Candles lit after
+  nightfall, for a second night or on Motzei Shabbos, are never on it.
 - **A short name says what its time is.** A small widget has nothing else beside the time, so it says "The fast begins" or
   "The fast ends", and not "Fast", which stays the name beside the banner's dots.
 - **What has passed is paler, by a color of its own and not by alpha,** and the zman before says that it has passed, as
