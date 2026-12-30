@@ -28,6 +28,7 @@ import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
+import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.eveningBefore
@@ -157,6 +158,25 @@ class LuachModelTest {
             model.shitos.pick(ZmanimPreset.ALL.last())
             assertTrue(model.shitos.byHeight, "a preset is of shitos, and leaves the height")
         }
+
+    @Test
+    fun byHeightTheWidgetsHaveTheNetzAndShkiahOfTodaysTiles() {
+        val model = app.openAt(jerusalem)
+
+        fun glance() = model.atAGlance(model.now(), jerusalem)
+
+        fun List<ZmanFact>.netzAndShkiah() = filter { it.zman == Zman.SUNRISE || it.zman == Zman.SUNSET }
+        val level = glance()
+        model.goByHeightOf(jerusalem)
+        val high = glance()
+        val tiles = model.today(model.now(), jerusalem, seen = emptySet()).tiles.mapNotNull { it.zman }
+        val (netz, shkiah) = high.zmanim.netzAndShkiah().also { assertEquals(tiles.netzAndShkiah(), it) }
+        val (levelNetz, levelShkiah) = level.zmanim.netzAndShkiah()
+        assertTrue(checkNotNull(netz.at) < checkNotNull(levelNetz.at), "$netz")
+        assertTrue(checkNotNull(shkiah.at) > checkNotNull(levelShkiah.at), "$shkiah")
+        // Candle lighting and the end of Shabbos stay at sea level.
+        assertEquals(level.rest, high.rest)
+    }
 
     @Test
     fun outsideEretzYisroelAndBelowTheSeaNoHeightIsOffered() =

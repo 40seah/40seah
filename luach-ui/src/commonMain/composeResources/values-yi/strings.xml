@@ -107,6 +107,11 @@
     <string name="tile_added">%1$s צוגעלייגט אויבן</string>
     <string name="undo">צוריקנעמען</string>
 
+    <!-- The home screen widgets: before he chose a city, and the end of a Shabbos or Yom Tov as a row’s name -->
+    <string name="widget_no_place">קלויבט אייער שטאט אין די עפ</string>
+    <string name="shabbos_ends_name">שבת ענדיגט זיך</string>
+    <string name="yom_tov_ends_name">יום טוב ענדיגט זיך</string>
+
     <!-- Settings: the home page, and Advanced -->
     <string name="settings_home">היים</string>
     <string name="tile_size">ווי גרויס די קעסטלעך זענען</string>

@@ -44,6 +44,17 @@ val phoneTestLibraries = listOf(libs.kotlin.test.junit, libs.androidx.test.runne
 // What's new reads each language's changelog, copied from the app's folder among its files (ADR 0073).
 val changelogFolders = mapOf(":ui" to rootDir, ":luach-ui" to rootDir.resolve("zmanimApp"))
 val calculators = providers.gradleProperty("fortyseah.calculators").get().split(',')
+
+// Android names Hebrew and Yiddish by their old codes, while the JVM and iOS use he and yi. What is written in either is
+// copied under its old code too.
+val oldLanguageCodes = mapOf("he" to "iw", "yi" to "ji")
+
+/** Such a copy of an app's own resources, as Android's build takes one. */
+abstract class AliasLanguages : Sync() {
+    @get:OutputDirectory
+    abstract val folder: DirectoryProperty
+}
+
 subprojects {
     // Every Kotlin Multiplatform module builds for the desktop JVM and the iPhone. Its tests use kotlin.test and the
     // shared fixtures in :testing (ADR 0159), and its JVM tests run in `quick`.
@@ -108,8 +119,7 @@ subprojects {
             }
         }
 
-        // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. Each
-        // module with text gets values-he and values-yi copied under each old code, and an app's own its changelogs.
+        // Each module with text gets values-he and values-yi copied under each old code, and an app's own its changelogs.
         pluginManager.withPlugin("org.jetbrains.compose") {
             val texts = layout.projectDirectory.dir("src/commonMain/composeResources")
             if (texts.asFile.isDirectory) {
@@ -118,8 +128,9 @@ subprojects {
                 val aliasLanguages =
                     tasks.register<Sync>("aliasLanguageResources") {
                         from(texts)
-                        from(texts.dir("values-he")) { into("values-iw") }
-                        from(texts.dir("values-yi")) { into("values-ji") }
+                        oldLanguageCodes.forEach { (language, old) ->
+                            from(texts.dir("values-$language")) { into("values-$old") }
+                        }
                         // Mekoros is written in English and Hebrew alone, so Yiddish gets the Hebrew (ADR 0158).
                         listOf("values-yi", "values-ji").forEach { yiddish ->
                             from(texts.file("values-he/mekoros.xml")) { into(yiddish) }
@@ -207,6 +218,21 @@ subprojects {
         dependencies {
             phoneTestLibraries.forEach { "androidTestImplementation"(it) }
             "androidTestImplementation"(project(":testing"))
+        }
+
+        // What the phone itself reads of an app in Hebrew and Yiddish, such as the names of its widgets.
+        if (file("src/main/res/values-he").isDirectory) {
+            val aliasLanguages =
+                tasks.register<AliasLanguages>("aliasAndroidLanguages") {
+                    oldLanguageCodes.forEach { (language, old) ->
+                        from("src/main/res/values-$language") { into("values-$old") }
+                        from("src/main/res/drawable-$language-nodpi") { into("drawable-$old-nodpi") }
+                    }
+                    into(folder)
+                }
+            configure<com.android.build.api.variant.ApplicationAndroidComponentsExtension> {
+                onVariants { it.sources.res?.addGeneratedSourceDirectory(aliasLanguages, AliasLanguages::folder) }
+            }
         }
 
         // CI's debug builds are named for their pull request and run (0.1.0+pr71.57), or before one exists for their

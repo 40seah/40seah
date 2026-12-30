@@ -1,5 +1,6 @@
 package app.fortyseah.luach.ui
 
+import app.fortyseah.design.text.APP_LANGUAGES
 import app.fortyseah.luach.ui.text.alertNotifications
 import app.fortyseah.luach.ui.text.alertText
 import app.fortyseah.places.Place
@@ -189,7 +190,7 @@ class AlertNotificationsTest : ScreenshotTests() {
             )
             // Of the moon's, whichever comes sooner is within days or a month away.
             val rings = model.nextRings(model.alerts.alerts.single(), 1)
-            for (language in listOf("en", "he", "yi")) {
+            for (language in APP_LANGUAGES) {
                 inLanguage(language) { _, _ ->
                     val text = runBlocking { alertText(rings.single(), brooklyn, language, uses24HourClock = false) }
                     assertTrue(text.title.isNotBlank(), "$of $language")

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import app.fortyseah.zmanim.roundedEarlier
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -28,7 +29,7 @@ fun rememberNow(
         if (!inFront) return@LaunchedEffect
         moment = read()
         while (true) {
-            delay(MINUTE_MS - moment.toEpochMilliseconds() % MINUTE_MS)
+            delay(moment.roundedEarlier() + 1.minutes - moment)
             moment = read()
         }
     }
@@ -36,5 +37,3 @@ fun rememberNow(
     LaunchedEffect(revision) { moment = read() }
     return moment
 }
-
-private val MINUTE_MS = 1.minutes.inWholeMilliseconds

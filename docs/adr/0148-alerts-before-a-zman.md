@@ -1,6 +1,6 @@
 # 0148. Alerts before a zman in the zmanim app
 
-- Status: Accepted
+- Status: Accepted, amended by [0160](0160-home-screen-widgets.md)
 - Date: 2026-12-28
 - Amends: [0093](0093-reminders-keep-coming-when-the-app-is-not-opened.md),
   [0132](0132-the-zmanim-app.md), [0139](0139-the-zmanim-apps-today.md),

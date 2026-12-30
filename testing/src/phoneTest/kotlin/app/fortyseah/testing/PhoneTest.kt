@@ -27,10 +27,12 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/** An alarm the phone holds: when it goes, and for how long after it may; none for the exact moment. */
+/** An alarm the phone holds: when it goes, for how long after it may, and whether it [wakes] a phone that sleeps. */
 data class HeldAlarm(
     val at: Instant,
+    /** None for the exact moment. */
     val window: Duration,
+    val wakes: Boolean = true,
 )
 
 /** A test on an Android phone, run by `docker/dev.sh devicetest`: what the phone holds for the app, and what it shows. */
@@ -52,18 +54,24 @@ abstract class PhoneTest {
     protected fun <T> onMain(block: suspend CoroutineScope.() -> T): T =
         runBlocking { withContext(Dispatchers.Main, block) }
 
+    /** What the phone answers a [command] of its shell. */
+    protected fun shell(command: String): String {
+        val answer = automation.executeShellCommand(command)
+        return ParcelFileDescriptor.AutoCloseInputStream(answer).use { it.reader().readText() }
+    }
+
     /** The alarms the phone holds for [action], in order. Android tells them only in its own report. */
     protected fun alarms(action: String): List<HeldAlarm> {
-        val report = automation.executeShellCommand("dumpsys alarm")
-        val text = ParcelFileDescriptor.AutoCloseInputStream(report).use { it.reader().readText() }
+        val report = shell("dumpsys alarm")
         // A held alarm's tag comes before its type; the lists of past ones have them the other way round.
-        return Regex("""tag=\*w?alarm\*:${Regex.escape(action)}\s+type=\w+ origWhen=(\S+) (\S+) window=\+?(\S+)""")
-            .findAll(text)
+        return Regex("""tag=\*(w?)alarm\*:${Regex.escape(action)}\s+type=\w+ origWhen=(\S+) (\S+) window=\+?(\S+)""")
+            .findAll(report)
             .map { found ->
-                val (date, time, window) = found.destructured
+                val (wakes, date, time, window) = found.destructured
                 HeldAlarm(
                     LocalDateTime.parse("${date}T$time").instantIn(phoneZone),
                     if (window == "0") Duration.ZERO else Duration.parse(window),
+                    wakes = wakes.isNotEmpty(),
                 )
             }.sortedBy { it.at }
             .toList()

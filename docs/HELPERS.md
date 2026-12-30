@@ -104,6 +104,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and `CLOSE`, and the holidays' pictures. Add an icon here, never a
   `Canvas` of your own.
 - `LineIconView`: shows a `LineIcon` in a tint, at `Sizes.Icon` unless a size is given.
+- `drawLineIcon`: a `LineIcon` over a whole drawing, for a picture that no screen shows, such as a widget's.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/HolidayPicture.kt`
 
@@ -639,7 +640,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `ZMAN_NAMES`, `ZmanName`: the zmanim app's own names of the zmanim in each language, whole and short (ADR 0132).
 - `shortZmanName`: a zman's short name, for a tile or a card's dots.
 - `OwnZmanNames`, `ownZmanNames`: the zmanim app's words for the zmanim, given over a screen as `LocalZmanNames`, or
-  read by `Words.read` with none open.
+  read by `Words.read` with none open. It also hands back what is read in it.
 - `sunLine`: what the zmanim app says over the times of a far northern day.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/TodayTexts.kt`
@@ -648,12 +649,22 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `tefillahName`: the tefillah of one of the day bar's windows.
 - `omerText`: "3 weeks and 4 days".
 - `restEndText`: when Shabbos or Yom Tov is over, "Shabbos ends: 8:42 PM".
+- `restTimeText`: when a rest begins or ends, with its weekday unless it is a plain Shabbos.
+- `restDayText`: that weekday alone, null for a plain Shabbos.
+- `dayText`: the day it is, over Today: "Monday, Dec 28", "Monday night", or when a Shabbos still on ends.
+- `isDaysAway`: whether a zman of some days only comes a day from now or later, so that its time needs its day.
 - `openText`: what a time over by his shita alone is still open by, "Until 9:36 AM · Ba'al HaTanya".
 - `fromText`, `untilText`, `nightsLeftText`: when a month's Kiddush Levana begins and ends, and how many nights are
   left.
 - `moladText`: a molad as it is announced, "Thursday night, 11:55 PM and 5 chalakim".
 - `shareText`: a day's times as a text to send.
 - `namedTimeText`: a zman's name and its time, "Shkiah: 4:36 PM".
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/MatterTexts.kt`
+
+- `matterWords`, `MatterWords`: all that a card of the banner says of its `Matter`: its names, its time or words, how
+  far it is, and the lines under it. The banner and the widget of the next zman both read it.
+- `chipText`: how long until a `ZmanFact`, or since it: "in 42 min".
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/CompassTexts.kt`
 
@@ -1092,11 +1103,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/theme/LuachPalette.kt`
 
-- `luachPalette`: the zmanim app's colors, light and dark, where 40seah's are `Palette.of`.
+- `luachPalette`: the zmanim app's colors, light and dark, where 40seah's are `Palette.of`. The home screen widgets'
+  `colors.xml` in `zmanimApp` repeats those that turn dark with the phone, and `LuachPaletteTest` holds it to them.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/theme/SkyColors.kt`
 
-- `SKY`, `SkyColors`: the banner's ground, text and caution at each part of the day.
+- `SKY`, `SkyColors`: the ground, text and caution of the banner and the widgets at each part of the day.
+- `SkyInk`: the colors of what is written on a sky, of what has passed there, and of a chip, from `SkyColors.inks`.
 - `SkyLight`: what shines alike by day and by night.
   - `SUN`, `MOON`, `MOON_SHADE`, `STAR`, `FLAME`: its colors.
 - `CAUTION_CHIP`, `ON_CAUTION_CHIP`: the chip of a zman that is over by his shita alone, on any sky.
@@ -1297,6 +1310,23 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   which an app calls when it comes to the front. Each adds how it finds her and asks for the permission.
 - `publish`: turns a location fix into a place, the latest fix winning; a fix near the known place reports it again.
 
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/widget/Faces.kt`
+
+- `faces`, `Faces`: all that the zmanim app's home screen widgets say at a moment, from an `AtAGlance`, with the app's
+  own names of the zmanim. It draws nothing, so it can be read with no screen open.
+- `NextFace`, `DayFace`, `DayRow`, `RestFace`, `FaceRest`, `FaceLine`: what each of them says, in their parts.
+- `noPlaceFace`, `NoPlaceFace`: what every widget says before he chose a city.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/widget/FacePictures.kt`
+
+- `skyPicture`: the sky of a `Today`, with the banner's arc if it has a place, as a picture for a widget.
+- `iconPicture`: a `LineIcon` in white as a picture, to be tinted where it is shown.
+
+### `zmanimApp/src/main/kotlin/app/fortyseah/zmanim/android/widget/Composed.kt`
+
+- `composed`: what a composable gives, read once with no screen open, such as `faces`. For Android's own drawing, which
+  no screen shows; a test on the JVM has `:screenkit`'s.
+
 ## Places, zmanim, engine and storage
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Dates.kt`
@@ -1455,11 +1485,18 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   then which `OpenShita` it is still open by. `HalachicClock.zmanFacts` has any zman's.
 - `Stretch`: a stretch of time and how much of it has passed. `placeOf` is where a moment stands in it.
 
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/AtAGlance.kt`
+
+- `AtAGlance`, `ComingRest`: what the zmanim app's home screen widgets show at a moment, from `HalachicClock.atAGlance`:
+  Today's own answer, the zmanim before and after the one that leads, those of the user's tiles in the order of the day
+  with the next of them, and the Shabbos or Yom Tov that is on or comes first. A widget only draws it.
+
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanTimes.kt` _(selected)_
 
 - `timesOf`: when a zman is on a day by each of some shitos, Kiddush Levana's too.
 - `has`: whether a day has a zman, such as candle lighting or havdalah.
 - `firstToEnd`: the first of some things to be over, such as cards by their deadline.
+- `endOf`: when a `RestWindow` is over by the times the zmanim app shows, for its alerts and its widgets.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Alerts.kt`
 
@@ -2067,7 +2104,7 @@ multiplatform module has (root `build.gradle.kts`).
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/PhoneAlarms.kt`
 
 - `PhoneAlarms`, `replace`, `show`, `exactAllowed`: an app's alarms, set in place of the last ones, and the notifications
-  they show.
+  they show; and whether the phone lets the app set an exact one, which the zmanim app's widgets ask too.
 - `AlarmStyle`: an app's own names for its alarms, its notifications' icon and color, whether a locked phone hides their
   words, and whether one leaves by itself once it is over. 40seah's is `REMINDERS`, beside `ReminderReceiver`, and the
   zmanim app's `ALERTS`, beside `AlertReceiver`.
@@ -2078,6 +2115,8 @@ multiplatform module has (root `build.gradle.kts`).
   class, as its manifest and its alarms go by the class's name.
 - `AlarmApp`: what an app's `Application` gives it: whether any may show now, which only 40seah asks, the channel's name,
   the button, and `planAhead`.
+- `BroadcastReceiver.finishLater`: does what a broadcast asks for off the main thread, and has the phone keep the app
+  awake until it is done.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AndroidReminders.kt`
 
@@ -2169,6 +2208,7 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 - `everyShita`: every luach time with all its shitos on.
 - `offeredShitos`: a made-up choice of luach times with their shitos, as an app has that does not offer them all.
 - `startingShitos`: every luach time with those of them on at first.
+- `LEADING_MATTERS`: moments in Brooklyn and what leads the zmanim app's banner at each, everything that ever does.
 - `EARLY_TZEIS`: a moment on Shabbos after the Baal HaTanya's tzeis, before Shabbos is out.
 
 ### `testing/src/commonMain/kotlin/app/fortyseah/testing/Clocks.kt`
@@ -2294,9 +2334,31 @@ For a test that needs an Android phone, run by `docker/dev.sh devicetest`. The r
 every such test.
 
 - `PhoneTest`: a test on a phone that lets the app notify. It reads the alarms the phone holds for the app and what the
-  phone shows, has an alarm or a button go off, one from before an update too (`goOffFromBefore`), and waits until the
-  app is done with it, checks that one shows only until it is over, and runs a step on the main thread.
-- `HeldAlarm`: when an alarm goes, and for how long after it may.
+  phone shows, asks its `shell`, has an alarm or a button go off, one from before an update too (`goOffFromBefore`),
+  and waits until the app is done with it, checks that one shows only until it is over, and runs a step on the main
+  thread.
+- `HeldAlarm`: when an alarm goes, for how long after it may, and whether it wakes the phone.
+
+### `zmanimApp/src/androidTest/kotlin/app/fortyseah/zmanim/android/ZmanimPhoneTest.kt` _(selected)_
+
+- `ZmanimPhoneTest`: a `PhoneTest` of the zmanim app.
+  - `change`: changes what he set and waits until the app has planned ahead again.
+  - `model`: the screens' model of an app just installed, at a time in Brooklyn.
+  - `inEveryLanguage`: runs a test with the app in English, Hebrew and Yiddish, as `:screenkit`'s does.
+
+### `zmanimApp/src/androidTest/kotlin/app/fortyseah/zmanim/android/WidgetPhoneTest.kt` _(selected)_
+
+- `WidgetPhoneTest`: a home screen widget as a home screen draws it, in Android's own sizes for so many cells, with what
+  holds for every widget: nothing is cut, it runs from the right, a tap opens Today.
+  - `told`, `shown`: what the widget draws from at a time, and its views in a size.
+  - `atEveryTextSize`, `inLook`: with the phone's smallest, usual and largest text, and dark or light.
+  - `put`, `held`: puts it on a home screen, and what the phone then holds for it.
+  - `cuts`: what cannot be read whole in it.
+
+### `zmanim/src/commonTest/kotlin/app/fortyseah/zmanim/Todays.kt`
+
+- `startingChoices`, `leads`, `card`: what the zmanim app's Today starts with, the matter that leads its banner, and the
+  card of one kind.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
 
@@ -2492,6 +2554,7 @@ a change to one app does not draw the other's screens again (ADR 0133).
 - `files`: every file under a folder, leaving out build output and hidden folders, as Gradle's input trees do.
 - `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.
 - `mainFolders`: a module's source sets that ship (`commonMain`, `jvmMain`, Android's `main`).
+- `androidManifests`: each Android app's manifest, beside its folder of resources.
 - `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text, found by their
   `composeResources` folder, and each one's folder for its own package, as its build file's `namespace` names it.
 - `repeated`: what occurs more than once in a list, such as a text key in two modules.
