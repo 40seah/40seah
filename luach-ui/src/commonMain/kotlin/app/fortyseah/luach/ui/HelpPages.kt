@@ -53,6 +53,8 @@ import app.fortyseah.luach.ui.res.help_rounding_sources
 import app.fortyseah.luach.ui.res.help_rounding_why
 import app.fortyseah.luach.ui.res.help_rounding_why_title
 import app.fortyseah.luach.ui.res.help_sources
+import app.fortyseah.luach.ui.res.help_travel
+import app.fortyseah.luach.ui.res.help_travel_title
 import app.fortyseah.luach.ui.res.help_widgets
 import app.fortyseah.luach.ui.res.help_widgets_add
 import app.fortyseah.luach.ui.res.help_widgets_add_title
@@ -87,12 +89,14 @@ enum class HelpTopic(
         Res.string.help_alerts_rest_title to Res.string.help_alerts_rest,
         Res.string.help_alerts_omer_title to Res.string.help_alerts_omer,
         Res.string.help_alerts_change_title to Res.string.help_alerts_change,
+        Res.string.help_travel_title to Res.string.help_travel,
         Res.string.help_alerts_missing_title to Res.string.help_alerts_missing,
     ),
     WIDGETS(
         Res.string.help_widgets,
         Res.string.help_widgets_add_title to Res.string.help_widgets_add,
         Res.string.help_widgets_show_title to Res.string.help_widgets_show,
+        Res.string.help_travel_title to Res.string.help_travel,
     ),
     CHANUKAH(
         Res.string.help_chanukah,
