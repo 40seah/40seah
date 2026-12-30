@@ -1,6 +1,6 @@
 # 0118. A card holds what it shows
 
-- Status: Accepted
+- Status: Accepted, amended by [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md)
 - Date: 2026-12-27
 - Amends: [0114](0114-the-model-is-one-part-for-each-job.md), [0115](0115-an-apps-frame-in-a-module-of-its-own.md)
 

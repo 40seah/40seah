@@ -58,7 +58,8 @@ class SettingsTest {
                 "separation.hefsek-after-sunset" to "later-day",
                 "separation.sighting-after-sunset" to "earlier-day",
                 "separation.bedikah-from" to "dawn",
-                "separation.missed-bedikah-day" to "add-a-day",
+                "separation.bedikah-after-sunset" to "too-late",
+                "separation.missed-bedikah-day" to "add-a-day-at-most-5-days-between",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
                 "separation.yom-tov-for-a-visitor" to "where-she-is",
                 "separation.vest-onah-on-mikvah-night" to "moves",
@@ -67,6 +68,7 @@ class SettingsTest {
                 "separation.tisha-bav-put-off" to "moves",
                 "time.onah-edges" to "sunrise-and-sunset",
                 "time.twelve-hours" to "not-kept",
+                "vestos.onah-after-travel" to "ended-in-both-places",
                 "time.dawn" to "degrees-19-8",
                 "vestos.bein-hashmashos-onset" to "night-only",
                 "vestos.bedikah-blood" to "no-vest",
@@ -115,7 +117,7 @@ class SettingsTest {
         )
     }
 
-    private val sephardi = PresetId.bases.filter { it.group == MinhagGroup.SEPHARDI }
+    private val sephardi = PresetId.under(MinhagGroup.SEPHARDI)
 
     @Test
     fun theChabadPresetHasTheBaalHaTanyasTimes() {
@@ -177,9 +179,14 @@ class SettingsTest {
 
     @Test
     fun aGroupOpensWithItsGeneralPresetAndAChildIsInItsRootsGroup() {
-        assertEquals(
-            listOf(PresetId.GENERAL_ASHKENAZI, PresetId.SHULCHAN_ARUCH),
-            PresetId.bases.distinctBy { it.group },
+        assertEquals<Map<MinhagGroup?, List<PresetId>>>(
+            mapOf(
+                MinhagGroup.ASHKENAZI to listOf(PresetId.GENERAL_ASHKENAZI, PresetId.MORDECHAI_WILLIG),
+                MinhagGroup.CHASSIDISH to listOf(PresetId.CHASSIDISH, PresetId.CHABAD),
+                MinhagGroup.SEPHARDI to
+                    listOf(PresetId.SHULCHAN_ARUCH, PresetId.OVADIA_YOSEF, PresetId.MORDECHAI_ELIYAHU),
+            ),
+            PresetId.bases.groupBy { it.group },
         )
         PresetId.bases.forEach { preset -> preset.root?.let { assertEquals(it.group, preset.group, preset.key) } }
         assertNull(PresetId.CUSTOM.group)

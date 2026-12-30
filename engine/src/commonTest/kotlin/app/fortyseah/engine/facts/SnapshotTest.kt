@@ -151,7 +151,7 @@ class SnapshotTest {
         val day = snapshot(history, "2026-12-05T12:00").day(LocalDate(2026, 12, 4))
         val bedikos = assertNotNull(day.sevenDay).bedikos
         assertEquals(1, day.sevenDay?.day)
-        assertEquals(listOf(false, true), bedikos.map { it.timing.afterSunset })
+        assertEquals(listOf(false, true), bedikos.map { it.timing.tooLate })
         assertTrue(late.id in day.entryIds)
     }
 
@@ -575,6 +575,7 @@ class SnapshotTest {
                     brooklyn,
                     days.start,
                     days.endInclusive,
+                    left = emptyList(),
                     clock,
                 )
             for (day in days) assertEquals(dayTints(day, alone, brooklyn.timeZone, now), snapshot.tints(day), "$day")

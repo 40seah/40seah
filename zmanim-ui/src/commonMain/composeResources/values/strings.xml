@@ -108,6 +108,7 @@
 
     <string name="zmanim_calendar_uses">The calendar uses</string>
     <string name="minhag_group_ashkenazi">Ashkenazi</string>
+    <string name="minhag_group_chassidish">Chassidish</string>
     <string name="minhag_group_sephardi">Sephardi</string>
 
     <!-- Asking for a place -->

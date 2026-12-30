@@ -30,12 +30,14 @@ import app.fortyseah.ui.res.missing_bedikah_missed
 import app.fortyseah.ui.res.missing_bedikah_moves
 import app.fortyseah.ui.res.missing_bedikah_note
 import app.fortyseah.ui.res.missing_bedikah_recount
+import app.fortyseah.ui.res.missing_bedikah_recount_by_other_days
 import app.fortyseah.ui.res.missing_bedikah_title
 import app.fortyseah.ui.settings.textNamed
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.typeName
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -64,8 +66,8 @@ fun BedikahChip(
 }
 
 /**
- * Where a tick stands, beside its name: the time it was checked off, with "after sunset" when it was after it, and its
- * city; "Shailah" while one holds it; else null.
+ * Where a tick stands, beside its name: the time it was checked off, with "after sunset" when that was too late for
+ * it to count, and its city; "Shailah" while one holds it; else null.
  */
 @Composable
 fun tickValue(tick: BedikahTick): String? {
@@ -80,7 +82,7 @@ fun tickValue(tick: BedikahTick): String? {
             val early = tick.fact?.timing?.tooEarly
             val text =
                 when {
-                    tick.fact?.timing?.afterSunset == true -> {
+                    tick.fact?.timing?.tooLate == true -> {
                         stringResource(Res.string.bedikah_after_sunset, time)
                     }
 
@@ -132,12 +134,13 @@ fun BedikahWeekScreen(
 
 /**
  * Asks whether she checked on a day of the seven days with no bedikah recorded; null when she does not answer. Its
- * note says from when a bedikah counts and what a missed one does, by [rules].
+ * note says when a bedikah counts, by [rules], on the clock of [tz], and what a missed one does.
  */
 @Composable
 fun MissingBedikahDialog(
     missing: MissingBedikah,
     rules: SeparationRules,
+    tz: TimeZone,
     onDone: (Boolean?) -> Unit,
 ) = ChoiceDialog<Boolean?>(
     stringResource(Res.string.missing_bedikah_title, missing.day),
@@ -149,9 +152,16 @@ fun MissingBedikahDialog(
     note =
         listOf(
             stringResource(Res.string.missing_bedikah_note),
-            stringResource(textNamed("missing_bedikah_from_${rules.bedikahFrom.name.lowercase()}")),
+            "missing_bedikah_from_${rules.bedikahFrom.name.lowercase()}".let { from ->
+                missing.countedUntil?.let { stringResource(textNamed("${from}_until"), timeText(it, tz)) }
+                    ?: stringResource(textNamed(from))
+            },
             stringResource(
-                if (missing.startsAgain) Res.string.missing_bedikah_recount else Res.string.missing_bedikah_moves,
+                when {
+                    !missing.startsAgain -> Res.string.missing_bedikah_moves
+                    missing.byOtherDays -> Res.string.missing_bedikah_recount_by_other_days
+                    else -> Res.string.missing_bedikah_recount
+                },
             ),
         ).joinToString(" "),
     onDone = onDone,

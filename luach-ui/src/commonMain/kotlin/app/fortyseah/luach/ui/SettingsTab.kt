@@ -27,6 +27,7 @@ import app.fortyseah.luach.ui.res.about_learning
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.alerts_on
 import app.fortyseah.luach.ui.res.chanukah_candles
+import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.luach_report_ai_end
 import app.fortyseah.luach.ui.res.luach_report_mail_end
 import app.fortyseah.luach.ui.res.luach_report_prompt_app
@@ -147,6 +148,10 @@ internal fun CardOf(
 
         LuachPage.Card.PLACE -> {
             PlacePage(model) { model.pages.closeOnTop(card) }
+        }
+
+        LuachPage.Card.COMPASS -> {
+            Page(Res.string.compass) { CompassPage(model, place) }
         }
 
         LuachPage.Card.HOME_PAGE -> {

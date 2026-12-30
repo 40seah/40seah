@@ -248,7 +248,7 @@ fun <T> ChoiceDialog(
         confirmButton = { CancelButton { onDone(null) } },
         title = { Text(title) },
         text = {
-            Column(Modifier.selectableGroup()) {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 note?.let { Text(plainTerms(it), Modifier.padding(bottom = Space.Small)) }
                 choices.forEach { (value, label) ->
                     val chosen = value == selected
@@ -293,26 +293,36 @@ fun TextDialog(
 }
 
 /**
- * Asks before a step that changes much, such as resetting Custom: the call it gives holds a value while [lines] ask
- * about it, and runs [onConfirm] with it only on [confirm], not on [cancel]. A turn of the phone closes it unanswered.
+ * Asks with [lines] before a step that changes much: [onConfirm] gets the value only on [confirm]. A turn of the phone
+ * closes it unanswered, as [more] under the first line does, which opens what says more of it ([onMore]).
  */
 @Composable
 fun <T : Any> askFirst(
-    title: String,
+    title: @Composable (T) -> String,
     confirm: String,
     lines: @Composable (T) -> List<String>,
     cancel: String? = null,
+    more: String? = null,
+    onMore: (T) -> Unit = {},
     onConfirm: (T) -> Unit,
 ): (T) -> Unit {
     var pending by remember { mutableStateOf<T?>(null) }
     pending?.let { value ->
-        OkCancelDialog(title, confirm, {
+        OkCancelDialog(title(value), confirm, {
             pending = null
             onConfirm(value)
         }, { pending = null }, cancel) {
             // A term shows as its plain words: its explanation would open under the dialog.
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.Small)) {
-                lines(value).forEach { Text(plainTerms(it)) }
+                lines(value).forEachIndexed { index, line ->
+                    Text(plainTerms(line))
+                    if (index == 0 && more != null) {
+                        QuietButton(more, {
+                            pending = null
+                            onMore(value)
+                        }, atEdge = true)
+                    }
+                }
             }
         }
     }

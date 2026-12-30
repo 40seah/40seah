@@ -61,7 +61,8 @@ class LuachModelTest {
                 listOf("today-tiles-pinned", "today-tile-size", "today-tile-shows", "today-tiles-fade") +
                 listOf("today-tiles-lift", "today-tiles-rearrange", "today-may-lead", "today-seen-cards") +
                 listOf("alerts", "alerts-asked", "alerts-never-sleeping") +
-                listOf("netz-by-height", "place-of-height", "height"),
+                listOf("netz-by-height", "place-of-height", "height") +
+                listOf("compass-line", "compass-large"),
             LuachSetting.entries.map { it.key },
         )
 

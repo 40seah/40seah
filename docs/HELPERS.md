@@ -54,6 +54,7 @@ A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
+  - `Dial`, `Needle`: the widest the compass is drawn, and how thick its arrow is.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
   - `DatePicker`: how wide Material's date picker always is, so a narrower window draws it smaller.
   - `ClockWindow`: the shortest window with room for the clock `TimeDialog` shows.
@@ -190,7 +191,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   whether it was saved, such as an export or a problem report, with an optional step once it is, such as clearing a
   passphrase.
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons and "All times". It can
-  be off, as Cancel is while what it would stop cannot be.
+  be off, as Cancel is while what it would stop cannot be, and `atEdge` lines it up with a text over it.
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
 - `StepButton`: − or + beside a number.
 - `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc, and `dot`
@@ -217,7 +218,6 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `QrCode`: a text as a QR code for another phone's camera, black on white in either theme, with a name for a screen
   reader.
-- `codeSquare`: the square it is drawn in, whole on its page, or the camera's picture that one is read from.
 - `qrModules`, `QrModules`: its squares, worked out on each phone by what that phone has.
 - `readQrCode`: what a QR code in a camera's picture says, on Android; the iPhone's camera reads one by itself.
 
@@ -358,19 +358,21 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/CardParts.kt`
 
 - `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
-  with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
-  keyboard is open.
+  with its title and Back, an optional `end` in the top corner, such as a question mark, a scrolling body and an
+  optional pinned bottom, which scrolls after the body while the keyboard is open.
 - `PageFrame`, `HeaderRow`, `PageFoot`: what `CardPage`, `StepPage` and `SheetPage` stand on: a top row, a scrolling
   body and a row at the foot, the top row itself, Back or Close with what each page puts after it, and the row at the
   foot itself.
-- `LocalPageHeight`: how much a page's body shows at once, for what has to be seen whole, such as `QrCode`.
-- `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
+- `LocalPageHeight`: how much a page's body shows at once, for what has to be seen whole.
+- `wholeSquare`: a square as wide as there is room, up to the most given, and whole on its page: a QR code, the
+  camera's picture that one is read from, and the compass.
+- `PageHeader`: the top row of a page, Back, a large title and its `end`, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
   Back goes back one page.
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
-- `GroupedChoices`: `Choices` under a heading for each group, such as the minhagim; an option of no group has none.
+- `GroupedChoices`: `Choices` under a heading for each group, such as the zmanim app's presets.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
   rows. `ChoiceRow` takes an `end` of its own after the radio button, such as to remove the option.
 - `SwitchCard`: a switch alone in a card, with what belongs to it shown while it is on.
@@ -422,8 +424,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `TextDialog`: a line of text to type.
 - `askFirst`: asks before a step that changes much, such as resetting Custom or answering a shailah Niddah from
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
-  value until she confirms, and its Cancel can say something else. Lines that can be
-  many scroll with `scrolls`. Every confirmation uses it, never a sheet of its own.
+  value until she confirms, and its Cancel can say something else. A button under the first line (`more`) can open a page
+  that says more of that line. Every confirmation uses it, never a sheet of its own.
 - `NoticeDialog`: something she has to answer, such as `SavedDialog`: it stays until one of its one or two buttons is
   pressed, and a double tap on the window before does not answer it. It takes an optional `LineIcon` in the palette's
   `warning` color beside its title. All of it scrolls, so its buttons can be reached at the largest text on a short
@@ -476,8 +478,8 @@ its page.
 
 ## Text
 
-All on-screen text comes from the resource files, in English, Hebrew and Yiddish. Build text with these, never by
-hand.
+All on-screen text comes from the resource files, in the languages `docs/rules/text.md` says. Build text with these,
+never by hand.
 
 A text lives in the lowest module that shows it, once (`StringsTest`). A file that shows another module's text
 imports that module's `Res` under an alias, `DesignRes`, `CalendarRes`, `ZmanimRes`, `DiagnosticsRes` or `ShellRes`,
@@ -554,7 +556,7 @@ beside its own.
   stars come out").
 - `authorityText`: whose shitos they are, by the name each has in the shitos' texts (`shita_gra`).
 - `warningText`: what the library warns of in a shita, "Only to be stricter".
-- `MinhagGroup.title`: the heading over a `MinhagGroup`'s minhagim, "Ashkenazi".
+- `MinhagGroup.title`: a `MinhagGroup`'s name, "Ashkenazi": the heading over its minhagim, or its row and its page.
 - `aboutText`: what a luach time is, and on which days it comes (`zman_dawn_about`), in the app's own words.
 - `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
 - `timeNote`: what is said beside a time: why it has none, or the date of one that is not on the day's own.
@@ -592,7 +594,8 @@ beside its own.
   time zone, without, as Today shows it. Never for a notification.
 - `dayNameText`: what people call the day, for Today's date line.
 - `text`: a caution's line and an onah's rule on Today, found by name (`status_caution_<name>`, `reason_<name>`).
-- `onahText`: what Today's Why says of an onah under its name, its times then every reason, one to a line.
+- `onahText`: what Today's Why says of an onah under its name, its times then every reason, one to a line, the place
+  a trip makes it begin or end by among them.
 - `onahTimes`, `onahReasons`: the two apart, the times with their city, for the day card's folding rows.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Term.kt`
@@ -621,7 +624,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
 
-- `textNamed`, `textNamedOrNull`: a string by its name, for the names built from a key below and for `Source`'s; or
+- `textNamed`, `textNamedOrNull`: a string by its name, for the names built from a key below and for Mekoros's; or
   null where there is none.
 - `ruleTitle`: a rule's title.
 - `groupTitle`: a topic's heading.
@@ -661,6 +664,11 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `matterWords`, `MatterWords`: all that a card of the banner says of its `Matter`: its names, its time or words, how
   far it is, and the lines under it. The banner and the widget of the next zman both read it.
 - `chipText`: how long until a `ZmanFact`, or since it: "in 42 min".
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/CompassTexts.kt`
+
+- `markName`: what the compass points out, Yerushalayim or mizrach.
+- `directionText`: where a mark is from a place, "Southeast · 127°", or that it is not known.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/AlertTexts.kt`
 
@@ -763,8 +771,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Card.kt`
 
 - `Card`, `title`, `under`: a setting card, which `PagesModel.open` opens.
-- `Rule`, `SearchedRule`, `Zman`, `Ruling`, `Topic`: the cards that show a rule, a time, a ruling or a page of the FAQ,
-  each with what it shows.
+- `Rule`, `SearchedRule`, `Zman`, `Topic`: the cards that show a rule, a time or a page of the FAQ, each with what it
+  shows.
+- `MekorosGroup`, `MekorosMinhag`, `MekorosTopic`, `Halacha`: the pages of Help, Mekoros: a group's minhagim, a minhag,
+  a topic's halachos and a halacha (ADR 0158).
+- `Minhagim`, `MinhagChanges`: a group's minhagim to pick from, for her or as Custom's base, and what a switch to a
+  minhag changes (ADR 0161).
+- `mekoros`: the page of Mekoros that a card's question mark opens. A card with sources of its own gets a line here.
 - `CardKind`, `icon`: every other card, one of each, with the icon on its Settings row, or the card that has its row.
   `AppModel.offers` says whether this phone can open one.
 
@@ -772,6 +785,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `SettingsModel`, `halachic`: her minhag and its rules, her rav's answers and her decisions, and what the phone keeps
   for itself; every change to them is made here.
+- `afterChoosing`, `keepsCustomRules`: her settings as a pick of a minhag would leave them, which `choosePreset` saves,
+  and whether Custom has rules she changed, in use or waiting.
 - `calendarView`, `changeCalendarView`: what the calendar shows (`CalendarView`), kept on the phone. A screen hands over
   the change, not its result, so two quick taps both count.
 
@@ -783,8 +798,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   bedikos can be checked off.
 - `snapshot`, `snapshotOf`: the engine's answer for the calendar's place, kept while nothing it depends on changes, and
   one for another place or other entries. Every part asks the engine through these, never with a run of its own.
-- `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
-  another phone's calendar, the city of its latest entry.
+- `place`, `placesLeft`: where the calendar's times are worked out for: where this phone is (`locations.place`), or
+  while it shows another phone's calendar, the city of its latest entry; and the places left on the way there, kept as
+  this phone moves (`left`), for an onah of that trip (ADR 0163).
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, wherever its day is named (a mikvah entered the morning after is last night's). The first
   is the entry part's and the tests', so it is `internal` and not fenced.
@@ -822,7 +838,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `whatsNew`, `sawWhatsNew`: what Today shows once after an update, which setup's questions wait for.
 - `SetupModel`, `current`, `nextStep`, `stepBack`, `endSetup`, `progress`: the step on screen, on to the next, back, or
   out of the rest for good, only from the one on screen, and a question's place in the bar. `changeCity` opens the
-  search over the city found. From Welcome, `nextStep` may go on to a calendar from another phone, which asks less.
+  search over the city found, and `openMinhagGroup` a group's minhagim over the minhag question; `answered` runs what
+  she answers on a step and closes one that is over another. From Welcome, `nextStep` may go on to a calendar from
+  another phone, which asks less.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/SyncModel.kt` _(selected)_
 
@@ -846,7 +864,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/BedikosModel.kt` _(selected)_
 
 - `BedikosModel`, `checkOff`: the seven days' bedikos: the week so far, a tick checked off (the reminder's Done button
-  too), saved as of now or, once that day's sunset is past, at its usual time, and her answer about a day with none.
+  too), saved as of now or, once none counts for that day, at its usual time, and her answer about a day with none.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ShailahsModel.kt` _(selected)_
 
@@ -871,18 +889,16 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
-- `RavQuestionsPage`: the questions for her rav and his answers (ADR 0087); its lists come from `ravPage`.
+- `RavQuestionsPage`: her rav's answers, and above them the questions he is asked each time that have come up. Settings
+  has it only while there is an answer (ADR 0162).
 - `ravChangedMark`: "Changed by your rav's answer", where his answer changed a question's rule.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/MekorosPages.kt`
 
-- `Source`, `ofRule`: a ruling under Help, Mekoros, with its title, the ruling, its source and the rule that sets
-  it (on Custom's page, or by her rav's answer for a rule left to him). A new source is one entry here, naming
-  its rule, and its three `source_<name>` strings.
-- `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
-  option with its own `source_<name>_<option>_ruling` and `_citation` has it under every preset. The plain text is
-  Chassidish's, shown only where Chassidish's own value is in force: other presets, edits and rav answers get none.
-- `SourceCard`: a source's card, ending with its rule's row, in full.
+- `MekorosFront`, `MekorosGroupPage`, `MekorosMinhagPage`, `MekorosTopicPage`, `HalachaPage`: the pages of Help, Mekoros
+  (ADR 0158). A new rule or preset is on them with no change here. A text is one entry in `mekoros.xml`, in English and
+  Hebrew: `mekoros_<rule>_what`, `_<preset>` or `_other`, or `mekoros_minhag_<preset>`.
+- `MekorosMark`: the question mark at the top of a settings page, where `Card.mekoros` has a page for it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/HowTo.kt`
 
@@ -890,6 +906,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   to. A new page is one entry and its strings, found by name (ADR 0096).
 - `HowToList`, `HowToPage`: the list of the pages, and one page.
 - `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.
+- `TermsList`: Help, Terms: every term, each opening its explanation.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/MadeUp.kt`
 
@@ -967,18 +984,28 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `KeptDays`: the day each entry counts for by one version's answers, and the changed ones that wait.
 - `KeptDaysCodec`, `encode`, `decode`: their stored row.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PlacesLeftCodec.kt`
+
+- `PlacesLeftCodec`, `encode`, `decode`: the stored row of the places she left.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
 
-- `RavPage`, `ravPage`: the questions page's lists: raised now, the others still open for her preset, and his answers.
 - `ownCard`: the card that changes a rule, null outside Custom and for a rule `setByRav`.
-- `answerInForce`, `changedByRav`, `setByRav`: what is in force for a question, whether his answer changed its
-  rule, and whether he, not Custom's page, sets a rule.
+- `changedByRav`, `setByRav`: whether his answer to a question changed its rule, and whether an answer of his, not
+  Custom's page, sets a rule.
 - `askedAbout`: the day a line on Today asks her whether she checked on, which a tap opens the question for.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Minhag.kt`
 
-- `timesDiffer`, `hasOwnTimes`, `editedFromBase`: whether the calendar's times differ, whether she set any herself, and
-  whether Custom has her own edits, all leaving out her rav's answers.
+- `editedFromBase`: whether Custom has her own edits, her rav's answers left out.
+- `isMoot`: whether a rule does nothing under a minhag, as another decides there.
+- `MinhagChange`: the times and rules that differ between two settings, such as before and after a switch of minhag,
+  with her own times that are lost and whether her rules are kept under Custom. A moot rule is left out.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Mekoros.kt`
+
+- `psakim`, `Psak`, `Holder`: the rulings on a halacha, each with the minhagim that hold it, read from the presets, and
+  which one is hers.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Bedikos.kt` _(selected)_
 
@@ -1066,8 +1093,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `accent`, `onAccent`: the theme's main color and the text on it.
   - `picture`, `onPicture`: a step's picture and what is drawn on it, and its bar's parts to come and done.
   - `accentText`: the accent as text on the page or a card, lighter on the dark page so it reads.
-  - `problem`: the dot on an icon when something is wrong.
-  - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`.
+  - `problem`: the dot on an icon when something is wrong, and a compass's north.
+  - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`, and in
+    a drawing what stands out beside the accent.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
 
@@ -1096,11 +1124,17 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
-- `MinhagChoices`: the testing notice and the presets to pick from, asking before her times are replaced; the Minhag
-  card and the first run's Minhag step show the same.
 - `CardRow`: the row to a setting's card, with the card's own title and icon.
-- `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
-  full.
+- `CardRows`: such rows, each opening its card, in a section of their own or beside other rows.
+- `FullRuleName`: a rule's full name under a page titled with its short one, where it says more.
+- `RulesByTopic`, `RuleRow`: rules under their topics' headings, and one with its value, both in their short names, on
+  Custom's page and on a minhag's page of Mekoros.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/MinhagPages.kt` _(selected)_
+
+- `MinhagChoices`: the testing notice, a row for each group of minhagim and Custom; the Minhag page and the first run's
+  Minhag step show the same.
+- `MinhagimOf`: the minhagim of one group to pick from, for hers, for the one Custom is based on, and in setup.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DayCard.kt` _(selected)_
 
@@ -1196,10 +1230,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `BedikahWeekScreen`: the seven days' bedikos, to check off a missed one or ask about one.
 - `MissingBedikahDialog`: asks whether she checked on a day of the seven days with no bedikah recorded.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TravelCaution.kt`
-
-- `TravelCaution`: what 40seah adds to `TravelDialog` when the seven days end sooner where she moved to.
-
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanimScreen.kt` _(selected)_
 
 - `ZmanRows`, `ZmanLine`: a list of named times, the next one in full ink, and one row of it, for an app that puts
@@ -1244,8 +1274,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `foundPlace`, `chooseDefaultPlace`: the phone found her, or she picked a place. `timesFound` counts the phone's
   reports and `lastFound` is the last, even one not taken.
 - `travel`, `checkTravel`, `stayedInPlace`, `sawTravel`: what the travel window shows, and her answers to it: asks
-  where she is when the phone's clock is another than her place's, or tells her that a found place is on another clock
-  or calls for a caution.
+  where she is when the phone's clock is another than her place's, or tells her that a found place is on another clock.
 - `placeLookup`, `search`: which service searches places, and a search through it with the city list behind it.
 - `askedPhone`: whether the phone's prompt for location was shown before.
 
@@ -1261,12 +1290,11 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/Travel.kt`
 
 - `Travel`, `Ask`, `Moved`: what the travel window says, a question or news.
-- `onAnotherClock`: whether a time zone and a place show another time at a moment.
 - `zoneCity`: the city a time zone is named for, "New York".
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/TravelDialog.kt`
 
-- `TravelDialog`: the window for a `Travel`, with the `caution` its app draws in it.
+- `TravelDialog`: the window for a `Travel`.
 - `CheckTravel`: when to ask: after the phone had time to find her, and as places come in.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/BundledPlaces.kt`
@@ -1314,6 +1342,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `dateOf`: the calendar date an instant falls on at a place, such as the date an entry was made on where it was
   made. Use it rather than converting the instant by hand.
+- `onAnotherClock`: whether a time zone and a place show another time at a moment, which makes a move a trip.
 - `inIsrael`: whether a place is in Israel, for one-day Yom Tov and Ateret Torah's zmanim.
 - `LATITUDES`, `LONGITUDES` (internal to places): the degrees a place's coordinates lie in, for `Place`, the city
   list's file and its grid.
@@ -1334,7 +1363,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   (ADR 0156), and `mayGoByHeight`, whether a place may at all. `DayZmanim`'s `seenSunrise` and `seenSunset` are as they
   are told; a zman is counted from `sunrise` and `sunset`.
 - `dawnForTheDay`: dawn for what has to be done by day, the later one where the rules have the earlier (ADR 0147).
-- `threeQuartersOfAMilAfterSunset`: the end of 13.5 seasonal minutes after sunset; null where the sun does not set.
+- `seasonalMinutesAfterSunset`: so many seasonal minutes after sunset; null where the sun does not set.
 - `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and
   `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and `isRabbeinuTamBeinHashmashos`.
 
@@ -1406,7 +1435,6 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `library`, `TZEIS_SHITOS`, `ShitaList`: every shita KosherKotlin has for a luach time, but chatzos, and for tzeis, the
   common ones and the others. `LibraryShitosTest` checks that none is missing.
-- `THREE_QUARTERS_OF_A_MIL`: tzeis 13.5 seasonal minutes after sunset, which `HalachicClock` reads too.
 - `Authority`: whose shita a time is, where the library tells it by a name.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimPreset.kt`
@@ -1426,6 +1454,15 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `PlacedTile`: a tile the user has, pinned or following the day.
 - `StartingToday`: how Today is until the user changes it.
   - `TILES`, `MAY_LEAD`: the tiles, and the zmanim that may take the banner.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Facing.kt`
+
+- `Place.facing`, `Facing`, `FacingChoice`: which way one faces for davening there, by the user's choice (ADR 0157): what
+  there is to point out, `marks`, and the direction of each, `degreesOf`.
+- `Line`, `Mark`, `Whereabouts`: how Yerushalayim's direction is worked out, what the compass points out, and whether a
+  place is abroad, in Eretz Yisroel or in Yerushalayim.
+- `CompassPoint`, `compassPoint`: the eight directions, each with its `degrees`, and the nearest one to so many degrees.
+- `FULL_CIRCLE`: the degrees of a full turn.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Limud.kt`
 
@@ -1483,6 +1520,7 @@ keep the exact moment.
 - `ZmanimTable`: where each time's choice is stored, one row per time under `zman.`, and only when it differs from
   the starting value, for the calendar's times her minhag's.
 - `timeRules`, `rows`: the calendar's times from their rows over her minhag's, and back.
+- `unlike`: the calendar's times that two have differently.
 - `key`, `zmanOf`, `shitos`: a luach time's row, and the shitos it holds.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/KosherZmanim.kt` _(selected)_
@@ -1498,7 +1536,7 @@ keep the exact moment.
 - `EntryDay`: what an entry counts for, its date and its onah if it has one.
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
-- `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
+- `Flag.ask`: a notice that raises a question for her rav, shown where he is asked it each time (ADR 0162).
 - `Reason.Kavua`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock` (ADR
@@ -1513,10 +1551,12 @@ keep the exact moment.
   setting, and whether a later bedikah made up for that last day.
 - `keptOn`: the bedikos she is reminded of on a date (ADR 0103). The status, the occasions and the snapshot all go
   through it.
-- `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the
-  seven days a bedikah is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah
-  entry's day by id, the days they count for or not, and a day's deadline. The calculator alone calls `bedikahDates`;
-  everything else reads its result as `Timeline.bedikahDates`.
+- `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`: the day of the seven days a bedikah is
+  for, whether it came too late to count or before its bedikah may begin, every bedikah entry's day by id, and the days
+  they count for or not. The calculator alone calls `bedikahDates`; everything else reads its result as
+  `Timeline.bedikahDates`.
+- `bedikahDeadline`, `bedikahEnd`: a day's deadline, its sunset, which is what she is told; and until when a bedikah of it
+  counts after the fact, by the setting (ADR 0164). `Timeline.firstDays`: the days that stood as day 1, for `bedikahEnd`.
 - `missedBedikahDates`: the days she said she did not check on.
 - `bedikahStart`: from when a day's bedikah counts, sunrise or dawn by the setting.
 - `morningBedikahFrom`: from when the app reminds of the morning bedikah, sunrise in every minhag: its reminder and the
@@ -1524,7 +1564,8 @@ keep the exact moment.
 - `ravQuestions`: the questions for her rav that a timeline's notices raise, each once, up to a moment.
 - `dayOf`, `dayInDoubt`: the Hebrew day a moment counts as in the days before the hefsek of a cycle (after a first
   sighting, the day before in early bein hashmashos, by the setting), the cycle's first day and Today's day then;
-  and whether a sighting then asks a rav. Never work out the day of a moment anywhere else.
+  and whether the day of a sighting then is in doubt, so that the later one counts. Never work out the day of a
+  moment anywhere else.
 - `dayInProgress`: the civil date of the day in progress at a moment: the calendar's at night, and by day the day's
   own, also where the sun sets after 12 AM (ADR 0123). Today, the day a bedikah counts for and a hefsek's deadline go
   by it.
@@ -1557,8 +1598,7 @@ keep the exact moment.
 - `Snapshot`: the engine's one answer about the entries at a place and moment (`Engine.snapshot`). Every screen,
   notification and card reads it and only formats it; a missing fact is added here, never worked out beside it.
   - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now, one before the mikvah
-    among them (`beforeMikvah`, `BedikahBeforeMikvah`, also once it is made); `sevenDaysEndSooner`: the caution after
-    travel, even when Today shows something else in its place.
+    among them (`beforeMikvah`, `BedikahBeforeMikvah`, also once it is made).
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `calendarDay`, `restTime`: what kind of day a date
     is, and when Shabbos or Yom Tov begins or ends on it. `occasions`: what reminders can be about.
   - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
@@ -1568,7 +1608,7 @@ keep the exact moment.
     days, filed by the engine, those of the day a bedikah made now is one of, and those an onah calls for.
   - `dayInProgress`: the day whose card and ring are today's, not always the calendar's `date` (ADR 0123).
   - `bedikahDay`, `bedikahOver`: the day Today's bedikos are of, the one that ended until the next day's bedikah may
-    begin; and whether a day's sunset is past, when one checked off is saved at its usual time that day.
+    begin; and whether it is too late for one of a day, when one checked off is saved at its usual time that day.
     `SevenDay.isToday`: whether an entry made now is still of that day.
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `morningBedikahFrom`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when
@@ -1604,7 +1644,7 @@ keep the exact moment.
   once she entered the mikvah, which keeps her separated until it is answered.
 - `day`, `StatusLine.Dated`: the day a status line names, for opening it in the calendar, carried on the line.
 - `Caution`, `of`, `aboutTonight`: the engine flag Today names, the most pressing first, and the first about mikvah
-  night at a given night.
+  night.
 - `DayName`: what people call the day: the calendar's weekday, or Shabbos, Yom Tov and the night after them.
 - `restEndedBefore`: the last stretch of Shabbos and Yom Tov to end, today or yesterday, on a `HalachicClock`: the day's
   name and what she is asked after it go by it.
@@ -1643,19 +1683,22 @@ keep the exact moment.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/RavQuestion.kt` _(selected)_
 
-- `RavQuestion`: a question for her rav whose stricter side is a default (ADRs 0086, 0087), named on a rule as
-  `Rule.question` or carried by a `STRICTER_DEFAULT` flag.
-- `RAV_NOTED`, `RAV_EACH_TIME`, `settled`: his answer to a question that has no rule or had none then, that he is to be
-  asked each time, and the questions a set of answers settles.
-- `LeftToRav`: what a preset may leave to her rav: a `RavQuestion`, whose answer is saved, or a `RavLine`, which only a
-  line says, as what to do depends on what happened to her (ADR 0147).
-- `openForRav`: what settings leave to her rav now, their preset's own cells (`HalachicSettings.leftToRav`) and the
-  questions he answered with "each time". Beside these the engine asks only where the ruling itself is to ask (ADR 0147).
+- `RavQuestion`: a question an earlier version left to her rav, whose answer still sets its rule (ADRs 0087 and 0162),
+  named on a rule as `Rule.question` or carried by a `STRICTER_DEFAULT` flag. Never add one: a rule has an answer.
+- `RAV_NOTED`, `RAV_EACH_TIME`: his answer to a question that has no rule or had none then, and that he is to be asked
+  each time.
+- `askedEachTime`: the questions he is to be asked each time, the only ones the engine raises.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PlaceLeft.kt`
+
+- `PlaceLeft`, `afterMove`, `withoutMistakes`: a place she left for one on another clock and when; the places left
+  lately once she moved again, where a move on the same clock adds none; and those without a city picked by mistake.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
 - `PresetId`: the presets, each in its `MinhagGroup` with the general one first, and what a new phone starts on
   (`NEW_PHONE`) or settings with none stored mean (`UNSTORED`), which are not the same (ADR 0143).
+- `PresetId.under`: a group's presets, in their order.
 - `Presets.of`, `Presets.custom`: a preset's settings, their rules read from `Presets.table`; never build one by hand.
 - `BedikahPlan`, `START`, `of`, `on`, `keeping`, `keepsNone`, `leavesOutARequiredDay`, `BedikahTime`, `BedikahTime.of`:
   the bedikos of the seven days she is reminded of, none until she asks (ADRs 0088 and 0103), read as
@@ -1665,8 +1708,8 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
 - `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
-  `cell` gives a preset's own cell or its root's, `values` a preset's value of every rule, and `leftToRav` the
-  questions and lines its cells leave to her rav.
+  `cell` gives a preset's own cell or its root's, `ruledBy` whose ruling that is or that it is moot, and `values` a
+  preset's value of every rule.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 
@@ -1685,7 +1728,9 @@ keep the exact moment.
   beside each too long for one line of the Custom list (docs/rules/40seah.md), and its row in docs/presets/presets.md,
   with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
   zmanim table.
+- `unlike`: the rules that two settings have differently.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
+- `isHerOwn`: whether a rule stands as she set it on Custom, not as its base or her rav's answer has it.
 - `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule a question sets, what her rav may answer to
   it, the answers that still fit, and settings with his answers applied (ADR 0087).
 - `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
@@ -1707,7 +1752,11 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/OnahWindows.kt` _(selected)_
 
 - `OnahWindows`: `of` gives an onah's times at a place, widened by the settings.
-- `soonerOnAnotherClock`: whether a time here comes before the same one there on another clock, the case to ask a rav.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/OnahsAfterTravel.kt` _(selected)_
+
+- `OnahsAfterTravel`, `KeptWindow`: `of` gives the times an onah is kept where she is, by the setting made longer by a
+  place she left or saw in, which place it begins and ends by, and the onah it begins in (ADR 0163).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/BeinonisCount.kt` _(selected)_
 
@@ -1776,7 +1825,8 @@ keep the exact moment.
 - `putStart`, `isAtStart`: a shared setting's first value, older than any change so any other replaces it, and whether
   it still has it.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
-- `places`, `putPlaces`: a list of places kept for a setting, such as the cities he saved.
+- `places`, `putPlaces`: a list of places kept for a setting, such as the cities he saved. `StoredPlace` is a place in
+  a row that holds more.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone, over the starting list its app gives.
 - `all`: every setting kept, for a problem report: this phone's own, and the shared ones too unless it is told not to.
 
@@ -1810,6 +1860,7 @@ keep the exact moment.
 - `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times, `halachic` read once until the
   next write; `minhagRules` leaves out her own answers, for a calendar that is not hers.
 - `startOnNewPhonesPreset`: a new phone's preset, stored so that a pick made anywhere replaces it (ADR 0143).
+- `withHers`: a minhag's rules with her own bedikos and her rav's answers.
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
@@ -2135,6 +2186,8 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 - `naryanMar`: farther north, its last sunrise before the midnight sun is before 12 AM.
 - `longyearbyen`: farther north, more than 8.5° dark all day in December.
 - `oslo`: its June nightfall is after 12 AM.
+- `vancouver`, `buenosAires`, `johannesburg`, `oppositeYerushalayim`: for which way Yerushalayim is, such as almost
+  straight north, or not known by the shortest way.
 - `kemi`: its sun stays up for a single day in some years.
 - `nearThePole`: where no one lives, more than 16.1° dark all day in December.
 - `pagoPago`: farthest west of Yerushalayim, where the month's first night can be its first time of Kiddush Levana.
@@ -2188,9 +2241,9 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
 - `History`: builds entries one line each, in local time at a place, or at an instant recorded at another place;
-  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah, `spotting` one about a spot;
-  `timeline` works it out where she is now; `todayView` is what Today shows at a local time; `snapshot` is the
-  engine's snapshot at an instant, where she is then.
+  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah,
+  `spotting` one about a spot; `timeline` works it out where she is now, having `left` other places for it;
+  `todayView` is what Today shows at a local time; `snapshot` is the engine's snapshot at an instant, where she is then.
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
@@ -2216,7 +2269,7 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.
 - `slots`, `onah`, `code`, `kinds`, `KavuaKind.key`: readable timelines, reasons and vest kavuas, as the golden fixtures
   write them.
-- `rulesUnlike`: the rules in which one preset's or Custom's settings differ from another's.
+- `rulesUnlike`: the values of the rules in which one preset's or Custom's settings differ from another's.
 - `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an Or Zarua onah.
 
@@ -2424,7 +2477,10 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 - `tourDriver`: opens the tour's database in memory, as a real phone does; give it to a `ReminderPhone` for the tour.
 - `lockAfterAway`: locks the app as she would, by leaving it long enough.
+- `textsOn`, `assertShown`: every text on a setting card's page, and a check that it shows some.
 - `nextStep`: goes on from the setup question on screen, as its button does.
+- `pickMinhag`: opens a minhag's group and taps it there, in Settings or in setup.
+- `withCustomOfHerOwn`: a model on Custom, with a rule and a nightfall she set herself.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
 - `startedLater`: the app as it starts on a phone in use a minute after the last save, as after an update.
 - `appOn`: the app on a `SharingTestPhone`, past its first run unless told not, whose syncs and waits run in virtual
@@ -2445,6 +2501,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 ### `luach-ui/src/jvmTest/kotlin/app/fortyseah/luach/ui/TestPhone.kt`
 
 - `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run.
+- `TestCompass`: a phone's compass that a test turns, and that knows whether it is read.
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
 - `goBy`: has it go by one shita of a zman, by its key.
 - `goByHeightOf`: has it go by a town and its height.

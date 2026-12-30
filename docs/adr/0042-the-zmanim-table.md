@@ -1,8 +1,9 @@
 # 0042. The zmanim table, and its link with the minhag
 
 - Status: Accepted, amended by [0086](0086-the-stricter-side-until-her-rav-answers.md),
-  [0122](0122-the-chabad-presets-own-times.md), [0126](0126-every-zman-and-its-strict-minute.md) and
-  [0135](0135-whose-shitos-he-goes-by.md)
+  [0122](0122-the-chabad-presets-own-times.md), [0126](0126-every-zman-and-its-strict-minute.md),
+  [0135](0135-whose-shitos-he-goes-by.md) and
+  [0161](0161-the-minhagim-open-by-group-and-a-switch-says-what-it-changes.md)
 - Date: 2026-12-14
 
 ## Context

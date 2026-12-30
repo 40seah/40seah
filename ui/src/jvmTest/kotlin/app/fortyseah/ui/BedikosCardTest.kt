@@ -3,8 +3,11 @@ package app.fortyseah.ui
 import app.fortyseah.data.slot
 import app.fortyseah.design.res.day_number
 import app.fortyseah.design.res.two_parts
+import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
+import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.MissedBedikahDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.screenkit.AppScene
@@ -13,19 +16,25 @@ import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
+import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.days147
+import app.fortyseah.testing.sevenDaysCheckedOn
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikos_keep
 import app.fortyseah.ui.res.bedikos_leave_out
 import app.fortyseah.ui.res.bedikos_required
+import app.fortyseah.ui.res.missing_bedikah_from_dawn
+import app.fortyseah.ui.res.missing_bedikah_from_dawn_until
 import app.fortyseah.ui.res.missing_bedikah_moves
 import app.fortyseah.ui.res.missing_bedikah_recount
+import app.fortyseah.ui.res.missing_bedikah_recount_by_other_days
 import app.fortyseah.ui.res.morning_bedikah
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.today.MissingBedikahDialog
+import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -162,10 +171,12 @@ class BedikosCardTest {
 
     @Test
     fun theMissedBedikahQuestionSaysWhatFollowsForThatDay() {
-        // Synthetic: under General Ashkenazi, day 1 missed only moves mikvah night, and day 7 starts the count again.
+        // Synthetic: under General Ashkenazi, day 1 missed only moves mikvah night, and day 7 starts the count again but
+        // for a bedikah on a day between, as under Chabad; by Custom's stricter option whatever she did between.
         val general = Presets.of(PresetId.GENERAL_ASHKENAZI).copy(bedikos = EVERY_BEDIKAH)
         val moves = string(Res.string.missing_bedikah_moves)
         val again = string(Res.string.missing_bedikah_recount)
+        val byOtherDays = string(Res.string.missing_bedikah_recount_by_other_days)
         val h =
             History().apply {
                 sighting("2027-01-03T10:00")
@@ -175,19 +186,43 @@ class BedikosCardTest {
         fun checkSays(
             says: String,
             now: String,
-        ) {
-            val asked = checkNotNull(h.status(now, general).missingBedikah)
-            val said = textsDrawn { MissingBedikahDialog(asked, general.separation) {} }
-            assertEquals(
-                listOf(says),
-                listOf(moves, again).filter { line ->
-                    said.any { line in it }
-                },
-                "day ${asked.day}",
-            )
-        }
+            settings: HalachicSettings = general,
+        ) = assertEquals(listOf(says), said(h, h.at(now), settings, listOf(moves, again, byOtherDays)), now)
         checkSays(moves, "2027-01-09T12:00")
         h.bedikah("2027-01-08T09:00")
-        checkSays(again, "2027-01-15T12:00")
+        checkSays(byOtherDays, "2027-01-15T12:00")
+        checkSays(byOtherDays, "2027-01-15T12:00", Presets.of(PresetId.CHABAD).copy(bedikos = EVERY_BEDIKAH))
+        val recount = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.RECOUNT) }
+        checkSays(again, "2027-01-15T12:00", recount.copy(bedikos = EVERY_BEDIKAH))
+    }
+
+    @Test
+    fun theMissedBedikahQuestionSaysHowLongAfterSunsetOneCounts() {
+        // Synthetic: day 7 is 15 January 2027 in Brooklyn, whose sun sets at 4:53 PM.
+        val h = sevenDaysCheckedOn("2027-01-09")
+        val sunset = string(Res.string.missing_bedikah_from_dawn)
+        val (beinHashmashos, anHour) =
+            listOf(LocalTime(17, 3), LocalTime(17, 41)).map { until ->
+                string(Res.string.missing_bedikah_from_dawn_until, composed { it(timeText(until)) })
+            }
+        val lines = listOf(sunset, beinHashmashos, anHour)
+        val until = mapOf(PresetId.SHULCHAN_ARUCH to beinHashmashos, PresetId.OVADIA_YOSEF to anHour)
+        for (preset in PresetId.bases - PresetId.MORDECHAI_ELIYAHU) {
+            val settings = Presets.of(preset).copy(bedikos = EVERY_BEDIKAH)
+            val told = said(h, h.at("2027-01-16T12:00"), settings, lines)
+            assertEquals(listOf(until[preset] ?: sunset), told, preset.key)
+        }
+    }
+
+    /** Which of [lines] the question about the missed day of [history] has at [now]. */
+    private fun said(
+        history: History,
+        now: Instant,
+        settings: HalachicSettings,
+        lines: List<String>,
+    ): List<String> {
+        val asked = checkNotNull(history.status(now, settings).missingBedikah)
+        val said = textsDrawn { MissingBedikahDialog(asked, settings.separation, history.place.timeZone) {} }
+        return lines.filter { line -> said.any { line in it } }
     }
 }

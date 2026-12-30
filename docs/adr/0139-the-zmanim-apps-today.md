@@ -2,7 +2,7 @@
 
 - Status: Accepted, amended by [0148](0148-alerts-before-a-zman.md),
   [0149](0149-tiles-make-way-while-one-is-held.md), [0155](0155-daily-learning-beyond-the-daf.md),
-  [0156](0156-netz-and-shkiah-as-seen-from-a-height.md)
+  [0156](0156-netz-and-shkiah-as-seen-from-a-height.md), [0157](0157-a-compass-for-davening.md)
 - Date: 2026-12-28
 - Amends: [0126](0126-every-zman-and-its-strict-minute.md), [0132](0132-the-zmanim-app.md)
 
@@ -66,4 +66,4 @@ December 2026: a banner of one height with a row of cards, and under it tiles th
   level or by the height of his town, as every netz of the app does (ADR 0156).
 - A fast says dawn's shita only where the sun reaches it. Elsewhere its dawn is the clock's own (ADR 0127).
 - By icons alone, a tile still has its name where another of his has the same icon, and the next zman always has.
-- Alerts, the home screen widget and the compass come later, and the bell and the compass's tile with them.
+- Alerts, the home screen widget and the compass come later. The bell and the compass open from the pull-down.

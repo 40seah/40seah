@@ -65,10 +65,11 @@ class NextThirtiethTest {
                 it.pattern.kind == KavuaKind.YOM_HACHODESH
             }
         // Like any other (NG Niddah 94:5, p. תתנג); its fourth 30th came with no period since.
-        val full = kavuahs(PresetId.CHASSIDISH).single()
-        assertFalse(full.pattern.lechumra)
+        assertFalse(kavuahs(PresetId.CHASSIDISH).single().pattern.lechumra)
+        // Likewise by Chayei Halevi 189 n. כה, p. קנ.
+        assertFalse(kavuahs(PresetId.GENERAL_ASHKENAZI).single().pattern.lechumra)
         // Only lechumra (as BB 10:9 n. יא keeps one).
-        val lechumra = kavuahs(PresetId.GENERAL_ASHKENAZI).single()
+        val lechumra = kavuahs(PresetId.SHULCHAN_ARUCH).single()
         assertEquals(RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH, lechumra.pattern.lechumraBy)
         // None, as only months in a row set one (TK 24:35 to 36, pp. תריד to תרטו).
         assertTrue(kavuahs(PresetId.CHABAD).isEmpty())
@@ -136,7 +137,7 @@ class NextThirtiethTest {
         assertFalse(sirugim(Presets.of(PresetId.CHASSIDISH)).single().lechumra)
         assertEquals(
             RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
-            sirugim(Presets.of(PresetId.GENERAL_ASHKENAZI)).single().lechumraBy,
+            sirugim(Presets.of(PresetId.SHULCHAN_ARUCH)).single().lechumraBy,
         )
         assertTrue(sirugim(Presets.of(PresetId.CHABAD)).isEmpty())
     }

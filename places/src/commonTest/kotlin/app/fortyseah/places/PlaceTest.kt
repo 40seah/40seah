@@ -1,10 +1,13 @@
 package app.fortyseah.places
 
+import app.fortyseah.testing.TestPlaces
+import kotlinx.datetime.TimeZoneContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class PlaceTest {
     @Test
@@ -38,5 +41,28 @@ class PlaceTest {
         assertFailsWith<IllegalArgumentException> { Place(91.0, 0.0, "Europe/London") }
         assertFailsWith<IllegalArgumentException> { Place(0.0, 181.0, "Europe/London") }
         assertFailsWith<IllegalArgumentException> { Place(0.0, 0.0, "+02:00") }
+    }
+
+    /** Whether a phone in [zone] shows another time than New York at noon UTC on [day]. */
+    private fun differs(
+        zone: String,
+        day: String,
+    ) = onAnotherClock(
+        TimeZoneContext.System.get(zone),
+        TestPlaces.brooklyn,
+        Instant.parse("${day}T12:00:00Z"),
+    )
+
+    @Test
+    fun londonIsOnAnotherClockThanNewYork() = assertTrue(differs("Europe/London", "2026-12-21"))
+
+    @Test
+    fun anotherZoneOnTheSameClockIsNotTravel() = assertFalse(differs("America/Detroit", "2026-12-21"))
+
+    @Test
+    fun aClockChangeAtHerPlaceIsNotTravel() {
+        // New York's clocks go forward on 14 March 2027.
+        assertFalse(differs("America/New_York", "2027-03-13"))
+        assertFalse(differs("America/New_York", "2027-03-15"))
     }
 }

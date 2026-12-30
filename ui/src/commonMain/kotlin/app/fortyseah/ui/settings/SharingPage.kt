@@ -94,10 +94,7 @@ fun SharingPage(model: AppModel) {
     val server = sharing.server
     val open = { kind: CardKind -> { model.pages.open(kind) } }
     Section(null) {
-        listOf(
-            CardKind.SHARE_AGREE,
-            CardKind.SHARE_CODE,
-        ).filter(model::offers).forEach { CardRow(it, onClick = open(it)) }
+        CardRows(model, listOf(CardKind.SHARE_AGREE, CardKind.SHARE_CODE).filter(model::offers))
         if (model.offers(CardKind.SYNC_EVERY)) {
             CardRow(CardKind.SYNC_EVERY, everyText(sharing.every), onClick = open(CardKind.SYNC_EVERY))
         }
@@ -142,7 +139,7 @@ private fun AskedRow(
     onConfirm: () -> Unit,
 ) {
     val name = stringResource(title)
-    val ask = askFirst<Unit>(name, name, { listOf(stringResource(says)) }) { onConfirm() }
+    val ask = askFirst<Unit>({ name }, name, { listOf(stringResource(says)) }) { onConfirm() }
     ActionRow(name) { ask(Unit) }
 }
 

@@ -3,10 +3,14 @@ package app.fortyseah.ui
 import app.fortyseah.calendar.ui.res.tab_calendar
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.res.report_problem
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.shell.SettingTarget
 import app.fortyseah.shell.res.settings_about
 import app.fortyseah.shell.res.settings_language
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.custom_base
+import app.fortyseah.ui.res.minhag_changes
 import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_backup
@@ -31,11 +35,14 @@ import app.fortyseah.ui.res.sharing_share
 import app.fortyseah.ui.res.sharing_show
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.HowTo
-import app.fortyseah.ui.settings.Source
+import app.fortyseah.ui.settings.groupTitle
+import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.settings.shortRuleTitle
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.ui.res.tab_zmanim
 import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
+import app.fortyseah.zmanim.ui.text.title
 import app.fortyseah.zmanim.ui.zmanimCardTitle
 import org.jetbrains.compose.resources.StringResource
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
@@ -60,6 +67,23 @@ sealed interface Card : SettingTarget {
         override val title get() = CardKind.MINHAG.title
     }
 
+    /** The minhagim of a [group], to pick hers from, or [forCustom] the one that Custom is based on. */
+    data class Minhagim(
+        val group: MinhagGroup,
+        val forCustom: Boolean = false,
+    ) : Card {
+        override val title get() = group.title
+        override val under get() = if (forCustom) CardKind.BASED_ON else CardKind.MINHAG
+    }
+
+    /** What changes if she goes over to the preset [to], and the button that does it. */
+    data class MinhagChanges(
+        val to: PresetId,
+    ) : Card {
+        override val title get() = Res.string.minhag_changes
+        override val under get() = CardKind.MINHAG
+    }
+
     /** A row of the zmanim table, by its [key]. */
     data class Zman(
         val key: String,
@@ -68,11 +92,35 @@ sealed interface Card : SettingTarget {
         override val under get() = CardKind.ZMANIM
     }
 
-    /** A ruling and where it comes from. */
-    data class Ruling(
-        val source: Source,
+    /** The minhagim of a [group], under Mekoros. */
+    data class MekorosGroup(
+        val group: MinhagGroup,
     ) : Card {
-        override val title get() = source.title
+        override val title get() = group.title
+        override val under get() = CardKind.SOURCES
+    }
+
+    /** What a minhag does, under Mekoros. */
+    data class MekorosMinhag(
+        val preset: PresetId,
+    ) : Card {
+        override val title get() = presetTitle(preset)
+        override val under get() = CardKind.SOURCES
+    }
+
+    /** The halachos of a [topic], under Mekoros. */
+    data class MekorosTopic(
+        val topic: RuleGroup,
+    ) : Card {
+        override val title get() = groupTitle(topic)
+        override val under get() = CardKind.SOURCES
+    }
+
+    /** The halacha of the rule [key], under Mekoros: every ruling on it and where each comes from. */
+    data class Halacha(
+        val key: String,
+    ) : Card {
+        override val title get() = shortRuleTitle(key)
         override val under get() = CardKind.SOURCES
     }
 
@@ -85,6 +133,17 @@ sealed interface Card : SettingTarget {
     }
 }
 
+/** The page of Mekoros on what this card sets, which its question mark opens; null for a card with no sources. */
+val Card.mekoros: Card?
+    get() =
+        when (this) {
+            CardKind.MINHAG, CardKind.CUSTOM, CardKind.BASED_ON -> CardKind.SOURCES
+            is Card.Minhagim -> Card.MekorosGroup(group)
+            is Card.Rule -> Card.Halacha(key)
+            is Card.SearchedRule -> Card.Halacha(key)
+            else -> null
+        }
+
 /** Each card that there is only one of, with the [icon] on its Settings row, or the card its row is [under]. */
 enum class CardKind(
     override val title: StringResource,
@@ -94,8 +153,11 @@ enum class CardKind(
     LANGUAGE(ShellRes.string.settings_language, LineIcon.GLOBE),
     MINHAG(Res.string.settings_minhag, LineIcon.BOOK),
 
-    /** Custom's own page: the preset it starts from, then every rule, each opening its own card. */
+    /** Custom's own page: the preset it is based on, then every rule, each opening its own card. */
     CUSTOM(Res.string.settings_custom, under = MINHAG),
+
+    /** The groups to pick Custom's base from. */
+    BASED_ON(Res.string.custom_base, under = CUSTOM),
 
     /** "Where are you?", on the first run and whenever no location is known too. */
     WHERE(ZmanimRes.string.where_title, LineIcon.PIN),
@@ -108,7 +170,7 @@ enum class CardKind(
     AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
     BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
 
-    /** The questions for her rav and his answers (ADR 0087). */
+    /** Her rav's answers, and what he is to be asked each time (ADR 0162). */
     RAV(Res.string.settings_rav, LineIcon.QUESTION),
 
     /** The Zmanim settings page (ADR 0042): its rows open [Card.Zman] cards. */
@@ -141,7 +203,7 @@ enum class CardKind(
     /** Help: the tour of the main screens. */
     TOUR(Res.string.settings_tour, LineIcon.PLAY),
 
-    /** Help: the sources of rulings, each opening its own card. */
+    /** Help: who rules what and where it is written, by minhag and by halacha (ADR 0158). */
     SOURCES(Res.string.settings_sources, LineIcon.BOOK),
 
     /** Help: every term the app explains, each opening its explanation. */

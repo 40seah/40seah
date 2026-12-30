@@ -14,7 +14,7 @@ import app.fortyseah.zmanim.ui.model.title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** `rule_<key>`, `option_<value>`, `preset_<key>` and `source_<name>`: a new rule needs only its strings. */
+/** `rule_<key>`, `option_<value>`, `preset_<key>` and `mekoros_<rule>_<part>`: a new rule needs only its strings. */
 internal fun textNamed(name: String): StringResource = Res.allStringResources.named(name)
 
 /** As [textNamed], or null where there is no string called [name]. */

@@ -18,14 +18,19 @@ import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.import_title
 import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.text.title
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 
 /** Every setting this phone has, read from the lists its pages are drawn from. */
 internal fun AppModel.searchableSettings(): List<SearchableSetting<Card>> {
     val rules = settings.halachic()
     return CardKind.entries.filter { (it.icon != null || it.under != null) && offers(it) }.map(::cardSetting) +
+        MinhagGroup.entries.flatMap { group ->
+            PresetId.under(group).map { SearchableSetting(presetTitle(it), Card.Minhagim(group), CardKind.MINHAG) }
+        } +
         PARTS.filter { (_, on) -> offers(on) }.map { (title, on) -> SearchableSetting(title, on, on) } +
         ReminderKind.entries.filter(::offers).map {
             SearchableSetting(it.title, it.card, it.card, listOf(it.leadTitle))
@@ -49,9 +54,9 @@ internal fun AppModel.searchableSettings(): List<SearchableSetting<Card>> {
 /** The row to [kind]'s card, found by `search_<kind>` too where there is one. */
 private fun AppModel.cardSetting(kind: CardKind): SearchableSetting<Card> {
     val title = locations.location?.rowTitle.takeIf { kind == CardKind.WHERE } ?: kind.title
-    val presets = if (kind == CardKind.MINHAG) PresetId.entries else emptyList()
+    val minhagim = MinhagGroup.entries.map { it.title } + presetTitle(PresetId.CUSTOM)
     val more = listOfNotNull(textNamedOrNull("search_${kind.name.lowercase()}"))
-    return SearchableSetting(title, kind, words = more + presets.map(::presetTitle))
+    return SearchableSetting(title, kind, words = if (kind == CardKind.MINHAG) more + minhagim else more)
 }
 
 /** What [query] finds among this phone's settings, which are listed only once there is something to look for. */

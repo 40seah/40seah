@@ -1,0 +1,23 @@
+{
+  "name": "General Ashkenazi: two weeks after a trip, an interval is kept by where she saw and where she is",
+  "notes": "Synthetic. The day of 20 January ends at about 17:00 in Jerusalem, when it is 10:00 in Brooklyn, and at about 17:00 in Brooklyn. Chayei Halevi 184:23. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "movedTo": {
+    "place": { "lat": 31.7683, "lng": 35.2137, "tz": "Asia/Jerusalem", "label": "Jerusalem" },
+    "at": "2027-01-06T10:00"
+  },
+  "range": ["2027-01-19", "2027-01-20"],
+  "entries": [
+    { "type": "sighting", "at": "2026-11-29T10:00" },
+    { "type": "hefsek", "at": "2026-12-03T15:00" },
+    { "type": "mikvah", "at": "2026-12-10T20:00" },
+    { "type": "sighting", "at": "2026-12-25T10:00" },
+    { "type": "hefsek", "at": "2026-12-29T15:00" },
+    { "type": "mikvah", "at": "2027-01-05T20:00" }
+  ],
+  "expect": {
+    "onahs": { "day of 2027-01-20": ["haflagah27"] },
+    "separatedBy": { "2027-01-20T09:30": "onah", "2027-01-20T16:30": "onah", "2027-01-20T17:30": null }
+  }
+}

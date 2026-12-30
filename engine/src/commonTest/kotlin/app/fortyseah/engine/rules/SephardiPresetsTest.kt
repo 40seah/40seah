@@ -181,7 +181,8 @@ class SephardiPresetsTest {
             setOf(
                 "separation.yom-tov-for-a-visitor",
                 "separation.hefsek-after-sunset",
-                "separation.vest-onah-on-mikvah-night",
+                "separation.bedikah-after-sunset",
+                "vestos.onah-after-travel",
                 "vestos.long-cycles",
                 "vestos.yom-hachodesh-after-new-flow",
                 "vestos.during-the-onah",
@@ -194,8 +195,9 @@ class SephardiPresetsTest {
         assertEquals(
             setOf(
                 "separation.hefsek-earliest-day",
+                "separation.bedikah-after-sunset",
                 "separation.missed-bedikah-day",
-                "separation.vest-onah-on-mikvah-night",
+                "vestos.onah-after-travel",
                 "vestos.onah-before-beinonis",
                 "vestos.long-cycles",
                 "vestos.long-cycles-after-a-pause",
@@ -334,7 +336,7 @@ class SephardiPresetsTest {
     }
 
     @Test
-    fun aPregnancyEndsTheLongCyclesExemptionWithANotice() {
+    fun aPregnancyEndsTheLongCyclesExemptionWithNothingToAsk() {
         // Synthetic: intervals of 31, 33 and 32 exempt day 30 (YT 189:1); a pregnancy, then a sighting after it,
         // brings it back: the stricter side.
         val h = History().apply { sightings("10:00", "2027-01-01", "2027-01-31", "2027-03-04", "2027-04-04") }
@@ -343,10 +345,7 @@ class SephardiPresetsTest {
         h.sighting("2027-06-20T10:00")
         val t = h.timeline(roy, LocalDate(2027, 6, 21), LocalDate(2027, 7, 31))
         assertTrue("beinonis30" in t.kinds("day of 2027-07-19"))
-        assertTrue(
-            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in
-                h.timeline(roy, LocalDate(2027, 1, 1), LocalDate(2027, 7, 31)).ravQuestions(),
-        )
+        assertEquals(emptyList(), h.timeline("2027-01-01", "2027-07-31", roy).ravQuestions())
     }
 
     @Test
@@ -407,23 +406,20 @@ class SephardiPresetsTest {
     }
 
     @Test
-    fun onDay30OrAHaflagahMikvahNightStaysForROvadiaYosef() {
-        // Mikvah night on day 30 from 27 January, 25 February.
-        val day30 = mikvahNightAfter("2027-02-15T10:00", "2027-02-18T16:00").timeline("2027-02-15", "2027-02-28", roy)
-        // Relations are permitted that night, so the onah is not kept (THK 2:20).
-        assertEquals(emptyList(), day30.kinds("night of 2027-02-25"))
-        assertEquals(LocalDate.parse("2027-02-25"), day30.mikvahNightDate())
-        assertEquals(emptyList(), day30.flagKinds())
-        // Mikvah night on 20 February, the haflagah of 25.
-        val onHaflagah = mikvahNightAfter("2027-02-10T10:00", "2027-02-13T16:00")
-        val haflagah = onHaflagah.timeline("2027-02-15", "2027-02-28", roy)
-        assertEquals(emptyList(), haflagah.kinds("night of 2027-02-20"))
-        assertEquals(LocalDate.parse("2027-02-20"), haflagah.mikvahNightDate())
-        assertEquals(emptyList(), haflagah.flagKinds())
-        // The root moves it (SA 184:2, the root's choice).
-        val moved = onHaflagah.timeline("2027-02-15", "2027-02-28", root)
-        assertEquals(LocalDate.parse("2027-02-21"), moved.mikvahNightDate())
-        assertEquals(listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH), moved.flagKinds())
+    fun onDay30OrAHaflagahMikvahNightStaysInEverySephardiPreset() {
+        // Mikvah night on day 30 from 27 January, 25 February, and on 20 February, the haflagah of 25.
+        val onDay30 = mikvahNightAfter("2027-02-14T10:00", "2027-02-18T16:00")
+        val onHaflagah = mikvahNightAfter("2027-02-09T10:00", "2027-02-13T16:00")
+        for (settings in listOf(root, roy, rme)) {
+            for ((night, h) in listOf("2027-02-25" to onDay30, "2027-02-20" to onHaflagah)) {
+                val t = h.timeline("2027-02-15", "2027-02-28", settings)
+                val case = "${settings.base.key}, $night"
+                // Relations are permitted that night, so the onah is not kept (THK 2:20).
+                assertEquals(emptyList(), t.kinds("night of $night"), case)
+                assertEquals(LocalDate.parse(night), t.mikvahNightDate(), case)
+                assertEquals(emptyList(), t.flagKinds(), case)
+            }
+        }
     }
 
     @Test
@@ -432,14 +428,15 @@ class SephardiPresetsTest {
         val h =
             History().apply {
                 sightings("22:00", "2027-01-17", "2027-02-16", "2027-03-18")
-                sighting("2027-04-06T10:00")
+                sighting("2027-04-05T10:00")
                 hefsek("2027-04-09T16:00")
             }
-        val t = h.timeline("2027-04-10", "2027-04-20", roy)
-        assertEquals(listOf("kavua-hachodesh10"), t.kinds("night of 2027-04-16"))
-        assertEquals(LocalDate.parse("2027-04-16"), t.mikvahNightDate())
-        assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT), t.flagKinds())
-        assertEquals(LocalDate.parse("2027-04-17"), h.timeline("2027-04-10", "2027-04-20", root).mikvahNightDate())
+        for (settings in listOf(root, roy, rme)) {
+            val t = h.timeline("2027-04-10", "2027-04-20", settings)
+            assertEquals(listOf("kavua-hachodesh10"), t.kinds("night of 2027-04-16"), settings.base.key)
+            assertEquals(LocalDate.parse("2027-04-16"), t.mikvahNightDate(), settings.base.key)
+            assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT), t.flagKinds(), settings.base.key)
+        }
     }
 
     /** Four sightings 28 days apart: a haflagah of 28 set on 25 March, then a flow 32 days later. */
@@ -731,13 +728,6 @@ class SephardiPresetsTest {
         assertEquals(listOf("beinonis60"), t.kinds("day of 2027-03-04"))
         assertEquals(listOf("beinonis90"), t.kinds("day of 2027-04-03"))
         assertEquals(listOf("day of 2027-02-02"), h.timeline("2027-01-30", "2027-04-30", root).slots())
-    }
-
-    @Test
-    fun mikvahNightOnAVestShowsTheAskARavNote() {
-        val t = mikvahNightAfter("2027-02-09T10:00", "2027-02-13T16:00").timeline("2027-02-15", "2027-02-28", rme)
-        assertEquals(LocalDate.parse("2027-02-20"), t.mikvahNightDate())
-        assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV), t.flagKinds())
     }
 
     @Test

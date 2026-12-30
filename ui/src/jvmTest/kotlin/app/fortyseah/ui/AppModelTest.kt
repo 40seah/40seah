@@ -140,7 +140,7 @@ class AppModelTest {
             todayLines()
                 .none { it is StatusLine.BedikahMissing },
         )
-        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.timing?.afterSunset == true })
+        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.timing?.tooLate == true })
     }
 
     @Test
@@ -182,17 +182,19 @@ class AppModelTest {
     }
 
     @Test
-    fun herRavsAnswerEndsItsQuestionAndCanBeTakenBack() {
-        // Synthetic: a sighting a few minutes after sunset counts for the next day until he answers.
+    fun herRavsAnswerEndsItsQuestionAndTakenBackAsksNothing() {
+        // Synthetic: a sighting a few minutes after sunset.
         model.settings.choosePreset(PresetId.SHULCHAN_ARUCH)
         store.add(History(brooklyn).apply { sighting("2026-11-29T16:45") })
         now = Instant.parse("2026-11-30T15:00:00Z")
-        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in model.calendar.ravQuestions(now))
+        assertEquals(emptyList(), model.calendar.ravQuestions(now))
+        model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, RAV_EACH_TIME)
+        assertEquals(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), model.calendar.ravQuestions(now))
         model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, "earlier-day")
-        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET !in model.calendar.ravQuestions(now))
+        assertEquals(emptyList(), model.calendar.ravQuestions(now))
         assertEquals(PresetId.SHULCHAN_ARUCH, model.settings.halachic().preset)
         model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, null)
-        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in model.calendar.ravQuestions(now))
+        assertEquals(emptyList(), model.calendar.ravQuestions(now))
     }
 
     @Test
@@ -1395,7 +1397,7 @@ class AppModelTest {
         fun assertMarked(vararg marks: Boolean) {
             val week = model.bedikos.bedikahDays(now).last()
             for (ticks in listOf(todayTicks(), week.ticks, card(6))) {
-                assertEquals(marks.toList(), ticks.map { it.fact?.timing?.afterSunset == true })
+                assertEquals(marks.toList(), ticks.map { it.fact?.timing?.tooLate == true })
                 assertTrue(ticks.all { it.state == TickState.DONE })
             }
         }
@@ -1415,6 +1417,29 @@ class AppModelTest {
         model.bedikos.checkOff(BedikahSlot.OfDay(2), sunday)
         assertTrue(model.waiting.at < model.calendar.sunset(sunday, brooklyn))
         assertEquals(listOf(TickState.OPEN, TickState.DONE), card(6).map { it.state })
+    }
+
+    @Test
+    fun aBedikahThatStillCountsAfterSunsetIsSavedAtItsOwnTime() {
+        // Synthetic: ten minutes after the sunset of Tuesday Dec 8, day 5, which both Sephardi presets still count.
+        store.add(sampleSeparation())
+        val tuesday = LocalDate(2026, 12, 8)
+        now = model.calendar.sunset(tuesday, brooklyn) + 10.minutes
+        for (preset in listOf(PresetId.SHULCHAN_ARUCH, PresetId.OVADIA_YOSEF)) {
+            model.settings.choosePreset(preset)
+            // The count line is of Wednesday already, so Today says which day the bedikos are of.
+            assertEquals(tuesday, assertNotNull(model.calendar.today(now)).endedDay?.date, preset.key)
+            model.bedikos.checkOff(BedikahSlot.OfDay(2), tuesday)
+            assertEquals(now, model.waiting.at, preset.key)
+            store.entries.delete(model.waiting.id)
+            model.bedikos.askAboutBedikah(model.bedikos.bedikahDays(now).last())
+            assertEquals(Known to now, model.entry.draft?.run { asked to at }, preset.key)
+            model.entry.cancel()
+            model.entry.press(Action.SIGHTING)
+            model.entry.pickType(EntryType.BEDIKAH)
+            assertEquals(Known to now, model.entry.draft?.run { asked to at }, preset.key)
+            model.entry.cancel()
+        }
     }
 
     @Test

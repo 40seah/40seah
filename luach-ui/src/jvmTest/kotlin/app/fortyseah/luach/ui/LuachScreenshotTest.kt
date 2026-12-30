@@ -21,6 +21,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.melbourne
 import app.fortyseah.testing.TestPlaces.nearThePole
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.testing.TestPlaces.tzfat
@@ -79,6 +80,12 @@ class LuachScreenshotTest : LuachScreenshots() {
             app("tab-zmanim-height-$suffix", rtl, erevShabbosOnAMountain(), height = WHOLE_PAGE)
             val sheet = erevShabbosOnAMountain().apply { openZman = Zman.SUNSET to LocalDate(2027, 1, 1) }
             app("sheet-height-$suffix", rtl, sheet)
+            app("compass-turned-$suffix", rtl, turned(), height = WHOLE_PAGE)
+            app("compass-to-mizrach-$suffix", rtl, turned(90f, isRough = false), height = WHOLE_PAGE)
+            // From here Yerushalayim is the large mark, and the other stands where the dial has a letter.
+            app("compass-from-melbourne-$suffix", rtl, turned(0f, melbourne), height = WHOLE_PAGE)
+            app("compass-in-eretz-yisroel-$suffix", rtl, model(LuachPage.Card.COMPASS, place = tzfat))
+            app("compass-in-yerushalayim-$suffix", rtl, model(LuachPage.Card.COMPASS, place = jerusalem))
             app("place-of-the-phone-$suffix", rtl, model(LuachPage.Card.PLACE, followsPhone = true))
             val day = model(LuachPage.Home(LuachTab.LUACH)).apply { luachDay = LocalDate(2027, 4, 21) }
             app("day-card-$suffix", rtl, day, height = WHOLE_PAGE)
@@ -88,6 +95,16 @@ class LuachScreenshotTest : LuachScreenshots() {
             }
             app("setup-answer-$suffix", rtl, answered())
         }
+
+    /** The compass of a phone in [place] that points to so many [degrees] and may say that it [isRough]. */
+    private fun turned(
+        degrees: Float = 45f,
+        place: Place = brooklyn,
+        isRough: Boolean = true,
+    ) = TestApp()
+        .apply { phone.compass = TestCompass().apply { turnTo(degrees, isRough) } }
+        .openAt(place)
+        .apply { pages.push(LuachPage.Card.COMPASS) }
 
     /** Alerts with one of each kind, some asking for the phone's leave, and the page of a new one and of an old one. */
     private fun alertPages(): Map<String, LuachModel> {
@@ -236,6 +253,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                     }
                 } +
                 mapOf(
+                    "compass" to named(turned()) { CardOf(LuachPage.Card.COMPASS, it, brooklyn, it.now()) },
                     "zmanim-changed" to named(changed()) { CardOf(LuachPage.Card.ZMANIM, it, brooklyn, it.now()) },
                     "by-height" to named(erevShabbosOnAMountain()) { ZmanimTab(it, tzfat, it.now(), Modifier) },
                     "preset" to named(model()) { PresetQuestion(it, it.progress(SetupStep.PRESET), onBack = {}) },

@@ -26,6 +26,8 @@ next section. Everything after that is about 40seah, except Changes and Contact,
 - It offers to use your approximate (city-level) location, to give the zmanim of where you are. The phone asks for your
   permission only after you tap "Allow location", and you never have to allow it: you can pick a city from the list
   inside the app. The app reads the location only while it is open, and names it from that list.
+- The compass reads which way the phone points, only while its page is open. That needs no permission, and nothing of it is
+  kept.
 - Report a problem, under Settings, About, opens your own email app with an email to help@40seah.org. It holds what you
   wrote, the app's version and language, and the phone's model and system. You see all of it, and nothing is sent until
   you send it. Your address is used only to answer you and is deleted with the report, once the cause of the problem is
@@ -50,7 +52,9 @@ next section. Everything after that is about 40seah, except Changes and Contact,
 The app keeps what you enter (your entries, their dates, times, places and notes, and your settings) in a database
 on your phone, in storage that other apps cannot read. It also keeps when you last opened it, so that it can remind
 you to open it before the phone stops your reminders, and the day it counted each of your latest entries for, so that
-it can show you which of them an update changed.
+it can show you which of them an update changed. When your place changes to one in another time zone, it also keeps the
+place you left and when, as an onah on that day can go by both. Each such change deletes the places you left two days
+before it or more.
 
 While you share, each phone also keeps the key, locked by the phone itself, the server's address, where on the server
 the files are, details of the last copy and receipt, when it last synced and what went wrong if it could not. When you

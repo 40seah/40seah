@@ -9,6 +9,7 @@ import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
@@ -120,43 +121,60 @@ class TodayViewTest {
 
     @Test
     fun aLineThatSendsHerToHerRavOutranksOneThatOnlyTells() {
-        // Synthetic: mikvah night moves off the night of day 30 after a period by day, which is asked, then of day 31.
-        val moved = History().apply { sighting("2027-01-10T10:00") }
-        moved.hefsek("2027-01-31T15:00")
-        val chassidish = moved.status("2027-02-03T12:00").warnings
-        assertTrue(chassidish.any { it.kind == FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH }, "$chassidish")
-        assertEquals(Caution.MOVED_FOR_ONAH_ASK_RAV, Caution.of(chassidish))
-        // R. Mordechai Eliyahu: a hefsek after sunset, and mikvah night on the night of day 30, after a period by night.
+        // Synthetic: a hefsek after sunset, and mikvah night on the night of day 30, which she asks about by her Custom.
+        val asks = customSeparation { it.copy(vestOnahOnMikvahNight = VestOnahOnMikvahNight.ASK_RAV) }
         val late = History().apply { sighting("2027-01-09T21:00") }
         late.hefsek("2027-01-30T19:00")
-        val rme = late.status("2027-02-03T12:00", Presets.of(PresetId.MORDECHAI_ELIYAHU)).warnings
-        assertTrue(rme.any { it.kind == FlagKind.HEFSEK_AFTER_SUNSET }, "$rme")
-        assertEquals(Caution.VEST_ON_MIKVAH_NIGHT_ASK_RAV, Caution.of(rme))
+        val warnings = late.status("2027-02-03T12:00", asks).warnings
+        assertTrue(warnings.any { it.kind == FlagKind.HEFSEK_AFTER_SUNSET }, "$warnings")
+        assertEquals(Caution.VEST_ON_MIKVAH_NIGHT_ASK_RAV, Caution.of(warnings))
     }
+
+    /** Synthetic: when flags came up, where the time does not matter. */
+    private val flaggedAt = Instant.parse("2026-12-06T02:00:00Z")
 
     @Test
     fun ofTwoLinesTheOneThatAsksComesFirstButAHefsekThatDidNotCountBeforeBoth() {
         fun first(vararg kinds: FlagKind) = Caution.of(kinds.map { Flag(it, flaggedAt) })
         assertEquals(
-            Caution.HEFSEK_LATE_ASK_RAV,
-            first(FlagKind.HEFSEK_AGAIN, FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV),
-        )
-        assertEquals(
-            Caution.BEIN_HASHMASHOS_ASK_RAV,
-            first(FlagKind.HEFSEK_AFTER_SUNSET, FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV),
-        )
-        assertEquals(
             Caution.VEST_ON_MIKVAH_NIGHT_ASK_RAV,
             first(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH, FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV),
         )
+        // A second hefsek, made after sunset: that it counts only for the next day says more than that there was one.
+        assertEquals(Caution.HEFSEK_LATE, first(FlagKind.HEFSEK_AGAIN, FlagKind.HEFSEK_AFTER_SUNSET))
+        // Neither hides what she has to do on mikvah night.
+        listOf(FlagKind.HEFSEK_AGAIN, FlagKind.HEFSEK_AFTER_SUNSET).forEach {
+            assertEquals(Caution.OR_ZARUA_BEDIKAH, first(it, FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH))
+            assertEquals(Caution.VEST_ON_MIKVAH_NIGHT, first(it, FlagKind.VEST_ON_MIKVAH_NIGHT))
+        }
         assertEquals(
             Caution.HEFSEK_TOO_EARLY,
-            first(FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV, FlagKind.HEFSEK_TOO_EARLY),
+            first(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, FlagKind.HEFSEK_TOO_EARLY),
         )
         assertEquals(
             Caution.HEFSEK_NOT_CLEAN,
-            first(FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV, FlagKind.HEFSEK_NOT_CLEAN),
+            first(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, FlagKind.HEFSEK_NOT_CLEAN),
         )
+    }
+
+    @Test
+    fun aHefsekAfterSunsetHidesNothingAboutMikvahNightAndNoEarlyMikvah() {
+        // Synthetic, General Ashkenazi: made on 30 January after sunset, so mikvah night is the night of day 30, 7 February.
+        val general = Presets.of(PresetId.GENERAL_ASHKENAZI)
+        val h = History().apply { sighting("2027-01-09T21:00") }
+        h.hefsek("2027-01-30T19:00")
+
+        fun cautionAt(at: String) =
+            h
+                .todayView(at, general)
+                .lines
+                .filterIsInstance<StatusLine.Cautioned>()
+                .map { it.caution }
+        listOf("2027-01-30T20:00", "2027-02-07T21:00", "2027-02-08T01:00").forEach {
+            assertEquals(listOf(Caution.VEST_ON_MIKVAH_NIGHT), cautionAt(it), it)
+        }
+        h.mikvah("2027-02-06T20:00")
+        assertEquals(listOf(Caution.MIKVAH_EARLY), cautionAt("2027-02-07T12:00"))
     }
 
     @Test
@@ -259,11 +277,6 @@ class TodayViewTest {
         assertTrue(later.lines.none { it is StatusLine.Cautioned })
     }
 
-    /** Synthetic: flags of a second hefsek after travel. */
-    private val flaggedAt = Instant.parse("2026-12-06T02:00:00Z")
-    private val soonerAfterTravel =
-        listOf(Flag(FlagKind.HEFSEK_AGAIN, flaggedAt), Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, flaggedAt))
-
     @Test
     fun theCautionMostNeedingARavIsNamedWhateverItsTime() {
         val at = flaggedAt
@@ -276,17 +289,6 @@ class TodayViewTest {
         val day31 = Flag(FlagKind.DAY_31_ON_MIKVAH_NIGHT, at)
         assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(moved, day31)))
         assertEquals(Caution.DAY_31_ON_MIKVAH_NIGHT, Caution.of(listOf(day31)))
-        // The same where the first move is itself asked.
-        val movedAsked = Flag(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV, at)
-        assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(movedAsked, day31)))
-        // A second hefsek after travel: the question for her rav comes before "another hefsek".
-        assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.of(soonerAfterTravel))
-    }
-
-    @Test
-    fun theSevenDaysEndingSoonerIsAboutMikvahNightOnlyWhereItWasNotMoved() {
-        assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.aboutTonight(soonerAfterTravel, night = flaggedAt))
-        assertNull(Caution.aboutTonight(soonerAfterTravel, night = flaggedAt + 1.days))
     }
 
     @Test

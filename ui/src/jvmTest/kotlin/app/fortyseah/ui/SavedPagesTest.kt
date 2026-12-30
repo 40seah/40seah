@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import app.fortyseah.design.res.save
 import app.fortyseah.design.text.shortDateText
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
@@ -10,6 +11,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.past_add
 import app.fortyseah.ui.res.past_not_yet
+import app.fortyseah.ui.res.settings_sources
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import java.time.format.DateTimeFormatter
@@ -53,17 +55,26 @@ class SavedPagesTest {
         }
 
     @Test
-    fun aCardUnderAnotherKeepsItsScroll() =
+    fun backFromAHalachaComesBackToWhereSheWasOnEachPage() {
+        model.settings.choosePreset(PresetId.CUSTOM)
+        val rule = Card.Rule("vestos.during-the-onah")
         drawingApp(model) {
             settingsUnder(CardKind.MINHAG, CardKind.CUSTOM)
-            model.pages.open(Card.Rule("vestos.during-the-onah"))
+            model.pages.open(rule)
             render()
+            tapIcon(string(Res.string.settings_sources))
+            assertEquals(Page.Setting(Card.Halacha(rule.key)), model.pages.stack.last())
             back()
+            assertEquals(Page.Setting(rule), model.pages.stack.last())
+            back()
+            assertEquals(Page.Setting(CardKind.CUSTOM), model.pages.stack.last())
             assertEquals(200f, pageScroll(), 1f)
             back()
+            assertEquals(Page.Setting(CardKind.MINHAG), model.pages.stack.last())
             back()
             assertEquals(300f, pageScroll(), 1f)
         }
+    }
 
     @Test
     fun pagesComeBackFromSavedStateWithTheirScroll() {

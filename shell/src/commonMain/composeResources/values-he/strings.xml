@@ -15,7 +15,6 @@
 
     <!-- Settings that every app has, and About -->
     <string name="settings_language">שפה</string>
-    <string name="settings_replace">החלפה</string>
     <string name="section_help">עזרה</string>
     <string name="settings_about">אודות</string>
     <string name="about_version">גרסה</string>

@@ -103,6 +103,7 @@
 
     <string name="zmanim_calendar_uses">לוח השנה מחשב לפי</string>
     <string name="minhag_group_ashkenazi">אשכנזי</string>
+    <string name="minhag_group_chassidish">חסידי</string>
     <string name="minhag_group_sephardi">ספרדי</string>
 
     <!-- Asking for a place -->

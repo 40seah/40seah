@@ -48,7 +48,7 @@ private fun SavedPlaces(
     if (saved.isEmpty()) return
     val remove =
         askFirst(
-            stringResource(Res.string.places_remove),
+            { stringResource(Res.string.places_remove) },
             stringResource(DesignRes.string.remove),
             lines = { listOf(placeLabel(it)) },
             onConfirm = model::removePlace,

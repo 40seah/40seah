@@ -27,7 +27,6 @@ import app.fortyseah.ui.res.day_entries
 import app.fortyseah.ui.res.day_intervals
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
-import app.fortyseah.ui.res.onah_sooner_here
 import app.fortyseah.ui.res.times_approximate
 import app.fortyseah.ui.res.why
 import app.fortyseah.ui.text.onahName
@@ -97,7 +96,6 @@ internal fun DayCardContent(
                 }
             }
         }
-        if (day.onahs.any { it.startsSoonerHere }) Note(stringResource(Res.string.onah_sooner_here))
         day.preparation?.let { Note(statusText(it, day.place)) }
         if (day.mikvahHeld) Note(stringResource(Res.string.entry_mikvah_shailah_open))
 

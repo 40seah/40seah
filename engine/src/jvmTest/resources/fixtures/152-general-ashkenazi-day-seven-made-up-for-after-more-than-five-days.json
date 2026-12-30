@@ -1,0 +1,19 @@
+{
+  "name": "General Ashkenazi: a missed day 7 is made up for however many days had no bedikah",
+  "notes": "Synthetic. As fixture 151, by General Ashkenazi: day 7 is needed for itself and not for the days that pass, so 16 January is its day (Shiurei Shevet Halevi 196 s.k. ח, p. רפה). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-01-07", "2027-01-24"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T15:00" },
+    { "type": "bedikah", "at": "2027-01-08T09:00" },
+    { "type": "bedikah", "at": "2027-01-09T09:00" },
+    { "type": "missed_bedikah", "at": "2027-01-14T12:00" },
+    { "type": "missed_bedikah", "at": "2027-01-15T12:00" }
+  ],
+  "expect": {
+    "cycles": [{ "day1": "2027-01-08", "day7": "2027-01-16" }],
+    "mikvahNight": "2027-01-16"
+  }
+}

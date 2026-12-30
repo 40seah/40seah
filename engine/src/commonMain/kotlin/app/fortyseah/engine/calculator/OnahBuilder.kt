@@ -5,19 +5,15 @@ import app.fortyseah.engine.rules.BeinonisBedikah
 import app.fortyseah.engine.rules.BestBedikah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
-import app.fortyseah.engine.rules.LeftToRav
 import app.fortyseah.engine.rules.ONE_BEDIKAH
 import app.fortyseah.engine.rules.OnahSlot
-import app.fortyseah.engine.rules.RavLine
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ReminderBedikahUntil
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.VestSpan
 import app.fortyseah.engine.rules.VestosRules
-import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
-import app.fortyseah.zmanim.OnahWindow
 import app.fortyseah.zmanim.plusDays
 import kotlin.time.Instant
 
@@ -25,13 +21,11 @@ import kotlin.time.Instant
 internal class OnahBuilder(
     private val ves: VestosRules,
     private val clock: HalachicClock,
-    private val place: Place,
     private val windows: OnahWindows,
+    private val afterTravel: OnahsAfterTravel,
     private val cycles: List<Cycle>,
-    private val record: VestRecord,
     private val bedikahEntries: List<Entry>,
     private val beinonis: BeinonisCount,
-    private val openForRav: Set<LeftToRav>,
 ) {
     /** The onahs of [found] that reach the range, each with its times, its reasons and the bedikah it asks for. */
     fun build(
@@ -39,10 +33,9 @@ internal class OnahBuilder(
         rangeStart: Instant,
         rangeEnd: Instant,
     ): List<VesesOnah> =
-        found.entries
-            .sortedBy { it.key }
+        found
             .mapNotNull { (slot, reasons) ->
-                val window = windows.of(slot)
+                val (window, beginsBy, endsBy, beginsIn) = afterTravel.of(slot, reasons)
                 if (window.start >= rangeEnd) return@mapNotNull null
                 // Only an onah that begins while she is permitted calls for one, or her mikvah's where it asks for no
                 // more; once a period begins, whether or not it counts for vestos, it no longer matters.
@@ -72,7 +65,9 @@ internal class OnahBuilder(
                     end = window.end,
                     reasons = ordered,
                     isApproximate = window.isApproximate,
-                    startsSoonerHere = RavLine.ONAH_BEGINS_SOONER in openForRav && startsSoonerHere(slot, window),
+                    beginsBy = beginsBy,
+                    endsBy = endsBy,
+                    beginsIn = beginsIn,
                     bedikah = bedikah,
                     bedikos = bedikos,
                     bedikahAt =
@@ -87,28 +82,14 @@ internal class OnahBuilder(
             }
             // An onah before the range still belongs to it while a required bedikah keeps her separated into it.
             .filter { it.end > rangeStart || (it.heldUntil ?: rangeEnd) > rangeStart }
+            // By the times of two places, one can begin before the onah it follows.
+            .sortedWith(compareBy({ it.start }, { it.slot }))
 
     /** Until when a reminder bedikah after [slot] is asked for: [aDay] after it, or later by the setting. */
     private fun reminderUntil(
         slot: OnahSlot,
         aDay: Instant,
     ): Instant = ves.reminderBedikahUntil.onahsAfter?.let { maxOf(aDay, windows.of(slot.plusOnahs(it)).end) } ?: aDay
-
-    /** Whether [slot], at [window] here, after her latest period, begins sooner on another clock than at its place. */
-    private fun startsSoonerHere(
-        slot: OnahSlot,
-        window: OnahWindow,
-    ): Boolean {
-        val last = record.sources.lastOrNull()?.takeIf { slot > it.slot } ?: return false
-        val there = windows.of(slot, last.place)
-        return soonerOnAnotherClock(
-            place,
-            window.start,
-            last.place,
-            there.start,
-            window.isApproximate || there.isApproximate,
-        )
-    }
 
     /**
      * By the setting, the day onah of the day after [slot]'s, where only day 30 of onah beinonis is [asking] for a

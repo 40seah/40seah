@@ -10,7 +10,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
-import app.fortyseah.ui.res.preset_chabad
+import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.zmanim.ui.res.where_title
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -30,7 +30,7 @@ class PageMotionTest {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
 
     /** A text only the Minhag card has. */
-    private val onMinhag = string(Res.string.preset_chabad)
+    private val onMinhag = string(Res.string.preset_custom)
     private val half = TestWindow.PHONE.width / 2
     private val left = 0 until half
     private val right = half until TestWindow.PHONE.width

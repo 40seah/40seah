@@ -76,6 +76,7 @@ import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_missing_asked
 import app.fortyseah.ui.res.status_bedikah_needed
 import app.fortyseah.ui.res.status_bedikah_not_in_time
+import app.fortyseah.ui.res.status_bedikah_starts_again
 import app.fortyseah.ui.res.status_before_mikvah
 import app.fortyseah.ui.res.status_check_before_mikvah
 import app.fortyseah.ui.res.status_day_of_seven
@@ -115,7 +116,9 @@ import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
 import app.fortyseah.ui.res.type_stopped_nursing
 import app.fortyseah.ui.res.why_bedikah_onah
+import app.fortyseah.ui.res.why_begins_by_place
 import app.fortyseah.ui.res.why_earlier_entry
+import app.fortyseah.ui.res.why_ends_by_place
 import app.fortyseah.ui.res.why_haflagah
 import app.fortyseah.ui.res.why_haflagah_onahs
 import app.fortyseah.ui.res.why_kavua
@@ -137,6 +140,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -347,8 +351,10 @@ fun statusText(
         }
 
         is StatusLine.OnahTimes -> {
-            val start = timeText(line.start, tz)
-            val end = timeText(line.end, tz)
+            // Of an onah of a day or more, such as one after a trip, the times alone would say it ends before it does.
+            val withWeekday = line.end - line.start >= 1.days
+            val start = onahTime(line.start, withWeekday, tz)
+            val end = onahTime(line.end, withWeekday, tz)
             val reason = line.reason
             if (reason == null) {
                 stringResource(Res.string.status_onah_times, start, end)
@@ -411,6 +417,7 @@ fun statusText(
             val missing = line.missing
             val text =
                 when {
+                    missing.countedAsMissed && missing.byOtherDays -> Res.string.status_bedikah_starts_again
                     missing.countedAsMissed -> Res.string.status_bedikah_counted_as_missed
                     missing.recorded -> Res.string.status_bedikah_not_in_time
                     missing.asked -> Res.string.status_bedikah_missing_asked
@@ -505,7 +512,7 @@ private fun askedOnly(pattern: KavuaPattern): String? =
         else -> null
     }
 
-/** An onah's times and reasons for Today's Why, which names no city either. */
+/** An onah's times, with no city, and its reasons, for Today's Why. */
 @Composable
 fun onahText(
     onah: OnahDetail,
@@ -519,29 +526,34 @@ fun onahTimes(
     place: Place,
 ): String = textInPlace(onahTimes(onah, place.timeZone), place, current = place)
 
+/**
+ * An onah's start and end. A night onah crosses midnight, so both ends carry their weekday ("Thu 4:29 PM to
+ * Fri 7:16 AM"), as does one wholly after the midnight of its evening; otherwise the card would say another day's.
+ */
 @Composable
 private fun onahTimes(
     onah: OnahDetail,
     tz: TimeZone,
-): String = stringResource(Res.string.status_onah_times, onahTime(onah.start, onah, tz), onahTime(onah.end, onah, tz))
+): String {
+    val pastItsDay = listOf(onah.start, onah.end).any { it.toLocalDateTime(tz).date != onah.beginsOn }
+    val start = onahTime(onah.start, pastItsDay, tz)
+    return stringResource(Res.string.status_onah_times, start, onahTime(onah.end, pastItsDay, tz))
+}
 
-/** Every reason for an onah, one to a line. */
-@Composable
-fun onahReasons(onah: OnahDetail): String = onah.why.map { whyText(it) }.joinToString("\n")
-
-/**
- * One end of an onah. A night onah crosses midnight, so both ends carry their weekday ("Thu 4:29 PM to
- * Fri 7:16 AM"); otherwise last night's onah and tonight's would read the same on the day card.
- */
+/** One end of an onah, with its weekday or without. */
 @Composable
 private fun onahTime(
     at: Instant,
-    onah: OnahDetail,
+    withWeekday: Boolean,
     tz: TimeZone,
-): String {
-    val crossesMidnight = onah.start.toLocalDateTime(tz).date != onah.end.toLocalDateTime(tz).date
-    if (!crossesMidnight) return timeText(at, tz)
-    return weekdayTimeText(at, tz)
+): String = if (withWeekday) weekdayTimeText(at, tz) else timeText(at, tz)
+
+/** Every reason for an onah and the other places it begins or ends by, one to a line. */
+@Composable
+fun onahReasons(onah: OnahDetail): String {
+    val begins = onah.beginsBy?.let { stringResource(Res.string.why_begins_by_place, placeLabel(it)) }
+    val ends = onah.endsBy?.let { stringResource(Res.string.why_ends_by_place, placeLabel(it)) }
+    return (onah.why.map { whyText(it) } + listOfNotNull(begins, ends)).joinToString("\n")
 }
 
 @Composable

@@ -85,6 +85,7 @@ sealed interface LuachPage {
         ALERTS,
         PLACE,
         CHANUKAH,
+        COMPASS,
         HOME_PAGE,
         CALENDAR,
         LANGUAGE,
@@ -147,6 +148,8 @@ internal enum class LuachSetting(
     BY_HEIGHT("netz-by-height"),
     PLACE_OF_HEIGHT("place-of-height"),
     HEIGHT("height"),
+    FACING_LINE("compass-line"),
+    FACING_LARGE("compass-large"),
 }
 
 /** The one object the phone holds behind the app's screens. All calls come from the main thread. */
@@ -193,10 +196,10 @@ class LuachModel(
         override val tellsOfMoves: Boolean get() = false
         override val keepsPicked: Boolean get() = true
 
-        override fun cautions(
+        override fun moved(
             from: Place,
             to: Place,
-        ) = false
+        ) = Unit
 
         override fun arrivedLate(place: Place) = Unit
     }

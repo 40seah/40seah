@@ -52,6 +52,7 @@ import app.fortyseah.ui.res.missing_bedikah_checked
 import app.fortyseah.ui.res.notif_onah_note
 import app.fortyseah.ui.res.notify_permitted_shabbos
 import app.fortyseah.ui.res.notify_separated_shabbos
+import app.fortyseah.ui.res.preset_chabad
 import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.refused_text
 import app.fortyseah.ui.res.refused_title
@@ -68,6 +69,7 @@ import app.fortyseah.ui.text.typeNameResource
 import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.place.PlaceSetting
@@ -358,6 +360,10 @@ class ShowingTest {
             hisModel.pages.open(CardKind.MINHAG)
             render()
             assertRefused(string(Res.string.preset_custom))
+            // Nor does the question what a switch would change, as he can make none.
+            hisModel.pages.open(Card.Minhagim(MinhagGroup.CHASSIDISH))
+            render()
+            assertRefused(string(Res.string.preset_chabad))
         }
         assertHersIsShown()
     }
@@ -726,7 +732,7 @@ class ShowingTest {
         assertNull(hisModel.setup.current)
         runBlocking { hisModel.shares.stop() }
         assertEquals(
-            SetupStep.entries - setOf(SetupStep.LANGUAGE, SetupStep.ANOTHER_CITY, SetupStep.CODE),
+            SetupStep.entries.filter { it.over == null } - setOf(SetupStep.LANGUAGE, SetupStep.CODE),
             generateSequence(hisModel.setup.current) { hisModel.run { nextStep().let { setup.current } } }.toList(),
         )
     }
@@ -748,7 +754,7 @@ class ShowingTest {
 
     @Test
     fun whatHisPhoneKeptAboutACalendarGoesWithEachChangeOfIt() {
-        val ofTheCalendar = listOf(PhoneValue.TO_CONFIRM, PhoneValue.ENTRY_DAYS)
+        val ofTheCalendar = listOf(PhoneValue.TO_CONFIRM, PhoneValue.ENTRY_DAYS, PhoneValue.PLACES_LEFT)
 
         fun keepAll() {
             ofTheCalendar.forEach { his.settings.put(it, JsonPrimitive("any")) }

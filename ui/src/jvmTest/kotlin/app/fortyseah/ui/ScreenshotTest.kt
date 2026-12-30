@@ -81,6 +81,8 @@ import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
 import app.fortyseah.ui.res.offer_past_title
 import app.fortyseah.ui.res.record_action
+import app.fortyseah.ui.res.status_bedikah_counted_as_missed
+import app.fortyseah.ui.res.status_bedikah_starts_again
 import app.fortyseah.ui.res.status_for_rav
 import app.fortyseah.ui.settings.RecentlyDeleted
 import app.fortyseah.ui.text.onahTimes
@@ -276,6 +278,19 @@ class ScreenshotTest : ScreenshotTests() {
             assertTrue(forRav.length > noted.length, tag)
         }
 
+    @Test
+    fun aDaySevenNotInItsTimeSaysWhenTheSevenDaysStartAgain() {
+        val missed = MissingBedikah(7, asked = false, thursday, recorded = true, countedAsMissed = true)
+        inEveryLanguage { tag, _ ->
+            val (counted, again) =
+                listOf(missed, missed.copy(byOtherDays = true)).map {
+                    composed { keep -> keep(statusText(StatusLine.BedikahMissing(it), brooklyn)) }
+                }
+            assertEquals(string(Res.string.status_bedikah_counted_as_missed, 7), counted, tag)
+            assertEquals(string(Res.string.status_bedikah_starts_again, 7), again, tag)
+        }
+    }
+
     /** What the day card works out for her place, beside its entries: its line, its onahs and its times. */
     @Test
     fun aDaysCardNamesHerCityByItsOnahsAndTimes() {
@@ -432,7 +447,7 @@ class ScreenshotTest : ScreenshotTests() {
     /** The longest lines, chips and rows that name a city, in the shortest upright window and the narrowest. */
     @Test
     fun theLongestTextsNamingACityAreWholeAtTheLargestFont() {
-        val afterSunset = BedikahDate(thursday, afterSunset = true, tooEarly = null)
+        val afterSunset = BedikahDate(thursday, tooLate = true, tooEarly = null)
         val late = ticked.copy(entry = bedikah.copy(place = brooklyn), fact = BedikahFact(bedikah.id, afterSunset))
         val ticks = listOf(late, late.copy(slot = DAY_SLOTS.last()))
         val full = states.getValue("2-onah")

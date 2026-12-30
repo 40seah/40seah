@@ -1,7 +1,8 @@
 # 0047. A sighting after sunset counts the day before for the five days (Chassidish)
 
 - Status: Accepted, amended by [0074](0074-one-source-of-truth-for-every-calculation.md),
-  [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md)
+  [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md) and
+  [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md)
 - Date: 2026-12-15
 
 ## Context

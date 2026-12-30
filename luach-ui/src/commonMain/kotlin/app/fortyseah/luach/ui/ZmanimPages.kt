@@ -32,6 +32,7 @@ import app.fortyseah.luach.ui.res.height_note
 import app.fortyseah.luach.ui.res.netz_and_shkiah
 import app.fortyseah.luach.ui.res.preset_changed
 import app.fortyseah.luach.ui.res.preset_question
+import app.fortyseah.luach.ui.res.preset_replace_confirm
 import app.fortyseah.luach.ui.res.preset_replace_text
 import app.fortyseah.luach.ui.res.preset_replace_title
 import app.fortyseah.luach.ui.res.preset_undo
@@ -41,7 +42,6 @@ import app.fortyseah.luach.ui.res.zman_changed
 import app.fortyseah.luach.ui.res.zmanim_lead
 import app.fortyseah.luach.ui.text.namedTimeText
 import app.fortyseah.places.Place
-import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.LuachZman
@@ -71,7 +71,6 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
-import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** "Gra", or "Gra, 2 changed" once he changed some of its zmanim. */
@@ -137,7 +136,7 @@ internal fun ZmanimPage(
             place,
             changed,
             stringResource(Res.string.preset_replace_title),
-            stringResource(ShellRes.string.settings_replace),
+            stringResource(Res.string.preset_replace_confirm),
         )
     val undo =
         askToReplace(
@@ -238,7 +237,7 @@ private fun askToReplace(
     confirm: String,
 ): (ZmanimPreset) -> Unit =
     askFirst(
-        title,
+        { title },
         confirm,
         lines = { picked ->
             listOf(stringResource(Res.string.preset_replace_text, authorityText(picked.authority))) +

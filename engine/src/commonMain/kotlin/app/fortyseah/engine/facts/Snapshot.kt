@@ -11,6 +11,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
+import app.fortyseah.engine.rules.PlaceLeft
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -102,8 +103,6 @@ data class Today(
     val nursing: Boolean,
     /** The mikvah she entered ahead for tonight, while its nightfall is still ahead. */
     val mikvahEnteredId: String?,
-    /** The period in progress calls for [Caution.SEVEN_DAYS_END_SOONER_HERE], even when [view] shows something else. */
-    val sevenDaysEndSooner: Boolean,
 )
 
 /** The nights a mikvah entered at the snapshot's moment can be of. */
@@ -167,6 +166,7 @@ class Snapshot internal constructor(
     saved: List<Entry>,
     private val settings: HalachicSettings,
     val place: Place,
+    private val left: List<PlaceLeft>,
     val now: Instant,
     private val clock: HalachicClock,
 ) {
@@ -180,7 +180,7 @@ class Snapshot internal constructor(
 
     /** A bedikah made now, for the day in progress. */
     private val bedikahNow: BedikahDate by lazy {
-        clock.bedikahDate(now, place, settings.separation.bedikahFrom)
+        clock.bedikahDate(now, place, settings.separation, timeline.firstDays)
     }
 
     /** The day a bedikah checked off now is of: the one in progress, or the day before until its bedikah may begin. */
@@ -215,7 +215,6 @@ class Snapshot internal constructor(
                     ?.let { BedikahBeforeMikvah(bedikahDeadline(it.date), it.madeUp) },
             nursing = status.nursing,
             mikvahEnteredId = current.waiting?.id.takeIf { entered != null },
-            sevenDaysEndSooner = Caution.SEVEN_DAYS_END_SOONER_HERE.calledFor(status.warnings),
         )
     }
 
@@ -258,9 +257,8 @@ class Snapshot internal constructor(
     /** When [date]'s bedikah is due by at [place]: its sunset. */
     fun bedikahDeadline(date: LocalDate): Instant = clock.bedikahDeadline(date, place)
 
-    /** Whether it is too late now for a bedikah of [date]: its sunset is past. */
-    fun bedikahOver(date: LocalDate): Boolean =
-        date < bedikahNow.date || (date == bedikahNow.date && bedikahNow.afterSunset)
+    /** Whether it is too late now for a bedikah of [date] to count, by her minhag: at its sunset, or some time after it. */
+    fun bedikahOver(date: LocalDate): Boolean = bedikahNow.isPast(date)
 
     /** The day the bedikah entry [entryId] is for; null for an entry that is no bedikah. */
     fun bedikahDayOf(entryId: String): LocalDate? = timeline.bedikahDates[entryId]?.date
@@ -360,7 +358,7 @@ class Snapshot internal constructor(
             EntryType.PREGNANCY, EntryType.STOPPED_NURSING, EntryType.MISSED_BEDIKAH -> WhenWasIt.Known
         }
 
-    /** In the seven days, once the sunset of [bedikahDay] is past: a bedikah now is too late for it, or makes up for it. */
+    /** In the seven days, once [bedikahDay] is over: a bedikah now is too late for it, or makes up for it. */
     private fun timeOfBedikah(): WhenWasIt {
         val tooLate = sevenDaysNow != null && bedikahOver(bedikahDay) && today.beforeMikvah == null
         return if (tooLate) WhenWasIt.TimeOf(bedikahDay) else nowOrKnown()
@@ -446,7 +444,7 @@ class Snapshot internal constructor(
         val view = if (date == dayInProgress) today.view else viewAt(zmanim.midday, ahead)
         // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
         val from = minOf(cardDates.values.minOrNull() ?: date, date.plusDays(-1))
-        val run = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), clock)
+        val run = run(from..date.plusDays(1), entries)
         val ofDay = current.all.filter { cardDates[it.id] == date }.sortedBy { it.at }
         val standing =
             when {
@@ -563,7 +561,7 @@ class Snapshot internal constructor(
     ): List<Pair<EntryType, Instant>> {
         fun upTo(t: Instant) = entries.filter { it.at <= t }
         val justAfter = start + Estimates.MOMENT
-        val after = Engine.status(upTo(justAfter), settings, place, justAfter, clock).next
+        val after = statusAt(justAfter, upTo(justAfter)).next
         if (after !is NextEntry.Hefsek) return emptyList()
         val hefsek = Estimates.beforeDeadline(after.earliestDeadline)
         if (fitsOnly && hefsek >= limit) return emptyList()
@@ -593,7 +591,13 @@ class Snapshot internal constructor(
     private fun viewAt(
         at: Instant,
         with: List<Entry>,
-    ): TodayView = todayView(Engine.status(with, settings, place, at, clock), at)
+    ): TodayView = todayView(statusAt(at, with), at)
+
+    /** Where things stand at [at] from [with]. */
+    private fun statusAt(
+        at: Instant,
+        with: List<Entry>,
+    ): Status = Engine.status(with, settings, place, at, left, clock)
 
     /** The entries with the next steps on time, for the days ahead: see [projectedEntries]. */
     private val projected: List<Entry> by lazy { projectedEntries() ?: entries }
@@ -671,7 +675,7 @@ class Snapshot internal constructor(
         hefsekAt: Instant,
     ): Instant? {
         val hefsek = estimate(EntryType.HEFSEK, hefsekAt)
-        val after = Engine.status(before + hefsek, settings, place, hefsekAt + Estimates.MOMENT, clock)
+        val after = statusAt(hefsekAt + Estimates.MOMENT, before + hefsek)
         return (after.next as? NextEntry.Mikvah)?.night?.let(Estimates::intoNight)
     }
 
@@ -687,7 +691,7 @@ class Snapshot internal constructor(
     private fun run(
         days: ClosedRange<LocalDate>,
         with: List<Entry>,
-    ): Timeline = Engine.computeTimeline(with, settings, place, days.start, days.endInclusive, clock)
+    ): Timeline = Engine.computeTimeline(with, settings, place, days.start, days.endInclusive, left, clock)
 
     /** One run over all her entries. */
     private val whole: Timeline by lazy { run(entries.firstDate(place, date)..date, entries) }

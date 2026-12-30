@@ -18,6 +18,7 @@ import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.setup_later_in_settings
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.Space
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.shell.LanguageQuestion
 import app.fortyseah.shell.rememberNotificationsAllowed
 import app.fortyseah.ui.AppModel
@@ -27,6 +28,7 @@ import app.fortyseah.ui.SetupStep
 import app.fortyseah.ui.calendar.DayTimes
 import app.fortyseah.ui.parts.AppMark
 import app.fortyseah.ui.parts.TestingNotice
+import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.notif_about
@@ -43,11 +45,13 @@ import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.CodeToScan
 import app.fortyseah.ui.settings.MinhagChoices
+import app.fortyseah.ui.settings.MinhagimOf
 import app.fortyseah.ui.settings.ReminderAccess
 import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.tour.Tour
 import app.fortyseah.zmanim.ui.place.PlaceAnswer
 import app.fortyseah.zmanim.ui.place.PlaceQuestion
+import app.fortyseah.zmanim.ui.text.title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -104,11 +108,23 @@ fun FirstRun(
                 model,
                 stringResource(CardKind.MINHAG.title),
                 stringResource(DesignRes.string.setup_later_in_settings),
-                // Without one, both groups show on a phone, so she sees that there is more than the first.
+                // Without one, every group shows on a phone, so she sees that there is more than the first.
                 picture = null,
                 skippable = true,
                 onContinue = model.settings::pickMarkedPreset,
-            ) { MinhagChoices(model) }
+            ) {
+                MinhagChoices(model, model.setup::openMinhagGroup) { model.settings.choosePreset(PresetId.CUSTOM) }
+            }
+        }
+
+        SetupStep.MINHAG_GROUP -> {
+            // No button: a pick closes it.
+            val group = model.setup.minhagGroup
+            Question(step, model, stringResource(group.title), line = null, picture = null, button = null) {
+                MinhagimOf(group, model.rememberHalachic().preset) {
+                    model.setup.answered(step) { model.settings.choosePreset(it) }
+                }
+            }
         }
 
         SetupStep.WHERE -> {
@@ -187,12 +203,7 @@ private fun CitySearch(
     step: SetupStep,
     model: AppModel,
 ) = PlaceQuestion(model.setup.progress(step), model.setup.stepBack(step)) {
-    WhereChoices(model) {
-        if (model.setup.current == step) {
-            model.locations.chooseDefaultPlace(it)
-            if (step.over != null) model.setup.stepBack(step)?.invoke()
-        }
-    }
+    WhereChoices(model) { model.setup.answered(step) { model.locations.chooseDefaultPlace(it) } }
 }
 
 /** The page of [step], with its bar, the ways back and on, and [instead] a button that leaves out what follows. */

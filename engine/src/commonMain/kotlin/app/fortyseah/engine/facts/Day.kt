@@ -3,6 +3,7 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
+import app.fortyseah.places.Place
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.civilDays
 import kotlinx.datetime.LocalDate
@@ -50,12 +51,16 @@ sealed interface WhyLine {
 /** An onah on the day card, with every reason for it and its times to the minute, on their strict side (ADR 0126). */
 data class OnahDetail(
     val onah: Onah,
+    /** The evening or day it is named by: it can begin after that evening's midnight. */
+    val beginsOn: LocalDate,
     val start: Instant,
     val end: Instant,
     val why: List<WhyLine>,
     val approximate: Boolean,
-    /** On another clock, it begins sooner here than where her latest period was: ask a rav. */
-    val startsSoonerHere: Boolean,
+    /** After a trip to another clock, the place whose time it begins by, sooner than where she is; null for hers. */
+    val beginsBy: Place?,
+    /** The same for its end, later than where she is. */
+    val endsBy: Place?,
     /** It is not kept, and asks only for a bedikah in it. */
     val bedikahAlone: Boolean,
 )
@@ -100,7 +105,7 @@ private fun whyLine(
         }
     }
 
-/** The onahs that touch [date] in [tz], in order. */
+/** The onahs that touch [date] in [tz] or are named by it, in order. */
 internal fun onahsOn(
     date: LocalDate,
     onahs: List<VesesOnah>,
@@ -110,15 +115,17 @@ internal fun onahsOn(
     date
         .civilDays(tz)
         .let { (start, end) ->
-            onahs.filter { it.start < end && it.end > start }
+            onahs.filter { (it.start < end && it.end > start) || it.beginsIn.startDate == date }
         }.map {
             OnahDetail(
                 it.slot.onah,
+                it.beginsIn.startDate,
                 it.told.start,
                 it.told.endExclusive,
                 whyLines(it, entryDate),
                 it.isApproximate,
-                it.startsSoonerHere,
+                it.beginsBy,
+                it.endsBy,
                 it.reasons.all(Reason::asksOnlyForABedikah),
             )
         }
