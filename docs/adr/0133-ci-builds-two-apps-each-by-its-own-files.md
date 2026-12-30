@@ -1,6 +1,6 @@
 # 0133. CI builds two apps, each by its own files
 
-- Status: Accepted
+- Status: Accepted, amended by [0153](0153-each-app-is-released-when-its-version-is-new.md)
 - Date: 2026-12-28
 - Amends: [0009](0009-ci-and-ios-project.md), [0061](0061-each-module-tests-its-own-screens.md)
 

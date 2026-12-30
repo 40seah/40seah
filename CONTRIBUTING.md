@@ -37,16 +37,19 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
    finished piece of work in one push: every push to a branch starts a run and cancels the one before it (except on
    `develop` and `main`).
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
-5. To release 40seah, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts`, `MARKETING_VERSION` (equal to
-   `versionName`) and `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, and add the version's section to
-   `CHANGELOG.md`, `CHANGELOG.he.md` and `CHANGELOG.yi.md` on `develop` (the app shows it after an update, ADR
-   0073). A version whose micro number is not 0 is a beta, and What's new says so (ADR 0090). Then the owner
-   opens a pull request from `develop` to `main` and squashes it.
-   CI tags the commit `v<versionName>` and publishes a GitHub release with the signed APK, the Play bundle and the
-   changelog section as its notes (ADRs 0050 and 0054). It never changes the version; if that tag exists or the
-   section is missing, the release job fails and publishes nothing.
-   The zmanim app is not released yet. Its version is in `zmanimApp/build.gradle.kts` and its changelogs are in
-   `zmanimApp/`, and a release of 40seah leaves both alone.
+5. To release an app, change these on `develop`:
+   - Its version: `versionName` and `versionCode` in `androidApp/build.gradle.kts` for 40seah, or in
+     `zmanimApp/build.gradle.kts` for the zmanim app. 40seah's iPhone app has the same version, in `iosApp/project.yml`:
+     `MARKETING_VERSION`, equal to `versionName`, and `CURRENT_PROJECT_VERSION`.
+   - The version's section in its `CHANGELOG.md`, `CHANGELOG.he.md` and `CHANGELOG.yi.md`, at the root of the repository
+     for 40seah and in `zmanimApp/` for the zmanim app. The app shows it after an update (ADR 0073). A version whose
+     micro number is not 0 is a beta, and What's new says so (ADR 0090).
+
+   Then the owner opens a pull request from `develop` to `main` and squashes it. For each app whose version has no tag
+   yet, one or both, CI tags the commit, `v<versionName>` for 40seah and `zmanim-v<versionName>` for the zmanim app, and
+   publishes a GitHub release with the signed APK, the Play bundle and the changelog section as its notes (ADRs 0050,
+   0054 and 0153). It never changes a version. Nothing is published if neither app has a new one, if a changelog section
+   is missing, or if a Linux build or test of either app fails.
 
 ## What runs where
 
@@ -140,8 +143,8 @@ boilerplate or DRY is fixed in the same pull request.
 
 - No analytics, crash reporting, advertising or other third-party SDKs that send data off the phone.
 - No new permission without a stated reason in the pull request.
-- No secrets or release signing keys in the repository, ever. The upload key lives only in the GitHub
-  environment `release`, which only `main` may use, and signs outside the Gradle build (ADR 0050). The only
+- No secrets or release signing keys in the repository, ever. Each app's upload key lives only in the GitHub
+  environment `release`, which only `main` may use, and signs outside the Gradle build (ADRs 0050 and 0153). The only
   keystore allowed in the repository is the public Android debug key, which signs test builds and nothing users
   install.
 - New dependencies must be under a license compatible with GPL-3.0 (the license check enforces an allow-list).

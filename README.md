@@ -40,7 +40,7 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `ui` | 40seah's own screens, built on `design`, `calendar-ui`, `zmanim-ui`, `diagnostics` and `shell` and used by every 40seah app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `luach-ui` | The screens of the zmanim app, Zmanim & Jewish Calendar, built on the shared modules alone (ADR 0132). |
-| `zmanimApp` | That app for Android (`app.fortyseah.zmanim`): a thin wrapper like `androidApp`, and its home screen widgets (ADR 0160). Not released yet. |
+| `zmanimApp` | That app for Android (`app.fortyseah.zmanim`): a thin wrapper like `androidApp`, and its home screen widgets (ADR 0160). |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
 | `testing` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
 | `testkit` | 40seah's own fixtures, on top of `testing`: made-up histories and pairs of phones. Not shipped. |

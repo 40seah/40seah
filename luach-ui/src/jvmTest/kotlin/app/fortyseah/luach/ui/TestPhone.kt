@@ -45,7 +45,7 @@ import kotlin.test.assertEquals
 
 /** A phone that can find him, once he allows it, and whose language can be chosen. */
 internal class TestPhone : LuachPhone {
-    override var appVersion = "0.1.1"
+    override var appVersion = "1.0.0"
     override var canChooseLanguage = true
     override val canRequestLocation get() = true
     override var locationAllowed = false

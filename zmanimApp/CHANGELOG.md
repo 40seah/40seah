@@ -4,7 +4,7 @@ What changed in each release of Zmanim & Jewish Calendar, newest first. The app 
 language, one line per item, so every section is here and under the same heading in Hebrew in
 [CHANGELOG.he.md](CHANGELOG.he.md) and in Yiddish in [CHANGELOG.yi.md](CHANGELOG.yi.md).
 
-## 0.1.1
+## 1.0.0
 
 - The first version: the day's zmanim for your place, with the next one marked and the time left until each.
 - Today has the next zman in a banner, with fasts, candle lighting, Sefiras HaOmer and Kiddush Levana when they come, over tiles you arrange your own way.

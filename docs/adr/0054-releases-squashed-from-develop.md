@@ -1,6 +1,6 @@
 # 0054. Releases are squashed from develop into main, with the changelog as their notes
 
-- Status: Accepted, amended by [0073](0073-whats-new-after-an-update.md)
+- Status: Accepted, amended by [0073](0073-whats-new-after-an-update.md) and [0153](0153-each-app-is-released-when-its-version-is-new.md)
 - Date: 2026-12-16
 - Amends: [0008](0008-branching.md), [0050](0050-releases-from-main.md)
 

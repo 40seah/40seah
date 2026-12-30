@@ -206,7 +206,7 @@ internal fun CardOf(
                         reportPrompt(
                             app,
                             stringResource(Res.string.luach_report_prompt_app),
-                            tag = "zmanim-v0.1.1",
+                            tag = "zmanim-v1.0.0",
                             stringResource(Res.string.luach_report_prompt_end),
                         ),
                     ),

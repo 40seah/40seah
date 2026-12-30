@@ -12,7 +12,7 @@ android {
     defaultConfig {
         applicationId = "app.fortyseah.zmanim"
         versionCode = 1
-        versionName = "0.1.1"
+        versionName = "1.0.0"
     }
 }
 

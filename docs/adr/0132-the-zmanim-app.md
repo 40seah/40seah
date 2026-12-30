@@ -2,7 +2,8 @@
 
 - Status: Accepted, amended by [0135](0135-whose-shitos-he-goes-by.md),
   [0138](0138-one-frame-for-both-apps-zmanim-tab.md), [0139](0139-the-zmanim-apps-today.md),
-  [0148](0148-alerts-before-a-zman.md), [0160](0160-home-screen-widgets.md),
+  [0148](0148-alerts-before-a-zman.md),
+  [0153](0153-each-app-is-released-when-its-version-is-new.md), [0160](0160-home-screen-widgets.md),
   [0173](0173-the-zmanim-app-has-no-siddur-tab-until-there-is-a-siddur.md)
 - Date: 2026-12-28
 - Amends: [0014](0014-screens-theme-and-languages.md), [0039](0039-shared-modules-for-a-zmanim-app.md),
