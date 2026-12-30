@@ -7,7 +7,9 @@
   [0145](0145-a-preset-by-rav-willig-under-general-ashkenazi.md), which makes whether a vest kavua comes back a setting,
   and by [0147](0147-each-minhag-follows-its-own-sefer.md), which drops the question in behaviour 5,
   and by [0168](0168-three-intervals-with-no-period-uproot-a-vest-kavua.md), by which three intervals with no period
-  uproot one of an interval
+  uproot one of an interval, and by
+  [0170](0170-a-vest-kavua-missed-in-a-pregnancy-counts-by-each-sefer.md), by which a date missed in a pregnancy
+  counts only where the minhag's sefer says so
 - Date: 2026-12-13
 
 ## Context

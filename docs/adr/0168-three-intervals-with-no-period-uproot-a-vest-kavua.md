@@ -1,6 +1,7 @@
 # 0168. Three intervals with no period uproot a vest kavua of an interval
 
-- Status: Accepted
+- Status: Accepted; amended by [0170](0170-a-vest-kavua-missed-in-a-pregnancy-counts-by-each-sefer.md) and
+  [0172](0172-for-r-ovadia-yosef-each-of-the-three-intervals-with-no-period-is-kept.md)
 - Date: 2026-12-29
 - Amends: [0011](0011-halachic-engine-and-defaults.md), [0028](0028-chassidish-preset.md) and
   [0031](0031-booklet-rules-fixed-in-code.md) (what the three misses that uproot a vest kavua are), and

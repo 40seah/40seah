@@ -21,6 +21,7 @@ class GeneralAshkenaziPresetTest {
                 "vestos.beinonis-bedikah-days" to "day-30-and-ask-on-31",
                 "vestos.beside-kavua" to "stray-and-beinonis-kept",
                 "vestos.in-pregnancy" to "after-90-days",
+                "vestos.kavua-missed-in-pregnancy" to "does-not-count",
                 "vestos.beinonis-bedikah" to "each-onah",
                 "vestos.or-zarua-on-mikvah-night" to "waived-after-bedikah",
                 "vestos.missing-30th" to "first-of-following-month",

@@ -180,6 +180,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -347,6 +348,9 @@ enum class KavuaAfterChanges {
 enum class KavuaWithNoPeriod {
     /** It is uprooted, as by as many passes, until a period comes on it again (SA 189:15; Shach; BB 8:12). */
     UPROOTED_AFTER_THREE_INTERVALS,
+
+    /** She keeps the day of each, counted from the one before, and only then is it uprooted (Beis Yosef; YT letter 28). */
+    THREE_KEPT_THEN_UPROOTED,
 
     /** They are one pass, and it is kept again from her next period (Maharshal, in Taz 189:31). */
     KEPT_FROM_THE_NEXT_PERIOD,
@@ -791,6 +795,15 @@ enum class PregnancyStops(
     WHEN_ENTERED(null),
 }
 
+/** Whether an onah of a vest kavua that passes in a pregnancy, before [PregnancyStops], counts toward uprooting it. */
+enum class KavuaMissedInPregnancy {
+    /** As at any other time, since she keeps it (BB 22:8 n. יח; TK 24:97). */
+    COUNTS,
+
+    /** It does not, lechumra: women do not usually see then (SSH 189:33, p. קנא; Toras Hataharah p. כב). */
+    DOES_NOT_COUNT,
+}
+
 /** Vestos after a birth. */
 enum class AfterBirth(
     /** A sighting in its months counts as an irregular period, and sets no vest kavua. */
@@ -959,6 +972,7 @@ data class VestosRules(
     val yomHachodeshMissingDay: MissingMonthDay,
     val onahRestriction: OnahRestriction,
     val pregnancyStops: PregnancyStops,
+    val kavuaMissedInPregnancy: KavuaMissedInPregnancy,
     val afterBirth: AfterBirth,
     val monthsAfterBirth: MonthsAfterBirth,
     val afterMiscarriage: AfterMiscarriage,

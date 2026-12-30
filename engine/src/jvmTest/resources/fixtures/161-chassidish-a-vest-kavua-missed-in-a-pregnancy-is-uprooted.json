@@ -1,0 +1,23 @@
+{
+  "name": "Chassidish: a vest kavua of a date missed three times in a pregnancy is uprooted",
+  "notes": "Synthetic. The entries of fixture 160, by Bneh Beisecha 22:8, note 18: the three times it passed with no period in the pregnancy uprooted it, so nothing is kept after the 24 months. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chassidish" },
+  "range": ["2030-05-01", "2030-06-30"],
+  "entries": [
+    { "type": "sighting", "at": "2027-06-20T10:00" },
+    { "type": "sighting", "at": "2027-07-20T10:00" },
+    { "type": "sighting", "at": "2027-08-18T10:00" },
+    { "type": "hefsek", "at": "2027-08-23T18:00" },
+    { "type": "mikvah", "at": "2027-08-30T22:30" },
+    { "type": "bedikah", "at": "2027-09-17T12:00" },
+    { "type": "pregnancy", "at": "2027-10-01T10:00" },
+    { "type": "bedikah", "at": "2027-10-16T12:00" },
+    { "type": "bedikah", "at": "2027-11-15T12:00" },
+    { "type": "birth", "at": "2028-05-20T10:00" }
+  ],
+  "expect": {
+    "onahs": {},
+    "onahsComplete": true
+  }
+}
