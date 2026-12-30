@@ -105,7 +105,7 @@ class TodayScreenshotTest : LuachScreenshots() {
                 size.key to named(everything(size, TileShows.FULL_NAME)) { TodayTab(it, brooklyn, it.now(), Modifier) }
             } +
                 listOf(LuachPage.Card.HOME_PAGE, LuachPage.Card.ADVANCED).associate { card ->
-                    "$card".lowercase() to named(model()) { CardOf(card, it, brooklyn, it.now()) }
+                    "$card".lowercase() to named(model(), page = showing(card))
                 },
         )
 

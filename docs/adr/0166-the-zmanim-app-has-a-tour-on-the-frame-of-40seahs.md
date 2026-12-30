@@ -1,6 +1,6 @@
 # 0166. The zmanim app has a tour, on the frame of 40seah's
 
-- Status: Accepted
+- Status: Accepted, amended by [0171](0171-the-compasss-number-itself-says-when-it-may-be-off.md)
 - Date: 2026-12-30
 - Amends: [0101](0101-a-tour-plays-the-app-itself-once-on-every-phone.md) (the tour's frame is shared now),
   [0115](0115-an-apps-frame-in-a-module-of-its-own.md) (`shell` stands on `store`)

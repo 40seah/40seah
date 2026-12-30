@@ -1,6 +1,6 @@
 # 0165. The compass says when it may be off
 
-- Status: Accepted
+- Status: Accepted, amended by [0171](0171-the-compasss-number-itself-says-when-it-may-be-off.md)
 - Date: 2026-12-29
 - Amends: [0157](0157-a-compass-for-davening.md) (the page warned only when the phone did)
 

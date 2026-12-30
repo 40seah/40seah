@@ -5,7 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,12 +52,13 @@ import app.fortyseah.design.parts.sayChanges
 import app.fortyseah.design.parts.wholeSquare
 import app.fortyseah.design.text.named
 import app.fortyseah.design.theme.LineIcon
-import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
+import app.fortyseah.design.theme.fadingColor
 import app.fortyseah.design.theme.motion
+import app.fortyseah.design.theme.pulsing
 import app.fortyseah.luach.ui.model.Side
 import app.fortyseah.luach.ui.model.sideOf
 import app.fortyseah.luach.ui.model.steadyDegrees
@@ -66,13 +66,12 @@ import app.fortyseah.luach.ui.model.turnedTo
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.allStringResources
 import app.fortyseah.luach.ui.res.compass
+import app.fortyseah.luach.ui.res.compass_about
 import app.fortyseah.luach.ui.res.compass_e
 import app.fortyseah.luach.ui.res.compass_eretz_yisroel
 import app.fortyseah.luach.ui.res.compass_large
 import app.fortyseah.luach.ui.res.compass_large_by_place
 import app.fortyseah.luach.ui.res.compass_line
-import app.fortyseah.luach.ui.res.compass_looks_off
-import app.fortyseah.luach.ui.res.compass_looks_right
 import app.fortyseah.luach.ui.res.compass_n
 import app.fortyseah.luach.ui.res.compass_none
 import app.fortyseah.luach.ui.res.compass_rough
@@ -245,8 +244,8 @@ private fun Dial(
 }
 
 /**
- * The degrees of the phone's [heading], after a mark of whether its compass seems right or [isRough], and a question mark
- * that opens why. It is as wide before the phone says and at any number, so that nothing moves as he turns.
+ * The degrees of the phone's [heading], after a small "about" and with a pulse once its compass [isRough], and a
+ * question mark that opens why. It is as wide before the phone says and at any number, so that nothing moves as he turns.
  */
 @Composable
 private fun HeadingOfPhone(
@@ -259,27 +258,24 @@ private fun HeadingOfPhone(
     }
     var asksWhy by rememberSaveable { mutableStateOf(false) }
     val p = LocalPalette.current
+    val ink = fadingColor(color(if (isRough) p.textMuted else p.text))
     val style = MaterialTheme.typography.titleLarge
     val widest = rememberTextMeasurer().measure(degreesText(WIDEST), style).size.width
     val compass = stringResource(Res.string.compass)
     val why = stringResource(Res.string.help_compass_phone_title)
     val number = degrees?.let { degreesText(it) }
-    val (mark, ink, words) =
-        if (isRough) {
-            Triple(LineIcon.WARNING, p.warning, stringResource(Res.string.compass_looks_off))
-        } else {
-            Triple(LineIcon.CHECK, p.textMuted, stringResource(Res.string.compass_looks_right))
-        }
+    val about = stringResource(Res.string.compass_about).takeIf { isRough }
     Row(
-        Modifier.clearAndSetSemantics { if (number != null) contentDescription = "$compass, $number, $words" },
-        horizontalArrangement = Arrangement.spacedBy(Space.Small),
-        verticalAlignment = Alignment.CenterVertically,
+        Modifier.pulsing(isRough).clearAndSetSemantics {
+            if (number != null) contentDescription = "$compass, ${listOfNotNull(about, number).joinToString(" ")}"
+        },
+        horizontalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {
-        if (number == null) Spacer(Modifier.size(Sizes.Icon)) else LineIconView(mark, color(ink))
+        if (about != null) Text(about, Modifier.alignByBaseline(), ink, style = MaterialTheme.typography.bodyMedium)
         Text(
             number.orEmpty(),
-            Modifier.widthIn(min = with(LocalDensity.current) { widest.toDp() }),
-            color = color(p.text),
+            Modifier.alignByBaseline().widthIn(min = with(LocalDensity.current) { widest.toDp() }),
+            color = ink,
             style = style,
         )
     }
