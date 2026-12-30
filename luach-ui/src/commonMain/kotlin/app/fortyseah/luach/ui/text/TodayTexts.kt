@@ -6,6 +6,7 @@ import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.nightText
+import app.fortyseah.design.text.shortWeekdayText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.weekdayDateText
 import app.fortyseah.design.text.weekdayText
@@ -52,6 +53,7 @@ import app.fortyseah.zmanim.ui.text.noTimeText
 import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.ui.text.timeOrDash
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -84,6 +86,14 @@ internal fun restEndText(
     day: CalendarDay,
     at: String,
 ): String = stringResource(if (day.isShabbos) Res.string.shabbos_ends else Res.string.yom_tov_ends, at)
+
+/** The day on which a Yom Tov begins or ends, "Wed"; null for a [plainShabbos]. */
+@Composable
+internal fun restDayText(
+    at: Instant?,
+    plainShabbos: Boolean,
+    tz: TimeZone,
+): String? = at?.takeIf { !plainShabbos }?.let { shortWeekdayText(it.toLocalDateTime(tz).dayOfWeek) }
 
 /** When a Shabbos or Yom Tov begins or ends: "4:21 PM", and "Wed 4:21 PM" unless it is a [plainShabbos]. */
 @Composable

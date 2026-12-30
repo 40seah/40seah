@@ -18,6 +18,7 @@ import app.fortyseah.luach.ui.text.chipText
 import app.fortyseah.luach.ui.text.dayText
 import app.fortyseah.luach.ui.text.isDaysAway
 import app.fortyseah.luach.ui.text.matterWords
+import app.fortyseah.luach.ui.text.restDayText
 import app.fortyseah.luach.ui.text.restTimeText
 import app.fortyseah.luach.ui.text.shortZmanName
 import app.fortyseah.luach.ui.theme.SKY
@@ -45,6 +46,7 @@ import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.text.timeOrDash
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
 /** A zman as a widget has it: by its short name, with its time, or a dash where the sun gives none. */
@@ -97,12 +99,19 @@ data class DayFace(
     val ink: SkyInk,
 )
 
+/** Candle lighting or the end: a [line] with the day of a Yom Tov in its time, and the [day] and the [time] apart. */
+data class RestTime(
+    val line: ZmanLine,
+    val day: String?,
+    val time: String,
+)
+
 /** What the widget of Shabbos and Yom Tov says, always on the sky of sunset. */
 data class RestFace(
     val title: String,
-    val candles: ZmanLine,
+    val candles: RestTime,
     val candlesAreOver: Boolean,
-    val ends: ZmanLine,
+    val ends: RestTime,
     val ink: SkyInk,
 )
 
@@ -197,6 +206,14 @@ private fun dayFace(
 }
 
 @Composable
+private fun restTime(
+    at: Instant?,
+    plainShabbos: Boolean,
+    tz: TimeZone,
+    line: @Composable (time: String) -> ZmanLine,
+) = RestTime(line(restTimeText(at, plainShabbos, tz)), restDayText(at, plainShabbos, tz), timeOrDash(at, tz))
+
+@Composable
 private fun restFace(
     rest: ComingRest,
     tz: TimeZone,
@@ -210,9 +227,9 @@ private fun restFace(
     val parsha = rest.parsha.takeIf { first.isShabbos }
     return RestFace(
         title = parsha?.let { parshaText(it) } ?: holidayText(first).orEmpty(),
-        candles = zmanLine(candles, restTimeText(candles.at, plainShabbos, tz)),
+        candles = restTime(candles.at, plainShabbos, tz) { zmanLine(candles, it) },
         candlesAreOver = candles.state == ZmanState.PASSED,
-        ends = ZmanLine(LineIcon.STARS, ends, restTimeText(end, plainShabbos, tz)),
+        ends = restTime(end, plainShabbos, tz) { ZmanLine(LineIcon.STARS, ends, it) },
         ink = SKY.getValue(Sky.SUNSET).inks(),
     )
 }

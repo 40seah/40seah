@@ -205,6 +205,9 @@ internal class Drawing(
         /** Of four cells: it has room for more than one zman beside another, or for how long is left beside a time. */
         const val WIDE = 272f
 
+        /** Below this share of the size a text would have without what is beside it, that goes on another line. */
+        const val MUCH_LARGER = 0.75f
+
         /** The code of the pending tap, which is 0 for an alert's. */
         private const val ON_TODAY = 1
     }

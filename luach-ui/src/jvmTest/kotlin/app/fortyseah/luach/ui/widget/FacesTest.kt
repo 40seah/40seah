@@ -147,10 +147,11 @@ class FacesTest : ScreenshotTests(::luachPalette) {
     @Test
     fun aPlainShabbosHasNoWeekdayAndAYomTovHas() {
         val (shabbos, plain) = rest("2026-12-29T12:00")
-        assertEquals(listOf("Shemos", "4:21\u00A0PM"), listOf(plain.title, plain.candles.time))
+        assertEquals(listOf("Shemos", "4:21\u00A0PM"), listOf(plain.title, plain.candles.line.time))
+        assertEquals(listOf(null, null), listOf(plain.candles, plain.ends).map { it.day })
         // The last days of Pesach 5787 are Wednesday and Thursday.
         val (yomTov, face) = rest(LAST_DAYS)
-        assertEquals(listOf("Tue", "Thu"), listOf(face.candles, face.ends).map { it.time.substringBefore(' ') })
+        assertEquals(listOf("Tue", "Thu"), listOf(face.candles, face.ends).map { it.day })
         inEveryLanguage { language, _ ->
             assertTimes(shabbos, rest("2026-12-29T12:00").second, Res.string.shabbos_ends_name, language) { at, tz ->
                 timeText(at, tz)
@@ -169,8 +170,10 @@ class FacesTest : ScreenshotTests(::luachPalette) {
         timeOf: @Composable (Instant, TimeZone) -> String,
     ) {
         val times = read { listOf(rest.candles.at, rest.ends.at).map { timeOf(checkNotNull(it), brooklyn.timeZone) } }
-        assertEquals(times, listOf(face.candles, face.ends).map { it.time }, language)
-        assertEquals(string(ends), face.ends.name, language)
+        val parts = listOf(face.candles, face.ends)
+        assertEquals(times, parts.map { it.line.time }, language)
+        assertEquals(times, parts.map { listOfNotNull(it.day, it.time).joinToString(" ") }, language)
+        assertEquals(string(ends), face.ends.line.name, language)
     }
 
     @Test

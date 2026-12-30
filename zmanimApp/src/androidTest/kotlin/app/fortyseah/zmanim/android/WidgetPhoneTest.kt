@@ -10,6 +10,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
 import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.MetricAffectingSpan
 import android.text.style.StrikethroughSpan
 import android.util.SizeF
 import android.view.View
@@ -180,23 +182,33 @@ abstract class WidgetPhoneTest(
             told(OVER, isRtl, context = context, change = { goesByAnEarlierShema() }) +
             told(MORNING, isRtl, place = null, context = context)
 
+    /** Runs [test] with the phone's smallest, usual and largest text. */
+    protected fun atEveryTextSize(test: (scale: Float, scaled: Context) -> Unit) {
+        for (scale in listOf(0.85f, 1f, 2f)) {
+            val configuration = Configuration(context.resources.configuration).apply { fontScale = scale }
+            test(scale, context.createConfigurationContext(configuration))
+        }
+    }
+
     @Test
     fun nothingIsCut() =
         inEveryLanguage { language ->
-            for (scale in listOf(0.85f, 1f, 2f)) {
-                val configuration = Configuration(context.resources.configuration).apply { fontScale = scale }
-                val scaled = context.createConfigurationContext(configuration)
+            atEveryTextSize { scale, scaled ->
                 val cut =
                     moments(isRtl = language != "en", scaled).flatMap { told ->
                         sizes.flatMap { size ->
-                            val shown = told.shown(size, scaled)
-                            val parts = listOf(shown) + shown.all.filterIsInstance<ListView>().flatMap { it.rows }
-                            parts.flatMap { part -> part.texts.mapNotNull { it.cut(part) } }.map { "$it in $size" }
+                            told.shown(size, scaled).cuts().map { "$it in $size" }
                         }
                     }
                 assertEquals(emptyList(), cut, "${cut.size} in $language at $scale")
             }
         }
+
+    /** What cannot be read whole in this widget, and why. */
+    protected fun View.cuts(): List<String> {
+        val parts = listOf(this) + all.filterIsInstance<ListView>().flatMap { it.rows }
+        return parts.flatMap { part -> part.texts.mapNotNull { it.cut(part) } }
+    }
 
     /** Why the text cannot be read whole in [room]; null when it can. */
     private fun TextView.cut(room: View): String? {
@@ -215,10 +227,23 @@ abstract class WidgetPhoneTest(
                 lines.height > high -> "is ${lines.height} high in $high"
                 each.any { lines.getLineMax(it) > inner + 1 } -> "is too wide"
                 ends.dropLast(1).any { !text[it - 1].isWhitespace() } -> "breaks inside a word"
-                textSize < least -> "is too small"
+                sizeRead < least -> "is too small"
                 else -> null
             }
         return why?.let { "'$text' $it" }
+    }
+
+    /** The size of the smallest of its letters, but for the AM or PM that follows a clock time. */
+    private val TextView.sizeRead: Float
+        get() {
+            val unread = listOf(MARK, marks).flatMap { it.findAll(text) }.flatMap { it.range }.toSet()
+            return text.indices.filter { it !in unread }.minOfOrNull { sizeAt(it) } ?: textSize
+        }
+
+    /** The size that the letter [at] is really written in. */
+    protected fun TextView.sizeAt(at: Int): Float {
+        val spans = (text as? Spanned)?.getSpans(at, at + 1, MetricAffectingSpan::class.java).orEmpty()
+        return TextPaint(paint).apply { spans.forEach { it.updateMeasureState(this) } }.textSize
     }
 
     /** This view and those it is in, up to [room]. */
@@ -347,6 +372,9 @@ abstract class WidgetPhoneTest(
 
         /** What sets apart the parts of a line that runs both ways. */
         val marks = Regex("[\u200E\u200F\u202A-\u202E\u2066-\u2069]")
+
+        /** What marks a clock time as before or after noon, in any language. */
+        private val MARK = Regex("""(?<=\d:\d\d)[ \u00A0]\S+""")
 
         /** By Android's own table for a phone held upright and on its side, and the design's. */
         private val ROOMS =

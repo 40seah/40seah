@@ -3,10 +3,12 @@ package app.fortyseah.zmanim.android.widget
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.DimenRes
 import androidx.annotation.IdRes
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.SmallMark
 import app.fortyseah.luach.ui.widget.RestFace
+import app.fortyseah.luach.ui.widget.RestTime
 import app.fortyseah.zmanim.android.R
 
 /** The Shabbos or Yom Tov that is on or comes next: its name, candle lighting and its end, on the sky of sunset. */
@@ -19,110 +21,210 @@ class ShabbosWidget : HomeWidget() {
         return drawing.rest(face, spot.size)
     }
 
-    /** The two times under each other or, in a wide widget, beside each other, and the title over them or before them. */
     private fun Drawing.rest(
         face: RestFace,
         size: SizeF,
     ): RemoteViews {
         val views = layout(R.layout.widget_rest)
         val (width, height) = setInside(views, size)
-        val isWide = size.width >= Drawing.NARROW
-        val isLow = size.height < TITLE_OVER
-        val hasTitle = if (isLow) size.width >= TITLE_BESIDE else isWide || size.height >= Drawing.ONE_ROW
-        val isBeside = hasTitle && isLow
-        val hasIcons = size.width >= Drawing.SLIM && (hasTitle || !isLow)
-        val isLarge = isWide && size.height >= Drawing.ONE_ROW
-
-        val gap = pixels(R.dimen.widget_gap)
-        val columns = (if (isWide) 2 else 1) + (if (isBeside) 1 else 0)
-        val column = (width - (columns - 1) * gap) / columns
-        val title = Words(R.id.widget_title, face.title, R.dimen.widget_text_title, isBold = true, lines = 2)
-        val under = pixels(R.dimen.widget_gap_small)
-
-        fun over(least: Boolean) = if (hasTitle && !isBeside) high(title, width, least) + under else 0
-
-        val times = times(face, column, isLarge, hasIcons)
-        val rows = if (isWide) listOf(level(times, column, height - over(least = true))) else times.map(::listOf)
-
-        fun heights(least: Boolean) = listOf(over(least)) + rows.map { row -> row.maxOf { high(it, column, least) } }
+        val all = looks(size).map { content(face, it, width) }
+        val content = all.firstNotNullOfOrNull { fitted(it, height) } ?: smallest(all.last())
 
         val ink = face.ink.text
-        val high = shares(heights(least = false), heights(least = true), height)
-        when {
-            !hasTitle -> views.setViewVisibility(title.view, View.GONE)
-            isBeside -> stack(views, listOf(title.copy(end = width - column)), ink, width, height, isCentered = true)
-            else -> stack(views, listOf(title), ink, width, height, under = height - high.first() + under)
-        }
-        val more = (height - high.sum()).coerceAtLeast(0) / rows.size
-        var top = high.first()
-        for ((row, its) in rows.zip(high.drop(1))) {
+        if (content.title == null) views.setViewVisibility(R.id.widget_title, View.GONE)
+        val isBeside = content.look.title == TitleAt.BEFORE
+        stack(views, listOfNotNull(content.title), ink, width, height, isCentered = isBeside)
+
+        val over = over(content)
+        val rows = content.rows
+        val high = rows.map { high(it, content.column) }
+        val more = (height - over - high.sum()).coerceAtLeast(0) / rows.size
+        var top = over
+        for ((row, its) in rows.zip(high)) {
             val room = its + more
             row.forEachIndexed { i, time ->
-                val start = (columns - row.size + i) * (column + gap)
+                val start = (content.look.columns - row.size + i) * (content.column + pixels(R.dimen.widget_gap))
                 val line = layout(R.layout.widget_rest_row)
-                stack(line, time.words, ink, column, room, isCentered = true)
+                stack(line, listOf(time.name, time.time), ink, content.column, room, isCentered = true)
                 line.setIcon(R.id.widget_icon, time.icon, ink, R.dimen.widget_icon_large)
                 views.addView(time.holder, line)
-                views.place(time.holder, start, top, width - start - column, height - top - room, isRtl)
+                views.place(time.holder, start, top, width - start - content.column, height - top - room, isRtl)
             }
             top += room
         }
         return frame(size, views, today = null)
     }
 
+    private enum class TitleAt { OVER, BEFORE, NOWHERE }
+
+    /** Where the day of a Yom Tov's time is; the last is for a room too low for a name of two lines. */
+    private enum class DayAt { BEFORE_TIME, AFTER_NAME, SMALL_BEFORE_TIME }
+
+    /** How the parts are laid out: the two times beside each other in a [isWide] widget, else under each other. */
+    private data class Look(
+        val title: TitleAt,
+        val day: DayAt,
+        val isWide: Boolean,
+        val hasIcons: Boolean,
+        @param:DimenRes val figure: Int,
+    ) {
+        val columns = (if (isWide) 2 else 1) + (if (title == TitleAt.BEFORE) 1 else 0)
+    }
+
+    /** What a widget of [size] may look like, the best first. Its title gives way before the day of a time does. */
+    private fun looks(size: SizeF): List<Look> {
+        val isWide = size.width >= Drawing.NARROW
+        val isLow = size.height < TITLE_OVER
+        val isOneRow = size.height < Drawing.ONE_ROW
+        val title =
+            when {
+                isLow -> if (size.width >= TITLE_BESIDE) TitleAt.BEFORE else TitleAt.NOWHERE
+                isWide || !isOneRow -> TitleAt.OVER
+                else -> TitleAt.NOWHERE
+            }
+        val hasIcons = size.width >= Drawing.SLIM && (title != TitleAt.NOWHERE || !isLow)
+        val figure = if (isWide && !isOneRow) R.dimen.widget_figure_row else R.dimen.widget_figure_rest
+        val titles = if (title == TitleAt.OVER) listOf(title, TitleAt.NOWHERE) else listOf(title)
+        return titles.flatMap { at -> DayAt.entries.map { Look(at, it, isWide, hasIcons, figure) } }
+    }
+
     /** Candle lighting or the end, with its picture, in the place that [holder] is. */
     private data class Time(
         @param:IdRes val holder: Int,
         val icon: LineIcon?,
-        val words: List<Words>,
+        val name: Words,
+        val time: Words,
     )
 
-    private fun Drawing.high(
-        time: Time,
-        width: Int,
-        least: Boolean,
-    ): Int = time.words.sumOf { high(it, width, least) }
+    /** All that is written, in a [width], and each time in a [column]. */
+    private data class Content(
+        val look: Look,
+        val width: Int,
+        val column: Int,
+        val title: Words?,
+        val times: List<Time>,
+    ) {
+        val rows get() = if (look.isWide) listOf(times) else times.map(::listOf)
+    }
 
-    /** [times] at one height beside each other, though one name takes more lines, as far as [room] has it to spare. */
-    private fun Drawing.level(
-        times: List<Time>,
+    private fun Drawing.content(
+        face: RestFace,
+        look: Look,
         width: Int,
-        room: Int,
-    ): List<Time> {
-        val spare = (room - times.maxOf { high(it, width, least = true) }).coerceAtLeast(0)
-        val tallest = times.maxOf { high(it.words.first(), width) }
-        return times.map { time ->
-            val name = time.words.first()
-            val more = (tallest - high(name, width)).coerceAtMost(spare)
-            time.copy(words = listOf(name.copy(more = more)) + time.words.drop(1))
+    ): Content {
+        val column = (width - (look.columns - 1) * pixels(R.dimen.widget_gap)) / look.columns
+        val title =
+            Words(
+                R.id.widget_title,
+                face.title,
+                R.dimen.widget_text_title,
+                isBold = true,
+                lines = 2,
+                end = if (look.title == TitleAt.BEFORE) width - column else 0,
+            )
+        val candles = if (face.candlesAreOver) R.id.widget_candles_passed else R.id.widget_candles
+        val times =
+            listOf(
+                time(candles, face.candles, look, column, isPassed = face.candlesAreOver),
+                time(R.id.widget_ends, face.ends, look, column),
+            )
+        return Content(look, width, column, title.takeIf { look.title != TitleAt.NOWHERE }, times)
+    }
+
+    private fun Drawing.time(
+        @IdRes holder: Int,
+        rest: RestTime,
+        look: Look,
+        width: Int,
+        isPassed: Boolean = false,
+    ): Time {
+        val line = rest.line
+        val start = if (look.hasIcons) pixels(R.dimen.widget_icon_large) + pixels(R.dimen.widget_row_gap) else 0
+        val isAfterName = look.day == DayAt.AFTER_NAME
+        // A day is one word: its two parts stay together.
+        val name = listOfNotNull(line.name, rest.day?.replace(' ', '\u00A0').takeIf { isAfterName }).joinToString(" ")
+        val time = if (isAfterName) rest.time else line.time
+        val isSmall = look.day == DayAt.SMALL_BEFORE_TIME
+        val mark = if (isSmall || look.figure == R.dimen.widget_figure_row) SmallMark.fontSize.value else MARK
+        val day =
+            when {
+                // What is before the time is then only the mark that a line from the right has there, and is not seen.
+                isAfterName || rest.day == null -> null
+
+                isSmall -> pixels(R.dimen.widget_text_least)
+
+                else -> most(R.dimen.widget_text)
+            }
+        return Time(
+            holder,
+            line.icon.takeIf { look.hasIcons },
+            onFewestLines(Words(R.id.widget_name, name, lines = 3, start = start), width),
+            Words(
+                R.id.widget_time,
+                figureText(time, isOver = false, mark, day),
+                look.figure,
+                isBold = true,
+                start = start,
+                said = said(time, isPassed = isPassed),
+            ),
+        )
+    }
+
+    /** [content] in the largest sizes that fit in [height], one for both names and one for both times; null if none do. */
+    private fun Drawing.fitted(
+        content: Content,
+        height: Int,
+    ): Content? {
+        val least = pixels(R.dimen.widget_text_least)
+        val figure = pixels(content.look.figure)
+        val leastTime = if (content.look.day == DayAt.BEFORE_TIME) (figure * Drawing.MUCH_LARGER).toInt() else least
+        val title = content.title?.let { largest(it, least, content.width) ?: return null } ?: least
+        val name = content.times.minOf { largest(it.name, least, content.column) ?: return null }
+        val time = content.times.minOf { largest(it.time, leastTime, content.column) ?: return null }
+        return (STEPS downTo 0).firstNotNullOfOrNull { step ->
+            fun size(
+                least: Int,
+                most: Int,
+            ) = least + (most - least) * step / STEPS
+            sized(content, size(least, title), size(least, name), size(leastTime, time)).takeIf { high(it) <= height }
         }
     }
 
-    private fun Drawing.times(
-        face: RestFace,
+    /** For a room lower than any in Android's own table of them: as small as any text is. */
+    private fun Drawing.smallest(content: Content): Content =
+        pixels(R.dimen.widget_text_floor).let { sized(content, it, it, it) }
+
+    /** [content] in so many pixels, and times beside each other at one height, though one name takes more lines. */
+    private fun Drawing.sized(
+        content: Content,
+        title: Int,
+        name: Int,
+        time: Int,
+    ): Content {
+        val times = content.times.map { it.copy(name = it.name.copy(exact = name), time = it.time.copy(exact = time)) }
+        val names = times.map { high(it.name, content.column) }
+        val level = times.zip(names) { one, its -> one.copy(name = one.name.copy(more = names.max() - its)) }
+        return content.copy(
+            title = content.title?.copy(exact = title),
+            times = if (content.look.isWide) level else times,
+        )
+    }
+
+    private fun Drawing.high(
+        row: List<Time>,
         width: Int,
-        isLarge: Boolean,
-        hasIcons: Boolean,
-    ): List<Time> {
-        val start = if (hasIcons) pixels(R.dimen.widget_icon_large) + pixels(R.dimen.widget_row_gap) else 0
-        val figure = if (isLarge) R.dimen.widget_figure_row else R.dimen.widget_figure_rest
-        val small = if (isLarge) SmallMark.fontSize.value else SMALL
-        val lines = listOf(face.candles, face.ends)
-        val isPassed = listOf(face.candlesAreOver, false)
-        val holders = listOf(if (isPassed[0]) R.id.widget_candles_passed else R.id.widget_candles, R.id.widget_ends)
-        return lines.mapIndexed { i, line ->
-            val name = onOneLine(Words(R.id.widget_name, line.name, lines = 2, start = start), width)
-            val time =
-                Words(
-                    R.id.widget_time,
-                    figureText(line.time, isOver = false, small),
-                    figure,
-                    isBold = true,
-                    start = start,
-                    said = said(line.time, isPassed = isPassed[i]),
-                )
-            Time(holders[i], line.icon.takeIf { hasIcons }, listOf(name, time))
-        }
+    ): Int = row.maxOf { high(it.name, width) + high(it.time, width) }
+
+    /** How much of the height the title takes from the times. */
+    private fun Drawing.over(content: Content): Int =
+        content.title
+            ?.takeIf { content.look.title == TitleAt.OVER }
+            ?.let { high(it, content.width) + pixels(R.dimen.widget_gap_small) }
+            ?: 0
+
+    private fun Drawing.high(content: Content): Int {
+        val times = over(content) + content.rows.sumOf { high(it, content.column) }
+        return maxOf(times, content.title?.let { high(it, content.width) } ?: 0)
     }
 
     private companion object {
@@ -130,7 +232,10 @@ class ShabbosWidget : HomeWidget() {
         const val TITLE_OVER = 70f
         const val TITLE_BESIDE = 330f
 
-        /** A day or PM beside the smaller time, as large as the name over it. */
-        const val SMALL = 0.62f
+        /** AM or PM beside the smaller time, about as large as the name over it. */
+        const val MARK = 0.62f
+
+        /** In how many steps all texts get smaller together. */
+        const val STEPS = 10
     }
 }

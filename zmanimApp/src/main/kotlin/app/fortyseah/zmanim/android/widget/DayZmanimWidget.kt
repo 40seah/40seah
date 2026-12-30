@@ -2,7 +2,6 @@ package app.fortyseah.zmanim.android.widget
 
 import android.content.Intent
 import android.util.SizeF
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.DimenRes
@@ -31,7 +30,7 @@ class DayZmanimWidget : HomeWidget() {
         val head = layout(R.layout.widget_day_head)
         val (width, height) = setInside(head, strip)
         val date = Words(R.id.widget_date, face.date, R.dimen.widget_text_time, isBold = true, lines = 2)
-        val dates = listOf(onOneLine(date, width), Words(R.id.widget_hebrew_date, face.hebrewDate))
+        val dates = listOf(onFewestLines(date, width), Words(R.id.widget_hebrew_date, face.hebrewDate))
         stack(head, dates, face.ink.text, width, height, isCentered = true)
         val beside = width - pixels(R.dimen.widget_arc_width) - pixels(R.dimen.widget_gap)
         val over = (pixels(R.dimen.widget_head) - pixels(R.dimen.widget_arc_height)) / 2
@@ -118,8 +117,7 @@ class DayZmanimWidget : HomeWidget() {
     ) {
         setViewVisibility(view, if (words == null) View.GONE else View.VISIBLE)
         if (words == null) return
-        write(words)
-        setTextViewTextSize(view, TypedValue.COMPLEX_UNIT_PX, size.toFloat())
+        write(words.copy(exact = size))
     }
 
     /** How the rows of a list are written: with text of [size] pixels, and the time under its name or at the end. */
@@ -154,7 +152,7 @@ class DayZmanimWidget : HomeWidget() {
         val floor = R.dimen.widget_text_floor
         val under = largest(isUnder = true, floor) ?: Look(pixels(floor), isUnder = true, hasIcon)
         val beside = largest(isUnder = false, R.dimen.widget_text_least)
-        return beside?.takeIf { it.size >= under.size * MUCH_LARGER } ?: under
+        return beside?.takeIf { it.size >= under.size * Drawing.MUCH_LARGER } ?: under
     }
 
     private fun Drawing.fits(
@@ -225,8 +223,5 @@ class DayZmanimWidget : HomeWidget() {
 
         /** A chip's text by the row's. */
         private const val CHIP_SHARE = 0.8f
-
-        /** Below this share of the size it would have over its time, a name has the time under it. */
-        private const val MUCH_LARGER = 0.75f
     }
 }

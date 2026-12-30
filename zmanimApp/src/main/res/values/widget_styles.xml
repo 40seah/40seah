@@ -43,8 +43,8 @@
         <item name="android:textSize">@dimen/widget_figure_large</item>
         <item name="android:textStyle">bold</item>
     </style>
-    <!-- A text in a row of a list, whose size the app's code gives. The list writes a row over another, and a text that
-         had got smaller by itself would stay so. -->
+    <!-- A text whose size the app's code gives: two times of one size, or a row of a list. The list writes a row over
+         another, and a text that had got smaller by itself would stay so. -->
     <style name="WidgetRowText">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
