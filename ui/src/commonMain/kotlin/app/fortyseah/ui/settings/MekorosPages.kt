@@ -83,7 +83,7 @@ internal fun MekorosMinhagPage(
 
 /**
  * Everything on the halacha of the rule [key]: what it means, each ruling with the minhagim that hold it, and the other
- * opinions. A text that is not written is left out, with no word of it.
+ * opinions, where there are any.
  */
 @Composable
 internal fun HalachaPage(
@@ -126,7 +126,7 @@ private fun HolderRow(
         .orEmpty(),
 )
 
-/** A [text] under its [title]; nothing for one not written. */
+/** A [text] under its [title]; nothing where there is none. */
 @Composable
 private fun MekorosNote(
     title: StringResource,

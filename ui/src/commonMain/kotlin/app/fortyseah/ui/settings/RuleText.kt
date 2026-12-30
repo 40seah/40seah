@@ -20,7 +20,7 @@ internal fun textNamed(name: String): StringResource = Res.allStringResources.na
 /** As [textNamed], or null where there is no string called [name]. */
 internal fun textNamedOrNull(name: String): StringResource? = Res.allStringResources.namedOrNull(name)
 
-/** `mekoros_<rule>_<part>`, or null for one not written; a [part] is "what", a preset's key or "other" (ADR 0158). */
+/** `mekoros_<rule>_<part>`, or null where there is none; a [part] is "what", a preset's key or "other" (ADR 0158). */
 internal fun mekorosText(
     rule: String,
     part: String,

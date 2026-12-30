@@ -20,6 +20,7 @@ import app.fortyseah.ui.res.mekoros_as
 import app.fortyseah.ui.res.mekoros_moot
 import app.fortyseah.ui.res.mekoros_other
 import app.fortyseah.ui.res.mekoros_source
+import app.fortyseah.ui.res.mekoros_what
 import app.fortyseah.ui.res.mekoros_yours
 import app.fortyseah.ui.res.rav_changed
 import app.fortyseah.ui.res.settings_custom
@@ -46,16 +47,11 @@ class MekorosTest : ScreenshotTests() {
     private val duringTheOnah = Card.Halacha("vestos.during-the-onah")
     private val rule = Card.Rule(duringTheOnah.key)
 
-    /** A halacha with no text written yet. */
-    private val untold =
-        Card.Halacha(
-            SettingsCodec.rules
-                .first { rule ->
-                    PresetId.bases.map { it.key }.plus(listOf("what", "other")).all {
-                        mekorosText(rule.key, it) == null
-                    }
-                }.key,
-        )
+    /** One where a value of R. Mordechai Eliyahu's is decided by another rule, so that he has no source on it. */
+    private val afterABirth = Card.Halacha("vestos.kavua-within-24-months")
+
+    /** One with no other opinions. */
+    private val undisputed = Card.Halacha("vestos.vest-kavua")
 
     /** The one with the longest name. */
     private val longest = Card.Halacha(SettingsCodec.rules.maxBy { string(ruleTitle(it.key)).length }.key)
@@ -73,7 +69,7 @@ class MekorosTest : ScreenshotTests() {
 
     @Test
     fun aValueOfHersNoMinhagHasIsStillShown() {
-        val kavua = SettingsCodec.rule("vestos.vest-kavua")
+        val kavua = SettingsCodec.rule(undisputed.key)
         val (option, holders) = psakim(kavua, kavua.with(Presets.custom(), "kavua-not-kept")).single { it.isHers }
         assertEquals("kavua-not-kept", option)
         assertEquals(emptyList(), holders)
@@ -81,9 +77,9 @@ class MekorosTest : ScreenshotTests() {
         assertTrue(model.settings.setRule(kavua.key, option))
         model.assertShown(
             listOf(string(Res.string.mekoros_yours, string(optionLabel(option))), string(Res.string.settings_custom)),
-            Card.Halacha(kavua.key),
+            undisputed,
         )
-        lightAndDark("mekoros-custom") { SettingCard(Card.Halacha(kavua.key), model, NoPlatform) }
+        lightAndDark("mekoros-custom") { SettingCard(undisputed, model, NoPlatform) }
     }
 
     @Test
@@ -101,7 +97,6 @@ class MekorosTest : ScreenshotTests() {
 
     @Test
     fun aValueThatAnotherRuleDecidesIsNotCalledTheMinhagsRuling() {
-        val afterABirth = Card.Halacha("vestos.kavua-within-24-months")
         val minhag = Card.MekorosMinhag(PresetId.MORDECHAI_ELIYAHU)
         listOf(afterABirth, minhag).forEach { model.assertShown(listOf(string(Res.string.mekoros_moot)), it) }
         assertTrue(string(Res.string.mekoros_moot) !in model.textsOn(duringTheOnah))
@@ -114,17 +109,16 @@ class MekorosTest : ScreenshotTests() {
     }
 
     @Test
-    fun aSourceOpensUnderItsMinhagAndOneWithNoTextDoesNotFold() =
+    fun aSourceOpensUnderItsMinhagAndOneWithNoSourceDoesNotFold() =
         drawingApp(model) {
-            model.pages.open(duringTheOnah)
+            model.pages.open(afterABirth)
             render()
-            val written =
-                psakim(SettingsCodec.rule(duringTheOnah.key), model.settings.halachic())
-                    .flatMap { it.holders }
-                    .mapNotNull { it.ruledBy }
-                    .count { mekorosText(duringTheOnah.key, it.key) != null }
-            assertEquals(written, texts().count { it == string(Res.string.mekoros_source) })
-            val source = string(textNamed("mekoros_vestos_during_the_onah_ovadia_yosef"))
+            val holders =
+                psakim(SettingsCodec.rule(afterABirth.key), model.settings.halachic()).flatMap { it.holders }
+            val ruled = holders.count { it.ruledBy != null }
+            assertTrue(ruled < holders.size)
+            assertEquals(ruled, texts().count { it == string(Res.string.mekoros_source) })
+            val source = string(checkNotNull(mekorosText(afterABirth.key, PresetId.OVADIA_YOSEF.key)))
             assertTrue(source !in texts())
             tap(string(presetTitle(PresetId.OVADIA_YOSEF)))
             assertTrue(source in texts())
@@ -138,20 +132,18 @@ class MekorosTest : ScreenshotTests() {
         )
 
     @Test
-    fun aHalachaWithNoTextsShowsOnlyWhoHoldsWhat() {
-        val written = headingsDrawn { SettingCard(duringTheOnah, model, NoPlatform) }
-        assertTrue(string(Res.string.mekoros_other) in written)
+    fun aHalachaWithNoOtherOpinionsHasNoHeadingForThem() {
+        val disputed = headingsDrawn { SettingCard(duringTheOnah, model, NoPlatform) }
+        assertTrue(string(Res.string.mekoros_other) in disputed)
         val rulings =
-            psakim(SettingsCodec.rule(untold.key), model.settings.halachic()).map {
+            psakim(SettingsCodec.rule(undisputed.key), model.settings.halachic()).map {
                 val label = string(optionLabel(it.option))
                 if (it.isHers) string(Res.string.mekoros_yours, label) else label
             }
         assertEquals(
-            listOf(string(untold.title)) + rulings,
-            headingsDrawn { SettingCard(untold, model, NoPlatform) },
+            listOf(string(undisputed.title), string(Res.string.mekoros_what)) + rulings,
+            headingsDrawn { SettingCard(undisputed, model, NoPlatform) },
         )
-        model.assertShown(listOf(string(ruleTitle(untold.key))), untold)
-        assertTrue(string(Res.string.mekoros_source) !in model.textsOn(untold))
     }
 
     @Test
@@ -231,7 +223,6 @@ class MekorosTest : ScreenshotTests() {
             "minhag" to Card.MekorosMinhag(PresetId.OVADIA_YOSEF),
             "topic" to Card.MekorosTopic(RuleGroup.ONAH_BEINONIS),
             "halacha" to duringTheOnah,
-            "untold" to untold,
             "longest" to longest,
             "rule" to rule,
         ).mapValues { (_, card) -> @Composable { SettingCard(card, model, NoPlatform) } }

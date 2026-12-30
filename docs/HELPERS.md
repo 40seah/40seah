@@ -627,7 +627,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 - `textNamed`, `textNamedOrNull`: a string by its name, for the names built from a key below; or
   null where there is none.
-- `mekorosText`: the text of a part of a rule's halacha in Mekoros, or null for one not written.
+- `mekorosText`: the text of a part of a rule's halacha in Mekoros, or null where there is none.
 - `ruleTitle`: a rule's title.
 - `groupTitle`: a topic's heading.
 - `optionLabel`: an option's label.

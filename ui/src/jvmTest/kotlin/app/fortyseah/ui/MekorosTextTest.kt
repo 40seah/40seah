@@ -3,13 +3,13 @@ package app.fortyseah.ui
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Rule
-import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.string
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.settings.mekorosText
+import app.fortyseah.ui.settings.shortRuleTitle
 import app.fortyseah.ui.settings.textNamed
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,16 +18,6 @@ import kotlin.test.assertTrue
 
 /** The texts of Mekoros, written in English and Hebrew, and shown in Hebrew to one whose app is in Yiddish. */
 class MekorosTextTest : ScreenshotTests() {
-    /** The topics whose texts are written; each stays whole. */
-    private val written =
-        setOf(
-            RuleGroup.HEFSEK,
-            RuleGroup.MIKVAH_NIGHT,
-            RuleGroup.ONAH,
-            RuleGroup.ONAH_BEINONIS,
-            RuleGroup.OR_ZARUA,
-        )
-
     /** The minhagim whose sources a page of [rule] opens. */
     private fun rulers(rule: Rule): Set<String> =
         PresetId.bases.mapNotNull { Presets.table.ruledBy(rule, it)?.key }.toSet()
@@ -65,9 +55,9 @@ class MekorosTextTest : ScreenshotTests() {
 
     /** What it means, and a source for each minhag whose ruling stands. */
     @Test
-    fun aWrittenTopicHasEveryText() {
+    fun everyHalachaHasEveryText() {
         val missing =
-            SettingsCodec.rules.filter { it.group in written }.flatMap { rule ->
+            SettingsCodec.rules.flatMap { rule ->
                 (rulers(rule) + "what").filter { mekorosText(rule.key, it) == null }.map { "${rule.key} $it" }
             }
         assertEquals(emptyList(), missing)
@@ -92,6 +82,24 @@ class MekorosTextTest : ScreenshotTests() {
         }
     }
 
+    /** A name of a page that the list does not have sends her nowhere. */
+    @Test
+    fun aHalachaNamesAnotherAsTheListDoes() =
+        listOf("en", "he").forEach { language ->
+            val names =
+                shownIn(language).mapValues { (_, text) ->
+                    POINTER.findAll(text).map { it.groupValues[1] }.toSet()
+                }
+            inLanguage(language) { _, _ ->
+                val listed = SettingsCodec.rules.map { string(shortRuleTitle(it.key)) }.toSet()
+                assertEquals(
+                    emptyMap(),
+                    names.mapValues { it.value - listed }.filterValues { it.isNotEmpty() },
+                    language,
+                )
+            }
+        }
+
     /** Hebrew, then a colon or the like, then Hebrew or a number is drawn as one Hebrew line, the second part first. */
     @Test
     fun anEnglishTextKeepsAPageBeforeItsQuote() {
@@ -108,5 +116,11 @@ class MekorosTextTest : ScreenshotTests() {
                 it.destructured.toList()
             }.toList()
 
-    private fun quotes(text: String): List<String> = Regex("“[^”]*”").findAll(text).map { it.value }.toList()
+    private fun quotes(text: String): List<String> =
+        Regex("“[^”]*”").findAll(text.replace(POINTER, "")).map { it.value }.toList()
+
+    private companion object {
+        /** Where a text names another halacha, by its short name. */
+        val POINTER = Regex("(?:see|ראו) “([^”]*)”")
+    }
 }
