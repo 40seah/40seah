@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tab_luach">לוח</string>
-    <string name="tab_siddur">סידור</string>
-    <string name="siddur_soon">קומט באלד</string>
 
     <!-- Today -->
     <string name="today_options">אפציעס פונעם בלאט</string>

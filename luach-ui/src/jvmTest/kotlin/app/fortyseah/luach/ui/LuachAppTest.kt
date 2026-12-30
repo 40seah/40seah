@@ -22,10 +22,8 @@ import app.fortyseah.luach.ui.res.places_saved
 import app.fortyseah.luach.ui.res.preset_replace_confirm
 import app.fortyseah.luach.ui.res.preset_undo
 import app.fortyseah.luach.ui.res.settings_place
-import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.res.sun_never_dark
 import app.fortyseah.luach.ui.res.tab_luach
-import app.fortyseah.luach.ui.res.tab_siddur
 import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.res.tzeis_shabbos
 import app.fortyseah.luach.ui.res.undo
@@ -60,7 +58,6 @@ import app.fortyseah.zmanim.ui.place.BundledPlaces
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.sun_no_time
-import app.fortyseah.zmanim.ui.res.tab_zmanim
 import app.fortyseah.zmanim.ui.res.time_hours
 import app.fortyseah.zmanim.ui.res.time_left_in
 import app.fortyseah.zmanim.ui.res.time_minutes
@@ -485,15 +482,6 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             tap(string(Res.string.tab_luach))
             tap("25")
             assertTrue("Hadlakas neiros" in texts(), "25 December 2026 is a Friday: ${texts()}")
-        }
-
-    @Test
-    fun theSiddurIsStillToCome() =
-        onScreen(app.openAt()) {
-            tap(string(Res.string.tab_siddur))
-            assertTrue(string(Res.string.siddur_soon) in texts())
-            tap(string(ZmanimRes.string.tab_zmanim))
-            assertTrue("Shkiah" in texts())
         }
 
     @Test
