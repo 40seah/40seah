@@ -59,6 +59,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
+/** What a showcase's finger finds a [Banner] by, to swipe it on. */
+const val BANNER = "banner"
+
 /** A card of a [Banner]. */
 class BannerPage(
     /** Names it, so that it keeps its place as others come and go. */
@@ -96,6 +99,7 @@ fun Banner(
         Modifier
             .fillMaxWidth()
             .height(Sizes.Banner * LocalDensity.current.fontScale.coerceAtLeast(1f))
+            .showcased(BANNER) { go(pager.currentPage + 1) }
             .clip(RoundedCornerShape(Corner.Banner))
             .background(Brush.verticalGradient(ground.map { fadingColor(it) })),
     ) {

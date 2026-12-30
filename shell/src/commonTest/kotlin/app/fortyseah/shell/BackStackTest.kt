@@ -42,4 +42,10 @@ class BackStackTest {
         stack.backToRoot("root")
         assertContentEquals(listOf("root"), stack.pages, "the root is not opened over itself")
     }
+
+    @Test
+    fun startingOverLeavesOnePageEvenWhenItWasOpen() {
+        stack.startOver("b")
+        assertContentEquals(listOf("b"), stack.pages)
+    }
 }

@@ -72,7 +72,7 @@ private fun Screens(model: LuachModel) {
         }
 
         else -> {
-            pages.SaveableStateProvider(PAGES) { Pages(model, now) }
+            pages.SaveableStateProvider(PAGES) { AppPages(model, now) }
         }
     }
 }
@@ -80,8 +80,9 @@ private fun Screens(model: LuachModel) {
 /** The key the saved state of the pages is kept under. */
 private const val PAGES = "pages"
 
+/** The tabs of [model] with what is open over them, as the app and the tour's pictures both show them. */
 @Composable
-private fun Pages(
+internal fun AppPages(
     model: LuachModel,
     now: Instant,
 ) {

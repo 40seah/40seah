@@ -28,4 +28,15 @@
     <string name="notif_keep_how">אויפן קומענדיגן בלאט, לעשט אויס דעם סוויטש פאר עפס וואס מען נוצט נישט.</string>
     <string name="notif_never_sleeping">סאמסונג: לייגט עס צו צו “Never sleeping apps”</string>
     <string name="notif_never_sleeping_added">איך האב עס צוגעלייגט</string>
+
+    <!-- The tour, and the end of a first run that offers it -->
+    <string name="settings_tour">א טור</string>
+    <string name="tour_offer_title">אלעס איז גרייט</string>
+    <string name="tour_offer_line">ווילט איר זעהן ווי אזוי די עפ ארבעט? עס איז אויך שפעטער דא, אונטער "%1$s".</string>
+    <string name="tour_show">ווייזט מיר</string>
+    <string name="offer_dismiss">נישט יעצט</string>
+    <string name="tour_pause">פאוז</string>
+    <string name="tour_play">שפילן</string>
+    <string name="tour_again">שפילן נאכאמאל</string>
+    <string name="setup_done">פארטיג</string>
 </resources>

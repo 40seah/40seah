@@ -19,6 +19,7 @@ import app.fortyseah.luach.ui.res.help_compass_phone
 import app.fortyseah.luach.ui.res.help_compass_phone_title
 import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.theme.luachPalette
+import app.fortyseah.luach.ui.tour.TourCompass
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.FRAME_NANOS
@@ -50,7 +51,7 @@ import kotlin.test.assertTrue
 /** The compass on screen: what it points out in each place, and what it says of the phone's own. */
 class CompassPageTest : ScreenshotTests(::luachPalette) {
     private val app = TestApp()
-    private val compass = TestCompass().also { app.phone.compass = it }
+    private val compass = TourCompass().also { app.phone.compass = it }
 
     private fun onCompass(
         place: Place = brooklyn,

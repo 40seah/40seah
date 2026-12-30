@@ -21,6 +21,7 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.string
+import app.fortyseah.shell.res.setup_done
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.DELETED_ENTRY
 import app.fortyseah.testing.EVERY_BEDIKAH
@@ -34,6 +35,7 @@ import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
 import app.fortyseah.testing.at
 import app.fortyseah.testing.fileThatSets
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.nightfall
 import app.fortyseah.ui.model.BackupReminders
@@ -57,7 +59,6 @@ import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.refused_text
 import app.fortyseah.ui.res.refused_title
 import app.fortyseah.ui.res.saved_edit
-import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
@@ -90,6 +91,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** A phone that shows another's calendar: the same screens, which refuse a change. Synthetic histories throughout. */
@@ -700,7 +702,7 @@ class ShowingTest {
 
     @Test
     fun theTourOnHisPhoneLeavesRecordingOutAndNeverOpensByItself() {
-        hisPhone.memoryDriver = tourDriver
+        hisPhone.memoryDriver = ::freshDriver
         // As one set up before there was a tour, which his own calendar would now be shown.
         his.settings.put(PhoneValue.ASKED, JsonPrimitive(SetupStep.TOUR.number - 1))
         hisModel.setup.sawWhatsNew()
@@ -715,7 +717,7 @@ class ShowingTest {
             (TourPage.entries - TourPage.RECORD).forEach { page ->
                 assertTrue(string(page.title) in texts(), "$page: ${texts()}")
                 val last = page == TourPage.entries.last()
-                tap(string(if (last) Res.string.setup_done else DesignRes.string.setup_continue))
+                tap(string(if (last) ShellRes.string.setup_done else DesignRes.string.setup_continue))
             }
             assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages.stack, "Done closes it")
         }
@@ -723,7 +725,7 @@ class ShowingTest {
 
     @Test
     fun onceHersGoesAPhoneAskedWhatWasNewIsAskedAllOfSetup() {
-        hisPhone.memoryDriver = tourDriver
+        hisPhone.memoryDriver = ::freshDriver
         his.settings.put(PhoneValue.ASKED, JsonPrimitive(SetupStep.TOUR.number - 1))
         hisModel.setup.sawWhatsNew()
         hisModel.setup.askNew()

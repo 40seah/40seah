@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -46,13 +47,16 @@ import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.LayoutAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.requireDensity
 import androidx.compose.ui.node.requireLayoutCoordinates
+import androidx.compose.ui.node.requireLayoutDirection
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.relocation.BringIntoViewModifierNode
 import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
 import app.fortyseah.design.theme.Corner
@@ -72,20 +76,39 @@ import kotlin.time.Duration.Companion.nanoseconds
 /** The showcase a piece is drawn in, or null in the app itself. */
 internal val LocalShowcase = staticCompositionLocalOf<ShowcaseState?> { null }
 
+/** The sheet over a picture's page that a piece is on, or null for one on the page itself. */
+private val LocalShowcasedSheet = staticCompositionLocalOf<Any?> { null }
+
+/** A [sheet] over the page of a picture: while it is up the finger finds only what is on it, as the user would. */
+@Composable
+internal fun ShowcasedSheet(sheet: @Composable () -> Unit) {
+    val showcase = LocalShowcase.current ?: return sheet()
+    val own = remember { Any() }
+    DisposableEffect(showcase) {
+        showcase.sheets += own
+        onDispose { showcase.sheets -= own }
+    }
+    CompositionLocalProvider(LocalShowcasedSheet provides own, content = sheet)
+}
+
 /**
  * Plays a [Showcase]: its finger, its waits and how close it looks. A wait counts drawn frames, only while [playing],
- * so a paused picture draws none. When [still], for less motion, there is no wait and no finger.
+ * and nothing is begun while it is paused. When [still], for less motion, there is no wait and no finger.
  */
 @Stable
 class ShowcaseState internal constructor(
     val still: Boolean,
     private val moving: AnimationSpec<Float>,
     private val pointing: AnimationSpec<Offset>,
+    private val dragging: AnimationSpec<Offset>,
     private val fading: AnimationSpec<Float>,
 ) {
     var playing by mutableStateOf(true)
 
     internal val pieces = mutableStateListOf<ShowcasedNode>()
+
+    /** The sheets that are up, the top one last. */
+    internal val sheets = mutableStateListOf<Any>()
 
     /** The whole screen, before it is made smaller. */
     internal var screen: LayoutCoordinates? by mutableStateOf(null)
@@ -163,12 +186,46 @@ class ShowcaseState internal constructor(
         untilPlaying()
     }
 
-    private suspend fun press(piece: ShowcasedNode) {
-        val place = settled(piece)
+    /** Swipes on, to the next of what the piece called [name] shows. */
+    suspend fun swipe(name: String) =
+        drag(name) { place ->
+            val ahead = if (requireLayoutDirection() == LayoutDirection.Rtl) place.width / 4 else -place.width / 4
+            place.center - Offset(ahead, 0f) to place.center + Offset(ahead, 0f)
+        }
+
+    /** Pulls a page down by its handle, called [name]. */
+    suspend fun pull(name: String) =
+        drag(name) { it.center to it.center + Offset(0f, with(requireDensity()) { Sizes.QuickStrip.toPx() }) }
+
+    /** Moves the finger the [way] that the piece called [name] goes, as its own action runs. */
+    private suspend fun drag(
+        name: String,
+        way: ShowcasedNode.(Rect) -> Pair<Offset, Offset>,
+    ) {
+        val piece = find(name, 0)
+        if (still) return piece.onTap()
+        val (from, to) = piece.way(settled(piece))
+        pointAt(from)
+        handDown.moveTo(1f, fading)
+        untilPlaying()
+        piece.onTap()
+        hand.animateTo(corner + to * scale, dragging)
+        handDown.moveTo(0f, fading)
+        handSeen.moveTo(0f, fading)
+        untilPlaying()
+    }
+
+    /** Brings the finger to [place] on the screen. */
+    private suspend fun pointAt(place: Offset) {
         if (!fingerShows) hand.snapTo(Offset(frame.width / 2, frame.height))
         handSeen.moveTo(1f, fading)
-        hand.moveTo(corner + place.center * scale, pointing)
+        hand.moveTo(corner + place * scale, pointing)
         rest(BEFORE_TAP)
+    }
+
+    private suspend fun press(piece: ShowcasedNode) {
+        val place = settled(piece)
+        pointAt(place.center)
         val press = PressInteraction.Press(place.center - place.topLeft)
         piece.source?.emit(press)
         handDown.moveTo(1f, fading)
@@ -199,7 +256,11 @@ class ShowcaseState internal constructor(
     private suspend fun find(
         name: String,
         nth: Int,
-    ): ShowcasedNode = snapshotFlow { named(name).getOrNull(nth).takeIf { playing } }.filterNotNull().first()
+    ): ShowcasedNode {
+        // With no waits between the taps, what the last one opened takes a frame to be made and one to be laid out.
+        if (still) repeat(2) { withFrameNanos {} }
+        return snapshotFlow { named(name).getOrNull(nth).takeIf { playing } }.filterNotNull().first()
+    }
 
     /** The place of [piece] on the screen, once it plays and no longer moves, such as on a sheet that rises. */
     private suspend fun settled(piece: ShowcasedNode): Rect {
@@ -213,11 +274,11 @@ class ShowcaseState internal constructor(
         }
     }
 
-    /** The pieces called [name], from the top. */
+    /** The pieces called [name], from the top, on the sheet that is up if one is. */
     internal fun named(name: String): List<ShowcasedNode> {
         val on = screen ?: return emptyList()
         return pieces
-            .filter { it.name == name }
+            .filter { it.name == name && it.sheet == sheets.lastOrNull() }
             .mapNotNull { piece -> piece.placeIn(on)?.let { piece to it.top } }
             .sortedBy { it.second }
             .map { it.first }
@@ -235,8 +296,10 @@ fun rememberShowcase(): ShowcaseState {
     val still = LocalReduceMotion.current
     val moving = motion(scheme.defaultSpatialSpec<Float>())
     val pointing = motion(scheme.slowSpatialSpec<Offset>())
+    // As a page that is pulled or swiped moves, so the finger stays on it.
+    val dragging = motion(scheme.defaultSpatialSpec<Offset>())
     val fading = motion(scheme.fastEffectsSpec<Float>())
-    return remember { ShowcaseState(still, moving, pointing, fading) }
+    return remember { ShowcaseState(still, moving, pointing, dragging, fading) }
 }
 
 /** Marks a [Showcase]'s frame, so a test of the page round it can leave out what the frame cuts off on purpose. */
@@ -381,6 +444,10 @@ internal class ShowcasedNode(
     private var placed by mutableStateOf(false)
     private var showcase: ShowcaseState? = null
 
+    /** The sheet it is on, if any. */
+    var sheet: Any? = null
+        private set
+
     override fun onPlaced(coordinates: LayoutCoordinates) {
         placed = true
     }
@@ -388,6 +455,7 @@ internal class ShowcasedNode(
     // A picture gives its own state to all inside it once, so it never changes while this is attached.
     @Suppress("SuspiciousCompositionLocalModifierRead")
     override fun onAttach() {
+        sheet = currentValueOf(LocalShowcasedSheet)
         showcase = currentValueOf(LocalShowcase)?.also { it.pieces += this }
     }
 

@@ -196,8 +196,8 @@ class StringsTest {
         TRANSLATIONS.forEach { language ->
             val (told, others) =
                 texts(language).entries.partition { (key) -> listOf("how_to_", "tour_").any(key::startsWith) }
-            // The calendar's icon for Hebrew dates is a letter, not a text.
-            val shown = others.map { it.value }.toSet() + "א"
+            // The calendar's icon for Hebrew dates is a letter, not a text; and the code fills in a name by its own text.
+            val shown = others.map { it.value }.toSet() + "א" + "%1\$s"
             val quoted = told.flatMap { text -> Regex("\"([^\"]+)\"").findAll(text.value).map { it.groupValues[1] } }
             assertTrue(quoted.size > 20, "the names they quote are found")
             assertEquals(emptyList(), quoted.filterNot { it in shown }, "$language names what no screen shows")

@@ -2,7 +2,6 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.design.phone.PhoneDisplay
 import app.fortyseah.design.phone.PhoneLanguage
 import app.fortyseah.shell.PhoneApp
@@ -106,9 +105,6 @@ interface Platform :
 
     /** The app left the screen while [job] sends what changed: the phone lets the app run until it is done, if it can. */
     fun finishAfterLeaving(job: Job) {}
-
-    /** Opens a database in memory, for the tour's made-up calendar; null where the tour is not offered. */
-    val memoryDriver: (() -> SqlDriver)? get() = null
 
     /** Whether Navigation 3's own pages slide here, as on the iPhone; elsewhere the app slides them. */
     val pagesSlide: Boolean get() = false

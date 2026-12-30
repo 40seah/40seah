@@ -196,7 +196,6 @@
     <string name="offer_past_add">Add past periods</string>
     <string name="offer_reminders_title">Reminders are off</string>
     <string name="offer_reminders_body">This phone no longer lets reminders from the app come.</string>
-    <string name="offer_dismiss">Not now</string>
     <string name="old_shailah_title">What did the rav say?</string>
     <string name="old_shailah_body">Your [shailah](shailah) from %1$s has no answer yet, so the app shows Apart.</string>
     <string name="old_shailah_waiting">Still waiting</string>
@@ -241,7 +240,6 @@
     <string name="welcome_other_phone">Get the calendar from another phone</string>
     <string name="sharing_ended">Sharing was stopped on the other phone.</string>
     <string name="setup_later">Later</string>
-    <string name="setup_done">Done</string>
 
     <!-- Where are you? -->
     <string name="where_title_then">Where were you?</string>
@@ -930,13 +928,6 @@
 
     <!-- Help, FAQ (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
-    <string name="settings_tour">Tour</string>
-    <string name="tour_offer_title">You’re all set</string>
-    <string name="tour_offer_line">Would you like a quick look around? You can also find it later in Help.</string>
-    <string name="tour_show">Show me around</string>
-    <string name="tour_pause">Pause</string>
-    <string name="tour_play">Play</string>
-    <string name="tour_again">Play again</string>
     <string name="tour_today_title">See where you stand</string>
     <string name="tour_today_line">Today shows whether you are apart or permitted, which day it is, and what comes next.</string>
     <string name="tour_record_title">Record with one tap</string>

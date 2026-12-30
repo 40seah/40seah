@@ -89,6 +89,7 @@ sealed interface LuachPage {
         HOME_PAGE,
         CALENDAR,
         LANGUAGE,
+        TOUR,
         HELP,
         ABOUT,
         ADVANCED,
@@ -113,12 +114,19 @@ sealed interface LuachPage {
     ) : LuachPage
 }
 
-/** The first run's questions, in order; [ANOTHER_CITY] opens over [PLACE] to answer it again. */
-enum class SetupStep {
+/** The first run's pages, in order; [ANOTHER_CITY] opens over [PLACE] to answer it again. */
+enum class SetupStep(
+    /** Whether it is a question of its own, and so a part of the bar. */
+    val asks: Boolean = true,
+) {
     LANGUAGE,
     PLACE,
-    ANOTHER_CITY,
+    ANOTHER_CITY(asks = false),
     PRESET,
+
+    /** The end of the questions, which offers the tour. */
+    FINISH(asks = false),
+    TOUR(asks = false),
 }
 
 /** What this app keeps on the phone of its own. A released key never changes, or what he chose is lost. */
@@ -150,6 +158,7 @@ internal enum class LuachSetting(
     HEIGHT("height"),
     FACING_LINE("compass-line"),
     FACING_LARGE("compass-large"),
+    TOUR_WAITS("tour-waits"),
 }
 
 /** The one object the phone holds behind the app's screens. All calls come from the main thread. */
@@ -246,31 +255,45 @@ class LuachModel(
     /** The zman whose sheet is open, and the civil date it is of. */
     var openZman: Pair<DayZman, LocalDate>? by mutableStateOf(null)
 
+    /** The questions are answered, but the tour was neither seen to its end nor turned down. */
+    private var tourWaits: Boolean by settings.switch(LuachSetting.TOUR_WAITS, atFirst = false)
+
     /** The first run is not over, and its [steps] show in place of the tabs. */
-    var settingUp: Boolean by mutableStateOf(!settings.isOn(LuachSetting.SETUP_DONE))
+    var settingUp: Boolean by mutableStateOf(!settings.isOn(LuachSetting.SETUP_DONE) || tourWaits)
         private set
 
     /** The first run's pages. Made when first shown, once the [phone] can say whether its language can be chosen. */
-    val steps by lazy { BackStack(if (phone.canChooseLanguage) SetupStep.LANGUAGE else SetupStep.PLACE) }
+    val steps by lazy { BackStack(if (tourWaits) SetupStep.FINISH else asked.first()) }
+
+    /** The questions this phone's first run asks. */
+    private val asked get() =
+        SetupStep.entries.filter { it.asks && (it != SetupStep.LANGUAGE || phone.canChooseLanguage) }
 
     /** Where [step] is among the questions, for its bar. */
-    fun progress(step: SetupStep): Progress {
-        val asked = SetupStep.entries.filter { it != SetupStep.ANOTHER_CITY && it >= steps.pages.first() }
-        return Progress(asked.count { it <= step }, asked.size)
-    }
+    fun progress(step: SetupStep) = Progress(asked.count { it <= step }, asked.size)
 
     /** The way back from [step]; null on the first. */
     fun stepBack(step: SetupStep): (() -> Unit)? =
         if (step == steps.pages.first()) null else ({ steps.closeOnTop(step) })
 
-    fun endSetup() {
+    /** The questions are answered. What is left of the first run is the tour, where the phone can play it. */
+    fun endQuestions() {
         store.transaction {
             settings.put(LuachSetting.SETUP_DONE, JsonPrimitive(true))
             // A new phone has nothing new to see.
             sawWhatsNew()
+            tourWaits = hasTour
         }
+        if (hasTour) steps.startOver(SetupStep.FINISH) else settingUp = false
+    }
+
+    /** Ends the first run with its tour, seen or turned down. */
+    fun endTour() {
+        tourWaits = false
         settingUp = false
     }
+
+    val hasTour: Boolean get() = phone.memoryDriver != null
 
     /** What to show once after an update; null until the next one. */
     fun whatsNew(): WhatsNew? = updateSince(settings.text(LuachSetting.WHATS_NEW_SEEN), phone.release)

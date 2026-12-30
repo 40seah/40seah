@@ -37,6 +37,7 @@ import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.today.HomePageChoices
 import app.fortyseah.luach.ui.today.TileSwitches
 import app.fortyseah.luach.ui.today.tileSizeName
+import app.fortyseah.luach.ui.tour.Tour
 import app.fortyseah.places.Place
 import app.fortyseah.shell.AboutChoices
 import app.fortyseah.shell.Changelogs
@@ -45,6 +46,7 @@ import app.fortyseah.shell.languageName
 import app.fortyseah.shell.res.section_help
 import app.fortyseah.shell.res.settings_about
 import app.fortyseah.shell.res.settings_language
+import app.fortyseah.shell.res.settings_tour
 import app.fortyseah.shell.res.tab_settings
 import app.fortyseah.zmanim.ui.place.placeName
 import app.fortyseah.zmanim.ui.res.tab_zmanim
@@ -101,6 +103,7 @@ internal fun SettingsTab(
         }
     }
     Section(null) {
+        if (model.hasTour) Opens(LuachPage.Card.TOUR, ShellRes.string.settings_tour, LineIcon.PLAY, value = null)
         Opens(LuachPage.Card.HELP, ShellRes.string.section_help, LineIcon.QUESTION, value = null)
         Opens(LuachPage.Card.ABOUT, ShellRes.string.settings_about, LineIcon.INFO, model.phone.appVersion)
         Opens(LuachPage.Card.ADVANCED, DiagnosticsRes.string.settings_advanced, LineIcon.SETTINGS, value = null)
@@ -140,6 +143,10 @@ internal fun CardOf(
 
         LuachPage.Card.CHANUKAH -> {
             Page(Res.string.chanukah_candles) { ChanukahPage(model, place, place.dateOf(now)) }
+        }
+
+        LuachPage.Card.TOUR -> {
+            Tour(model, onClose = { model.pages.closeOnTop(card) })
         }
 
         LuachPage.Card.HELP -> {

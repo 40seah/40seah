@@ -1,7 +1,9 @@
 package app.fortyseah.zmanim.android
 
+import android.app.Instrumentation
 import android.content.ComponentCallbacks
 import android.content.res.Configuration
+import androidx.test.platform.app.InstrumentationRegistry
 import app.fortyseah.design.phone.AndroidLanguage
 import app.fortyseah.design.text.APP_LANGUAGES
 import app.fortyseah.design.text.ENGLISH
@@ -25,6 +27,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /** A test of the zmanim app on an Android phone. The phone is in English. */
 abstract class ZmanimPhoneTest : PhoneTest() {
+    protected val instrumentation: Instrumentation = InstrumentationRegistry.getInstrumentation()
     protected val app = context.applicationContext as ZmanimApplication
 
     /** Changes what he set, and waits until the app, which nothing here tells to, has planned ahead again. */

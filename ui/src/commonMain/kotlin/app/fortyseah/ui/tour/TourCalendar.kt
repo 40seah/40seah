@@ -9,16 +9,18 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.shell.MadeUp
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.MadeUp
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlin.time.Clock
 import kotlin.time.Instant
+
+/** When what is made up happens, where the hour does not matter. */
+internal val AFTERNOON = LocalTime(15, 0)
 
 /**
  * The tour's made-up calendar: the app's own model over [driver], a database of its own, by [rules], at a moment the
@@ -29,7 +31,7 @@ internal class TourCalendar(
     private val driver: SqlDriver,
     rules: HalachicSettings,
     slides: Boolean,
-) {
+) : AutoCloseable {
     /** The moment the pages are drawn at, and the model's clock. */
     var now: Instant by mutableStateOf(MadeUp.at(SIGHTING, MORNING))
         private set
@@ -40,10 +42,7 @@ internal class TourCalendar(
     var onahWhy: Int = 0
         private set
 
-    private val clock =
-        object : Clock {
-            override fun now(): Instant = this@TourCalendar.now
-        }
+    private val clock = MadeUp.clock { now }
 
     private val store =
         LocalStore(driver, clock).apply {
@@ -78,13 +77,13 @@ internal class TourCalendar(
     }
 
     /** To the afternoon of the first day her minhag allows a hefsek. */
-    fun toHefsekDay() = moveTo(line<StatusLine.EarliestHefsek>()!!.date, MadeUp.AFTERNOON)
+    fun toHefsekDay() = moveTo(line<StatusLine.EarliestHefsek>()!!.date, AFTERNOON)
 
-    fun nextDay() = moveTo(today().date.plusDays(1), MadeUp.AFTERNOON)
+    fun nextDay() = moveTo(today().date.plusDays(1), AFTERNOON)
 
     /** To nightfall of mikvah night, from any of the seven days, its own day too. */
     fun toMikvahNight() {
-        line<StatusLine.MikvahNight>()?.let { moveTo(it.date, MadeUp.AFTERNOON) }
+        line<StatusLine.MikvahNight>()?.let { moveTo(it.date, AFTERNOON) }
         now = line<StatusLine.AfterNightfall>()!!.at
     }
 
@@ -100,7 +99,7 @@ internal class TourCalendar(
         onahWhy = reasons.indexOfFirst { it.onah == Onah.DAY }
     }
 
-    fun close() = driver.close()
+    override fun close() = driver.close()
 
     private fun today() = model.calendar.today(now)!!
 

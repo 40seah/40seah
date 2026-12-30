@@ -61,6 +61,7 @@ A value or piece that is missing is added here, once.
   - `HeadingsWindow`: the shortest window with room for the zmanim page's headings at the largest text.
   - `Showcase`, `ShowcaseFloor`, `ShowcasedScreen`, `Finger`: the widest and the lowest a picture that plays the app's
     own screen is, the least height a `phoneTall` one is laid out at, and the finger in it.
+  - `WidgetPicturesFloor`: the least height of the tour's pictures of the home screen widgets.
   - `TimeIcon`: the icon beside a time in a day's square on the calendar.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
@@ -226,7 +227,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `Modifier.press`: the one tap, with the theme's touch feedback, for anything that is not already a shared button,
   chip or row (a day square, a calendar icon, the round button), with an optional name said aloud. A piece can
   follow the press through its interaction source, as the round button does to squeeze. Never call `clickable` in a
-  screen. With no tap it adds nothing, for a piece that is sometimes only shown, such as a picture under Help.
+  screen. With no tap it adds nothing, for a piece that is sometimes only shown, such as a picture under Help. A showcase's
+  finger finds it by its name aloud, or by `showcased`, given one where a screen reader reads the piece's own text.
 - `Modifier.holdOrTap`: a long hold and a tap on the same spot.
 - `rememberPastDoubleTap`: wraps a button's tap so a double tap on what was here before does not press it too, in
   `NoticeDialog`, on the first run's steps and in the tour.
@@ -325,6 +327,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `Banner`, `BannerPage`: cards at the top of a page, one showing, swiped between, with their dots and the hint that
   slides them and names a new one (ADR 0139). It says which card was shown; the app keeps it.
+- `BANNER`: the name a showcase's finger finds it by.
 - `PassedBar`: how much of a stretch of time has passed.
 - `BannerPadding`: the margins of its card.
 
@@ -406,10 +409,14 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `Showcase`: plays the app's own screen in a frame, smaller or from close. It takes no touch and no focus, a screen
   reader passes it by, and a sheet in it (`BottomSheet`, a term's page) opens inside it. A low frame lays the screen
   out low; `phoneTall` keeps a phone's height, for a page with a whole month.
-- `ShowcaseState`, `rememberShowcase`: what plays in it: `rest` waits, `tap` has a finger tap a piece, `closeOn` and
-  `wide` move in and out. A paused one draws no frames; with less motion, `still`, there is no wait and no finger.
-- `showcased`, `ShowcasedNode`, `LocalShowcase`: how the finger finds a piece, by what a screen reader calls it.
-  `Modifier.press`, `TermText` and `FoldingRow` have it already, so a piece drawn with them needs nothing more.
+- `ShowcaseState`, `rememberShowcase`: what plays in it: `rest` waits, `tap` has a finger tap a piece, `swipe` turns a
+  `Banner` to its next card, `pull` pulls a `PullDown` open by its handle, and `closeOn` and `wide` move in and out.
+  A paused one begins nothing new, but what the app's own page moves by itself goes on; with less motion, `still`,
+  there is no wait and no finger.
+- `showcased`, `ShowcasedNode`, `LocalShowcase`, `ShowcasedSheet`: how the finger finds a piece, by what a screen reader
+  calls it, on the sheet that is up if one is.
+  `Modifier.press`, `IconAction`, `ListRow`, a `Chip` that is a button, `Banner` (`BANNER`), `TermText` and `FoldingRow`
+  have it already, so a piece drawn with them needs nothing more.
 - `SHOWCASE`: the test tag on the frame, by which the sweeps leave out what the frame cuts off on purpose.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Pickers.kt`
@@ -912,10 +919,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.
 - `TermsList`: Help, Terms: every term, each opening its explanation.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/MadeUp.kt`
-
-- `MadeUp`, `CITY`, `AFTERNOON`, `at`: where and when made-up entries shown in the app are. Tests use `TestPlaces`.
-
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/App.kt`
 
 - `App`: the whole app: the lock, setup, "Where are you?" or the pages.
@@ -928,11 +931,27 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Tour`, `TourPage`: the tour, and its pages, each with its title, its sentence, the calendar it starts on and what the
   finger does on it. A new page is one entry and its strings (ADR 0101). A phone that shows another's calendar has no
   page on recording.
-- `TourPicture`, `TourNames`: one page's picture with its Pause or Play again, and the names its finger looks for.
+- `PictureOf`, `TourPicture`, `TourNames`: a page's picture, on a calendar opened for it or on one of a test's own, and
+  the names its finger looks for.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/TourCalendar.kt`
 
 - `TourCalendar`: the app's model over a made-up calendar in memory, at a clock the tour moves.
+- `AFTERNOON`: when what is made up happens, where the hour does not matter.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/tour/Tour.kt`
+
+- `Tour`, `TourPage`, `Played`: the zmanim app's tour and its pages: what each says, and the moment and the taps it plays.
+- `PictureOf`, `TourPicture`: a page's picture, on a `TourDay` opened for it or on one of a test's own.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/tour/TourDay.kt`
+
+- `TourDay`: the zmanim app's model over a made-up day in memory, at a clock that stands still.
+- `TourCompass`: a phone's compass that points where it is turned, for the tour and the tests.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/tour/WidgetPictures.kt`
+
+- `WidgetPictures`: the phone's own pictures of the home screen widgets, as large as fits.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
 
@@ -2024,7 +2043,7 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/BackStack.kt`
 
-- `BackStack`, `pages`, `push`, `close`, `closeOnTop`, `backToRoot`: what is open in an app, its root always. An app's
+- `BackStack`, `pages`, `push`, `close`, `closeOnTop`, `backToRoot`, `startOver`: what is open in an app, its root always. An app's
   model keeps one and says what its pages are; 40seah's is in `PagesModel`. `last` is the top page of one kind, such as
   the tab under a card.
 
@@ -2044,6 +2063,7 @@ multiplatform module has (root `build.gradle.kts`).
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/PhoneApp.kt`
 
 - `PhoneApp`, `appVersion`: what the phone says of the app that runs on it; an app's `Platform` is one.
+- `memoryDriver`: a database in memory, for the tour; a phone without one has no tour.
 - `release`: the app's version without the `+` build CI adds to a test build, as the changelogs name it.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/PhoneNotification.kt`
@@ -2098,6 +2118,19 @@ multiplatform module has (root `build.gradle.kts`).
 - `LanguageChoices`, `languageName`: the language card, which the first run's Language step shows too, and a
   language's name in itself, the language row's value.
 - `LanguageQuestion`: the first run's Language step.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/Tour.kt`
+
+- `TourPages`, `TourText`: an app's tour: its pages, each with its title and sentence over its picture, with Back, Skip and
+  Continue. An app has its own pages and what they play on; 40seah's are in `ui`, the zmanim app's in `luach-ui`.
+- `PlayedPicture`: a page's picture, which plays the app's own screen in a `Showcase`, with Pause, Play or Play again.
+- `PlayedAgain`: what a picture plays on, opened anew each time and closed after.
+- `TourOffer`: the last page of a first run, which offers the tour and says where it is found later.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/MadeUp.kt`
+
+- `MadeUp`, `CITY`, `at`, `clock`: where and when what an app makes up to show itself is, as in its tour.
+  Tests use `TestPlaces` and `TestClock`.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/About.kt`
 
@@ -2439,7 +2472,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `inEveryWindow`: a check on each of some pages in every `TestWindow`, at the normal and the largest font size, in
   every language, with a name for each drawing.
 - `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
-  names them. With a `check`, looks at more in each of those drawings.
+  names them, after what `open` does. With a `check`, looks at more in each of those drawings.
 - `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around a page of the test's
   or an empty one with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
@@ -2457,6 +2490,10 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `tapOn`, `doubleTapOn`, `tapAt`: a finger's tap, or two quick ones, at the middle of a node of a scene kept on screen,
   or a tap at a point of it.
 - `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
+- `assertPlaysAndRests`, `assertStandsStill`: what both apps' tours are held to: a picture plays for so long and then
+  rests, and with less motion it stands still and has no button.
+- `showcase`: the frame of the one such picture on a scene.
+- `offers`: whether a screen reader finds a text of the resources on a scene, such as a button.
 - `swipeToNextPage`: a finger's swipe to the next page of a pager in a phone's window, and what it does settled.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `tapInPullDown`: a tap on an icon in a page's pull-down, which it opens first if closed; on `AppScene` too.
@@ -2510,7 +2547,6 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
-- `tourDriver`: opens the tour's database in memory, as a real phone does; give it to a `ReminderPhone` for the tour.
 - `lockAfterAway`: locks the app as she would, by leaving it long enough.
 - `textsOn`, `assertShown`: every text on a setting card's page, and a check that it shows some.
 - `nextStep`: goes on from the setup question on screen, as its button does.
@@ -2537,12 +2573,12 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 ### `luach-ui/src/jvmTest/kotlin/app/fortyseah/luach/ui/TestPhone.kt`
 
 - `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run.
-- `TestCompass`: a phone's compass that a test turns, and that knows whether it is read.
+- `isRead`: whether anyone reads the `TourCompass` a test turns.
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
 - `goBy`: has it go by one shita of a zman, by its key.
 - `goByHeightOf`: has it go by a town and its height.
 - `onScreen`: that app on screen while a test works it.
-- `named`: draws a page with the app's own names of the zmanim, as every one of its screens has, nothing moving.
+- `named`: draws a page with the app's own names of the zmanim, as every one of its screens has, nothing moving unless asked.
 - `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, nothing moving, on a `WHOLE_PAGE`
   if asked; `risen` raises a sheet whole, and `timesAtTheEnd` checks that every time on a page stands at the end of its
   row.

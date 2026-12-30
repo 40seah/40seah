@@ -13,10 +13,10 @@ import app.fortyseah.design.parts.TitledNote
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
+import app.fortyseah.shell.res.offer_dismiss
 import app.fortyseah.ui.model.Offer
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.offer_dismiss
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** The card at the top of Today with an [offer] to take or leave. */
 @Composable
@@ -26,7 +26,7 @@ fun OfferCard(
     onDismiss: () -> Unit,
 ) = TopCard(stringResource(offer.title), stringResource(offer.body)) {
     CardAnswer(stringResource(offer.take), onTake)
-    QuietButton(stringResource(Res.string.offer_dismiss), onDismiss)
+    QuietButton(stringResource(ShellRes.string.offer_dismiss), onDismiss)
 }
 
 /** A button that answers an [AnswerCard], in the accent color, beside the plain one that puts it off. */

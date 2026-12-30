@@ -11,6 +11,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.ui.tour.TourCalendar
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.TwilightRule
@@ -67,7 +68,7 @@ class TourCalendarTest {
     private fun tellsTheStory(
         name: String,
         rules: HalachicSettings,
-    ) = TourCalendar(tourDriver(), rules, slides = false).run {
+    ) = TourCalendar(freshDriver(), rules, slides = false).run {
         fun lines() = today().view.lines
         toHefsekDay()
         assertEquals(Action.HEFSEK, today().view.action, name)

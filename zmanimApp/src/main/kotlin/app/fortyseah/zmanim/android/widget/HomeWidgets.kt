@@ -84,9 +84,11 @@ internal class HomeWidgets(
         return PendingIntent.getBroadcast(app, code, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
-    private companion object {
-        const val MINUTE = "app.fortyseah.zmanim.action.MINUTE"
-        val LATER = 10.minutes
+    companion object {
+        private const val MINUTE = "app.fortyseah.zmanim.action.MINUTE"
+        private val LATER = 10.minutes
+
+        /** The app's widgets, in the order the tour shows them. */
         val WIDGETS = listOf(NextZmanWidget(), DayZmanimWidget(), ShabbosWidget())
     }
 }

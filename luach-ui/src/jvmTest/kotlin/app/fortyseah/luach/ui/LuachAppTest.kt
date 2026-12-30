@@ -39,6 +39,7 @@ import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.headingsDrawn
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.shell.res.offer_dismiss
 import app.fortyseah.shell.res.section_help
 import app.fortyseah.shell.res.whats_new_in
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -107,6 +108,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             assertTrue(isChosen("Gra"))
             tap("Ba’al HaTanya")
             tap(string(DesignRes.string.setup_continue))
+            tap(string(ShellRes.string.offer_dismiss))
             assertTrue(texts().any { brooklyn.label!! in it }, "${texts()}")
             assertOnToday()
         }
@@ -125,6 +127,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) {
             repeat(2) { tap(string(DesignRes.string.setup_continue)) }
             tap(string(DesignRes.string.skip))
+            tap(string(ShellRes.string.offer_dismiss))
             assertOnToday()
         }
         assertEquals(

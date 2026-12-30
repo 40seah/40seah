@@ -8,7 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.parts.Note
-import app.fortyseah.design.parts.PictureIcon
 import app.fortyseah.design.parts.QuestionPage
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.SoftOutline
@@ -16,11 +15,12 @@ import app.fortyseah.design.parts.SoftShape
 import app.fortyseah.design.parts.rememberPastDoubleTap
 import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.setup_later_in_settings
-import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.Space
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.shell.LanguageQuestion
+import app.fortyseah.shell.TourOffer
 import app.fortyseah.shell.rememberNotificationsAllowed
+import app.fortyseah.shell.res.section_help
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
@@ -34,13 +34,9 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.icon_explain
 import app.fortyseah.ui.res.notif_about
-import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.sharing_ended
-import app.fortyseah.ui.res.tour_offer_line
-import app.fortyseah.ui.res.tour_offer_title
-import app.fortyseah.ui.res.tour_show
 import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_other_phone
 import app.fortyseah.ui.res.welcome_private
@@ -59,6 +55,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 
 /**
  * One step of the first run at [now], or one new since an update. Each question is drawn from the card it has in
@@ -195,16 +192,11 @@ fun FirstRun(
         }
 
         SetupStep.FINISH -> {
-            Question(
-                step,
-                model,
-                stringResource(Res.string.tour_offer_title),
-                stringResource(Res.string.tour_offer_line),
-                picture = { PictureIcon(SoftOutline.NINE, LineIcon.CHECK) },
-                button = Res.string.tour_show,
-                centered = true,
-                instead = Res.string.offer_dismiss,
-            ) {}
+            TourOffer(
+                ShellRes.string.section_help,
+                onShow = { model.setup.nextStep(step) },
+                onDismiss = { model.setup.endSetup(step) },
+            )
         }
 
         SetupStep.TOUR -> {
@@ -222,7 +214,7 @@ private fun CitySearch(
     WhereChoices(model) { model.setup.answered(step) { model.locations.chooseDefaultPlace(it) } }
 }
 
-/** The page of [step], with its bar, the ways back and on, and [instead] a button that leaves out what follows. */
+/** The page of [step], with its bar and the ways back and on. */
 @Composable
 private fun Question(
     step: SetupStep,
@@ -233,7 +225,6 @@ private fun Question(
     button: StringResource? = DesignRes.string.setup_continue,
     skippable: Boolean = false,
     centered: Boolean = false,
-    instead: StringResource? = null,
     onContinue: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) = QuestionPage(
@@ -249,6 +240,5 @@ private fun Question(
     button = button,
     onSkip = if (skippable) ({ model.setup.nextStep(step) }) else null,
     centered = centered,
-    instead = instead?.let { it to { model.setup.endSetup(step) } },
     content = content,
 )

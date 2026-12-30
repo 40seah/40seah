@@ -9,6 +9,7 @@ import app.fortyseah.luach.ui.res.alert_zman
 import app.fortyseah.luach.ui.res.help_compass_phone_title
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
+import app.fortyseah.luach.ui.tour.TourCompass
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.LARGEST_FONT
@@ -124,7 +125,7 @@ class LuachScreenshotTest : LuachScreenshots() {
         place: Place = brooklyn,
         isRough: Boolean = true,
     ) = TestApp()
-        .apply { phone.compass = TestCompass().apply { turnTo(degrees, isRough) } }
+        .apply { phone.compass = TourCompass().apply { turnTo(degrees, isRough) } }
         .openAt(place)
         .apply { pages.push(LuachPage.Card.COMPASS) }
 
@@ -206,7 +207,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                     asPage = page != null,
                     open = open,
                     check = { if (page == null) timesAtTheEnd("$name-x$fontScale-$suffix", it) },
-                    content = page?.let { named(model, it) } ?: { LuachApp(model, dark = false) },
+                    content = page?.let { named(model, page = it) } ?: { LuachApp(model, dark = false) },
                 )
                 whole("time-left", model()) {
                     val timeLeft = string(Res.string.zmanim_time_left)

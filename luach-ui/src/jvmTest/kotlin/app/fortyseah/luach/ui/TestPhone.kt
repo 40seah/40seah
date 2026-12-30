@@ -3,12 +3,15 @@ package app.fortyseah.luach.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.SemanticsActions
+import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
+import app.fortyseah.luach.ui.tour.TourCompass
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.CLOCK_TIME
@@ -24,6 +27,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.at
 import app.fortyseah.testing.emptyStore
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.DayZman
@@ -33,7 +37,6 @@ import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.allShitos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
@@ -74,22 +77,12 @@ internal class TestPhone : LuachPhone {
     }
 
     override var compass: PhoneCompass? = null
+    override var memoryDriver: (() -> SqlDriver)? = ::freshDriver
+    override var widgetPictures = emptyList<@Composable () -> Painter>()
 }
 
-/** A phone's compass that points where a test turns it, and knows whether anyone reads it. */
-internal class TestCompass : PhoneCompass {
-    private val heading = MutableStateFlow(Heading(0f, isRough = false))
-    val isRead get() = heading.subscriptionCount.value > 0
-
-    fun turnTo(
-        degrees: Float,
-        isRough: Boolean = false,
-    ) {
-        heading.value = Heading(degrees, isRough)
-    }
-
-    override fun headings(place: Place) = heading
-}
+/** Whether anyone reads this compass. */
+internal val TourCompass.isRead get() = headings(brooklyn).subscriptionCount.value > 0
 
 /** The app on one phone, whose clock reads [now] in Brooklyn; [open] starts it, and again after it was closed. */
 internal class TestApp(
@@ -108,7 +101,8 @@ internal class TestApp(
     ) = open().apply {
         pickPlace(place)
         by?.let { shitos.pick(ZmanimPreset.of(it.key)) }
-        endSetup()
+        endQuestions()
+        endTour()
     }
 }
 
@@ -189,15 +183,16 @@ abstract class LuachScreenshots : ScreenshotTests(::luachPalette) {
 }
 
 /**
- * [page] of [model] in this app's colors and with its names of the zmanim, as [LuachApp] draws it, nothing moving. Not in
- * `AppTheme`, whose clock is the phone's: a sweep has Hebrew on the 24 hour clock.
+ * [page] of [model] in this app's colors and with its names of the zmanim, as [LuachApp] draws it, nothing moving unless
+ * it [moves]. Not in `AppTheme`, whose clock is the phone's: a sweep has Hebrew on the 24 hour clock.
  */
 internal fun named(
     model: LuachModel,
+    moves: Boolean = false,
     page: @Composable (LuachModel) -> Unit,
 ): @Composable () -> Unit =
     {
         FortySeahTheme(dark = false, ::luachPalette) {
-            CompositionLocalProvider(LocalReduceMotion provides true) { OwnZmanNames { page(model) } }
+            CompositionLocalProvider(LocalReduceMotion provides !moves) { OwnZmanNames { page(model) } }
         }
     }

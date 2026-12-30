@@ -18,3 +18,4 @@ language, one line per item, so every section is here and under the same heading
 - In a town of Eretz Yisroel above the sea, have netz and shkiah as they are seen from its height, or at sea level.
 - See which way to face for davening, with a compass that marks mizrach and Yerushalayim.
 - Widgets for your home screen: the next zman, the day’s zmanim, and Shabbos and Yom Tov.
+- A short tour of the app when you first open it. It stays in Settings.

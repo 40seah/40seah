@@ -18,7 +18,6 @@ import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.type
-import app.fortyseah.store.openDriver
 import app.fortyseah.testing.History
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
@@ -52,9 +51,6 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
-
-/** Opens the tour's database in memory, as a real phone does. */
-val tourDriver = { openDriver(":memory:") }
 
 /** Locks the app as she would: app lock on, then away from it long enough by [clock], and back. */
 fun AppModel.lockAfterAway(clock: TestClock) {
