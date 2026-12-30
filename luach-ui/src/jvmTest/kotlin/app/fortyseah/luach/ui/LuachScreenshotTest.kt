@@ -282,7 +282,8 @@ class LuachScreenshotTest : LuachScreenshots() {
                     "preset" to named(model()) { PresetQuestion(it, it.progress(SetupStep.PRESET), onBack = {}) },
                 ) +
                 HelpTopic.entries.associate { topic ->
-                    "help-${topic.name.lowercase()}" to named(model()) { CardPage(stringResource(topic.title), {}) { HelpPage(topic) } }
+                    "help-${topic.name.lowercase()}" to
+                        named(model()) { CardPage(stringResource(topic.title), {}) { HelpPage(topic) } }
                 },
         ) { name, window, fontScale, scene ->
             // The largest text on the smallest phone leaves some words no room beside a time.
