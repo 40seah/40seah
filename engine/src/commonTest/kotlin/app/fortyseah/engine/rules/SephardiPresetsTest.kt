@@ -397,9 +397,7 @@ class SephardiPresetsTest {
         hefsekAt: String,
     ) = History().apply {
         sighting("2027-01-03T22:00")
-        sighting("2027-01-27T22:00")
-        hefsek("2027-02-01T16:00")
-        mikvah("2027-02-08T20:30")
+        cycle("2027-01-27T22:00")
         sighting(flow, countsForVestos = false)
         hefsek(hefsekAt)
     }

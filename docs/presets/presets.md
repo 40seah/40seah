@@ -1271,7 +1271,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `ovadia-yosef`: After three full months, ninety days (`AFTER_90_DAYS`); that they go from the last mikvah night is **(inferred)**; before that "ראוי להחמיר" even when the pregnancy is known
   - Who holds it: YT 184:10, pp. ק to קא [104 to 105] ("ובג' חודשים הראשונים אף שבזמן הזה תיכף שנכנסת להריון היא מסולקת דמים, ראוי להחמיר בדבר"); TH 1, 2:7, p. פו [136], and note ז, pp. פו to צא [136 to 141] ("וכן ראוי להחמיר", p. צא [141]); THK 2:10, p. לא [30] ("ראוי להחמיר"; it glosses the three months "(תשעים יום)")
   - Who holds otherwise: Three Hebrew months, most often a day or two less (`AT_THREE_MONTHS`): as Chassidish. Once the pregnancy is clear: Igros Moshe YD 3:52 (quoted in TH 1, 2:7 note ז, p. פח [138]); TH 1 p. צא [141] ("הדר הוא לכל חסידיו, והעלה להחמיר") and YT 184 note י, p. קא [105] ("חזר בו ... והעלה להחמיר") report that he later retracted
-- `mordechai-eliyahu`: After three full months from conception, ninety days from the last mikvah night (`AFTER_90_DAYS`)
+- `mordechai-eliyahu`: After three full months from conception, ninety days from the last mikvah night (`AFTER_90_DAYS`); so too for a woman with a vest kavua **(inferred)**
   - Who holds it: DT p. פג [92] ("אחר ג' חודשים מלאים מתחילת העבור. (ויש חולקים ולא נוהגים להקל כמותם"); DT p. פד [93], in the paragraph for a woman without a vest kavua, bounds the three months "(כל זאת עד 90 יום מליל טבילתה – עבורה)"; DTH 7:82, p. 127 [125] counts them from the night of her last sighting ("(היינו מליל ראיתה האחרונה)", again in 7:83 to 7:85); KDH 155:12 n. טו, p. תרא [623]; SA 189:33. In a pregnancy known from a positive test, no onah before is kept for the dates she still keeps: DTH 7:85 Q&A לב, p. 128 [126] ("ת: לא ... יש להקל כדעת השו"ע, לפרוש רק באותה עונה, ודלא כאור זרוע"; posthumous edition only). Within the three months a vest kavua by date is kept, one by haflagah only until the first interval passes without a sighting; after them a sighting is kept for its date and haflagah only ("ונוהגים להקל" on onah beinonis) and sets no new vest kavua while she is pregnant (DT pp. פג to פד [92 to 93]; DTH 7:83 to 7:84, p. 127 [125]). Not modelled as such: the app keeps every vest as usual until the ninety days are over, then pauses vestos
   - Who holds otherwise: Three Hebrew months, most often a day or two less (`AT_THREE_MONTHS`): as Chassidish. Once the pregnancy is clear: Igros Moshe YD 3:52
 
@@ -1279,19 +1279,19 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 - `chassidish`: Onah beinonis only (days 30 and 31) from the last flow; not days 59 and 88 (`DAY_30`)
   - Who holds it: BB 22:1, p. רפ [300] ("וכן אינה צריכה לחוש (משום עו"ב) להפלגת יום נ"ט, ולהפלגת יום פ"ח (מראיה אחרונה שראתה)"); BB 8:16 and s.k. כא, p. פה [105] (the Shach against the Levush, "וכן נתפשט ההוראה")
-  - Who holds otherwise: The Levush 189:13, as some read him (brought in Shach 189 s.k. 30, who rejects it: "ואין זה נכון כלל"; BB 8 s.k. כא): onah beinonis again on days 59 and 88, in BB's count. R. M. A. Freund rules this way for the first three months, as given in the notes to his haskamah (BB haskamah note ט, to 22 s.k. א): "בתחילת העיבור בג"ח הראשונים, צריכה לחוש לעו"ב ... חוששת לדעת הלבוש". Both keep days 59 and 88 in BB's count, which the `DAYS_60_AND_90` option does not exactly match. Days 60 and 90 too, until three months: RME DT p. פד ("ממשיכה לחשוש לעונה בינונית בלבד עוד פעמיים דהיינו ביום הששים וביום התשעים"); DTH 7:85 softens it to "וטוב"
+  - Who holds otherwise: The Levush 189:13, as some read him (brought in Shach 189 s.k. 30, who rejects it: "ואין זה נכון כלל"; BB 8 s.k. כא): onah beinonis again on days 59 and 88, in BB's count. R. M. A. Freund rules this way for the first three months, as given in the notes to his haskamah (BB haskamah note ט, to 22 s.k. א): "בתחילת העיבור בג"ח הראשונים, צריכה לחוש לעו"ב ... חוששת לדעת הלבוש". Both keep days 59 and 88 in BB's count, which the `DAYS_60_AND_90` option does not exactly match. Days 60 and 90 too, until ninety days from the mikvah night: RME DT p. פד ("ממשיכה לחשוש לעונה בינונית בלבד עוד פעמיים דהיינו ביום הששים וביום התשעים"); DTH 7:85 softens it to "וטוב"
 - `general-ashkenazi`: Onah beinonis only (days 30 and 31) from the last flow (`DAY_30`)
   - Who holds it: SSH 184:7:2, p. שפב [389] ("אבל אחר שעבר זמן וסת ההפלגה ועו"ב ... ולא ראתה בו, אינה חוששת")
   - Who holds otherwise: as Chassidish
 - `chabad`: Day 30 only (`DAY_30`) **(inferred)**
   - Who holds it: Not named in the Chabad sefarim (searched "ששים", "תשעים", "לבוש"). TK 24:96 to 97, pp. תרנב to תרנג [26966:294 to 295]: in the first three months she is as any woman; Mivtza: "The Onah Beinonis is NEVER carried over" (website); SA 189:1 with Shach 189:30 against the Levush
-  - Who holds otherwise: Days 60 and 90 too, until three months: RME DT p. פד; the Levush 189:13, as some read him; R. M. A. Freund (BB haskamah note ט)
+  - Who holds otherwise: Days 60 and 90 too, until ninety days from the mikvah night: RME DT p. פד; the Levush 189:13, as some read him; R. M. A. Freund (BB haskamah note ט)
 - `mordechai-willig`: Day 30 only (`DAY_30`), from the last flow
   - Who holds it: He requires onah beinonis once, with a bedikah, and not again on days 60 and 90: (website), shiur 61. Not found in AM
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: Day 30 only (`DAY_30`)
   - Who holds it: SA 189:1, p. סד [87] ("חוששת ליום שלשים לראייתה": day 30 from her last sighting, for every woman without a vest kavua; the exemption of 189:33 starts only after three months); nothing on day 60 or 90 in SA 189 or 184, or in the BY on the pregnant woman (Tur 189, p. עט [149282:114]) (OCR search)
-  - Who holds otherwise: Days 60 and 90 too, until three months: RME DT p. פד ("ממשיכה"); DTH 7:85 ("וטוב")
+  - Who holds otherwise: Days 60 and 90 too, until ninety days from the mikvah night: RME DT p. פד ("ממשיכה"); DTH 7:85 ("וטוב")
 - `ovadia-yosef`: As the root (`DAY_30`): day 30 only
   - Who holds it: Not mentioned; the root
   - Who holds otherwise: Days 60 and 90: RME DT p. פד [93]
