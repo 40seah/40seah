@@ -135,6 +135,7 @@ class RavAnswersTest {
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH to "lechumra",
                 RavQuestion.WEEKDAY_VEST to "three-periods",
                 RavQuestion.KAVUA_WITHIN_24_MONTHS to "lechumra",
+                RavQuestion.UPROOTING_WITHOUT_BEDIKAH to "needs-bedikah",
             ) + withoutARuleThen
         for (base in PresetId.bases) {
             for (rule in SettingsCodec.rules) {

@@ -1,0 +1,23 @@
+{
+  "name": "R. Ovadia Yosef: after a vest kavua passed with no bedikah, a period on another day keeps its date and interval, and no onah beinonis",
+  "notes": "Synthetic. A vest kavua of 26 days, set on 9 December 2026 and due by day on 3 January 2027, which passes with no bedikah in its onah. A period comes on 10 January, 2 Shevat, day 33. By Taharas Habayis Hakatzar 16:9 the vest is not uprooted, so 4 February, day 26, is kept, and by Shulchan Aruch 189:14 so are the date of the period, 2 Adar I, and its interval of 33 days. 8 February, day 30, is not. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "ovadia-yosef" },
+  "range": ["2026-12-10", "2027-02-25"],
+  "entries": [
+    { "type": "sighting", "at": "2026-09-25T10:00" },
+    { "type": "sighting", "at": "2026-10-20T10:00" },
+    { "type": "sighting", "at": "2026-11-14T10:00" },
+    { "type": "sighting", "at": "2026-12-09T10:00" },
+    { "type": "sighting", "at": "2027-01-10T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-01-03": ["kavua-haflagah26"],
+      "day of 2027-02-04": ["kavua-haflagah26"],
+      "day of 2027-02-09": ["hachodesh"],
+      "day of 2027-02-11": ["haflagah33"]
+    },
+    "onahsComplete": true
+  }
+}

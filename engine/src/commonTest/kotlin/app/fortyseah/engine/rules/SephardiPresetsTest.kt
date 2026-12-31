@@ -52,25 +52,6 @@ class SephardiPresetsTest {
     }
 
     @Test
-    fun forROvadiaYosefAVestKavuaPassedWithNoBedikahStillKeepsOnahBeinonisOff() {
-        // Synthetic: a vest kavua of 26 days, due by day on 3 January. Not uprooted (THK 16:9), so it alone is kept (16:11).
-        fun beinonisAfter(
-            bedikah: String,
-            preset: HalachicSettings,
-        ): Boolean {
-            val h = History()
-            listOf("2026-09-25", "2026-10-20", "2026-11-14", "2026-12-09").forEach { h.sighting("${it}T10:00") }
-            h.bedikah(bedikah)
-            val t = h.timeline("2027-01-01", "2027-01-31", preset)
-            assertTrue("kavua-haflagah26" in t.kinds("day of 2027-01-03"))
-            return "beinonis30" in t.kinds("day of 2027-01-07")
-        }
-        assertFalse(beinonisAfter("2027-01-04T10:00", roy), "after the onah")
-        assertFalse(beinonisAfter("2027-01-03T12:00", roy), "in the onah")
-        assertTrue(beinonisAfter("2027-01-04T10:00", root), "as before for the root")
-    }
-
-    @Test
     fun forRMordechaiEliyahuThreeFindingsAskOnlyForABedikahOnThatDay() {
         // "צריכה לבדוק את עצמה כשיבוא שוב אותו היום, ואם תהיה נקיה תהא מותרת" (DT p. כח).
         val h = findings(tenthsFromShevat(3))

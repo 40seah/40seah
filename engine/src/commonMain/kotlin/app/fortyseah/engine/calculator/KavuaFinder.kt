@@ -318,8 +318,8 @@ internal class KavuaFinder(
                     if (!goesOnAfter(s.slot)) return
                     last = s
                 }
-                // Its next onahs, passed with no period entered: with no bedikah in one, in doubt now; else, once it is
-                // the last miss to go, it sets it aside.
+                // Its next onahs, passed with no period entered: with no bedikah in one, by the setting in doubt now;
+                // else, once it is the last miss to go, it sets it aside.
                 pass(last, dueAfter(last).takeWhile { !k.pausedAt(it) })
             }
 

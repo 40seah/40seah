@@ -79,8 +79,7 @@ and says "by her minhag" where only the table has the answer. What an onah does 
 
 - **Vestos stop three months after her last mikvah night,** in Hebrew months or ninety days by her minhag, and not
   before she enters the pregnancy. Until then she keeps every onah.
-- **Whether a vest kavua that passes in those months counts toward uprooting it** is by her minhag. One that passed with
-  no bedikah does what any such pass does.
+- **Whether a vest kavua that passes in those months counts toward uprooting it** is by her minhag.
 - **A pregnancy never uproots an interval by the time with no period,** for any minhag. It is counted again from her
   first period afterwards, or after the months of nursing where those hold it back.
 - **For those two questions the pregnancy began at the mikvah of her last period,** also when only the birth or the

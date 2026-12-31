@@ -1028,7 +1028,7 @@ line on it.
 
 - `chassidish`: A pass counts only with a bedikah during the onah (`NEEDS_BEDIKAH`); while a pass with none leaves it in doubt, onah beinonis is kept beside the kavua **(owner's decision)**
   - Who holds it: BB 11:9 and n. יח, pp. קיא-קיב: Chavos Daas, "וסת קבוע לא נעקר אם לא בדקה באותו היום". A bedikah after the day is a question for a rav (11:9 n. כ), so it does not count here. The app counts only a bedikah within the onah itself, stricter than "that day"
-  - Who holds otherwise: A bedikah at least after the day counts: Divrei Chaim and Beis Shlomo (BB 11:9 n. יח), with no option for it. The onah passing is enough (`BY_ITSELF`): the app before this setting; no sefer read for it yet
+  - Who holds otherwise: A bedikah at least after the day counts: Divrei Chaim and Beis Shlomo (BB 11:9 n. יח), with no option for it. The onah passing is enough (`BY_ITSELF`): the app before this setting; no sefer read for it yet. With no bedikah the vest stands as it did, and onah beinonis is not kept (`STANDS_WITH_NO_BEDIKAH`): ROY THK 16:9 and 16:11
 - `general-ashkenazi`: A pass counts only with a bedikah during the onah (`NEEDS_BEDIKAH`)
   - Who holds it: SSH 189:4:3, p. שצד ("וסת קבוע אינו נעקר אלא כשבדקה ביום הוסת ולא מצאה דם"). The app counts only a bedikah within the onah itself, as for Chassidish
   - Who holds otherwise: as Chassidish
@@ -1038,12 +1038,12 @@ line on it.
 - `shulchan-aruch`: As Chassidish (`NEEDS_BEDIKAH`) **(owner's decision)**
   - Who holds it: three times, SA 189:2 and 189:15; the bedikah, Otzros HaHalacha p. 110, from the Chavas Daas 189 s.k. 10 and later poskim; Or HaBayis 4:8, p. 50; Heichalei Deah p. עח
   - Who holds otherwise: as Chassidish
-- `ovadia-yosef`: A pass counts only with a bedikah at its time; with none the vest kavua stands as it did, and she keeps it alone, with no onah beinonis beside it (`STANDS_WITH_NO_BEDIKAH`) **(owner's decision: the preset follows its own posek)**
-  - Who holds it: THK 16:9, p. רלז ("אבל אם לא בדקה עצמה ... לא עקרה את יום וסתה הקבוע, וצריכה להמשיך לחשש לו"); she keeps it alone: THK 16:11, there ("ואינו צריך לחשש לתאריכים אחרים כל זמן שלא עקרה קביעות וסתה הקודמת"), THK 2:3, p. כח ("אשה שיש לה וסת קבוע, אין צריך לפרש ממנה בעונה בינונית"), and TH 1, 2:6 note, p. פה, of one that passed with no period ("כל שיש לה וסת קבוע ולא נעקר וסתה לגמרי אין לחוש לעונה בינונית"); THK 16:8 and TH 1, 3:1, p. קלד, three misses
-  - Who holds otherwise: Onah beinonis is kept beside it after a pass with no bedikah (`NEEDS_BEDIKAH`): the app once, as its own cautious side. The onah passing is enough (`BY_ITSELF`): the app once
+- `ovadia-yosef`: A pass counts only with a bedikah at its time; with none the vest kavua stands as it did, so onah beinonis is not kept beside it (`STANDS_WITH_NO_BEDIKAH`) **(owner's decision: the preset follows its own posek)**
+  - Who holds it: THK 16:9, p. רלז ("אבל אם לא בדקה עצמה ... לא עקרה את יום וסתה הקבוע, וצריכה להמשיך לחשש לו"); no onah beinonis: THK 16:11, there ("ואינו צריך לחשש לתאריכים אחרים כל זמן שלא עקרה קביעות וסתה הקודמת"), THK 2:3, p. כח ("אשה שיש לה וסת קבוע, אין צריך לפרש ממנה בעונה בינונית"), TH 1, 2:6 note, p. פה, of a vest of 25 days that passed with no period ("ולענין הלכה נראה שיש להקל כדעת מרן השלחן ערוך וסיעתו"), and YT 189:2, p. ריג; THK 16:8 and TH 1, 3:1, p. קלד, three misses
+  - Who holds otherwise: Onah beinonis is kept beside it after a pass with no bedikah (`NEEDS_BEDIKAH`): the other presets, as the app's own cautious side. The onah passing is enough (`BY_ITSELF`): the app before this setting
 - `mordechai-eliyahu`: A pass counts only with a bedikah at its time (`NEEDS_BEDIKAH`), as its own posek rules; while a pass with none leaves it in doubt, onah beinonis is kept beside the kavua **(owner's decision: the preset follows its own posek)**
   - Who holds it: DT p. ע ("אבל אם לא בדקה, אפילו שלא ראתה, לא נעקר וסתה")
-  - Who holds otherwise: The onah passing is enough (`BY_ITSELF`): the app before this setting
+  - Who holds otherwise: The onah passing is enough (`BY_ITSELF`): the app before this setting. With no bedikah the vest stands as it did, and onah beinonis is not kept (`STANDS_WITH_NO_BEDIKAH`): ROY THK 16:9 and 16:11
 
 ### Fixed in code: Uprooting a vest kavua
 
@@ -1182,10 +1182,7 @@ with a rav (KDT 8:16).
 
 ### Note: `ovadia-yosef`
 
-A vest kavua is uprooted by three misses (THK 16:8, p. רלו; TH 1, 3:1, p. קלד) only if she checked at
-its time ("אבל אם לא בדקה עצמה ... לא עקרה", THK 16:9, p. רלז); a vest that is not kavua by one miss (TH 1,
-3:1, p. קלד; YT 189:2, p. ריג); with a kavua that is not uprooted there is no onah beinonis (TH 1, 2:6
-note, p. פה; THK 16:11, p. רלז; YT 189:2, p. ריג).
+A vest that is not kavua is uprooted by one miss (TH 1, 3:1, p. קלד; YT 189:2, p. ריג).
 
 ### Note: `mordechai-eliyahu`
 

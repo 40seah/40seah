@@ -140,10 +140,13 @@ class VestosTest {
     fun aKavuaOnahPassedWithNoBedikahLeavesItInDoubtBeforeTheNextPeriod() {
         // Synthetic: the haflagah of 28's onah is 21 April; she checks only that night, after it (BB 11:9 n. כ).
         val h = History()
-        listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25").forEach { h.sighting("${it}T10:00") }
+        h.sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25")
         h.bedikah("2027-04-21T21:00")
-        val t = h.timeline("2027-04-21", "2027-04-30")
-        assertTrue("beinonis30" in t.kinds("day of 2027-04-23"), "onah beinonis is kept beside it")
+
+        fun day30(preset: PresetId) =
+            h.timeline("2027-04-21", "2027-04-30", Presets.of(preset)).kinds("day of 2027-04-23")
+        assertTrue("beinonis30" in day30(PresetId.CHASSIDISH), "onah beinonis is kept beside it")
+        assertFalse("beinonis30" in day30(PresetId.OVADIA_YOSEF), "it stands as it did (THK 16:9, 16:11)")
     }
 
     @Test
