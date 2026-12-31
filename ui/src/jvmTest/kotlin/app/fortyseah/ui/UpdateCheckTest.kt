@@ -212,7 +212,10 @@ class UpdateCheckTest : ScreenshotTests() {
             render()
             assertTrue(title(2) in texts() && check !in texts(), "${texts()}")
             tap("Check them")
-            assertTrue(texts().containsAll(listOf(check, "Didn’t count before\nNow Sun, Nov\u00A029 daytime")), "${texts()}")
+            assertTrue(
+                texts().containsAll(listOf(check, "Didn’t count before\nNow Sun, Nov\u00A029 daytime")),
+                "${texts()}",
+            )
             assertTrue("Was Wed, Dec\u00A02\nNow Thu, Dec\u00A03" in texts(), "${texts()}")
             model.updateCheck.sawTo(sighting)
             render()
