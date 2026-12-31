@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
-/** The app's icon on the phone: its card in Settings, and setup's question on an iPhone (ADR 0167). */
+/** The app's icon on the phone: its card in Settings, and setup's question on an iPhone. */
 class AppIconTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-30T17:00:00Z")
     private val android = ReminderPhone(homeIcon = HomeIcon.RING, closesForIcon = true)

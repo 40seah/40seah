@@ -267,7 +267,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         firstRunShots(suffix, rtl)
     }
 
-    /** The questions her rav is asked each time (ADR 0162): one raised by a sighting after sunset, then answered. */
+    /** The questions her rav is asked each time: one raised by a sighting after sunset, then answered. */
     private fun ravShots(
         suffix: String,
         rtl: Boolean,
@@ -342,7 +342,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         Surface(color = color(LocalPalette.current.background)) { Column(Modifier.pagePadding(), content = content) }
     }
 
-    /** What's new after skipping 0.1.1, then 0.1.2's alone, from the changelogs the build bundles (ADR 0073). */
+    /** What's new after skipping 0.1.1, then 0.1.2's alone, from the changelogs the build bundles. */
     private fun whatsNewShots(
         language: String,
         rtl: Boolean,

@@ -28,7 +28,7 @@ class PresetTableTest {
         return PRESET_TABLE.filterIndexed { i, _ -> i !in cell..cell + 2 }
     }
 
-    /** Every minhag has an answer of its own to every question (ADR 0162). */
+    /** Every minhag has an answer of its own to every question. */
     @Test
     fun noPresetLeavesARulingToHerRav() {
         val values =

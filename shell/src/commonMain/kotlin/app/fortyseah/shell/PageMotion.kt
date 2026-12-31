@@ -32,7 +32,7 @@ private val TAPPED_AT_ONCE =
 private val AT_ONCE = TAPPED_AT_ONCE + NavDisplay.predictivePopTransitionSpec { NO_MOTION }
 
 /**
- * How a page of a back stack comes and goes (ADR 0099): at once when the phone asks for less motion, by Navigation 3's
+ * How a page of a back stack comes and goes: at once when the phone asks for less motion, by Navigation 3's
  * own slide where the phone has one ([pagesSlide]), else sliding over the page beneath, which fades a little and stays.
  */
 @Composable

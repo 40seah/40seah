@@ -164,7 +164,7 @@
     <string name="chanukah_before_shabbos">לפני נרות שבת</string>
     <string name="chanukah_after_shabbos">אחרי צאת השבת</string>
 
-    <!-- The compass (ADR 0157) -->
+    <!-- The compass -->
     <string name="compass">מצפן</string>
     <string name="compass_mizrach">מזרח</string>
     <string name="compass_yerushalayim_mark">ירושלים</string>
@@ -199,7 +199,7 @@
     <string name="compass_eretz_yisroel">בארץ ישראל פונים לירושלים.</string>
     <string name="compass_yerushalayim">בירושלים וממש לידה האפליקציה אינה יכולה להראות לאיזה צד לפנות. בעיר עצמה פונים אל מקום המקדש.</string>
 
-    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from, and ADR 0156 those on height, 0157 those on the compass -->
+    <!-- Help, a page a subject. -->
     <string name="help_sources">מקורות</string>
     <string name="help_rounding">עיגול הזמנים</string>
     <string name="help_rounding_why_title">למה זמן כאן שונה בדקה מהלוח שלי?</string>

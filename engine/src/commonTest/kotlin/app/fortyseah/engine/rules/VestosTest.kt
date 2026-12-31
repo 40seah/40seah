@@ -160,7 +160,7 @@ class VestosTest {
 
     @Test
     fun aBedikahCountsInTheOnahWhereItWasRecordedAfterTravel() {
-        // Checked in Jerusalem during each onah; the timeline is worked out in Brooklyn (ADR 0082).
+        // Checked in Jerusalem during each onah; the timeline is worked out in Brooklyn.
         val h = haflagahOf28ThenThreeMisses()
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach {
             val at = TestPlaces.jerusalem.at("${it}T08:00")

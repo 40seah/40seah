@@ -20,9 +20,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The names of the times are texts of ours for Yiddish's sake; English and Hebrew are KosherKotlin's (ADR 0121). */
+/** The names of the times are texts of ours for Yiddish's sake; English and Hebrew are KosherKotlin's. */
 class LibraryZmanNamesTest : ScreenshotTests() {
-    /** Null for Rabbeinu Tam's bein hashmashos, which ADR 0066 names. */
+    /** Null for Rabbeinu Tam's bein hashmashos, which has the owner's name for it. */
     private val LuachZman.type: ZmanType?
         get() =
             when (this) {

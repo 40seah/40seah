@@ -26,7 +26,7 @@ abstract class KeyDerivationTest(
 
     @Test
     fun keysAreTheOnesTheHandWrittenLoopDerived() {
-        // Made by the PBKDF2 loop the phone's own replaced (ADR 0025), so a file sealed before the change still opens.
+        // Made by the PBKDF2 loop the phone's own replaced, so a file sealed before the change still opens.
         val salt = ByteArray(16) { it.toByte() }
         mapOf(
             "סיסמה ארוכה" to "90604a006a88e5f6f8f1ec326fcf05590a4860045b4c41441125eed6d6dc5884",

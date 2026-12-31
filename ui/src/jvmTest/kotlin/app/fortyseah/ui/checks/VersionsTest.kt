@@ -13,7 +13,7 @@ class VersionsTest {
     private fun versionName(app: String) =
         SourceScan.firstGroup(Regex("""versionName = "([^"]+)""""), "$app/build.gradle.kts")
 
-    /** The iPhone app shows Android's version (ADR 0055), so a release that bumps one bumps both. */
+    /** The iPhone app shows Android's version, so a release that bumps one bumps both. */
     @Test
     fun theIphonesMarketingVersionIsAndroidsVersionName() {
         assertEquals(
@@ -23,7 +23,7 @@ class VersionsTest {
         )
     }
 
-    /** What's new shows each release's items in the app's language, as plain text (ADR 0073). */
+    /** What's new shows each release's items in the app's language, as plain text. */
     @Test
     fun everyLanguagesChangelogHasEveryReleaseItemForItemInPlainText() =
         // Each app's folder, and where its changelogs are.

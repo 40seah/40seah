@@ -1,4 +1,4 @@
-// The screens of the zmanim app, "Zmanim & Jewish Calendar", on the modules it shares with 40seah (ADR 0132).
+// The screens of the zmanim app, "Zmanim & Jewish Calendar", on the modules it shares with 40seah.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)

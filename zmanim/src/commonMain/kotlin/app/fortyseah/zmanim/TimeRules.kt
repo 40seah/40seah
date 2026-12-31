@@ -145,7 +145,7 @@ data class TimeRules(
     /** The rule Shabbos and Yom Tov end by: [havdalah], or [nightfall] without one. */
     val havdalahRule: TwilightRule get() = havdalah ?: nightfall
 
-    /** Not the library's own, which is never before plag hamincha (ADR 0105). */
+    /** Not the library's own, which is never before plag hamincha. */
     fun candleLighting(sunset: Instant): Instant = sunset - candleLightingMinutes.minutes
 
     companion object {
@@ -156,10 +156,10 @@ data class TimeRules(
         /** A twilight's depression is less than this, and more than 0. */
         internal const val DEGREES_LIMIT = 30.0
 
-        /** Rabbeinu Tam's minutes from sunset to nightfall (ADRs 0010, 0031); no sefer cited yet. */
+        /** Rabbeinu Tam's minutes from sunset to nightfall; no sefer cited yet. */
         const val RABBEINU_TAM_MINUTES = 72
 
-        /** The default minutes before sunset for candle lighting (ADRs 0010, 0042); no sefer cited. */
+        /** The default minutes before sunset for candle lighting; no sefer cited. */
         private const val CANDLE_LIGHTING_DEFAULT = 18
     }
 }

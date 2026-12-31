@@ -18,7 +18,7 @@ class PlaceTest {
 
     @Test
     fun theWestBankZoneIsInIsraelAndKeepsItsClock() {
-        // Saved on entries from the old downloaded list, before Jerusalem moved to Israel's zone (ADR 0033).
+        // Saved on entries from the old downloaded list, before Jerusalem moved to Israel's zone.
         val eastJerusalem = Place(31.79, 35.2, "Asia/Hebron")
         assertEquals("Asia/Jerusalem", eastJerusalem.timeZone.id)
         assertTrue(eastJerusalem.inIsrael)

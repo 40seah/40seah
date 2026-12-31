@@ -12,7 +12,7 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
 /**
- * 40seah's sections of a problem report (ADR 0049): every setting, every record, and what the engine works out at [now]
+ * 40seah's sections of a problem report: every setting, every record, and what the engine works out at [now]
  * for [place], having [left] others, as the phone showed it; of another phone's calendar, only this phone's settings.
  */
 internal suspend fun problemSections(

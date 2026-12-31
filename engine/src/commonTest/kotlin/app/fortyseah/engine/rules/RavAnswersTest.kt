@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Her rav's answers to the questions once left to him (ADRs 0087 and 0162). Synthetic histories. */
+/** Her rav's answers to the questions once left to him. Synthetic histories. */
 class RavAnswersTest {
     private val chassidish = Presets.of(PresetId.CHASSIDISH)
     private val generalSephardi = Presets.of(PresetId.SHULCHAN_ARUCH)
@@ -74,7 +74,7 @@ class RavAnswersTest {
         assertEquals(chassidish, SettingsCodec.withRavAnswers(kept, emptyMap()).copy(vestos = chassidish.vestos))
     }
 
-    /** The questions that had only a notice before ADR 0150, with the way the app had then. */
+    /** The questions that once had only a notice, with the way the app had then. */
     private val withoutARuleThen =
         mapOf(
             RavQuestion.MONTHS_AFTER_A_BIRTH to "leap-month-counted",
@@ -124,7 +124,7 @@ class RavAnswersTest {
 
     @Test
     fun askedEachTimeARuleWithAStricterSideKeepsItInEveryMinhagAndAnyOtherIsHerMinhags() {
-        // The side the app kept until he answered, of the rules that ADRs 0147 and 0150 gave a minhag another value for.
+        // The side the app kept until he answered, of the rules that a minhag has another value for now.
         val stricter =
             mapOf(
                 RavQuestion.BEDIKAH_BEFORE_SUNRISE to "sunrise",

@@ -35,7 +35,7 @@ class SettingsModel internal constructor(
 
     /**
      * Her settings with [id] picked, with its times. Custom returns to the rules she last edited in it, or else starts
-     * from the minhag in use (ADR 0048), but with its base's times: hers were replaced for good (ADR 0042).
+     * from the minhag in use, but with its base's times: hers were replaced for good.
      */
     fun afterChoosing(id: PresetId): HalachicSettings {
         val current = halachic()
@@ -64,7 +64,7 @@ class SettingsModel internal constructor(
         if (id != PresetId.CUSTOM || !halachic().isEditable) store.settings.saveHalachic(afterChoosing(id))
     }
 
-    /** Setup's Continue: the preset marked is her pick, also where it is the one a new phone starts on (ADR 0143). */
+    /** Setup's Continue: the preset marked is her pick, also where it is the one a new phone starts on. */
     fun pickMarkedPreset() {
         if (core.mayEdit()) store.settings.pickMarkedPreset()
     }
@@ -94,7 +94,7 @@ class SettingsModel internal constructor(
 
     fun resetShitos() = store.settings.resetShitos()
 
-    /** The bedikos of the seven days she is reminded of, or none (ADR 0103). */
+    /** The bedikos of the seven days she is reminded of, or none. */
     fun remindOfBedikos(plan: BedikahPlan) {
         if (!core.mayEdit()) return
         store.transaction {
@@ -136,7 +136,7 @@ class SettingsModel internal constructor(
 
     /**
      * The notification settings: per phone, never backed up. The bedikos' are off while she is reminded of none, as
-     * their switch is not shown then (ADR 0103).
+     * their switch is not shown then.
      */
     fun notificationPrefs(): NotificationPrefs {
         val prefs =

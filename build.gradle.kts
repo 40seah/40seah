@@ -41,7 +41,7 @@ val phoneTests = rootDir.resolve("testing/src/phoneTest/kotlin")
 val phoneTestRunner = "androidx.test.runner.AndroidJUnitRunner"
 val phoneTestLibraries = listOf(libs.kotlin.test.junit, libs.androidx.test.runner)
 
-// What's new reads each language's changelog, copied from the app's folder among its files (ADR 0073).
+// What's new reads each language's changelog, copied from the app's folder among its files.
 val changelogFolders = mapOf(":ui" to rootDir, ":luach-ui" to rootDir.resolve("zmanimApp"))
 val calculators = providers.gradleProperty("fortyseah.calculators").get().split(',')
 
@@ -57,7 +57,7 @@ abstract class AliasLanguages : Sync() {
 
 subprojects {
     // Every Kotlin Multiplatform module builds for the desktop JVM and the iPhone. Its tests use kotlin.test and the
-    // shared fixtures in :testing (ADR 0159), and its JVM tests run in `quick`.
+    // shared fixtures in :testing, and its JVM tests run in `quick`.
     pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
         val usesFixtures = path != ":testing"
         tasks.register("quick") {
@@ -131,7 +131,7 @@ subprojects {
                         oldLanguageCodes.forEach { (language, old) ->
                             from(texts.dir("values-$language")) { into("values-$old") }
                         }
-                        // Mekoros is written in English and Hebrew alone, so Yiddish gets the Hebrew (ADR 0158).
+                        // Mekoros is written in English and Hebrew alone, so Yiddish gets the Hebrew.
                         listOf("values-yi", "values-ji").forEach { yiddish ->
                             from(texts.file("values-he/mekoros.xml")) { into(yiddish) }
                         }
@@ -150,7 +150,7 @@ subprojects {
                     }
                 }
                 // Packs the module's text and files (composeResources) into the Android app. A module with screens draws
-                // them in its JVM tests with :screenkit (ADR 0061).
+                // them in its JVM tests with :screenkit.
                 configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
                     targets
                         .withType<com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget>()
@@ -261,7 +261,7 @@ subprojects {
             allow("BSD-2-Clause")
             allow("BSD-3-Clause")
             // KosherKotlin (zmanim), LGPL-2.1, compatible with GPL-3.0. Its POM gives only this URL for the license,
-            // which licensee cannot map to an SPDX ID (ADR 0004).
+            // which licensee cannot map to an SPDX ID.
             allowUrl("https://github.com/kdroidFilter/KosherKotlin/blob/master/LICENSE") {
                 because("LGPL-2.1, compatible with GPL-3.0")
             }

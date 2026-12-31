@@ -76,7 +76,7 @@ data class Status(
     val bedikahFirst: VesesOnah? = null,
     /** The days of the seven before the Hebrew day now that have no bedikah that counts, also one made up for since. */
     val missingBedikos: List<MissingBedikah> = emptyList(),
-    /** What her rav is to be asked each time, from the notices up to now in the timeline's look-back (ADR 0162). */
+    /** What her rav is to be asked each time, from the notices up to now in the timeline's look-back. */
     val ravQuestions: List<RavQuestion> = emptyList(),
     /**
      * The latest shailah waiting for the rav's answer. She is separated meanwhile, even when permitted (Code of
@@ -112,7 +112,7 @@ internal fun NextEntry.Hefsek.deadlines(
     }
 
 /**
- * Day [day] of the seven days had no bedikah that counts: said and no more, unless the count needs it (ADR 0103).
+ * Day [day] of the seven days had no bedikah that counts: said and no more, unless the count needs it.
  * Then she is [asked] whether she checked, if none is recorded (BB 16:1 to 2), or it is [forRav].
  */
 data class MissingBedikah(

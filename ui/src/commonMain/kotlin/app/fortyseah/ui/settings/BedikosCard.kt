@@ -39,7 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.design.res.Res as DesignRes
 
 /**
- * The Bedikos card (ADR 0103): whether the app reminds her of the bedikos of the seven days at all, which ones, and
+ * The Bedikos card: whether the app reminds her of the bedikos of the seven days at all, which ones, and
  * whether the phone does too. With the last one unticked, reminders are off.
  */
 @Composable

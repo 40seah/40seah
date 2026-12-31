@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import app.fortyseah.design.text.ENGLISH as ENGLISH_CODE
 
-/** Every text exists in English and Hebrew, and all but those of Mekoros in Yiddish, in one module, in ADR 0066's words. */
+/** Every text exists in English and Hebrew, and all but those of Mekoros in Yiddish, in one module, in the words we settled. */
 class StringsTest {
     /** Every resource file of [language] with text in it: each module's, and what each Android app tells the phone. */
     private fun files(language: String): List<File> {
@@ -69,7 +69,7 @@ class StringsTest {
         }
     }
 
-    /** One written in strings.xml would need a Yiddish text, and one in Yiddish would replace the Hebrew (ADR 0158). */
+    /** One written in strings.xml would need a Yiddish text, and one in Yiddish would replace the Hebrew. */
     @Test
     fun everyMekorosTextIsInItsOwnFileAndNoneInYiddish() {
         val (mekoros, others) = files(ENGLISH).partition { it.name == MEKOROS }
@@ -92,7 +92,7 @@ class StringsTest {
             val texts = texts(language)
             val names = zmanim.map(texts::getValue)
             val again = texts.filter { (key, text) -> text in names && key !in zmanim }.keys
-            assertTrue(again.isEmpty(), "$language writes a zman's name again (ADR 0121); use its own text: $again")
+            assertTrue(again.isEmpty(), "$language writes a zman's name again; use its own text: $again")
         }
     }
 
@@ -129,7 +129,7 @@ class StringsTest {
         }
     }
 
-    /** All of [language]'s text and each app's changelog in it, which What's new shows too (ADR 0073). */
+    /** All of [language]'s text and each app's changelog in it, which What's new shows too. */
     private fun shown(language: String): String {
         val changelog = changelog(language.substringAfter("values-", ENGLISH_CODE))
         return text(language) +
@@ -144,9 +144,9 @@ class StringsTest {
                 listOf("Shabbat", "Tisha B", "Tevet", "Nisan"),
             HEBREW to listOf("שבעת הימים", "נידה"),
         ).forEach { (language, words) ->
-            // Never shown: she may type "Shabbat" to find the Shabbos card (ADR 0108).
+            // Never shown: she may type "Shabbat" to find the Shabbos card.
             val text = shown(language).lines().filterNot { "\"search_shabbos\"" in it }.joinToString("\n")
-            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADRs 0066, 0109, 0121)") }
+            words.forEach { assertTrue(it !in text, "$language still says \"$it\"") }
         }
     }
 
@@ -167,7 +167,7 @@ class StringsTest {
         val words = forbiddenYiddish()
         assertTrue(words.isNotEmpty(), "docs/rules/yiddish.md has no Never column to read")
         val found = words.filter { Regex("""(?<![\p{L}\p{M}])""" + Regex.escape(it)).containsMatchIn(text) }
-        assertTrue(found.isEmpty(), "Yiddish says words docs/rules/yiddish.md forbids (ADR 0089): $found")
+        assertTrue(found.isEmpty(), "Yiddish says words docs/rules/yiddish.md forbids: $found")
     }
 
     @Test

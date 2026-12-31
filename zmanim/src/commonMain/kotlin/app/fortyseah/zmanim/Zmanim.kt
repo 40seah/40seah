@@ -60,7 +60,7 @@ data class DayZmanim(
     }
 }
 
-/** What kind of day a civil date is, by its daytime: KosherKotlin's own [jewish] day, in its place (ADR 0109). */
+/** What kind of day a civil date is, by its daytime: KosherKotlin's own [jewish] day, in its place. */
 data class CalendarDay(
     private val jewish: JewishCalendar,
 ) {

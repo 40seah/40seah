@@ -40,7 +40,7 @@ class ZmanimCardTest {
             assertTrue(said in card(time.key), "$said in ${card(time.key)}")
         }
 
-    /** On the list of an app that has them: 40seah's settings offer none (ADR 0144). */
+    /** On the list of an app that has them: 40seah's settings offer none. */
     @Test
     fun aTimeOnlyToBeStricterSaysSoWhereItIsRead() {
         val warning = string(Res.string.shita_only_stricter)

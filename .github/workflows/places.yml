@@ -1,6 +1,6 @@
 name: City list
 
-# Builds the city list that ships in the app (ADR 0033) from GeoNames. A pull request that changes the format or
+# Builds the city list that ships in the app from GeoNames. A pull request that changes the format or
 # the build code gets a trial build; running the workflow by hand builds a new list as the "places" artifact, which
 # is committed as zmanim-ui/src/commonMain/composeResources/files/places.bin (see tools/placelist/README.md).
 on:

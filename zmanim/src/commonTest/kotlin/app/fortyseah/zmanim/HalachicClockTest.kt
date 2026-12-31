@@ -368,7 +368,7 @@ class HalachicClockTest {
 
     @Test
     fun candlesAreTheSetMinutesBeforeSunsetHoweverShortTheDay() {
-        // Plag hamincha is under 37 minutes before sunset on so short a day (ADR 0105).
+        // Plag hamincha is under 37 minutes before sunset on so short a day.
         val day =
             HalachicClock(TimeRules(candleLightingMinutes = 40))
                 .boundaries(LocalDate(2026, 12, 18), TestPlaces.helsinki)

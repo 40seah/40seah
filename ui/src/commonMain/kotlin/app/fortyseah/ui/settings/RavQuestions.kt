@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The questions her rav is to be asked each time that the notices raise up to now, each opening the dialog for his
- * answer, then all his answers, each taken back on a tap; with the last of them the page goes too (ADR 0162).
+ * answer, then all his answers, each taken back on a tap; with the last of them the page goes too.
  */
 @Composable
 internal fun RavQuestionsPage(model: AppModel) {

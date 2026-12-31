@@ -42,7 +42,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
-/** The Bedikos card: its two switches, and what it says as day 1 or day 7 is left out (ADR 0103). */
+/** The Bedikos card: its two switches, and what it says as day 1 or day 7 is left out. */
 class BedikosCardTest {
     private val now = Instant.parse("2026-12-06T15:00:00Z")
     private val reminders = string(Res.string.section_reminders)

@@ -67,7 +67,7 @@ import app.fortyseah.design.res.Res as DesignRes
 
 /**
  * Root of the shared screens, used by the Android, iOS and desktop apps. The language follows the phone's, and
- * the platform lays Hebrew and Yiddish out right to left (ADR 0014).
+ * the platform lays Hebrew and Yiddish out right to left.
  */
 @Composable
 fun App(
@@ -95,7 +95,7 @@ private fun Screens(
 
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    // The pages keep their saved state while the lock, the first run or "Where are you?" is drawn instead (ADR 0065).
+    // The pages keep their saved state while the lock, the first run or "Where are you?" is drawn instead.
     val pages = rememberSaveableStateHolder()
     when {
         model.locked -> {

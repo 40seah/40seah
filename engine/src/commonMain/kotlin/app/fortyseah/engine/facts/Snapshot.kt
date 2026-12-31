@@ -134,7 +134,7 @@ data class MikvahNights(
 data class AnswerPreview(
     /** What Today would show. */
     val today: TodayView,
-    /** It would count as a sighting: not once she waits for a hefsek, or on the day of one (ADR 0129). */
+    /** It would count as a sighting: not once she waits for a hefsek, or on the day of one. */
     val isSighting: Boolean,
 )
 
@@ -284,7 +284,7 @@ class Snapshot internal constructor(
     ): LocalDate = clock.meantDate(type, at, where)
 
     /**
-     * What each entry of the last [PERIODS_BACK] periods counts for, by id, to compare after an update (ADR 0124): null
+     * What each entry of the last [PERIODS_BACK] periods counts for, by id, to compare after an update: null
      * where it does not count. A bedikah outside the seven days is left out: that follows from her other entries.
      */
     val entryDays: Map<String, EntryDay?> by lazy {

@@ -52,7 +52,7 @@ class AndroidPlatform(
     private val app get() = activity.application as FortySeahApplication
 
     init {
-        // The city list that was downloaded before it shipped in the app (ADR 0033).
+        // The city list that was downloaded before it shipped in the app.
         scope.launch(Dispatchers.IO) { File(activity.noBackupFilesDir, "places").deleteRecursively() }
     }
 

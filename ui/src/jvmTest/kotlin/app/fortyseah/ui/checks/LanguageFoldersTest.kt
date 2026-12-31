@@ -3,7 +3,7 @@ package app.fortyseah.ui.checks
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** Each language the app offers has its Android folder in design, or Android runs the app in English (ADR 0014). */
+/** Each language the app offers has its Android folder in design, or Android runs the app in English. */
 class LanguageFoldersTest {
     @Test
     fun everyOfferedLanguageIsDeclaredToAndroid() {

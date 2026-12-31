@@ -28,7 +28,7 @@ import kotlin.time.toKotlinInstant
 import java.time.Instant as JavaInstant
 
 /**
- * Checks KosherKotlin against KosherJava 3.1.0, the release it ports (ADR 0105), to the second: all of
+ * Checks KosherKotlin against KosherJava 3.1.0, the release it ports, to the second: all of
  * them with `FORTYSEAH_ORACLE=full`, which `zmanim/build.gradle.kts` says who sets, and otherwise a sample.
  */
 class KosherJavaOracleTest {

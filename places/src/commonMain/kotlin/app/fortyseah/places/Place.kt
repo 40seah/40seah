@@ -28,11 +28,11 @@ data class Place(
     fun dateOf(instant: Instant): LocalDate = instant.toLocalDateTime(timeZone).date
 
     companion object {
-        /** Time zone IDs in Eretz Yisrael; Asia/Hebron is the West Bank's (ADR 0033). */
+        /** Time zone IDs in Eretz Yisrael; Asia/Hebron is the West Bank's. */
         private val ISRAEL_TIME_ZONE_IDS: Set<String> =
             setOf("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel", "Asia/Hebron")
 
-        /** GeoNames puts East Jerusalem and towns near it in the West Bank's zone; they keep Israel's (ADR 0033). */
+        /** GeoNames puts East Jerusalem and towns near it in the West Bank's zone; they keep Israel's. */
         val ON_ISRAELS_CLOCK: Map<String, String> = mapOf("Asia/Hebron" to "Asia/Jerusalem")
 
         /** GeoNames' country codes for Eretz Yisrael: Israel and the West Bank. */

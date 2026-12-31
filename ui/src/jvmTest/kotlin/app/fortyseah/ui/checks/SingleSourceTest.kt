@@ -5,8 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Only an app's calculator works out a fact (AGENTS.md), only the store and `:data` reach its raw parts (ADR 0107), and
- * only the model's parts what it works by (ADR 0114).
+ * Only an app's calculator works out a fact (AGENTS.md), only the store and `:data` reach its raw parts, and
+ * only the model's parts what it works by.
  */
 class SingleSourceTest {
     /** The modules that work facts out, as the build lists them for the EngineOnly opt-in. */
@@ -39,10 +39,10 @@ class SingleSourceTest {
     @Test
     fun onlyTheStoreAndItsDataReachTheRawStore() {
         val found = outside(setOf("store", "data", "testkit"), Regex("""\bStoreParts\b"""))
-        assertTrue(found.isEmpty(), "Save through the settings or the entries (ADR 0107):\n" + found.joinToString("\n"))
+        assertTrue(found.isEmpty(), "Save through the settings or the entries:\n" + found.joinToString("\n"))
     }
 
-    /** A screen calls a part of the model, which alone may opt in to what the model works by (ADR 0114). */
+    /** A screen calls a part of the model, which alone may opt in to what the model works by. */
     @Test
     fun onlyTheModelsPartsUseItsWorkings() {
         val model = SourceScan.file("ui/src/commonMain/kotlin/app/fortyseah/ui")
@@ -50,7 +50,7 @@ class SingleSourceTest {
             outside(emptySet(), Regex("""\bModelWorkings\b""")) {
                 it.parentFile == model && (it.name == "ModelCore.kt" || it.name.endsWith("Model.kt"))
             }
-        assertTrue(found.isEmpty(), "Call what a part of the model offers (ADR 0114):\n" + found.joinToString("\n"))
+        assertTrue(found.isEmpty(), "Call what a part of the model offers:\n" + found.joinToString("\n"))
     }
 
     /**

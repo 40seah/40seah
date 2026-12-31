@@ -6,7 +6,7 @@ inputs:
     description: Names this job's caches. Jobs that build different things keep apart what they download and build.
     required: true
   cache:
-    description: Restore and save the downloads and build-output caches. A release builds without them (ADR 0050).
+    description: Restore and save the downloads and build-output caches. A release builds without them.
     default: "true"
 
 # Why not gradle/actions/setup-gradle: its open-source ("basic") cache only restores on an exact match of the build

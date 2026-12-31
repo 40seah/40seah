@@ -11,7 +11,7 @@ class BundledPlacesTest {
     fun jerusalemIsOnIsraelsClockAndCommonSpellingsAreFound() =
         runBlocking {
             val places = BundledPlaces.service()
-            // Ramot and Gilo, which GeoNames once put in the West Bank's zone (ADR 0033).
+            // Ramot and Gilo, which GeoNames once put in the West Bank's zone.
             for ((lat, lng) in listOf(31.815 to 35.195, 31.735 to 35.185)) {
                 assertEquals("Asia/Jerusalem", places.timeZoneAt(lat, lng))
             }

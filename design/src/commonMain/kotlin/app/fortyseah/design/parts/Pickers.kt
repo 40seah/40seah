@@ -85,7 +85,7 @@ private fun pickerColors(): DatePickerColors {
 
 /**
  * The app's date picker, on [initial] and the month of [shows], with no day before [earliest] or after [latest]. Material's
- * picker is civil only, so its title and headline add the Hebrew dates (ADR 0038). [onDone] gets the date or null.
+ * picker is civil only, so its title and headline add the Hebrew dates. [onDone] gets the date or null.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

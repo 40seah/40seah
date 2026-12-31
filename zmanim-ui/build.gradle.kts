@@ -1,4 +1,4 @@
-// The zmanim page, the location page and the city list: shared by 40seah and the zmanim app (ADR 0039).
+// The zmanim page, the location page and the city list: shared by 40seah and the zmanim app.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)

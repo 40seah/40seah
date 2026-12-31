@@ -19,9 +19,9 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 
-/** The numbers the calculator does not write itself (ADR 0075); histories are synthetic. */
+/** The numbers the calculator does not write itself; histories are synthetic. */
 class FixedRulesTest {
-    /** Chassidish with its fixed numbers changed: no Custom page or stored value changes them (ADR 0075). */
+    /** Chassidish with its fixed numbers changed: no Custom page or stored value changes them. */
     private fun fixed(change: (FixedRules) -> FixedRules) =
         Presets.of(PresetId.CHASSIDISH).copy(fixed = change(FixedRules.SHARED))
 

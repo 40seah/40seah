@@ -240,7 +240,7 @@ val EVERY_BEDIKAH = BedikahPlan(BedikahPlan.DAYS.associateWith { BedikahTime.ent
 /** The Chassidish preset for a woman reminded of [EVERY_BEDIKAH]. */
 val REMINDED = Presets.of(PresetId.CHASSIDISH).copy(bedikos = EVERY_BEDIKAH)
 
-/** Synthetic: days 1, 4 and 7 at [time], as a rav may tell a woman with sensitive skin (ADR 0088). */
+/** Synthetic: days 1, 4 and 7 at [time], as a rav may tell a woman with sensitive skin. */
 fun days147(time: BedikahTime = BedikahTime.MORNING) = BedikahPlan(listOf(1, 4, 7).associateWith { setOf(time) })
 
 /**
@@ -347,7 +347,7 @@ fun customSeparation(
     change: (SeparationRules) -> SeparationRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(separation = change(it.separation)) }
 
-/** [settings] for a woman whose rav is asked [question] each time (ADR 0087), whose rule may have a stricter side. */
+/** [settings] for a woman whose rav is asked [question] each time, whose rule may have a stricter side. */
 fun askedEachTime(
     question: RavQuestion,
     settings: HalachicSettings,

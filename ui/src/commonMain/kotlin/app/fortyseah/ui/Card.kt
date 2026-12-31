@@ -171,10 +171,10 @@ enum class CardKind(
     AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
     BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
 
-    /** Her rav's answers, and what he is to be asked each time (ADR 0162). */
+    /** Her rav's answers, and what he is to be asked each time. */
     RAV(Res.string.settings_rav, LineIcon.QUESTION),
 
-    /** The Zmanim settings page (ADR 0042): its rows open [Card.Zman] cards. */
+    /** The Zmanim settings page: its rows open [Card.Zman] cards. */
     ZMANIM(ZmanimRes.string.tab_zmanim, LineIcon.CLOCK),
 
     NOTIFICATIONS(Res.string.settings_notifications, LineIcon.BELL),
@@ -199,20 +199,20 @@ enum class CardKind(
     EXPORT(Res.string.settings_export, LineIcon.EXPORT),
     DELETED(Res.string.settings_deleted, LineIcon.TRASH),
 
-    /** Help: how to do each thing in the app, each opening its own page (ADR 0096). */
+    /** Help: how to do each thing in the app, each opening its own page. */
     HOW_TO(Res.string.settings_how_to, LineIcon.QUESTION),
 
     /** Help: the tour of the main screens. */
     TOUR(ShellRes.string.settings_tour, LineIcon.PLAY),
 
-    /** Help: who rules what and where it is written, by minhag and by halacha (ADR 0158). */
+    /** Help: who rules what and where it is written, by minhag and by halacha. */
     SOURCES(Res.string.settings_sources, LineIcon.BOOK),
 
     /** Help: every term the app explains, each opening its explanation. */
     TERMS(Res.string.settings_terms, LineIcon.GLOSSARY),
     ABOUT(ShellRes.string.settings_about, LineIcon.INFO),
 
-    /** Report a problem (ADR 0095). */
+    /** Report a problem. */
     REPORT(DiagnosticsRes.string.report_problem, under = ABOUT),
 
     /** Another city for the Zmanim tab: a choice, not a setting. */

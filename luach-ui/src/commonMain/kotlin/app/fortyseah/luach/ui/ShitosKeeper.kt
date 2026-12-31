@@ -31,7 +31,7 @@ private class TimeSetting(
     override val key: String,
 ) : PhoneSetting
 
-/** The shitos he goes by: his preset's, but for the zmanim he changed (ADR 0135). Only what he chose is stored. */
+/** The shitos he goes by: his preset's, but for the zmanim he changed. Only what he chose is stored. */
 class ShitosKeeper(
     private val store: Store,
 ) {
@@ -53,7 +53,7 @@ class ShitosKeeper(
             seenFrom = height.takeIf { byHeight },
         )
 
-    /** Whether netz and shkiah go by the height of his town (ADR 0156), wherever it has one to go by. */
+    /** Whether netz and shkiah go by the height of his town, wherever it has one to go by. */
     var byHeight: Boolean by settings.switch(LuachSetting.BY_HEIGHT, atFirst = false)
 
     /** The height of the last place it was read for, so that his alerts need not open the city list. */
@@ -152,7 +152,7 @@ class ShitosKeeper(
     var chanukah: ChanukahLighting by
         settings.choice(LuachSetting.CHANUKAH_LIGHTING, ChanukahLighting.entries, ChanukahLighting.NIGHTFALL) { it.key }
 
-    /** What the compass goes by (ADR 0157): how Yerushalayim is worked out, and its large mark. */
+    /** What the compass goes by: how Yerushalayim is worked out, and its large mark. */
     val facing: FacingChoice get() = FacingChoice(facingLine, facingLarge)
     var facingLine: Line by settings.choice(LuachSetting.FACING_LINE, Line.entries, FacingChoice().line) { it.key }
 

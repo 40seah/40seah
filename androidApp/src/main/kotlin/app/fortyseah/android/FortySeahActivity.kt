@@ -24,7 +24,7 @@ class FortySeahActivity : AppActivity<AndroidPlatform>() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         secure(model.flag(Flag.APP_LOCK))
-        // No password manager is offered the export passphrase, nor anything else typed here (ADR 0058).
+        // No password manager is offered the export passphrase, nor anything else typed here.
         window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
     }
 

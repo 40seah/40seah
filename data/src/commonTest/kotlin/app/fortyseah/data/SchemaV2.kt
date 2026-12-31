@@ -1,6 +1,6 @@
 package app.fortyseah.data
 
-/** Schema version 2 exactly as it shipped (ADR 0031 dropped the elevation). Never edit: later schemas must migrate from this. */
+/** Schema version 2 exactly as it shipped (it has no elevation). Never edit: later schemas must migrate from this. */
 object SchemaV2 {
     val statements: List<String> =
         listOf(

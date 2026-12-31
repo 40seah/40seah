@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Help, Mekoros: every text of it and only those. Hebrew is in values-he, and the build copies it for Yiddish (ADR 0158).
+  Help, Mekoros: every text of it and only those. Hebrew is in values-he, and the build copies it for Yiddish.
   A halacha's are mekoros_<rule>_what, _<preset> for one with a ruling of its own, and _other where there is any.
   \u200e keeps a page number and the Hebrew quote after it in their order, in an English line.
 -->

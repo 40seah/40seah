@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.TodayView
 
-/** The hidden countdown on Today (ADR 0019). Lives only in memory: never stored, logged, exported or backed up. */
+/** The hidden countdown on Today. Lives only in memory: never stored, logged, exported or backed up. */
 class SecretCountdown(
     private val start: Int = START,
 ) {

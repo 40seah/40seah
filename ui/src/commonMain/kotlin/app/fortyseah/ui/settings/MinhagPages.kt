@@ -139,7 +139,7 @@ internal fun MinhagGroupPage(
     }
 }
 
-/** What a tap on a minhag does in Settings: where it changes anything, it says what and asks first (ADR 0161). */
+/** What a tap on a minhag does in Settings: where it changes anything, it says what and asks first. */
 @Composable
 private fun rememberMinhagPick(model: AppModel): (PresetId) -> Unit {
     val settings = model.rememberHalachic()
@@ -284,7 +284,7 @@ private fun RuleSections(
     Section(stringResource(Res.string.group_times)) {
         CalendarTimeRows(settings.time) { model.pages.open(Card.Zman(it)) }
     }
-    // A rule her rav answered is changed only on the questions page (ADR 0162).
+    // A rule her rav answered is changed only on the questions page.
     RulesByTopic(SettingsCodec.rules.filter { !it.setByRav(settings) }) { rule ->
         RuleRow(settings, rule, onClick = rule.ownCard(settings)?.let { { model.pages.open(it) } })
     }

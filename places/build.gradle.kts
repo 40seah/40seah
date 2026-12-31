@@ -1,4 +1,4 @@
-// Places, and the city list's file and search: shared with the zmanim app, so no niddah rule goes here (ADR 0107).
+// Places, and the city list's file and search: shared with the zmanim app, so no niddah rule goes here.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)

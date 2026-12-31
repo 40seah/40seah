@@ -12,7 +12,7 @@ internal val PresetId.bedikahSetsVestos: Boolean
             .of(this)
             .vestos.bedikahBlood.setsVestos
 
-/** The vestos of a period with more than one flow: the bleeding stopped at a hefsek, or weeks passed (ADR 0129). */
+/** The vestos of a period with more than one flow: the bleeding stopped at a hefsek, or weeks passed. */
 class FlowsInOnePeriodTest {
     /** The days of January 2027 on which a vest was set, by whether the preset sets one for blood on a bedikah. */
     private fun vestDays(

@@ -19,7 +19,7 @@ data class TodayChoices(
     val seen: Set<String>,
 )
 
-/** Everything the zmanim app's Today shows at one moment: [HalachicClock.today]'s answer (ADR 0139). */
+/** Everything the zmanim app's Today shows at one moment: [HalachicClock.today]'s answer. */
 data class Today(
     /** The day it is, which turns at nightfall, or at chatzos halaylah where no nightfall comes. */
     val day: CalendarDay,

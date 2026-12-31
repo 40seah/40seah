@@ -188,7 +188,7 @@ class KosherZmanim(
 internal fun Place.geoLocation(meters: Int = 0): GeoLocation =
     GeoLocation(label.orEmpty(), latitude, longitude, meters.toDouble(), timeZone)
 
-/** The library's own are 40 minutes everywhere; its notes give these for Israel (ADR 0135). */
+/** The library's own are 40 minutes everywhere; its notes give these for Israel. */
 private const val ATERET_TORAH_MINUTES_IN_ISRAEL = 25.0
 
 /**

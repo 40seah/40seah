@@ -897,7 +897,7 @@
     <string name="minhag_change_now">Now: %1$s</string>
     <string name="minhag_change_then">Will be: %1$s</string>
     <string name="minhag_change_moot">Decided by another rule</string>
-    <!-- Explanations: what a tapped term means (ADR 0068) -->
+    <!-- Explanations: what a tapped term means -->
     <string name="term_niddah">A woman’s state from the start of her period until she immerses in the [mikvah](mikvah). All that time husband and wife stay apart and keep the harchakos, the rules of distance. On the calendar, crimson marks the days through the first day a [hefsek](hefsek) can be done, and a crimson outline marks the days after that, until it is done. Through the [seven clean days](seven_clean_days) she is still niddah.</string>
     <string name="term_sighting">Seeing blood that starts a period. From that moment she is [niddah](niddah), and the app counts the days and the [vestos](vestos) from it, so enter it with the time it was seen.</string>
     <string name="term_apart">Husband and wife may not be together now. While she is [niddah](niddah), through the [seven clean days](seven_clean_days) too, they also keep the harchakos, the rules of distance. During an [onah](onah) only the onah’s own rules apply.</string>
@@ -931,7 +931,7 @@
     <string name="term_forty_seah">The least water a kosher [mikvah](mikvah) must hold, roughly 330 to 575 liters by the common shiurim. The app is named after it.</string>
     <string name="term_title_rav">Rav</string>
     <string name="term_title_vestos">Vestos</string>
-    <!-- ADR 0066's, for KosherKotlin's "Twilight" (ADR 0121) -->
+    <!-- The owner's word, for KosherKotlin's "Twilight" -->
     <string name="term_title_bein_hashmashos">Bein hashmashos</string>
     <string name="term_title_tisha_bav_postponed">Postponed Tishah B’Av</string>
     <string name="term_title_taharas_hamishpacha">Taharas hamishpacha</string>
@@ -940,7 +940,7 @@
     <string name="settings_terms">Terms</string>
     <string name="terms_hint">Tap an underlined word to see what it means</string>
 
-    <!-- Help, FAQ (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
+    <!-- Help, FAQ: how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="tour_today_title">See where you stand</string>
     <string name="tour_today_line">Today shows whether you are apart or permitted, which day it is, and what comes next.</string>
@@ -1087,7 +1087,7 @@
     <string name="how_to_new_phone_4">Enter the passphrase and tap Restore</string>
     <string name="how_to_new_phone_note">On an Android phone with Backup on, your entries also come back when the app is restored on the new phone.</string>
 
-    <!-- Settings search (ADR 0108): search_<card>, what else one may type for a card than its name. No screen shows
+    <!-- Settings search: search_<card>, what else one may type for a card than its name. No screen shows
          them. -->
     <string name="search_language">English Hebrew Yiddish translation</string>
     <string name="search_minhag">preset rules opinions poskim Shulchan Aruch</string>

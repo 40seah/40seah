@@ -377,7 +377,7 @@ internal class VestosProjection(
                         listOf { it > fixed.beinonisSecondDay }
                     }
 
-                    // YT 189:1, from day 31; when it ends is not stated, so as the option above (ADR 0044).
+                    // YT 189:1, from day 31; when it ends is not stated, so as the option above.
                     LongCycles.AFTER_THREE_PAST_30 -> {
                         listOf { it > first }
                     }

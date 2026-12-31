@@ -1,6 +1,6 @@
 {
   "name": "A late hefsek is awaited from the deadline of day 5",
-  "notes": "Sunset on Thursday 3 December is 4:28 PM (ADR 0125). Synthetic.",
+  "notes": "Sunset on Thursday 3 December is 4:28 PM. Synthetic.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "range": ["2026-11-29", "2026-12-13"],
   "entries": [

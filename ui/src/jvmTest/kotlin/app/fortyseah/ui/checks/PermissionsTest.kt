@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** What the zmanim app declares, so that it cannot send or copy anything, as PRIVACY.md promises (ADR 0132). */
+/** What the zmanim app declares, so that it cannot send or copy anything, as PRIVACY.md promises. */
 class PermissionsTest {
     private val manifest = SourceScan.file("zmanimApp/src/main/AndroidManifest.xml").readText()
 
@@ -20,7 +20,7 @@ class PermissionsTest {
         assertEquals(listOf("INTERNET"), names(removed))
     }
 
-    /** By its name alone: Jetpack Glance would bring WorkManager's permissions, one for the network (ADR 0160). */
+    /** By its name alone: Jetpack Glance would bring WorkManager's permissions, one for the network. */
     @Test
     fun theWidgetsHaveOnlyTheLibraryThatAsksForNothing() {
         val modules = Regex("""module = "([^"]+)"""").findAll(SourceScan.file("gradle/libs.versions.toml").readText())

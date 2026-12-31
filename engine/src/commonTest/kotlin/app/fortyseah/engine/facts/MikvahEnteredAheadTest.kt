@@ -26,7 +26,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** A mikvah entered by day for that night: until its nightfall she has not immersed (ADR 0120); synthetic. */
+/** A mikvah entered by day for that night: until its nightfall she has not immersed; synthetic. */
 class MikvahEnteredAheadTest {
     /** Mikvah night of the sample separation. */
     private val thursday = LocalDate(2026, 12, 10)

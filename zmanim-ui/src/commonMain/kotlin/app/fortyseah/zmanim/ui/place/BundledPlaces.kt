@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** The city list that ships in the app (ADR 0033), read once per process and by one caller at a time. */
+/** The city list that ships in the app, read once per process and by one caller at a time. */
 object BundledPlaces {
     private val lock = Mutex()
     private var loaded: OfflineLocationService? = null

@@ -76,7 +76,7 @@ sealed interface Drop {
 
 /**
  * The tile held, if any, and where it would land: the others make way for it at once, in the order the drop gives.
- * Compose has no grid whose items are dragged (ADR 0149).
+ * Compose has no grid whose items are dragged.
  */
 @Stable
 class TileDrag internal constructor(

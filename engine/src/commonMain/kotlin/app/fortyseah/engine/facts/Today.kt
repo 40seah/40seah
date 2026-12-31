@@ -133,7 +133,7 @@ enum class OnahReason {
 }
 
 /**
- * One line of status, whose times are to the minute on their strict side (ADR 0126); the screen turns it into text.
+ * One line of status, whose times are to the minute on their strict side; the screen turns it into text.
  * Whether she is permitted or separated is not a line: the status word above the button says it, from [Ring.tone].
  */
 sealed interface StatusLine {
@@ -273,7 +273,7 @@ data class TodayView(
     val afterBedikah: Boolean = false,
     /** Where things stand, before a note took its place: the day card's line. */
     val standing: StatusLine? = lines.firstOrNull(),
-    /** A question her rav is to be asked each time came up (ADR 0162): a mark asks her to ask him. */
+    /** A question her rav is to be asked each time came up: a mark asks her to ask him. */
     val askRav: Boolean = false,
 ) {
     /** The status word and the glow behind the button: permitted, or separated in the color of why. */

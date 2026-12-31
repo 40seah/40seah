@@ -87,7 +87,7 @@
     <string name="motzei_shabbos">Motzei Shabbos</string>
 
     <!-- The times the calendar counts by, and when Shabbos or Yom Tov ends -->
-    <!-- KosherKotlin's names (ZmanType), but for Havdalah, which it has none for (ADR 0121) -->
+    <!-- KosherKotlin's names (ZmanType), but for Havdalah, which it has none for -->
     <string name="zman_nightfall">Nightfall</string>
     <string name="zman_candle_lighting">Candle lighting</string>
     <string name="zman_havdalah">Havdalah</string>

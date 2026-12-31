@@ -291,11 +291,11 @@ fun hebrewNumber(number: Int): String = if (writesHebrew()) hebrewNumeral(number
 @Composable
 private fun writesHebrew(): Boolean = stringResource(Res.string.hebrew_numerals) == "true"
 
-/** A day's holiday or fast and its Rosh Chodesh, by KosherKotlin's names (ADR 0109); null on a day with neither. */
+/** A day's holiday or fast and its Rosh Chodesh, by KosherKotlin's names; null on a day with neither. */
 @Composable
 fun holidayText(day: CalendarDay): String? = dateLineOrNull(day.names(writesHebrew()))
 
-/** The [day]'s piece of the [limud] by its library's names (ADR 0155); null before its cycle began. */
+/** The [day]'s piece of the [limud] by its library's names; null before its cycle began. */
 @Composable
 fun readingText(
     day: CalendarDay,

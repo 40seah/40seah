@@ -15,7 +15,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-/** A shailah with no answer when she enters the mikvah keeps her separated until it has one (ADR 0120); synthetic. */
+/** A shailah with no answer when she enters the mikvah keeps her separated until it has one; synthetic. */
 class OpenShailahTest {
     /** Mikvah night of the sample separation. */
     private val thursday = LocalDate(2026, 12, 10)

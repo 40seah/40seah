@@ -888,7 +888,7 @@
     <string name="minhag_change_now">יעצט: %1$s</string>
     <string name="minhag_change_then">וועט זיין: %1$s</string>
     <string name="minhag_change_moot">ווענדט זיך אין אן אנדער כלל</string>
-    <!-- Explanations: what a tapped term means (ADR 0068) -->
+    <!-- Explanations: what a tapped term means -->
     <string name="term_niddah">דער מצב פון א פרוי פון אנהייב וסת ביז זי טובלט זיך אין [מקוה](mikvah). די גאנצע צייט זענען מאן און ווייב אפגעשיידט און היטן די הרחקות. אינעם קאלענדאר צייכנט דער רויטער קאליר די טעג ביזן סוף פון ערשטן טאג וואס מען קען מאכן א [הפסק טהרה](hefsek), און א רויטע ליניע די טעג נאכדעם, ביז מען מאכט עס. אויך אין [די זיבן ריינע טעג](seven_clean_days) איז זי נאך א נדה.</string>
     <string name="term_sighting">ווען זי זעהט בלוט וואס הייבט אן א וסת. פון דעמאלט אן איז זי א [נדה](niddah), און די עפ ציילט דערפון די טעג און די [וסתות](vestos), דערפאר פארשרייבט מען עס מיט דער צייט ווען זי האט געזעהן.</string>
     <string name="term_apart">מאן און ווייב טארן יעצט נישט זיין צוזאמען. ווען זי איז א [נדה](niddah), אויך אין [די זיבן ריינע טעג](seven_clean_days), היט מען אויך די הרחקות. אין אן [עונה](onah) היט מען נאר די דינים פון דער עונה.</string>
@@ -930,7 +930,7 @@
     <string name="settings_terms">ווערטער</string>
     <string name="terms_hint">דריקט אויף אן אונטערגעשטראכן ווארט צו זעהן וואס עס מיינט</string>
 
-    <!-- Help, FAQ (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
+    <!-- Help, FAQ: how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="tour_today_title">זעהט וואו איר האלט</string>
     <string name="tour_today_line">היינט ווייזט צי איר זענט אפגעשיידט אדער מותר, וועלכער טאג עס איז, און וואס קומט דערנאך.</string>
@@ -1077,7 +1077,7 @@
     <string name="how_to_new_phone_4">שרייבט אריין דעם פאסווארט און דריקט "שטעלט צוריק"</string>
     <string name="how_to_new_phone_note">אויף אן Android פאון וואו "באקאפ" איז אן, קומען די רעקארדס אויך צוריק ווען די עפ ווערט צוריקגעשטעלט אויפן נייעם פאון.</string>
 
-    <!-- Settings search (ADR 0108): search_<card>, what else one may type for a card than its name. No screen shows
+    <!-- Settings search: search_<card>, what else one may type for a card than its name. No screen shows
          them. -->
     <string name="search_language">ענגליש לשון הקודש אידיש איבערזעצן</string>
     <string name="search_minhag">כללים שיטה פוסקים שולחן ערוך</string>

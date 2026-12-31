@@ -5,7 +5,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** From when until when something is kept or may be done, each to the minute on its strict side (ADR 0126). */
+/** From when until when something is kept or may be done, each to the minute on its strict side. */
 data class ToldSpan(
     /** Null, as [until] is, where the sun gives no such time. */
     val from: Instant?,
@@ -155,7 +155,7 @@ internal fun HalachicClock.monthOfKiddushLevana(
     }
 
 /**
- * [HalachicClock.luach] by what the [sun] does that day (ADR 0127), with no time made up: Kiddush Levana is on the date
+ * [HalachicClock.luach] by what the [sun] does that day, with no time made up: Kiddush Levana is on the date
  * [kiddushLevanaIn] has it, by the [chosen] dawn, and the times of Erev Pesach are listed on it also where they do not come.
  */
 fun HalachicClock.luachBySun(

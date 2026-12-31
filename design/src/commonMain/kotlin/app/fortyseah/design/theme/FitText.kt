@@ -100,7 +100,7 @@ private fun Char.endsAWord(): Boolean = isWhitespace() || this in CharCategory.D
 
 /**
  * The theme's text sizes from [max] down, largest first: the only sizes fitted text may take, so it never lands
- * on a size of its own (ADR 0018).
+ * on a size of its own.
  */
 internal fun Typography.sizesDownFrom(max: TextUnit): List<TextUnit> =
     listOf(

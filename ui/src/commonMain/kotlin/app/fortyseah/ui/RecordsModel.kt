@@ -128,11 +128,11 @@ class RecordsModel internal constructor(
         return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, crypto) }
     }
 
-    /** The app as a problem report names it, and where reports go (ADR 0095). */
+    /** The app as a problem report names it, and where reports go. */
     val reportedApp: ReportedApp
         get() = ReportedApp(APP_NAME, core.platform.appVersion)
 
-    /** A full problem report as of now (ADR 0049), with exact places and times. */
+    /** A full problem report as of now, with exact places and times. */
     suspend fun report(): Report =
         core.now().let {
             Report(reportedApp, problemSections(store, sharing, calendar.place(), calendar.placesLeft(), it), made = it)

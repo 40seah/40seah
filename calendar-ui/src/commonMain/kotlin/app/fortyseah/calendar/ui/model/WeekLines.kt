@@ -6,7 +6,7 @@ import app.fortyseah.design.theme.Space
 
 /**
  * What every week of a month on the calendar shows, in dp at one text size: the heights of its lines and the width of
- * its widest time, each 0 where it shows none. What gives way where the room is short is decided here (ADR 0113).
+ * its widest time, each 0 where it shows none. What gives way where the room is short is decided here.
  */
 data class WeekLines(
     val number: Float,

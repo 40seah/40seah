@@ -1,6 +1,6 @@
 package app.fortyseah.zmanim
 
-/** What the sun does on a day at a place, and what the day goes by there (ADR 0127). */
+/** What the sun does on a day at a place, and what the day goes by there. */
 enum class SunKind {
     /** It sets, and nightfall comes. */
     ORDINARY,

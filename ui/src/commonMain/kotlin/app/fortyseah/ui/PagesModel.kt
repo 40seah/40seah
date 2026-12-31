@@ -7,13 +7,13 @@ import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.shell.BackStack
 import kotlinx.datetime.LocalDate
 
-/** The app's back stack: which tab and pages are open, and what opens and closes them (ADR 0065). */
+/** The app's back stack: which tab and pages are open, and what opens and closes them. */
 @OptIn(ModelWorkings::class)
 class PagesModel internal constructor(
     /** Closes the entry screen, whose page is here exactly while it holds a draft. */
     private val cancelEntry: () -> Unit,
 ) {
-    /** What is open, in the order it opened: Today at the root, the page on screen last (ADR 0065). */
+    /** What is open, in the order it opened: Today at the root, the page on screen last. */
     @ModelWorkings
     internal val opened = BackStack<Page>(Page.Home(Tab.Today))
     val stack: List<Page> get() = opened.pages

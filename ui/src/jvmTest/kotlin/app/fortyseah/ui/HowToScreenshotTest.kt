@@ -49,7 +49,7 @@ import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
 
-/** Help, FAQ: its list, its pages, and where they lead (ADR 0096). */
+/** Help, FAQ: its list, its pages, and where they lead. */
 class HowToScreenshotTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
 

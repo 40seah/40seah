@@ -48,7 +48,7 @@ class SettingsTest {
 
     @Test
     fun theChassidishDefaultsAreUnchangedByThisRelease() {
-        // Every value of the Chassidish preset, as docs/presets/presets.md lists it with its source (ADR 0083). A
+        // Every value of the Chassidish preset, as docs/presets/presets.md lists it with its source. A
         // change here is a change of the preset: say so in the pull request, with its source.
         val expected =
             mapOf(
@@ -112,7 +112,7 @@ class SettingsTest {
                 "vestos.kavua-within-24-months" to "lechumra",
             )
         assertEquals(expected, SettingsCodec.encode(Presets.of(PresetId.CHASSIDISH)))
-        // Nightfall and candle lighting are kept in the zmanim table (ADR 0042); dawn is the preset's (ADR 0086).
+        // Nightfall and candle lighting are kept in the zmanim table; dawn is the preset's.
         assertEquals(
             TimeRules(TwilightRule.MinutesAfterSunset(72), 18, Dawn.DEGREES_19_8),
             Presets.of(PresetId.CHASSIDISH).time,
@@ -152,7 +152,7 @@ class SettingsTest {
 
     @Test
     fun theStandardAshkenaziKeyIsReadAsChassidish() {
-        // The preset it replaced: phones, backups and exports may still hold its key (ADR 0028).
+        // The preset it replaced: phones, backups and exports may still hold its key.
         assertEquals(PresetId.CHASSIDISH, PresetId.of("standard-ashkenazi"))
         assertEquals(
             Presets.of(PresetId.CHASSIDISH),

@@ -1,4 +1,4 @@
-// The zmanim app, "Zmanim & Jewish Calendar", for Android (ADR 0132). What every Android app of the project needs is in
+// The zmanim app, "Zmanim & Jewish Calendar", for Android. What every Android app of the project needs is in
 // the root build file.
 plugins {
     alias(libs.plugins.android.application)

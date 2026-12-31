@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 
-/** An icon the app can have on the phone (ADR 0167). Android starts on [RING], an iPhone on the store's, [LETTERS]. */
+/** An icon the app can have on the phone. Android starts on [RING], an iPhone on the store's, [LETTERS]. */
 enum class HomeIcon(
     val title: StringResource,
     internal val drawing: DrawableResource,

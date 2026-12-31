@@ -25,7 +25,7 @@ internal class CalendarSetting(
     override val scope get() = SettingScope.SHARED
 }
 
-/** The luach times 40seah's Zmanim page can have, each with its shitos; the zmanim app has them all (ADR 0144). */
+/** The luach times 40seah's Zmanim page can have, each with its shitos; the zmanim app has them all. */
 val OFFERED_SHITOS: Map<LuachZman, List<Shita>> =
     listOf(LuachZman.DAWN, LuachZman.MIDDAY).associateWith { it.shitos.take(2) }
 
@@ -56,7 +56,7 @@ class SettingsRepository internal constructor(
     fun withHers(minhag: HalachicSettings): HalachicSettings =
         SettingsCodec.withRavAnswers(minhag.copy(bedikos = bedikahPlan()), ravAnswers())
 
-    /** The bedikos of the seven days she is reminded of, a shared row; none until she turns them on (ADR 0103). */
+    /** The bedikos of the seven days she is reminded of, a shared row; none until she turns them on. */
     fun bedikahPlan(): BedikahPlan =
         get(bedikos)?.readAs<Map<Int, List<Int>>, BedikahPlan> { days ->
             BedikahPlan.of(days.mapValues { (_, numbers) -> numbers.mapNotNull(BedikahTime::of).toSet() })
@@ -65,7 +65,7 @@ class SettingsRepository internal constructor(
     fun saveBedikahPlan(plan: BedikahPlan) =
         put(bedikos, recordJson.encodeToJsonElement(plan.times.mapValues { (_, t) -> t.sorted().map { it.number } }))
 
-    /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
+    /** Her rav's answers, one shared row each, so they back up, sync and stay whatever the preset. */
     fun ravAnswers(): Map<RavQuestion, String> =
         RavQuestion.entries.mapNotNull { q -> text(ravKey(q))?.let { q to it } }.toMap()
 
@@ -99,7 +99,7 @@ class SettingsRepository internal constructor(
         saveRows(rows + ZmanimTable.rows(settings.time, Presets.of(settings.base).time), ::CalendarSetting)
     }
 
-    /** A new phone's preset, until she picks one, this one too, or her calendar comes with its own (ADR 0143). */
+    /** A new phone's preset, until she picks one, this one too, or her calendar comes with its own. */
     fun startOnNewPhonesPreset() = putStart(preset, JsonPrimitive(PresetId.NEW_PHONE.key))
 
     /** She went on with the preset a new phone marked: it is her pick from now on. */

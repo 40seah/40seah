@@ -39,7 +39,7 @@ data class ReportSection(
 
 /**
  * A problem report as one text file: the app and phone, the person's own words, [sections] from the app, and debug
- * mode's [log]. It names no one: the apps have no accounts (ADR 0049).
+ * mode's [log]. It names no one: the apps have no accounts.
  */
 class Report(
     private val app: ReportedApp,

@@ -11,7 +11,7 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/** Everything the zmanim app's Today shows at [now] in [place], by this clock and the user's [choices] (ADR 0139). */
+/** Everything the zmanim app's Today shows at [now] in [place], by this clock and the user's [choices]. */
 fun HalachicClock.today(
     now: Instant,
     place: Place,

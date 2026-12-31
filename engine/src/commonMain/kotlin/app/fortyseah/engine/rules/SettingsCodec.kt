@@ -6,7 +6,7 @@ import app.fortyseah.zmanim.validOrNull
 
 /**
  * The topics of the Custom page, each a heading over its rules, in the order the page lists them. Its times are in
- * the zmanim table (ADR 0042).
+ * the zmanim table.
  */
 enum class RuleGroup {
     HEFSEK,
@@ -30,7 +30,7 @@ class Rule internal constructor(
     val options: List<String>,
     private val read: (HalachicSettings) -> String,
     private val write: (HalachicSettings, String) -> HalachicSettings,
-    /** The question an earlier version left to her rav, if any: his answer still sets the rule (ADR 0162). */
+    /** The question an earlier version left to her rav, if any: his answer still sets the rule. */
     val question: RavQuestion? = null,
     /**
      * What stands in any minhag while he is to be asked each time, or where he noted the app's way before this rule was
@@ -307,7 +307,7 @@ object SettingsCodec {
     fun ruleFor(question: RavQuestion): Rule? = rules.firstOrNull { it.question == question }
 
     /**
-     * [settings] with her rav's [answers] (ADR 0087), each setting its question's rule ([Rule.answered]) whatever the
+     * [settings] with her rav's [answers], each setting its question's rule ([Rule.answered]) whatever the
      * minhag's own. One that does not fit its question, such as one a later version dropped, is left out.
      */
     fun withRavAnswers(

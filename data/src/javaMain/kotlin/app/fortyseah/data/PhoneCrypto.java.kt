@@ -27,7 +27,7 @@ import javax.crypto.spec.SecretKeySpec
 actual fun phoneCrypto(): PhoneCrypto? = JcaPhoneCrypto
 
 /**
- * The provider's PBKDF2WithHmacSHA256 reads the passphrase as UTF-8 everywhere the app runs (ADR 0025); NFC makes a
+ * The provider's PBKDF2WithHmacSHA256 reads the passphrase as UTF-8 everywhere the app runs; NFC makes a
  * file open on any phone.
  */
 internal object JcaPhoneCrypto : PhoneCrypto {

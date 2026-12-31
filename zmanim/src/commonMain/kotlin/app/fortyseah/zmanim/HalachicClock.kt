@@ -66,7 +66,7 @@ data class PlaceHeight(
 
 /**
  * Whether netz and shkiah may go by a height at this place at all: not abroad, where a town can be high on a plain that
- * hides the last of the sun (ADR 0156).
+ * hides the last of the sun.
  */
 val Place.mayGoByHeight: Boolean get() = inIsrael
 
@@ -76,7 +76,7 @@ val Place.mayGoByHeight: Boolean get() = inIsrael
  */
 class HalachicClock(
     val rules: TimeRules = TimeRules(),
-    /** The height [sunDay] shows netz and shkiah from, the zmanim app's alone; null for sea level (ADR 0156). */
+    /** The height [sunDay] shows netz and shkiah from, the zmanim app's alone; null for sea level. */
     private val seenFrom: PlaceHeight? = null,
 ) {
     /**
@@ -169,7 +169,7 @@ class HalachicClock(
         chosen: Map<LuachZman, List<Shita>>,
     ): List<LuachTime> = KosherZmanim(rules).luach(date, place, chosen)
 
-    /** What the sun does on [date] at [place], and the times to go by there (ADR 0127). */
+    /** What the sun does on [date] at [place], and the times to go by there. */
     fun sunDay(
         date: LocalDate,
         place: Place,
@@ -311,7 +311,7 @@ class HalachicClock(
 
     /**
      * Halfway from [sunset] to the next sunrise, or [FALLBACK_NIGHTFALL_MINUTES] after it if none follows, where
-     * KosherKotlin's `chatzosHalayla` gives solar midnight instead (ADR 0121).
+     * KosherKotlin's `chatzosHalayla` gives solar midnight instead.
      */
     private fun middleOfNightAfter(
         sunset: Instant,
@@ -383,7 +383,7 @@ data class DayBoundaries(
 
     /**
      * Rabbeinu Tam's bein hashmashos: 3¼ of the 4 mil to nightfall, 58.5 minutes at 72 as KosherJava has it.
-     * The app scales it the same way for any other nightfall (ADR 0047).
+     * The app scales it the same way for any other nightfall.
      */
     val rabbeinuTamBeinHashmashos: Instant get() = sunset + (nightfall - sunset) * MIL_SIXTEENTHS / SIXTEENTHS
 
@@ -398,6 +398,6 @@ private fun halfway(
 /** KosherKotlin asks its half of a day or a night of a calendar, but reads only the two times given. */
 private val ANY_CALENDAR = ZmanimCalendar()
 
-/** 13 of 16: 3¼ of 4 mil (ADR 0047); no sefer cited yet. */
+/** 13 of 16: 3¼ of 4 mil; no sefer cited yet. */
 private const val MIL_SIXTEENTHS = 13
 private const val SIXTEENTHS = 16

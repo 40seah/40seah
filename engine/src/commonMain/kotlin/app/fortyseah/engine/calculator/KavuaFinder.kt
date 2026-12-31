@@ -31,7 +31,7 @@ internal class KavuaFinder(
     private val bedikahEntries: List<Entry>,
     private val entered: OnahSlot?,
 ) {
-    /** Every vest kavua that was set, oldest first: each pattern found, by itself (ADR 0152). */
+    /** Every vest kavua that was set, oldest first: each pattern found, by itself. */
     fun find(): List<SetKavua> {
         if (ves.vestKavua == VestKavua.KAVUA_NOT_KEPT) return emptyList()
         if (record.sources.isEmpty() && record.findings.isEmpty()) return emptyList()
@@ -397,7 +397,7 @@ internal class KavuaFinder(
      */
     private fun checked(onah: OnahSlot): Boolean {
         if (ves.kavuaUprooting == KavuaUprooting.BY_ITSELF || onah >= checkNotNull(entered)) return true
-        // Each bedikah in the onah as kept where it was recorded (ADR 0082).
+        // Each bedikah in the onah as kept where it was recorded.
         return bedikahEntries.any { b -> windows.of(onah, b.place).let { w -> b.at in w.start..<w.end } }
     }
 

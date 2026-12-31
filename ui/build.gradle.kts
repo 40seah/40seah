@@ -42,7 +42,7 @@ kotlin {
             // An app's frame: its back stack, its clock, What's new, Settings' frame, the languages, its notifications.
             api(project(":shell"))
             implementation(libs.kotlinx.coroutines.core)
-            // A countdown pauses while Back is held (ADR 0065).
+            // A countdown pauses while Back is held.
             implementation(libs.navigationevent.compose)
         }
         commonTest.dependencies {
@@ -60,7 +60,7 @@ compose.resources {
     publicResClass = false
 }
 
-// AppMark draws the layers of Android's launcher icons, so the app shows the icon the phone does (ADRs 0134 and 0167).
+// AppMark draws the layers of Android's launcher icons, so the app shows the icon the phone does.
 tasks.named<Sync>("aliasLanguageResources") {
     from(rootDir.resolve("androidApp/src/main/res/drawable")) {
         include("ic_launcher_background.xml", "ic_launcher_*foreground.xml")

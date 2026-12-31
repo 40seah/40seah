@@ -17,7 +17,7 @@ data class ChangedEntry(
     val now: EntryDay?,
 )
 
-/** Her entries that an update counts for another day, until she has seen to each (ADR 0124). */
+/** Her entries that an update counts for another day, until she has seen to each. */
 @OptIn(ModelWorkings::class)
 class UpdateCheckModel internal constructor(
     private val core: ModelCore,

@@ -4,7 +4,7 @@ import app.fortyseah.testing.rulesUnlike
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The General Ashkenazi preset, by Shiurei Shevet Halevi (ADR 0143). Sources are in docs/presets. */
+/** The General Ashkenazi preset, by Shiurei Shevet Halevi. Sources are in docs/presets. */
 class GeneralAshkenaziPresetTest {
     private val general = Presets.of(PresetId.GENERAL_ASHKENAZI)
 

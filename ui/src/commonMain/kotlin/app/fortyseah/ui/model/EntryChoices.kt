@@ -18,7 +18,7 @@ object EntryChoices {
             EntryType.STOPPED_NURSING,
         )
 
-    /** What a shailah can be about in the niddah days before a hefsek, when a spot is only kept (ADR 0129). */
+    /** What a shailah can be about in the niddah days before a hefsek, when a spot is only kept. */
     val beforeHefsek: List<ShailahKind> = listOf(ShailahKind.SPOTTING)
 
     /**

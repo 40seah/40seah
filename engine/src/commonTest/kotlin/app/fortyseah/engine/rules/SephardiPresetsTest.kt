@@ -32,7 +32,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The Shulchan Aruch root, R. Ovadia Yosef and R. Mordechai Eliyahu (ADR 0044), each override and each new option,
+ * The Shulchan Aruch root, R. Ovadia Yosef and R. Mordechai Eliyahu, each override and each new option,
  * on synthetic histories in Brooklyn. Sources are in docs/presets.
  */
 private const val DATE_KAVUA = "kavua-hachodesh10"
@@ -659,7 +659,7 @@ class SephardiPresetsTest {
 
     @Test
     fun afterTwentyFourMonthsADateKavuaWhoseFirstDateFallsInANewPregnancyIsGoneAfterTheNext() {
-        // That date does not count (ADR 0170), so the one after the miscarriage is as the first.
+        // That date does not count, so the one after the miscarriage is as the first.
         val h = dateKavuaThenABirth()
         val first = hebrewDay(10, endOfTwentyFourMonths)
         h.sighting("${first.plusDays(-20)}T10:00")
@@ -748,7 +748,7 @@ class SephardiPresetsTest {
 
     @Test
     fun aPregnancyStopsVestosAfterNinetyDaysFromTheMikvahNight() {
-        // Three Hebrew months end a day sooner, on 8 Nisan, 15 April (ADR 0169).
+        // Three Hebrew months end a day sooner, on 8 Nisan, 15 April.
         val h = earlyPregnancy()
         listOf(root, roy, rme).forEach {
             assertNull(h.status("2027-04-15T12:00", it).vestosPausedBy, "${it.preset}")

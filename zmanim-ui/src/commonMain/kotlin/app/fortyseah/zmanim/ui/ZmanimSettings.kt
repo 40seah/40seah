@@ -57,7 +57,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
- * The Zmanim settings page (ADR 0042): the times the calendar counts by, then the luach times. [onOpen] opens a
+ * The Zmanim settings page: the times the calendar counts by, then the luach times. [onOpen] opens a
  * row's card by its zmanim table key; the app that hosts the page says which are [offered] and saves each change.
  */
 @Composable

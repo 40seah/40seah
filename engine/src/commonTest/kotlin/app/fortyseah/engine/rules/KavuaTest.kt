@@ -262,7 +262,7 @@ class KavuaTest {
         listOf("2027-04-29", "2027-06-01", "2027-07-05").forEach { h.sighting("${it}T10:00") }
         assertTrue(h.isSetAsideBy("2027-07-05T10:00", settings), "uprooted by three periods off it")
         // A flow the day after a finding is that finding's period: the interval still counts from the finding.
-        // So too weeks into a wait that a stain began (ADR 0129).
+        // So too weeks into a wait that a stain began.
         for (before in listOf<History.() -> Unit>({}, { spotting("2027-04-04T10:00", ShailahOutcome.NIDDAH) })) {
             val flow =
                 findings(fourWeeksApart).apply {

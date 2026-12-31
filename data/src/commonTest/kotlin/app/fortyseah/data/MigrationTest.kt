@@ -50,7 +50,7 @@ class MigrationTest {
             assertEquals(EntryType.SIGHTING, entry.type)
             assertEquals("Brooklyn, NY", entry.place.label)
             assertEquals("America/New_York", entry.place.tzId)
-            // The switch that hid Today's check-offs is gone (ADR 0088).
+            // The switch that hid Today's check-offs is gone.
             assertEquals(null, store.settings.all()["bedikah-ticks-hidden"])
             // The migrated database takes new writes.
             store.entries.delete(entry.id)
