@@ -284,12 +284,12 @@
     <string name="option_kavua_not_kept_short">מען היט נישט אפ</string>
     <string name="rule_vestos_kavua_uprooting">וואס רייסט אפ א וסת קבוע</string>
     <string name="rule_vestos_kavua_uprooting_short">וואס רייסט אפ</string>
-    <string name="option_needs_bedikah">א מאל ציילט נאר מיט א בדיקה אין דער עונה</string>
+    <string name="option_needs_bedikah">א מאל ציילט נאר מיט א בדיקה אין דער עונה. אן א בדיקה היט מען אפ אויך די עונה בינונית</string>
     <string name="option_needs_bedikah_short">נאר מיט א בדיקה</string>
-    <string name="option_stands_with_no_bedikah">א מאל ציילט נאר מיט א בדיקה אין דער עונה. אן א בדיקה בלייבט דער וסת קבוע ווי פריער</string>
-    <string name="option_stands_with_no_bedikah_short">אן א בדיקה האלט ער</string>
-    <string name="option_by_itself">עס איז גענוג אז די עונה גייט פארביי</string>
-    <string name="option_by_itself_short">די עונה גייט פארביי</string>
+    <string name="option_stands_with_no_bedikah">א מאל ציילט נאר מיט א בדיקה אין דער עונה. אן א בדיקה קומט די עונה בינונית נישט צוריק</string>
+    <string name="option_stands_with_no_bedikah_short">בדיקה, אן בינונית</string>
+    <string name="option_by_itself">עס איז גענוג אז די עונה גייט אדורך</string>
+    <string name="option_by_itself_short">די עונה גייט אדורך</string>
     <string name="rule_vestos_kavua_after_changes">א וסת קבוע נאך דריי ראיות נאכאנאנד נישט אין זיין צייט</string>
     <string name="rule_vestos_kavua_after_changes_short">נאך דריי ענדערונגען</string>
     <string name="option_comes_back">א הפלגה אדער א יום החודש קומט צוריק נאך איין ראיה אין זיין צייט; פריערדיגע ראיות רייסן נישט אפ א וסת קבוע</string>
@@ -607,7 +607,7 @@
     <string name="rule_vestos_beside_kavua_short">ראיה נישט אויפן וסת</string>
     <string name="option_stray_kept">מען היט אויך אפ איר יום החודש און הפלגה</string>
     <string name="option_stray_kept_short">מען היט אויך אפ</string>
-    <string name="option_stray_and_beinonis_kept">מען היט אויך אפ איר יום החודש און הפלגה, און די עונה בינונית, אויך ווען דער וסת קבוע גייט פארביי פאר טאג ל׳</string>
+    <string name="option_stray_and_beinonis_kept">מען היט אויך אפ איר יום החודש און הפלגה, און די עונה בינונית, אויך ווען דער וסת קבוע גייט אדורך פאר טאג ל׳</string>
     <string name="option_stray_and_beinonis_kept_short">אויך עונה בינונית</string>
     <string name="rule_vestos_beinonis_in_early_pregnancy">עונה בינונית אין אנהייב הריון, ווען עס קומט נישט קיין ראיה</string>
     <string name="rule_vestos_beinonis_in_early_pregnancy_short">אנהייב הריון</string>

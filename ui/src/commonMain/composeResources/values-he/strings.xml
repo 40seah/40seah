@@ -288,10 +288,10 @@
     <string name="option_kavua_not_kept_short">לא חוששים לו</string>
     <string name="rule_vestos_kavua_uprooting">מה עוקר וסת קבוע</string>
     <string name="rule_vestos_kavua_uprooting_short">מה עוקר</string>
-    <string name="option_needs_bedikah">עונה שעברה נחשבת רק אם בדקה בתוך העונה</string>
+    <string name="option_needs_bedikah">עונה שעברה נחשבת רק אם בדקה בתוך העונה. אחרי עונה בלי בדיקה חוששים גם לעונה בינונית</string>
     <string name="option_needs_bedikah_short">עונה שעברה בבדיקה</string>
-    <string name="option_stands_with_no_bedikah">עונה שעברה נחשבת רק אם בדקה בתוך העונה. אחרי עונה בלי בדיקה הווסת הקבוע עומד כמקודם</string>
-    <string name="option_stands_with_no_bedikah_short">בלי בדיקה הוא עומד</string>
+    <string name="option_stands_with_no_bedikah">עונה שעברה נחשבת רק אם בדקה בתוך העונה. עונה בלי בדיקה אינה מחזירה את העונה הבינונית</string>
+    <string name="option_stands_with_no_bedikah_short">בדיקה, בלי בינונית</string>
     <string name="option_by_itself">די בכך שהעונה עברה</string>
     <string name="option_by_itself_short">די בכך שהעונה עברה</string>
     <string name="rule_vestos_kavua_after_changes">וסת קבוע אחרי שלוש ראיות רצופות שלא בזמנו</string>
