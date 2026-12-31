@@ -1,6 +1,6 @@
 # Tests
 
-Source: CONTRIBUTING.md "Before you start", docs/HELPERS.md "Test fixtures", ADRs 0024 and 0159.
+Source: CONTRIBUTING.md "Before you start", docs/HELPERS.md "Test fixtures".
 
 - Places, clocks and stores come from `:testing` (`TestPlaces`, `TestClock`, `emptyStore` and the rest), and 40seah's
   histories and stores from `:testkit` (`History`, `freshStore`). Never build your own Brooklyn, clock or in-memory

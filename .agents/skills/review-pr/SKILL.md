@@ -6,7 +6,7 @@ description: "Have a branch or pull request of either app reviewed: which review
 # Having a change reviewed
 
 You run this for a change you made or were asked to review. The reviewers are separate skills, each run in a fresh
-agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
+agent. What holds for all of them is in `docs/rules/reviews.md`.
 
 ## 1. Make it ready
 

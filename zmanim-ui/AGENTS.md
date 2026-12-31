@@ -5,3 +5,5 @@ These rules add to the root AGENTS.md, which applies here too. Read each file be
 - @../docs/rules/shared-modules.md
 - @../docs/rules/screens.md
 - @../docs/rules/text.md
+
+Both apps pick a place only through `LocationChoices`. Never build a second picker.

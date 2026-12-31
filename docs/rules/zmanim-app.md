@@ -1,6 +1,6 @@
 # The zmanim app's own rules
 
-Source: ADRs 0126, 0127, 0132, 0133, 0135, 0139, 0148, 0149, 0156, 0157, 0160, 0165, 0166 and 0171, PRIVACY.md
+The reasons are in docs/decisions/zmanim.md and screens.md. See PRIVACY.md
 "Zmanim & Jewish Calendar".
 `SharedModulesTest`, `PermissionsTest`, `LuachPaletteTest` and `ZmanNamesTest` check part of this.
 
@@ -19,31 +19,26 @@ code comments, documents and texts.
 - What today is (`CalendarDay`, `Observances.kt`), what the sun does that day (`HalachicClock.sunDay`), each time by its
   shita and the minute it is told to are all worked out in `zmanim`. A screen puts the answers in order and gives them
   words.
-- Whose shitos he goes by is `ShitosKeeper`'s to say (ADR 0135). Every list of times takes its `clock` and `shitos`.
+- Whose shitos he goes by is `ShitosKeeper`'s to say. Every list of times takes its `clock` and `shitos`.
 - Only netz and shkiah, and what is told as either, may go by his town's height: `DayZmanim`'s `seenSunrise` and
   `seenSunset`. Every other time is counted from the level ones, but for Chanukah candles 20 minutes after shkiah, and
-  one some minutes from shkiah says that it is by sea level (ADR 0156).
+  one some minutes from shkiah says that it is by sea level.
 - Everything on Today, the cards of its banner, which one leads and each tile's fact, is in what `HalachicClock.today`
-  gives, and a zman's sheet in `zmanSheet` (ADR 0139). A new card or tile starts there, with its case in `TodayTest`.
+  gives, and a zman's sheet in `zmanSheet`. A new card or tile starts there, with its case in `TodayTest`.
 - When an alert rings is what `HalachicClock.rings` gives, for the page, New alert and the phone's alarms, and none is
-  on Shabbos or Yom Tov (ADR 0148).
+  on Shabbos or Yom Tov.
 - Which way one faces for davening is `Place.facing`'s to say. The phone only tells which way it points
-  (`PhoneCompass`), whether it may be off is `CompassCheck`'s to say, and the page draws them (ADRs 0157, 0165 and
-  0171).
+  (`PhoneCompass`), whether it may be off is `CompassCheck`'s to say, and the page draws them.
 - No time is made up. A time the day does not have says why, and where the sun does not set or rise the page sends him
-  to a rav (ADRs 0127 and 0132).
-- The app tells and does not rule: Help gives its sources, and a shita the library warns of is shown with that warning
-  (ADR 0135).
+  to a rav.
+- The app tells and does not rule: Help gives its sources, and a shita the library warns of is shown with that warning.
 
 ## Its tour
 
-- It plays the app's own pages on a made-up day (`TourDay`), and never reads, asks for or saves anything of his (ADR
-  0166). When a screen's steps change, so does the `TourPage` that plays them.
+- It plays the app's own pages on a made-up day (`TourDay`), and never reads, asks for or saves anything of his. When a screen's steps change, so does the `TourPage` that plays them.
 - Its frame is `shell`'s, which 40seah's tour stands on too.
 
 ## Its home screen widgets
-
-ADR 0160 says why.
 
 - A widget works nothing out. A fact it lacks goes into `AtAGlance`, and its words into `faces`.
 - They are drawn with Android's own `RemoteViews`. No library that brings a permission, as Jetpack Glance does.
@@ -60,8 +55,7 @@ ADR 0160 says why.
 ## Words and look
 
 - A zman's English name is this app's own, "Sof zman Krias Shema", written once in `ZMAN_NAMES` (`LuachTexts.kt`) with
-  the short one a tile has. Every screen asks `zmanName`, a tile `tileName`, and `zmanText` says how one is found
-  (ADRs 0132 and 0139).
+  the short one a tile has. Every screen asks `zmanName`, a tile `tileName`, and `zmanText` says how one is found.
 - Its colors are `luachPalette` and, on the banner and the widgets, `SkyColors`, never 40seah's. `colors.xml` repeats
   those of a widget's card, which the phone turns dark by itself. A new one has to pass `LuachPaletteTest`, which holds
   that file to the palette too.
@@ -75,6 +69,6 @@ ADR 0160 says why.
 - It cannot send anything. It has no `INTERNET` permission, and the manifest takes it out even if a library asks for it.
   Nothing that needs a network goes in.
 - It asks for approximate location and, for his alerts, to notify, to ring at the exact minute and to start after a
-  restart (ADR 0148). His widgets use the exact minute too (ADR 0160). Another permission needs the owner's word first.
+  restart. His widgets use the exact minute too. Another permission needs the owner's word first.
 - It is neither backed up nor copied to a new phone.
 - PRIVACY.md has its whole policy in a section of its own, which changes with what the app does.

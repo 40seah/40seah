@@ -26,7 +26,7 @@ AGENTS.md of its modules links; what is here, and in the other files of `docs/ru
 > fast, a month or a zman, look in KosherKotlin's code, at the version the app uses, before you write, decide or ask
 > the owner anything. Use what it has: never a second calculation, a typed list of its names, or a table from its
 > numbers to names. A question to the owner says which of the choices it has. Ours stays only where it has none, or
-> where a decision record chose another answer (such as ADR 0105), with a comment beside it saying why (ADR 0121).
+> where a page in docs/decisions/ gives another answer, with a comment beside it saying why.
 
 > **CRITICAL: one source of truth for every calculation.** Each app has one calculator, the only place that works out
 > a halachic fact or a time: `engine` for 40seah, built on `zmanim`, and `zmanim` itself for the zmanim app. Each question
@@ -74,8 +74,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
   every finding.
 - A commit's subject is under 100 characters, and nothing names an AI tool as author.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish, as `docs/rules/text.md` says.
-- Use common parlance for halachic terms (ADR 0066), and in English text write "Shabbos", never "Shabbat" (ADR 0121).
-- Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.
+- Use common parlance for halachic terms, and in English text write "Shabbos", never "Shabbat".
+- Record a decision that affects the architecture, privacy or halachic rules on its topic's page in `docs/decisions/`,
+  with the `record-decision` skill.
 
 ## Halachic rules
 
@@ -87,13 +88,17 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 
 ## Rules for each part
 
-Each module, and `docs/adr` and `docs/presets`, has its own AGENTS.md with the rules for that part, and links in the
+Each module, and `docs/decisions` and `docs/presets`, has its own AGENTS.md with the rules for that part, and links in the
 rule files under `docs/rules/` that it needs (`tools/placelist` has only its README). Read it before you change a file
-there; some tools load it on their own. Three rule files apply everywhere:
+there; some tools load it on their own. Read the page of `docs/decisions/` on the subject too: it says why things are as
+they are, and what is easily undone by mistake. Three rule files apply everywhere:
 
 - Tests, in every module: @docs/rules/tests.md
 - Privacy, permissions, dependencies and build files: @docs/rules/privacy.md
 - Yiddish, before you write a single Yiddish word anywhere: @docs/rules/yiddish.md
+
+A new rule is written once: for one module in its AGENTS.md, for one app in its file under `docs/rules/`, for both in a
+shared file there. Nothing is written for one tool alone, but for the reviewers' models in `.claude/agents/`.
 
 ## Skills
 
@@ -102,7 +107,9 @@ folder. Use them:
 
 - `find-helper` before writing a helper, a piece of a screen, a formatter or a fixture.
 - `rule-change` for any change to a halachic rule, setting or preset of 40seah.
-- `new-adr` for a decision record.
+- `record-decision` when something is decided whose reason the code cannot tell.
 - `see-the-app` to look at a visible change in the app.
 - `review-pr` before a pull request is ready. It runs the reviewers: `review-calculations`, `review-bugs`, `review-ux`,
   `review-quality`, and `review-fixes` once their findings are fixed.
+
+A skill is general: it never lists faults found before. A fault that keeps coming back becomes a test.

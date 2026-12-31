@@ -1,6 +1,6 @@
 # Screens: one design
 
-Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014, 0018, 0023, 0036, 0037.
+Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", docs/decisions/screens.md.
 `DesignRulesTest`, `ContrastTest` and `FitTextTest` check part of this. Every line here is a hard rule.
 
 ## Values
@@ -28,29 +28,30 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
   `clickable`, `combinedClickable`, `selection.*`, `pointerInput`, `detectTapGestures`, `shadow`,
   `dropShadow` or `innerShadow`.
 - A page that is a task to finish or cancel, such as 40seah's entry screen, is a `SheetPage`, with Close. A place one
-  goes into, such as a setting card or a list, is a `CardPage`, with Back (ADR 0070). One of a few pages gone through in
-  order, as in setup, is a `StepPage` (ADR 0100); pages also swiped between, as in the tour, are a `StepPager` (ADR
-  0101). A step that asks first uses `askFirst`.
+  goes into, such as a setting card or a list, is a `CardPage`, with Back. One of a few pages gone through in
+  order, as in setup, is a `StepPage`; pages also swiped between, as in the tour, are a `StepPager`. A step that asks first uses `askFirst`.
 - Icons are `LineIcon`s shown with `LineIconView`. Never a `Canvas` or an image file for an icon. 40seah's own
-  icons are `AppIcon`, and `AppMark` on Welcome, from the launcher's layers (ADRs 0134 and 0167).
+  icons are `AppIcon`, and `AppMark` on Welcome, from the launcher's layers.
 - Text that must fit uses `OneLine` or `WholeWords`. Never shrink text by hand. The one exception is the calendar's
-  weeks, whose text `WeekLines` sizes, never under its normal size (ADR 0113).
+  weeks, whose text `WeekLines` sizes, never under its normal size.
 - Motion: never import `tween`, `spring` or `keyframes` in a screen. Take the spec from
   `MaterialTheme.motionScheme` and pass it through `motion`, so it stops when the phone asks for less motion.
   What a held gesture moves takes `underFinger`, a drawing that plays through once takes `playing` and stands still for
-  less motion, and a back stack is drawn with `PageStack`, whose pages stop for it themselves (ADR 0099). Nothing
-  animates without end (ADR 0037).
+  less motion, and a back stack is drawn with `PageStack`, whose pages stop for it themselves. Nothing
+  animates without end.
 - A piece that is missing is added to `parts/` or `theme/` in the lowest module that can hold it, with the screen
   that first uses it, and listed in docs/HELPERS.md in the same change. Never write it inside a screen first.
 
+- A page never works out whether it fits: it scrolls, with `FillOrScroll`. The exceptions are the calendar, the headings of
+  the Zmanim page (`Sizes.HeadingsWindow`) and the foot of 40seah's entry page (`Sizes.PinnedFootRoom`).
+
 ## Logic
 
-- Screen logic is plain Kotlin in `model/` with no Compose import, so it is tested without drawing (ADR 0014).
+- Screen logic is plain Kotlin in `model/` with no Compose import, so it is tested without drawing.
 - Every write to the store goes through the app's model or a part of it, or for the user's place through its
-  `LocationKeeper`, on the main thread. A new job of the model is a part of its own (ADR 0114, docs/HELPERS.md), which
+  `LocationKeeper`, on the main thread. A new job of the model is a part of its own (docs/HELPERS.md), which
   takes the parts it needs.
-- What a screen reads from the store it reads in a `remember(model.revision)`, which the store raises as it saves (ADR
-  0117). Never raise it for a write.
+- What a screen reads from the store it reads in a `remember(model.revision)`, which the store raises as it saves. Never raise it for a write.
 - A `when` over an enum that other screens also switch on is a sign the data belongs on the enum. Look in
   docs/HELPERS.md "Shared definitions" first.
 

@@ -1,6 +1,6 @@
 # Reviewers
 
-Source: CONTRIBUTING.md "Review checklist", ADR 0119. These rules hold for every reviewer; each one's skill,
+See CONTRIBUTING.md "Review checklist". These rules hold for every reviewer; each one's skill,
 `.agents/skills/review-<part>`, says what it checks. The `review-pr` skill says who runs when.
 
 ## You are blind
@@ -21,7 +21,7 @@ Source: CONTRIBUTING.md "Review checklist", ADR 0119. These rules hold for every
 
 1. `AGENTS.md` and CONTRIBUTING.md's "Review checklist".
 2. The AGENTS.md of every folder with a file you check, and each `docs/rules/` file it links.
-3. Every ADR the changed code or its comments name.
+3. Every page of `docs/decisions/` that the changed code or its comments name.
 
 ## Which app
 
