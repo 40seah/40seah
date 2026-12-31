@@ -589,6 +589,7 @@ beside its own.
 - `onahName`: "Night onah" or "Day onah", and for an `OnahDetail` whether it asks only for a bedikah.
 - `onahWhen`: a day already in words with its onah, "Wednesday night".
 - `onahOf`: a date's onah by its weekday, "Wednesday night", and the night after Shabbos "Motzei Shabbos".
+- `onahDateText`: the same with its date, "Wednesday night, Dec 16".
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset", "After onah" or "Before
   the mikvah", and for a tick also "During onah".
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
@@ -1364,6 +1365,7 @@ The Zmanim settings page. It only shows: the app that hosts it saves each change
 - `instantIn`: when clocks in a time zone show a local date and time, and what a time that they skip or show twice
   means. Use it rather than kotlinx-datetime's `toInstant`, which asks for that at every call.
 - `plusDays`: a date some days later or earlier.
+- `weekdayTells`: whether a date ahead is told by its weekday alone, or, from a week on, needs its date beside it.
 - `dayOfNightAfter`, `eveningBefore`: the civil date of the Hebrew day whose night begins on a civil evening, and the
   evening on which a Hebrew day's night begins.
 - `dayNumberOn`, `dayNumbered`: the number a date has in a count that starts with this day as day 1, and the date

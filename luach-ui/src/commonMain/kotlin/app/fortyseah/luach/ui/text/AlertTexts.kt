@@ -29,11 +29,10 @@ import app.fortyseah.shell.PhoneNotification
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.Ring
-import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.text.minutesWords
 import app.fortyseah.zmanim.ui.text.words
-import kotlinx.datetime.DayOfWeek
+import app.fortyseah.zmanim.weekdayTells
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -74,7 +73,7 @@ fun ringDayText(
 ): String {
     val date = place.dateOf(ring.at)
     val today = place.dateOf(now)
-    val isSoon = date < today.plusDays(DayOfWeek.entries.size)
+    val isSoon = today.weekdayTells(date)
     return when {
         date == today -> stringResource(DesignRes.string.tab_today)
         ring.isMotzeiShabbos -> if (isSoon) nightText(date) else nightDateText(date)

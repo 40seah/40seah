@@ -208,6 +208,16 @@ class TodayViewTest {
     }
 
     @Test
+    fun theNextOnahSaysWhetherItIsAWeekAway() {
+        fun next(on: LocalDate) = assertIs<StatusLine.NextOnah>(sampleCycle().todayView("${on}T10:00").lines.single())
+        val onah = next(LocalDate(2026, 12, 14)).date
+        assertEquals(
+            mapOf(1 to false, 6 to false, 7 to true, 8 to true),
+            listOf(1, 6, 7, 8).associateWith { next(onah.plusDays(-it)).aWeekAway },
+        )
+    }
+
+    @Test
     fun duringOnahBeinonisTheRingIsSolid() {
         // Day 30 from Sunday 2026-11-29 (day 1) is Monday 2026-12-28; the sighting was in the day onah.
         val v = sampleCycle().todayView("2026-12-28T12:00")

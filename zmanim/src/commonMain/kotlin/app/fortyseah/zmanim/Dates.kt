@@ -23,6 +23,9 @@ fun LocalDateTime.instantIn(tz: TimeZone): Instant = toInstant(tz, TransitionHan
 /** The civil date [days] after this one, or before it when [days] is negative. */
 fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)
 
+/** Whether the weekday alone tells which day [date] is, seen from this day: a week on, it would name a nearer one. */
+fun LocalDate.weekdayTells(date: LocalDate): Boolean = daysUntil(date) < DateTimeUnit.WEEK.days
+
 /** The civil date of the Hebrew day whose night begins on this civil evening. */
 @EngineOnly
 fun LocalDate.dayOfNightAfter(): LocalDate = plusDays(1)
