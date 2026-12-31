@@ -244,6 +244,7 @@ class MekorosTest : ScreenshotTests() {
                     .maxBy { (rule, preset) -> mekorosText(rule, preset.key)?.let { string(it).length } ?: 0 }
             opened("opened-$language", rtl, fullest, minhag)
             opened("no-period-$language", rtl, "vestos.kavua-with-no-period", PresetId.OVADIA_YOSEF)
+            opened("uprooting-$language", rtl, "vestos.kavua-uprooting", PresetId.OVADIA_YOSEF)
             opened("missed-$language", rtl, "vestos.kavua-missed-in-pregnancy", PresetId.OVADIA_YOSEF)
         }
 

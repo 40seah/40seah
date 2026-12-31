@@ -137,7 +137,7 @@ class VestosTest {
     }
 
     @Test
-    fun aKavuaOnahPassedWithNoBedikahLeavesItInDoubtBeforeTheNextPeriod() {
+    fun aKavuaOnahPassedWithNoBedikahLeavesItInDoubtBeforeTheNextPeriodOnlyByTheSetting() {
         // Synthetic: the haflagah of 28's onah is 21 April; she checks only that night, after it (BB 11:9 n. כ).
         val h = History()
         h.sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25")
