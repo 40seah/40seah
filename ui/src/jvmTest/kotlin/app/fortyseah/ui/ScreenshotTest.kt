@@ -139,7 +139,10 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayView(
                     Action.SIGHTING,
                     Ring.Countdown(3f / 14f),
-                    listOf(StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24), aWeekAway = false), StatusLine.BedikahFirst),
+                    listOf(
+                        StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24), aWeekAway = false),
+                        StatusLine.BedikahFirst,
+                    ),
                     afterBedikah = true,
                 ),
             "2-onah" to

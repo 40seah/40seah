@@ -375,7 +375,12 @@ internal fun todayView(
                         lines += StatusLine.NextOnahToday(next.beginsIn.onah, next.told.start, onahDate)
                     } else {
                         permittedDays = days
-                        lines += StatusLine.NextOnah(next.beginsIn.onah, onahDate, aWeekAway = days >= DateTimeUnit.WEEK.days)
+                        lines +=
+                            StatusLine.NextOnah(
+                                next.beginsIn.onah,
+                                onahDate,
+                                aWeekAway = days >= DateTimeUnit.WEEK.days,
+                            )
                     }
                 }
             }
