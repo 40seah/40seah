@@ -98,7 +98,7 @@ internal class SeparationWalk(
     private var waitFrom: OnahSlot? = null
 
     /**
-     * Where the period in progress began: blood before its seven clean days are over is of the same period (ADR 0145),
+     * Where the period in progress began: blood before its seven clean days are over is of the same period,
      * and after them of a new one, though mikvah night was put off or no mikvah is entered.
      */
     private var periodFrom: OnahSlot? = null
@@ -170,7 +170,7 @@ internal class SeparationWalk(
         val e = item.entry
         if (state == PeriodKind.NIDDAH) {
             // While she waits for a hefsek a spot asks nothing, and an answer of niddah begins no period, however late:
-            // she is niddah already. Blood on a bedikah may still be the first of the flow, by the setting (ADR 0129).
+            // she is niddah already. Blood on a bedikah may still be the first of the flow, by the setting.
             if (e.outcome == ShailahOutcome.PENDING && e.aboutSpotting) return
             if (e.outcome == ShailahOutcome.NIDDAH) {
                 entryDays[e.id] = item.day
@@ -356,7 +356,7 @@ internal class SeparationWalk(
         val day = clock.hefsekDate(item.moment, sep) { current.earliestHefsekDate }
         val tooEarly = day < current.earliestHefsekDate
         record.flows.last().hefsekMade(day, counts = !tooEarly)
-        // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another (ADR 0129).
+        // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another.
         // The bleeding had stopped by then all the same, so the wait is counted from here.
         val meant = item.moment.meantDate(EntryType.HEFSEK)
         if (!tooEarly && notClean.values.any { it.day == meant && it.at >= e.at }) {
@@ -462,7 +462,7 @@ internal class SeparationWalk(
                 sevenDaysEnd = sevenDaysEnd,
                 mikvahNight = mikvahNight,
                 mikvahNightDate = evening,
-                // Until the dawn after it, as its reminder runs (ADR 0067).
+                // Until the dawn after it, as its reminder runs.
                 mikvahNightEnd = clock.boundaries(nightDay.date, timesAt).dawn,
                 preparation = preparation(night.date, timesAt, secondNightAtHome),
             )
@@ -591,7 +591,7 @@ internal class SeparationWalk(
         // it that day: nothing to ask about.
         if (ahead && current.sevenDays.none { it < item.slot.dayDate }) return
         // Before mikvah night it is asked about; before nightfall after day 7 where she immersed, or with no hefsek,
-        // it is no tevilah and changes nothing (Code of Jewish Family Purity, pp. 36 and 50; ADR 0082).
+        // it is no tevilah and changes nothing (Code of Jewish Family Purity, pp. 36 and 50).
         val counts =
             current.sevenDays.isNotEmpty() && fixed.reaches(daySeven(current.sevenDays, e.place).nightfall, e.at)
         if (!counts || current.mikvahNight.let { it == null || !fixed.reaches(it, e.at) }) {

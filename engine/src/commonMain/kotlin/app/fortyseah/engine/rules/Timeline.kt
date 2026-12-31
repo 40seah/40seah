@@ -36,7 +36,7 @@ fun HalachicClock.hefsekDeadline(
 
 /**
  * The civil date of the day in progress at [at] at [place]: at night the calendar's, and by day the day's own, also
- * where its sunset is after 12 AM or its sunrise before it (ADR 0123).
+ * where its sunset is after 12 AM or its sunrise before it.
  */
 @EngineOnly
 fun HalachicClock.dayInProgress(
@@ -76,7 +76,7 @@ fun HalachicClock.hefsekDate(
 }
 
 /**
- * Whether [entry] is a mikvah at its nightfall itself: entered ahead, by day, and not once she had immersed (ADR 0120).
+ * Whether [entry] is a mikvah at its nightfall itself: entered ahead, by day, and not once she had immersed.
  */
 @EngineOnly
 fun HalachicClock.enteredAhead(
@@ -208,7 +208,7 @@ fun HalachicClock.morningBedikahFrom(
 fun Cycle.countNeedsBedikah(date: LocalDate): Boolean =
     date == sevenDays.firstOrNull() || date == sevenDays.lastOrNull() || date in countedAsMissed
 
-/** The bedikos she is reminded of on [date] by [plan] (ADR 0103), by the number of its day. */
+/** The bedikos she is reminded of on [date] by [plan], by the number of its day. */
 fun Cycle.keptOn(
     date: LocalDate,
     plan: BedikahPlan,
@@ -523,7 +523,7 @@ data class VesesOnah(
     /** From when she is reminded of the bedikah after it: its end, or [bedikahBest]. */
     val bedikahAskedFrom: Instant get() = bedikahBest?.from ?: end
 
-    /** Its start and end as the app says them, to the minute (ADR 0126). */
+    /** Its start and end as the app says them, to the minute. */
     val told: OpenEndRange<Instant> get() = (start..<end).rounded()
 
     /** It calls for a bedikah after it, and none is recorded. */
@@ -568,7 +568,7 @@ data class Cycle(
      * number it had then, 1 or the last.
      */
     val countedAsMissed: Map<LocalDate, Int> = emptyMap(),
-    /** Nightfall after day 7, where its times are (ADR 0082): when the seven days end. */
+    /** Nightfall after day 7, where its times are: when the seven days end. */
     val sevenDaysEnd: Instant? = null,
     /** Nightfall after day 7, or the night it moved to: the earliest time for the mikvah. */
     val mikvahNight: Instant? = null,
@@ -645,7 +645,7 @@ enum class FlagKind {
     /** A hefsek before the minimum days; the seven days do not start from it. */
     HEFSEK_TOO_EARLY,
 
-    /** A hefsek with a bedikah later that day, or that evening, that was not clean: it does not count (ADR 0129). */
+    /** A hefsek with a bedikah later that day, or that evening, that was not clean: it does not count. */
     HEFSEK_NOT_CLEAN,
 
     /** A hefsek after sunset: it does not count for the day that ended, but for the next. */
@@ -708,7 +708,7 @@ enum class FlagKind {
     /** Mikvah night fell on Yom Kippur or Tisha B'Av, or after Shabbos or Yom Tov, and was moved to the next night. */
     MIKVAH_NIGHT_MOVED,
 
-    /** A question her rav is to be asked each time, [Flag.question], decided something (ADR 0162). */
+    /** A question her rav is to be asked each time, [Flag.question], decided something. */
     STRICTER_DEFAULT,
 }
 

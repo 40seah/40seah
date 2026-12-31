@@ -3,7 +3,7 @@ package app.fortyseah.ui.checks
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-// A comment says what the code cannot, in two lines at most; longer explanations go in docs/ or an ADR.
+// A comment says what the code cannot, in two lines at most; longer explanations go in docs/.
 class CommentLengthTest {
     @Test
     fun noCommentIsLongerThanTwoLines() {

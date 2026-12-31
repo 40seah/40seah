@@ -1,4 +1,4 @@
-// The drawing support every module's screen tests share, 40seah's and the zmanim app's (ADR 0061); nothing here ships.
+// The drawing support every module's screen tests share, 40seah's and the zmanim app's; nothing here ships.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.compose.multiplatform)

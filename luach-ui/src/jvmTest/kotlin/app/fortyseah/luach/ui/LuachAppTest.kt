@@ -446,9 +446,10 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     fun aDatePickedInThePullDownShowsItsZmanim() =
         onScreen(app.openAt().onZmanim()) {
             tapOption(DesignRes.string.go_to_date)
-            tap("Thursday, December 31, 2026")
+            // A day already past: Material's picker names the real today otherwise, whatever the app's clock says.
+            tap("Wednesday, December 2, 2026")
             tap(string(DesignRes.string.ok))
-            assertOnShow("Thu, Dec 31")
+            assertOnShow("Wed, Dec 2")
         }
 
     private fun AppScene.assertOnToday() = assertTrue(string(Res.string.today_options) in icons())

@@ -30,7 +30,7 @@ on:
     paths: *built
   workflow_dispatch:
 
-# Read-only token by default; only the release job and develop-sync may write (ADRs 0050 and 0054).
+# Read-only token by default; only the release job and develop-sync may write.
 permissions:
   contents: read
 
@@ -207,7 +207,7 @@ jobs:
             androidApp/build/outputs/bundle/release/androidApp-release.aab
           if-no-files-found: error
           retention-days: 7
-      # Hundreds of megabytes, and only a failed picture test needs them (ADR 0159).
+      # Hundreds of megabytes, and only a failed picture test needs them.
       - name: Upload screenshots of the shared screens
         if: failure() && matrix.platform == 'jvm'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -245,7 +245,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ios == 'true'
     # One job, not two side by side: each is another chance to get none of GitHub's few arm64 macOS runners, which
-    # cancels it after about 15 minutes. retry-macos.yml then starts it again, once (ADR 0092).
+    # cancels it after about 15 minutes. retry-macos.yml then starts it again, once.
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -284,7 +284,7 @@ jobs:
     if: needs.changes.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # A push to main signs the release build and publishes it (ADR 0050). The upload key is kept in this
+    # A push to main signs the release build and publishes it. The upload key is kept in this
     # environment, which only main may use, and the job runs none of the repository's code.
     environment: release
     permissions:
@@ -344,7 +344,7 @@ jobs:
           # jarsigner -verify exits 0 on an unsigned file too, so its verdict line is checked.
           verdict=$(jarsigner -verify "$aab")
           grep -qxF "jar verified." <<< "$verdict"
-          # A pre-release until the app is public (ADR 0050).
+          # A pre-release until the app is public.
           gh release create "v$version" "$apk" "$aab" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "40seah $version" --prerelease --notes-file "$notes"
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -355,7 +355,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     # main's squash commit holds only what develop has, so recording it as merged into develop changes no file and
-    # shows the next release pull request only what is new (ADR 0054). Apart from signing, so it can be re-run.
+    # shows the next release pull request only what is new. Apart from signing, so it can be re-run.
     permissions:
       contents: write
       pull-requests: read

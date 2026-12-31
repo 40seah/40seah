@@ -12,7 +12,7 @@ import app.fortyseah.zmanim.ui.place.PhoneLocator
 import kotlinx.coroutines.Job
 
 // What 40seah asks of the phone, in small parts: a screen takes the part it uses. The parts any app needs are in the
-// shared modules (ADR 0110). Every member's default is a phone that supplies nothing.
+// shared modules. Every member's default is a phone that supplies nothing.
 
 /** The phone's own backup. */
 interface PhoneBackup {

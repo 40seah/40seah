@@ -11,7 +11,8 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
 ## Before you start
 
 - **Contributor license agreement.** Every contribution needs a signed contributor license agreement (CLA) before
-  it can be merged. The CLA text and the bot that collects signatures will be set up before the first outside
+  it can be merged, so that the project, which is under GPL-3.0, can change its license if a store's terms need it. The
+  CLA text and the bot that collects signatures will be set up before the first outside
   pull request is accepted.
 - **Halachic rules** change only with a source and with test cases, as [AGENTS.md](AGENTS.md#halachic-rules) says.
 - **Speed tests** measure CPU time with `fastestCpuTime` (in `testing/src/jvmMain`), never wall-clock time or a
@@ -36,17 +37,15 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
 3. CI checks every pull request again, and it stays short by not repeating work (see "What runs where" below). Push a
    finished piece of work in one push: every push to a branch starts a run and cancels the one before it (except on
    `develop` and `main`).
-4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
-5. To release 40seah, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts`, `MARKETING_VERSION` (equal to
-   `versionName`) and `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, and add the version's section to
-   `CHANGELOG.md`, `CHANGELOG.he.md` and `CHANGELOG.yi.md` on `develop` (the app shows it after an update, ADR
-   0073). A version whose micro number is not 0 is a beta, and What's new says so (ADR 0090). Then the owner
-   opens a pull request from `develop` to `main` and squashes it.
-   CI tags the commit `v<versionName>` and publishes a GitHub release with the signed APK, the Play bundle and the
-   changelog section as its notes (ADRs 0050 and 0054). It never changes the version; if that tag exists or the
-   section is missing, the release job fails and publishes nothing.
-   The zmanim app is not released yet. Its version is in `zmanimApp/build.gradle.kts` and its changelogs are in
-   `zmanimApp/`, and a release of 40seah leaves both alone.
+4. Record any decision that affects the architecture, privacy or rules on its topic's page in `docs/decisions/`.
+5. To release 40seah, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts`, `MARKETING_VERSION` (equal
+   to `versionName`) and `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, and add the version's section to
+   `CHANGELOG.md`, `CHANGELOG.he.md` and `CHANGELOG.yi.md` on `develop` (the app shows it after an update). A version
+   whose micro number is not 0 is a beta, and What's new says so. Then the owner opens a pull request from `develop` to
+   `main` and squashes it. CI tags the commit `v<versionName>` and publishes a GitHub release with the signed APK, the
+   Play bundle and the changelog section as its notes. It never changes the version; if that tag exists or the section
+   is missing, the release job fails and publishes nothing. The zmanim app is not released yet. Its version is in
+   `zmanimApp/build.gradle.kts` and its changelogs are in `zmanimApp/`, and a release of 40seah leaves both alone.
 
 ## What runs where
 
@@ -67,7 +66,7 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
 
 The Linux checks run as four jobs side by side, each only when a file it reads changed: JVM (`quick` and the
 desktop app), one for each Android app (lint, the license check and its builds) and iOS code (compiled on Linux). A
-change to one app's own modules does not build the other (ADR 0133). Changes only to docs, Markdown and the `docker/`
+change to one app's own modules does not build the other. Changes only to docs, Markdown and the `docker/`
 developer tools start no run, except `docs/HELPERS.md`, `docs/presets/` and `docs/rules/yiddish.md`, which tests read;
 the app is built from `docs/presets/presets.md`, so it builds Android too. Each job keeps two caches: downloads
 (Gradle, libraries, Kotlin/Native), and build outputs
@@ -103,7 +102,7 @@ Keep the code DRY: one piece of knowledge lives in one place.
   a helper and call it from both places, in the same pull request. Do not leave the copy for later.
 - **Put the helper where both callers can reach it,** at the lowest module that makes sense
   (docs/rules/shared-modules.md has the order), and give it a name that says what it is for. What both apps use goes in
-  the shared modules, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
+  the shared modules, which hold no niddah rule or text (`SharedModulesTest`).
 - **Lists that must stay in step are one list.** If adding a rule, a setting or a type means editing several
   `when` blocks or tables, carry the data on one definition instead.
 - **Not every likeness is duplication.** Two things that look alike but change for different reasons stay
@@ -112,12 +111,12 @@ Keep the code DRY: one piece of knowledge lives in one place.
   [docs/HELPERS.md](docs/HELPERS.md); `HelpersDocTest` fails when a shared file's helper is missing from it.
 - **Comments only for what the code cannot say.** A comment explains something not obvious from the names and the
   code, such as a halachic source or why a built-in was not used, in at most two lines. Longer explanations go in
-  `docs/` or an ADR; `CommentLengthTest` fails on a longer comment.
+  `docs/`; `CommentLengthTest` fails on a longer comment.
 
 ## Review checklist
 
 Every pull request is reviewed against this list before it merges, by someone who did not write it: a reviewer for each
-kind of fault, side by side, as the `review-pr` skill in `.agents/skills/` says (ADR 0119). A finding on built-ins,
+kind of fault, side by side, as the `review-pr` skill in `.agents/skills/` says. A finding on built-ins,
 boilerplate or DRY is fixed in the same pull request.
 
 1. **Correct.** It does what its description says, with tests for what changed, and in the other app nothing changes that
@@ -126,14 +125,14 @@ boilerplate or DRY is fixed in the same pull request.
    40seah, `zmanim` for the zmanim app); nothing outside it works it out again, and nothing inside it is computed twice.
 3. **Built-ins first.** Nothing is written by hand that the Kotlin standard library, kotlinx, Compose and Material,
    the platform or a library the app already uses does. Where our own version stays, a comment beside it says why.
-   Zmanim, Hebrew dates and their names are KosherKotlin's, but for what ADR 0121 lets stay ours.
+   Zmanim, Hebrew dates and their names are KosherKotlin's, but for what docs/decisions/zmanim.md keeps ours.
 4. **No boilerplate, always DRY,** as AGENTS.md and "Shared helpers before boilerplate" say, in the new code and in
    existing code that could now share a helper with it. docs/HELPERS.md is up to date.
 5. **No needless comments.** Every comment says something the code cannot, in at most two lines.
 6. **One design.** Screens use the shared tokens and pieces (above).
 7. **Text, privacy and security.** The rules below hold, and every new line of on-screen text is in English, Hebrew
    and Yiddish, as [docs/rules/text.md](docs/rules/text.md) says.
-8. **Decisions are recorded.** A change to the architecture, privacy or rules has a new file in `docs/adr/`.
+8. **Decisions are recorded.** A change to the architecture, privacy or rules changes its page in `docs/decisions/`.
 9. **Easy to review.** The description says where the real changes are: which files hold the logic.
 
 ## Privacy and security rules
@@ -141,14 +140,14 @@ boilerplate or DRY is fixed in the same pull request.
 - No analytics, crash reporting, advertising or other third-party SDKs that send data off the phone.
 - No new permission without a stated reason in the pull request.
 - No secrets or release signing keys in the repository, ever. The upload key lives only in the GitHub
-  environment `release`, which only `main` may use, and signs outside the Gradle build (ADR 0050). The only
+  environment `release`, which only `main` may use, and signs outside the Gradle build. The only
   keystore allowed in the repository is the public Android debug key, which signs test builds and nothing users
   install.
 - New dependencies must be under a license compatible with GPL-3.0 (the license check enforces an allow-list).
 
 ## Wording
 
-- Use common parlance for halachic terms (ADR 0066).
+- Use common parlance for halachic terms.
 - Write Yiddish in the words and spelling of [docs/rules/yiddish.md](docs/rules/yiddish.md).
 - What of 40seah may show on a locked phone is under ["Discretion"](docs/rules/40seah.md#discretion) in its own
   rules.

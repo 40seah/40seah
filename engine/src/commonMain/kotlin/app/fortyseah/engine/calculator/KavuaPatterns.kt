@@ -251,7 +251,7 @@ internal class KavuaPatterns(
         return found.toList()
     }
 
-    /** The same day in the next month that has it, or by the setting in the very next alone (ADR 0076). */
+    /** The same day in the next month that has it, or by the setting in the very next alone. */
     private fun sameDate(date: LocalDate): LocalDate? =
         when (ves.kavuaPastShortMonth) {
             KavuaPastShortMonth.MONTHS_IN_A_ROW -> months.dateNextMonth(date)

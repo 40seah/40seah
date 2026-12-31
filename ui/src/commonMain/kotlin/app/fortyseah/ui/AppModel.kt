@@ -57,7 +57,7 @@ class AppModel(
 
     val settings = SettingsModel(this, store)
 
-    /** Her place: found, chosen, kept and asked about (ADR 0110). What only 40seah's calendar adds is [WhenSheMoves]. */
+    /** Her place: found, chosen, kept and asked about. What only 40seah's calendar adds is [WhenSheMoves]. */
     val locations = LocationKeeper(store, store.settings, clock, WhenSheMoves()) { this.platform }
 
     val calendar = CalendarModel(this, store, settings, locations)
@@ -159,7 +159,7 @@ class AppModel(
         store.onLogged = sync::sendSoon
     }
 
-    /** What Today has to offer, if anything, once no old shailah and no changed entry waits (ADRs 0120 and 0124). */
+    /** What Today has to offer, if anything, once no old shailah and no changed entry waits. */
     fun offer(): Offer? = Offer.entries.firstOrNull(::applies)
 
     private fun applies(offer: Offer): Boolean =
@@ -207,7 +207,7 @@ class AppModel(
 
             CardKind.CUSTOM, CardKind.BASED_ON -> settings.halachic().isEditable
 
-            // Only for a phone that holds an answer from an earlier version (ADR 0162).
+            // Only for a phone that holds an answer from an earlier version.
             CardKind.RAV -> settings.halachic().ravAnswers.isNotEmpty()
 
             CardKind.SHARING -> sharing != null

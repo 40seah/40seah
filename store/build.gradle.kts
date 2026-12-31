@@ -1,4 +1,4 @@
-// The phone's own database: its file, change log and settings. Shared like `places`, so no niddah rule (ADR 0107).
+// The phone's own database: its file, change log and settings. Shared like `places`, so no niddah rule.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)

@@ -1,6 +1,6 @@
 {
   "name": "A mikvah saved seconds before nightfall is at nightfall",
-  "notes": "Nightfall on mikvah night is 17:40:32; the mikvah was saved at the nightfall of an earlier version of the zmanim (ADR 0120). Synthetic.",
+  "notes": "Nightfall on mikvah night is 17:40:32; the mikvah was saved at the nightfall of an earlier version of the zmanim. Synthetic.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "range": ["2026-11-29", "2026-12-20"],
   "entries": [

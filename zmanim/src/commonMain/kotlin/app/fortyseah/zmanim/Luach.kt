@@ -49,7 +49,7 @@ internal val SEASONAL_DAWN = Shita("72-seasonal-minutes") { it.alos72Zmanis }
 
 /**
  * The luach times, in the order of the day, each with the side it is rounded to and its shitos: only shown, so choosing
- * one changes nothing a calendar counts. The only list (ADR 0042); the times every list shows are [Zman]s.
+ * one changes nothing a calendar counts. The only list; the times every list shows are [Zman]s.
  */
 enum class LuachZman(
     override val key: String,

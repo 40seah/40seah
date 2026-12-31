@@ -7,12 +7,12 @@
          user taps "Allow location", and never required. No background location and no precise location. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- The app's only network use: Google place lookup, if picked, which is sent nothing about the user (ADR 0033),
-         and the sync server, if the calendar is shared, which is sent it sealed (ADR 0102). -->
+    <!-- The app's only network use: Google place lookup, if picked, which is sent nothing about the user,
+         and the sync server, if the calendar is shared, which is sent it sealed. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Syncing a shared calendar while the app is closed: from Android 14 a job that waits for a connection needs it
-         (SyncJob, ADR 0102). -->
+         (SyncJob). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Reminders: posting them, an exact alarm for the hefsek deadline alone (USE_EXACT_ALARM is Android's for calendar
@@ -53,12 +53,12 @@
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.FortySeah">
         <!-- A turn, a fold, a window resize or a keyboard keeps the activity and redraws it, so nothing open or
-             typed is lost and nothing goes into saved state (ADR 0059). -->
+             typed is lost and nothing goes into saved state. -->
         <activity
             android:name=".FortySeahActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:exported="false" />
-        <!-- The icons she picks from, one of them on at a time (AndroidIcon, ADR 0167). Never rename or remove one that
+        <!-- The icons she picks from, one of them on at a time (AndroidIcon). Never rename or remove one that
              was released: the home screen finds the app by its name. The first has the name the activity once had. -->
         <activity-alias
             android:name=".MainActivity"

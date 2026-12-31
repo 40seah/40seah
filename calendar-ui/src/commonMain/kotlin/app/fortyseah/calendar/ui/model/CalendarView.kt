@@ -49,7 +49,7 @@ data class CalendarView(
             else -> copy(otherDates = true)
         }
 
-    /** [holidays], without the times while the other calendar's dates show (ADR 0113). */
+    /** [holidays], without the times while the other calendar's dates show. */
     val holidaysShown: HolidayLevel get() = if (otherDates) minOf(holidays, HolidayLevel.PICTURES) else holidays
 
     /** After a tap on the candles: the next level, and from the last to off; the times put the other dates away. */

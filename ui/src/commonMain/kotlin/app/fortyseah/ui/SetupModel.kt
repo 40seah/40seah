@@ -39,7 +39,7 @@ enum class SetupStep(
     /** The code that brings another phone's calendar, for a phone whose user asked for one on [WELCOME]. */
     CODE(1),
 
-    /** On a new iPhone, which starts on the store's icon (ADR 0167). */
+    /** On a new iPhone, which starts on the store's icon. */
     ICON(2),
     REMINDERS(2),
 

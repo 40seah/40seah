@@ -4,7 +4,7 @@ import app.fortyseah.testing.rulesUnlike
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The R. Mordechai Willig preset, by his Am Mordechai (ADR 0145). Sources are in docs/presets. */
+/** The R. Mordechai Willig preset, by his Am Mordechai. Sources are in docs/presets. */
 class MordechaiWilligPresetTest {
     private val willig = Presets.of(PresetId.MORDECHAI_WILLIG)
     private val root = Presets.of(PresetId.GENERAL_ASHKENAZI)

@@ -26,7 +26,7 @@ import kotlin.time.Instant
 
 /**
  * Works out the timeline: makes the steps, runs them in order over the whole history, since vestos depend on earlier
- * periods, and starts over when a first pass shows it must. Onahs and the open cycle take [place]'s times (ADR 0082).
+ * periods, and starts over when a first pass shows it must. Onahs and the open cycle take [place]'s times.
  */
 internal class TimelineCalculator(
     private val settings: HalachicSettings,
@@ -36,9 +36,9 @@ internal class TimelineCalculator(
     private val clock: HalachicClock,
     /** Nights a vest's own onah keeps her from immersing, with the reasons, found by a first pass; else null. */
     private val blockedNights: Map<OnahSlot, List<Reason>>? = null,
-    /** The start of the cycle still open, whose times are [place]'s, where she is now (ADR 0082); null at first. */
+    /** The start of the cycle still open, whose times are [place]'s, where she is now; null at first. */
     private val openFrom: Instant? = null,
-    /** Each hefsek's place of the mikvah that counted for it, found by the first pass (ADR 0082); null until then. */
+    /** Each hefsek's place of the mikvah that counted for it, found by the first pass; null until then. */
     private val mikvahPlaces: Map<String, Place>? = null,
 ) {
     fun compute(
@@ -76,7 +76,7 @@ internal class TimelineCalculator(
             entries
                 .asSequence()
                 .filter { !it.deleted && it.type != EntryType.BEDIKAH && it.type != EntryType.MISSED_BEDIKAH }
-                // A shailah at the moment of another entry is after it: a bedikah then cancels a hefsek (ADR 0129).
+                // A shailah at the moment of another entry is after it: a bedikah then cancels a hefsek.
                 .sortedWith(compareBy<Entry>({ it.at }, { it.type == EntryType.SHAILAH }, { it.id }))
                 .map { EntryMoment(it, clock.classify(it.at, it.place)) }
                 .toList()
@@ -156,7 +156,7 @@ internal class TimelineCalculator(
                     .filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(cycles, i) > rangeStart },
             flags =
                 flags
-                    // A question only where her rav answered that he is to be asked each time (ADR 0162).
+                    // A question only where her rav answered that he is to be asked each time.
                     .filter { it.question == null || it.question in askedEachTime }
                     .filter { it.at >= rangeStart && it.at < rangeEnd }
                     .sortedBy { it.at },
@@ -176,7 +176,7 @@ internal class TimelineCalculator(
 
     /**
      * [shailah] with when it no longer waits without an answer: mikvah night of its cycle, or the start of the next if
-     * sooner. Never, once she entered the mikvah (Code of Jewish Family Purity, p. 24; ADR 0120).
+     * sooner. Never, once she entered the mikvah (Code of Jewish Family Purity, p. 24).
      */
     private fun pending(
         shailah: Entry,

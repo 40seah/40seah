@@ -51,7 +51,7 @@ enum class ReminderKind(
     /** An onah's start, and the bedikah it calls for as it ends. */
     ONAH("onah", "onah-lead", 1.hours, Res.string.notif_onah, ShellRes.string.how_long_before),
 
-    /** The bedikos of the seven days, on the Bedikos page (ADR 0103). */
+    /** The bedikos of the seven days, on the Bedikos page. */
     BEDIKAH(
         "seven-days-bedikos",
         "bedikah-lead",

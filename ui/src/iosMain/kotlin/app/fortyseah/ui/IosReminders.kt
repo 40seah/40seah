@@ -8,7 +8,7 @@ import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.phoneNotifications
 import app.fortyseah.ui.text.reminderDoneLabel
 
-/** The reminders on an iPhone, set ahead each time the app leaves the screen or has synced (ADR 0040). */
+/** The reminders on an iPhone, set ahead each time the app leaves the screen or has synced. */
 internal object IosReminders {
     private lateinit var model: AppModel
 

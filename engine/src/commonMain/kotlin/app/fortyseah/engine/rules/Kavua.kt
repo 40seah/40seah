@@ -23,7 +23,7 @@ enum class KavuaKind(
     /** The same number of onahs from one period to the next, by day and by night in turn ([VestosRules.equalOnahs]). */
     EQUAL_ONAHS(byInterval = true, simple = true, lechumra = true),
 
-    /** The same day of the Hebrew month, in each month that has it (ADR 0076). */
+    /** The same day of the Hebrew month, in each month that has it. */
     YOM_HACHODESH(simple = true),
 
     /** Rosh Chodesh, on the 30th in one month and on the 1st in another ([VestosRules.roshChodeshVest]). */
@@ -32,7 +32,7 @@ enum class KavuaKind(
     /** The same day of the week, a fixed number of weeks apart (189:6). */
     DAY_OF_WEEK,
 
-    /** The same day of the month every second month, counting the months that have it (sirug, 189:12; ADR 0076). */
+    /** The same day of the month every second month, counting the months that have it (sirug, 189:12). */
     SIRUG,
 
     /** Intervals that grow or shrink by a fixed step (dilug, 189:5 and 7 to 11). */
@@ -42,7 +42,7 @@ enum class KavuaKind(
     DILUG_YOM_HACHODESH(steps = true),
 }
 
-/** Periods that came by one rule enough times to be a vest kavua, which the app keeps by itself (ADR 0152). */
+/** Periods that came by one rule enough times to be a vest kavua, which the app keeps by itself. */
 data class KavuaPattern(
     val kind: KavuaKind,
     /** Its onah, or of [KavuaKind.EQUAL_ONAHS] the one that set it. */

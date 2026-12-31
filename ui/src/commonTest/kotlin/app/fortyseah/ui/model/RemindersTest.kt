@@ -244,7 +244,7 @@ class RemindersTest {
 
     @Test
     fun onlyTheBedikosSheKeepsAreReminded() {
-        // Synthetic: days 1, 4 and 7, before sunset only (ADR 0088). From day 3, Sunday Dec 6: days 4 and 7.
+        // Synthetic: days 1, 4 and 7, before sunset only. From day 3, Sunday Dec 6: days 4 and 7.
         val plan = days147(BedikahTime.BEFORE_SUNSET)
         val bedikos =
             schedule(separation, Instant.parse("2026-12-06T02:00:00Z"), settings = settings.copy(bedikos = plan))

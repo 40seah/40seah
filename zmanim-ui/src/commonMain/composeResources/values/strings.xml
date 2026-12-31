@@ -5,7 +5,7 @@
 -->
 <resources>
     <!-- Zmanim -->
-    <!-- KosherKotlin's names (ZmanType); texts of ours for Yiddish's sake (ADR 0121) -->
+    <!-- KosherKotlin's names (ZmanType); texts of ours for Yiddish's sake -->
     <string name="zman_dawn">Dawn</string>
     <string name="zman_sunrise">Sunrise</string>
     <string name="zman_midday">Halachic midday</string>

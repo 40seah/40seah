@@ -21,14 +21,14 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
   `diagnostics`, `shell`, `ui`, `luach-ui`) must have a full heading here.
 
 The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
-text in them (ADR 0039, `SharedModulesTest`). Each one's packages begin with its name (ADR 0107). Put a new
+text in them (`SharedModulesTest`). Each one's packages begin with its name. Put a new
 helper in the lowest module that can hold it. A helper in `engine`, `data` or `ui` is 40seah's alone, and one in
 `luach-ui` the zmanim app's.
 
 ## Design pieces
 
 Screens are built only from these. A screen never writes its own number of dp or sp, its own divider or its own
-card, and never builds its own tap, button, switch, dialog, sheet, bar or animation (`DesignRulesTest`, ADR 0036).
+card, and never builds its own tap, button, switch, dialog, sheet, bar or animation (`DesignRulesTest`).
 A value or piece that is missing is added here, once.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/Tokens.kt`
@@ -110,7 +110,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/HolidayPicture.kt`
 
 - `holidayPicture`: the picture of a `CalendarDay`'s holiday, by KosherKotlin's own number for it. Never a list of
-  holidays of your own (ADR 0109).
+  holidays of your own.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/FitText.kt`
 
@@ -181,7 +181,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/FillOrScroll.kt`
 
 - `FillOrScroll`: a page of one scroll level whose middle part takes the height the parts above and below it leave,
-  down to a floor, and only then scrolls, such as Today's round button (ADR 0064). A scrolling `Column` cannot do
+  down to a floor, and only then scrolls, such as Today's round button. A scrolling `Column` cannot do
   this: its weighted child gets no height once the rest overflow.
 - `inView`: scrolls the page to a part once it is shown, such as the answer of a shailah that waits.
 
@@ -240,7 +240,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 40seah's own piece, so it stays in the `ui` module.
 
 - `RoundButton`: the round main button on Today, its fill and outline the next action (a cookie of nine, four or
-  twelve lobes that morphs on a spring), with an optional ring whose tone can quiet the fill (ADR 0071). At any size
+  twelve lobes that morphs on a spring), with an optional ring whose tone can quiet the fill. At any size
   from the small to the full one it is the full one scaled, and its label fits its face. With no tap it is a picture
   of one, such as the FAQ's.
 - `StatusRing`: the ring around it, in segments for the status.
@@ -269,7 +269,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Window.kt`
 
-The app's frame, as Material's navigation suite places it for the window (ADR 0062).
+The app's frame, as Material's navigation suite places it for the window.
 
 - `TabFrame`, `FrameTab`: an app's tabs around its screen: a short bar along a phone's foot, its labels beside the
   icons on its side (600 dp wide or more), a rail on a tablet; the screen gets `wholePage` for the
@@ -328,7 +328,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Banner.kt`
 
 - `Banner`, `BannerPage`: cards at the top of a page, one showing, swiped between, with their dots and the hint that
-  slides them and names a new one (ADR 0139). It says which card was shown; the app keeps it.
+  slides them and names a new one. It says which card was shown; the app keeps it.
 - `BANNER`: the name a showcase's finger finds it by.
 - `PassedBar`: how much of a stretch of time has passed.
 - `BannerPadding`: the margins of its card.
@@ -374,7 +374,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   camera's picture that one is read from, and the compass, which leaves room for what is over it.
 - `PageHeader`: the top row of a page, Back, a large title and its `end`, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
-  closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
+  closes the page as its Back or Close does; inside a sheet it closes the whole sheet, while the header's
   Back goes back one page.
 - `Choices`: one of a few options, each a row with a radio button, an optional note and an optional `picture` at its
   start. Use it for any pick-one list.
@@ -424,7 +424,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Pickers.kt`
 
 - `DateDialog`: picks a date, on Material's picker, optionally between an earliest and a latest day. Its title shows
-  the Hebrew months of the month on show and its headline the chosen day's Hebrew date (ADR 0038).
+  the Hebrew months of the month on show and its headline the chosen day's Hebrew date.
 - `GoToDate`: the calendar icon in a paged screen's pull-down that opens `DateDialog` on the page on show, limited to
   the pages the screen reaches. Used by the calendar and the zmanim page.
 - `TimeDialog`: picks a time of day, on the language's clock, under a title that says what it is the time of, such as
@@ -445,7 +445,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `SheetPage`: the entry screen's page, a task to finish or cancel: Close on a disc and a small title, a scrolling
   body and a pinned footer, which with `footerScrolls` scrolls after the body in less than its `footerRoom`. It stands on
-  `PageFrame`. A place gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
+  `PageFrame`. A place gone into, such as the open-shailos list, is a `CardPage`, with Back.
 - `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card. With a
   `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
   notifications card. A term tapped in it opens its explanation in place of its content, with Back.
@@ -453,7 +453,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Explanations.kt`
 
-Tap a term to see what it means (ADR 0068). A text marks a term as `[the words shown](term_key)`; the shared text
+Tap a term to see what it means. A text marks a term as `[the words shown](term_key)`; the shared text
 pieces (`Note`, `Hint`, `LinkLine`, a row's detail) underline it where it first appears on the page, and a tap opens
 its page.
 
@@ -526,7 +526,7 @@ beside its own.
 - Hebrew dates:
   - `hebrewDateText`: "1 Teves", or "א׳ טבת".
   - `hebrewNumber`: a day or year in Hebrew letters where the language writes them so, else in digits.
-- KosherKotlin's names, never respelled or listed again (ADRs 0109 and 0121):
+- KosherKotlin's names, never respelled or listed again:
   - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `holidayText`: a day's holiday or fast and its Rosh Chodesh, or null.
   - `parshaText`: a parsha's name.
@@ -648,7 +648,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/LuachTexts.kt`
 
-- `ZMAN_NAMES`, `ZmanName`: the zmanim app's own names of the zmanim in each language, whole and short (ADR 0132).
+- `ZMAN_NAMES`, `ZmanName`: the zmanim app's own names of the zmanim in each language, whole and short.
 - `shortZmanName`: a zman's short name, for a tile or a card's dots.
 - `OwnZmanNames`, `ownZmanNames`: the zmanim app's words for the zmanim, given over a screen as `LocalZmanNames`, or
   read by `Words.read` with none open. It also hands back what is read in it.
@@ -727,9 +727,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ShitosKeeper.kt`
 
-- `ShitosKeeper`: the part of `LuachModel` that keeps whose shitos he goes by and what he changed of them (ADR 0135).
+- `ShitosKeeper`: the part of `LuachModel` that keeps whose shitos he goes by and what he changed of them.
   `clock` and `shitos` are what every list of times is worked out with. `byHeight` has netz and shkiah go by the height
-  that `LuachModel.learnHeight` read for his place (ADR 0156).
+  that `LuachModel.learnHeight` read for his place.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/TodayKeeper.kt`
 
@@ -788,9 +788,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Rule`, `SearchedRule`, `Zman`, `Topic`: the cards that show a rule, a time or a page of the FAQ, each with what it
   shows.
 - `MekorosGroup`, `MekorosMinhag`, `MekorosTopic`, `Halacha`: the pages of Help, Mekoros: a group's minhagim, a minhag,
-  a topic's halachos and a halacha (ADR 0158).
+  a topic's halachos and a halacha.
 - `Minhagim`, `MinhagChanges`: a group's minhagim to pick from, for her or as Custom's base, and what a switch to a
-  minhag changes (ADR 0161).
+  minhag changes.
 - `mekoros`: the page of Mekoros that a card's question mark opens. A card with sources of its own gets a line here.
 - `CardKind`, `icon`: every other card, one of each, with the icon on its Settings row, or the card that has its row.
   `AppModel.offers` says whether this phone can open one.
@@ -814,7 +814,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   one for another place or other entries. Every part asks the engine through these, never with a run of its own.
 - `place`, `placesLeft`: where the calendar's times are worked out for: where this phone is (`locations.place`), or
   while it shows another phone's calendar, the city of its latest entry; and the places left on the way there, kept as
-  this phone moves (`left`), for an onah of that trip (ADR 0163).
+  this phone moves (`left`), for an onah of that trip.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, wherever its day is named (a mikvah entered the morning after is last night's). The first
   is the entry part's and the tests', so it is `internal` and not fenced.
@@ -872,8 +872,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/RecordsModel.kt` _(selected)_
 
 - `RecordsModel`: past periods added at once, what she deleted, and a sealed copy made or restored.
-- `reportedApp`: 40seah as a problem report names it, with the address reports go to (ADR 0095).
-- `report`: a tester's full report as of now (ADR 0049).
+- `reportedApp`: 40seah as a problem report names it, with the address reports go to.
+- `report`: a tester's full report as of now.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/BedikosModel.kt` _(selected)_
 
@@ -887,7 +887,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/UpdateCheckModel.kt`
 
-- `UpdateCheckModel`, `ChangedEntry`: the entries an update counts for another day (ADR 0124). `waiting` lists those she
+- `UpdateCheckModel`, `ChangedEntry`: the entries an update counts for another day. `waiting` lists those she
   has not seen to and `sawTo` takes one off; `keepDays` keeps today's days for the next update to compare with.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/RemindersModel.kt` _(selected)_
@@ -898,26 +898,26 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `searchableSettings`: every setting the search on Settings can find, read from the lists the pages are drawn from
   (`CardKind`, `ReminderKind`, the times, the rules), with the card a tap opens. A new card, rule, time or reminder is
-  found with no change here; `search_<card>` adds other words for a card (ADR 0108).
+  found with no change here; `search_<card>` adds other words for a card.
 - `settingsFound`: what a query finds among them, which are listed only once something is typed.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
 - `RavQuestionsPage`: her rav's answers, and above them the questions he is asked each time that have come up. Settings
-  has it only while there is an answer (ADR 0162).
+  has it only while there is an answer.
 - `ravChangedMark`: "Changed by your rav's answer", where his answer changed a question's rule.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/MekorosPages.kt`
 
-- `MekorosFront`, `MekorosGroupPage`, `MekorosMinhagPage`, `MekorosTopicPage`, `HalachaPage`: the pages of Help, Mekoros
-  (ADR 0158). A new rule or preset is on them with no change here. A text is one entry in `mekoros.xml`, in English and
+- `MekorosFront`, `MekorosGroupPage`, `MekorosMinhagPage`, `MekorosTopicPage`, `HalachaPage`: the pages of Help,
+  Mekoros. A new rule or preset is on them with no change here. A text is one entry in `mekoros.xml`, in English and
   Hebrew: `mekoros_<rule>_what`, `_<preset>` or `_other`, or `mekoros_minhag_<preset>`.
 - `MekorosMark`: the question mark at the top of a settings page, where `Card.mekoros` has a page for it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/HowTo.kt`
 
 - `HowToGroup`, `HowTo`: the pages under Help, FAQ, and their headings, each with the tab and the cards it leads
-  to. A new page is one entry and its strings, found by name (ADR 0096).
+  to. A new page is one entry and its strings, found by name.
 - `HowToList`, `HowToPage`: the list of the pages, and one page.
 - `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.
 - `TermsList`: Help, Terms: every term, each opening its explanation.
@@ -932,7 +932,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/Tour.kt`
 
 - `Tour`, `TourPage`: the tour, and its pages, each with its title, its sentence, the calendar it starts on and what the
-  finger does on it. A new page is one entry and its strings (ADR 0101). A phone that shows another's calendar has no
+  finger does on it. A new page is one entry and its strings. A phone that shows another's calendar has no
   page on recording.
 - `PictureOf`, `TourPicture`, `TourNames`: a page's picture, on a calendar opened for it or on one of a test's own, and
   the names its finger looks for.
@@ -960,7 +960,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Page`, `Home`, `Setting`, `Entry`, `ShailahList`, `BedikahWeek`: each page the app's back stack
   (`PagesModel.stack`) holds. A new page is one case here, pushed by the model and drawn in `App`'s `PageContent`; it
-  gets Back, saved state and its motion from Navigation 3 (ADRs 0065 and 0099).
+  gets Back, saved state and its motion from Navigation 3.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Platform.kt`
 
@@ -976,7 +976,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/HomeIcon.kt`
 
 - `HomeIcon`: the icons she can pick for the app, each with its name, its drawing and what the phone knows it by. A new
-  one is a value here and what ADR 0167 lists.
+  one is a value here and what docs/rules/app-shells.md says.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PhoneSettings.kt`
 
@@ -1064,7 +1064,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `CalendarView`: what the calendar shows: Hebrew months or civil ones, the other dates, the holidays. `calendarTapped`
   and `holidaysTapped` say what a tap on each icon of the pull-down leads to. Draw `holidaysShown`, which has no times
-  beside the other dates (ADR 0113).
+  beside the other dates.
 - `HolidayLevel`: what the calendar adds for holidays: nothing, their pictures, or the times too.
 - `calendarView`: the same as kept on the phone, on any `StoredSettings`. In 40seah's screens, read it with
   `rememberCalendarView`.
@@ -1184,7 +1184,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/CalendarScreen.kt` _(selected)_
 
 - `CalendarScreen`: the month calendar, for any app: the app draws its own `behind` each day, and its `legend` under
-  the weeks (ADR 0112).
+  the weeks.
 - `Weekdays`: the names of the days over the calendar's weeks.
 - `GRID_FONT_SCALE`: the most the phone's font size enlarges the month.
 
@@ -1211,7 +1211,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/DaySquare.kt` _(selected)_
 
 - `Weeks`: weeks of the calendar's day squares, tapped as the calendar's are, or a picture of them with no tap. What
-  they show gives way to their height (ADR 0113), by the rules in `model/WeekLines.kt`.
+  they show gives way to their height, by the rules in `model/WeekLines.kt`.
 - `DayDrawing`: what an app draws behind a day, given its `DayCell`, whether the week starts or ends
   there, and the `DayRoom` its lines leave.
 - `weekLines`, `normalText`: how high a week's lines are and how wide its widest time, at a text size; and the phone's
@@ -1277,7 +1277,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanimSettings.kt` _(selected)_
 
-The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves each change and adds its own notes.
+The Zmanim settings page. It only shows: the app that hosts it saves each change and adds its own notes.
 
 - `ZmanimSettingsPage`: the calendar's times, then a row or switch for each luach time the app offers.
 - `ZmanimCard`, `zmanimCardTitle`: the card a row opens, by its zmanim table key, and its title.
@@ -1299,7 +1299,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/LocationKeeper.kt`
 
-- `LocationKeeper`, `LocationRules`: the one location an app keeps on the phone, and what the app adds to it (ADR 0110).
+- `LocationKeeper`, `LocationRules`: the one location an app keeps on the phone, and what the app adds to it.
   `location` and `place` are what is kept, `followsPhone` whether they go by the phone, and `needed` says that she has
   to be asked. An app calls `onReturn` when it comes to the front.
 - `foundPlace`, `chooseDefaultPlace`: the phone found her, or she picked a place. `timesFound` counts the phone's
@@ -1395,10 +1395,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   candles are lit before sunset on an evening, and the Shabbos or Yom Tov that ends on it; `yomTovOnOneSideOnly`,
   whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date; `restTimeOn`,
   the `RestTime` when candles are lit before sunset on a date, or Shabbos or Yom Tov ends on it; `sunDay`, below.
-- `PlaceHeight`, `heightOf`: the height of the one place that a clock shows netz and shkiah from, the zmanim app's alone
-  (ADR 0156), and `mayGoByHeight`, whether a place may at all. `DayZmanim`'s `seenSunrise` and `seenSunset` are as they
-  are told; a zman is counted from `sunrise` and `sunset`.
-- `dawnForTheDay`: dawn for what has to be done by day, the later one where the rules have the earlier (ADR 0147).
+- `PlaceHeight`, `heightOf`: the height of the one place that a clock shows netz and shkiah from, the zmanim app's
+  alone, and `mayGoByHeight`, whether a place may at all. `DayZmanim`'s `seenSunrise` and `seenSunset` are as they are
+  told; a zman is counted from `sunrise` and `sunset`.
+- `dawnForTheDay`: dawn for what has to be done by day, the later one where the rules have the earlier.
 - `seasonalMinutesAfterSunset`: so many seasonal minutes after sunset; null where the sun does not set.
 - `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and
   `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and `isRabbeinuTamBeinHashmashos`.
@@ -1431,13 +1431,13 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/SunDay.kt`
 
 - `SunDay`, `SunKind`: what the sun does on a day at a place, and the times to go by where it does not set, rise or go
-  down far enough (ADR 0127), from `HalachicClock.sunDay`. 40seah still counts by `boundaries`. `reaches` says whether a
+  down far enough, from `HalachicClock.sunDay`. 40seah still counts by `boundaries`. `reaches` says whether a
   time is found by its measure, and not another's in its place.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/HebrewDate.kt`
 
 - `monthLength`: the days in a KosherKotlin `HebrewLocalDate`'s month that year (29 or 30). Hebrew dates, months
-  and parshiyos are KosherKotlin's own types (ADR 0032).
+  and parshiyos are KosherKotlin's own types.
 - `hebrewDate`: the Hebrew date whose daytime falls on a civil day, with no place needed.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/TimeRules.kt` _(selected)_
@@ -1476,7 +1476,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimPreset.kt`
 
 - `ZmanimPreset`: whose shitos the zmanim app goes by, a list that says only what differs from the Gra's, and the
-  `MinhagGroup` it is listed in (ADRs 0135 and 0144). `ALL` has them in their order, `of` reads a stored one, and
+  `MinhagGroup` it is listed in. `ALL` has them in their order, `of` reads a stored one, and
   `BAAL_HATANYA` is what 40seah's Chabad preset reads too.
 - `common`, `allShitos`: the shitos of a zman worth listing first, the library's common ones and every preset's, and
   every one there is.
@@ -1493,7 +1493,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Facing.kt`
 
-- `Place.facing`, `Facing`, `FacingChoice`: which way one faces for davening there, by the user's choice (ADR 0157): what
+- `Place.facing`, `Facing`, `FacingChoice`: which way one faces for davening there, by the user's choice: what
   there is to point out, `marks`, and the direction of each, `degreesOf`.
 - `Line`, `Mark`, `Whereabouts`: how Yerushalayim's direction is worked out, what the compass points out, and whether a
   place is abroad, in Eretz Yisroel or in Yerushalayim.
@@ -1502,13 +1502,13 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Limud.kt`
 
-- `Limud`: what many learn together, a piece a day: the dapim from KosherKotlin, the rest from limudim (ADR 0155). A new
+- `Limud`: what many learn together, a piece a day: the dapim from KosherKotlin, the rest from limudim. A new
   one is one entry, with how its piece is read, and its name, `tile_` and its key. `CalendarDay.reading` has the day's.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Today.kt` _(selected)_
 
 - `Today`, `TodayChoices`: everything the zmanim app's Today shows at a moment, by the user's choices, from
-  `HalachicClock.today` (ADR 0139). The page only draws it.
+  `HalachicClock.today`. The page only draws it.
 - `Matter`, `TileFact`: what a card of the banner, or a tile, is about. A new one is a class here.
 - `ZmanFact`, `ZmanState`: a zman now: its time, how far it is, whether it has passed by the user's shita alone, and
   then which `OpenShita` it is still open by. `HalachicClock.zmanFacts` has any zman's.
@@ -1539,7 +1539,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Rounding.kt`
 
-Every time shown is a whole minute on its strict side, worked out here alone (ADR 0126). Calculations and comparisons
+Every time shown is a whole minute on its strict side, worked out here alone. Calculations and comparisons
 keep the exact moment.
 
 - `Zman`, `on`, `rounded`: the times every list of a day shows, each with its side: `Zman.NIGHTFALL.on(day)`, or
@@ -1572,11 +1572,10 @@ keep the exact moment.
 - `EntryDay`: what an entry counts for, its date and its onah if it has one.
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
-- `Flag.ask`: a notice that raises a question for her rav, shown where he is asked it each time (ADR 0162).
+- `Flag.ask`: a notice that raises a question for her rav, shown where he is asked it each time.
 - `Reason.Kavua`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
-- `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock` (ADR
-  0120).
+- `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock`.
 - `fastsOn`, `tishaBavStays`: whether a night is of a fast, which is no mikvah night, and a Tisha B'Av put off from
   Shabbos that keeps it, by the setting. The mikvah night and the nights she is asked about both go by them.
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbos or Yom Tov are lit before sunset,
@@ -1585,14 +1584,14 @@ keep the exact moment.
   days her bedikos are for (the seven and any counted as missed), and the number each is known by.
 - `withoutBedikahOn`, `WithoutBedikah`, `madeUpFor`: what a missed day 1 or last day does to the seven days, by the
   setting, and whether a later bedikah made up for that last day.
-- `keptOn`: the bedikos she is reminded of on a date (ADR 0103). The status, the occasions and the snapshot all go
+- `keptOn`: the bedikos she is reminded of on a date. The status, the occasions and the snapshot all go
   through it.
 - `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`: the day of the seven days a bedikah is
   for, whether it came too late to count or before its bedikah may begin, every bedikah entry's day by id, and the days
   they count for or not. The calculator alone calls `bedikahDates`; everything else reads its result as
   `Timeline.bedikahDates`.
 - `bedikahDeadline`, `bedikahEnd`: a day's deadline, its sunset, which is what she is told; and until when a bedikah of it
-  counts after the fact, by the setting (ADR 0164). `Timeline.firstDays`: the days that stood as day 1, for `bedikahEnd`.
+  counts after the fact, by the setting. `Timeline.firstDays`: the days that stood as day 1, for `bedikahEnd`.
 - `missedBedikahDates`: the days she said she did not check on.
 - `bedikahStart`: from when a day's bedikah counts, sunrise or dawn by the setting.
 - `morningBedikahFrom`: from when the app reminds of the morning bedikah, sunrise in every minhag: its reminder and the
@@ -1603,7 +1602,7 @@ keep the exact moment.
   and whether the day of a sighting then is in doubt, so that the later one counts. Never work out the day of a
   moment anywhere else.
 - `dayInProgress`: the civil date of the day in progress at a moment: the calendar's at night, and by day the day's
-  own, also where the sun sets after 12 AM (ADR 0123). Today, the day a bedikah counts for and a hefsek's deadline go
+  own, also where the sun sets after 12 AM. Today, the day a bedikah counts for and a hefsek's deadline go
   by it.
 - `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek the day `hefsekDate` gives, after sunset by
   her minhag; a mikvah the evening its night began), and the one she most likely means by it (a late hefsek, the day it
@@ -1627,7 +1626,7 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/EntriesNow.kt`
 
 - `EntriesNow`: the entries as they stand at a moment, for the snapshot alone: those that count, and a mikvah entered
-  ahead that waits for its nightfall, where she is that evening (ADR 0120).
+  ahead that waits for its nightfall, where she is that evening.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Snapshot.kt` _(selected)_
 
@@ -1642,7 +1641,7 @@ keep the exact moment.
     moment is in one.
   - `sevenDaysSoFar`, `sevenDayInProgress`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven
     days, filed by the engine, those of the day a bedikah made now is one of, and those an onah calls for.
-  - `dayInProgress`: the day whose card and ring are today's, not always the calendar's `date` (ADR 0123).
+  - `dayInProgress`: the day whose card and ring are today's, not always the calendar's `date`.
   - `bedikahDay`, `bedikahOver`: the day Today's bedikos are of, the one that ended until the next day's bedikah may
     begin; and whether it is too late for one of a day, when one checked off is saved at its usual time that day.
     `SevenDay.isToday`: whether an entry made now is still of that day.
@@ -1652,15 +1651,15 @@ keep the exact moment.
   - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
-    nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120). Never the night
+    nightfall it counts from while that is ahead, and the date mikvah night is postponed to. Never the night
     of a fast (`fastsOn`).
   - `whenWasIt`: whether a new entry of a type, or a shailah about a bedikah, needs asking when it was, and the days,
     now or earlier, or the time of a bedikah's day, to ask for: what a screen shows in place of working out the stretch
     of Shabbos and Yom Tov itself.
   - `entryDays`: the day, and for a sighting or mikvah the onah, each entry of the last three periods counts for, to
-    compare after an update (ADR 0124).
+    compare after an update.
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
-  - `openShailahs`: the shailahs still waiting for an answer, which a spot from before a hefsek is not (ADR 0129).
+  - `openShailahs`: the shailahs still waiting for an answer, which a spot from before a hefsek is not.
   - `awaitedHefsekAt`: whether she waited for a hefsek at a moment, when a shailah can only be about spotting.
   - `preview` (`AnswerPreview`), `closing`, `pastPeriodTime`: Today as if a shailah were answered and whether it would
     count as a sighting, and the estimates for past periods.
@@ -1719,7 +1718,7 @@ keep the exact moment.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/RavQuestion.kt` _(selected)_
 
-- `RavQuestion`: a question an earlier version left to her rav, whose answer still sets its rule (ADRs 0087 and 0162),
+- `RavQuestion`: a question an earlier version left to her rav, whose answer still sets its rule,
   named on a rule as `Rule.question` or carried by a `STRICTER_DEFAULT` flag. Never add one: a rule has an answer.
 - `RAV_NOTED`, `RAV_EACH_TIME`: his answer to a question that has no rule or had none then, and that he is to be asked
   each time.
@@ -1733,28 +1732,28 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
 - `PresetId`: the presets, each in its `MinhagGroup` with the general one first, and what a new phone starts on
-  (`NEW_PHONE`) or settings with none stored mean (`UNSTORED`), which are not the same (ADR 0143).
+  (`NEW_PHONE`) or settings with none stored mean (`UNSTORED`), which are not the same.
 - `PresetId.under`: a group's presets, in their order.
 - `Presets.of`, `Presets.custom`: a preset's settings, their rules read from `Presets.table`; never build one by hand.
 - `BedikahPlan`, `START`, `of`, `on`, `keeping`, `keepsNone`, `leavesOutARequiredDay`, `BedikahTime`, `BedikahTime.of`:
-  the bedikos of the seven days she is reminded of, none until she asks (ADRs 0088 and 0103), read as
+  the bedikos of the seven days she is reminded of, none until she asks, read as
   `settings.bedikos`. `START` is what turning reminders on ticks. Only the Bedikos card reads the plan; Today, the week
   and reminders read the engine's `SevenDay.times` and `Occasion.BedikahDay.times`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
-- `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
+- `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md.
   `cell` gives a preset's own cell or its root's, `ruledBy` whose ruling that is or that it is moot, and `values` a
   preset's value of every rule.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 
-- `FixedRules`, `SHARED`: the calculator's numbers that no single option owns (ADRs 0075 and 0078), read as
+- `FixedRules`, `SHARED`: the calculator's numbers that no single option owns, read as
   `settings.fixed`; never write one in the calculator. A new one is a field with its source, valued once in
   `SHARED`. A number only some options use goes on their enum entries instead, required on each and null where it
   does not apply, as `HaflagahKept.shorter`, `LongCycles.cycles` or `BedikahBlood.leadOnahs`. `ONE_BEDIKAH` is the
   count of an onah's bedikah, and `OnahTimes.TWELVE_HOURS` the Aviasaf's onah. `reaches`: whether a mikvah's moment is
-  at a nightfall or after it, the seconds of `nightfallAllowance` included (ADR 0120).
+  at a nightfall or after it, the seconds of `nightfallAllowance` included.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 
@@ -1769,13 +1768,13 @@ keep the exact moment.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
 - `isHerOwn`: whether a rule stands as she set it on Custom, not as its base or her rav's answer has it.
 - `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule a question sets, what her rav may answer to
-  it, the answers that still fit, and settings with his answers applied (ADR 0087).
+  it, the answers that still fit, and settings with his answers applied.
 - `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
   them.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/MonthDates.kt` _(selected)_
 
-- `MonthDates`: the same day of the Hebrew month in the months after a date, for the calculator's steps (ADR 0116):
+- `MonthDates`: the same day of the Hebrew month in the months after a date, for the calculator's steps:
   `dateNextMonth` (null where the month lacks it), `aroundMissingDate`, `nextMonthDate`, `sameDayInMonthsAfter` and
   `monthDates`; and `nextRoshChodesh`, both its days.
 - `stepped`, `stepBetween`, `stepsOutOfTheMonth`, `stepsToTheEnd`: a date that steps: the next one, the step from one to
@@ -1793,7 +1792,7 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/OnahsAfterTravel.kt` _(selected)_
 
 - `OnahsAfterTravel`, `KeptWindow`: `of` gives the times an onah is kept where she is, by the setting made longer by a
-  place she left or saw in, which place it begins and ends by, and the onah it begins in (ADR 0163).
+  place she left or saw in, which place it begins and ends by, and the onah it begins in.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/BeinonisCount.kt` _(selected)_
 
@@ -1816,7 +1815,7 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/SetKavua.kt` _(selected)_
 
 - `onahsAfter`: every onah of an interval that is a vest kavua, from a period on while no other comes, by the setting one
-  or three (ADR 0172). `endOf`: the last onah of so many of its intervals.
+  or three. `endOf`: the last onah of so many of its intervals.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_
 
@@ -1907,13 +1906,13 @@ keep the exact moment.
 - `CalendarSetting`: a setting of the calendar, which is shared.
 - `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times, `halachic` read once until the
   next write; `minhagRules` leaves out her own answers, for a calendar that is not hers.
-- `startOnNewPhonesPreset`: a new phone's preset, stored so that a pick made anywhere replaces it (ADR 0143).
+- `startOnNewPhonesPreset`: a new phone's preset, stored so that a pick made anywhere replaces it.
 - `withHers`: a minhag's rules with her own bedikos and her rav's answers.
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
-- `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
+- `ravAnswers`, `answerRav`: her rav's answers, one shared row each.
 - `bedikahPlan`, `saveBedikahPlan`: the bedikos of the seven days she is reminded of, one shared row, none until she
-  turns them on (ADR 0103).
+  turns them on.
 
 Code for both the desktop JVM and Android (javax, java.\*) goes in a module's `javaMain` source set, which every
 multiplatform module has (root `build.gradle.kts`).
@@ -2044,7 +2043,7 @@ multiplatform module has (root `build.gradle.kts`).
 
 ## An app's frame
 
-`shell` holds what every app on this base needs apart from its features (ADR 0115).
+`shell` holds what every app on this base needs apart from its features.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/PageMotion.kt`
 
@@ -2106,7 +2105,7 @@ multiplatform module has (root `build.gradle.kts`).
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/WhatsNew.kt`
 
 - `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
-  shows (ADR 0073).
+  shows.
 - `updateSince`: the `WhatsNew` to show after an update, or null when nothing is new since the version last shown.
 - `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items;
   `beta`: a release whose micro number, the third, is not 0, which What's new marks as a beta.
@@ -2129,7 +2128,7 @@ multiplatform module has (root `build.gradle.kts`).
 - `SettingTarget`: the card a tap on a setting opens, with its title, and its row's icon or the card it is under.
   40seah's is `Card`.
 - `SearchableSetting`, `settingsFound`: a setting the search can find by its title or other words, and what a query
-  finds among an app's (ADR 0108).
+  finds among an app's.
 - `LanguageChoices`, `languageName`: the language card, which the first run's Language step shows too, and a
   language's name in itself, the language row's value.
 - `LanguageQuestion`: the first run's Language step.
@@ -2197,8 +2196,8 @@ multiplatform module has (root `build.gradle.kts`).
 
 ## Bug reports
 
-The `diagnostics` module: the page that reports a problem by email (ADR 0095), debug mode, its log and the full report a
-tester saves and sends (ADR 0049), shared by every app on this base. It holds no niddah rule or text
+The `diagnostics` module: the page that reports a problem by email, debug mode, its log and the full report a
+tester saves and sends, shared by every app on this base. It holds no niddah rule or text
 (`SharedModulesTest`). An app adds its own sections to the report.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/DebugLog.kt`
@@ -2277,7 +2276,7 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 
 - `freshStore`: 40seah's store on an in-memory database of its own, with the current schema.
 - `restoreFrom`: restores in a store the backup file another store writes.
-- `noteOnAnswer`: gives a stored shailah a note on its answer, as one was saved before ADR 0069.
+- `noteOnAnswer`: gives a stored shailah a note on its answer, as older versions saved one.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/SharingFixtures.kt`
 
@@ -2324,7 +2323,7 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 - `nightfall`: when a night begins, by the Chassidish preset, in Brooklyn or at another place.
 - `mikvahAhead`: a mikvah entered before its night, as the app saves it, at its nightfall.
 - `EVERY_BEDIKAH`, `REMINDED`, `days147`: the bedikos of every day of the seven, the Chassidish preset with them, and
-  those of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088). A preset by itself has none (ADR 0103).
+  those of days 1, 4 and 7 at one time, a plan a rav may give. A preset by itself has none.
 - `chassidishClock`: a `HalachicClock` with the Chassidish preset's times.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
@@ -2467,7 +2466,7 @@ every such test.
 
 ### `screenkit/src/jvmMain/kotlin/app/fortyseah/screenkit/ScreenKit.kt`
 
-The drawing support every module's screen tests share, 40seah's and the zmanim app's (ADR 0061). A module's
+The drawing support every module's screen tests share, 40seah's and the zmanim app's. A module's
 `jvmTest` depends on `:screenkit`.
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen in a `TestWindow`, in the theme,
@@ -2606,7 +2605,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/checks/SourceScan.kt`
 
 Tests that read the project's files go in this package: they are a test run of their own, `:ui:jvmChecksTest`, so that
-a change to one app does not draw the other's screens again (ADR 0133).
+a change to one app does not draw the other's screens again.
 
 - `SourceScan`, `root`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests
   that check how code is written and what the app declares, such as `DesignRulesTest`, `UnusedImportsTest`,

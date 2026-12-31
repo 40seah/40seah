@@ -1,6 +1,6 @@
 package app.fortyseah.ui
 
-/** A page on the app's back stack ([PagesModel.stack]), Today at its root (ADR 0065). */
+/** A page on the app's back stack ([PagesModel.stack]), Today at its root. */
 sealed interface Page {
     /** One of the four tabs, drawn in the app's frame. */
     data class Home(

@@ -4,7 +4,7 @@ import app.fortyseah.places.Place
 import io.github.kdroidfilter.kosherkotlin.util.GeoLocation
 import kotlin.math.roundToInt
 
-/** How the direction of Yerushalayim is worked out from far away (ADR 0157). Phones store its [key]. */
+/** How the direction of Yerushalayim is worked out from far away. Phones store its [key]. */
 enum class Line(
     val key: String,
 ) {
@@ -99,10 +99,10 @@ private fun GeoLocation.toYerushalayim(line: Line): Double? =
 
 private const val DEGREES_OF_A_POINT = 45.0
 
-/** The directions Yerushalayim has from a place west of it, but for where it is almost straight north (ADR 0157). */
+/** The directions Yerushalayim has from a place west of it, but for where it is almost straight north. */
 private val WEST_OF_ERETZ_YISROEL = 22.5..180.0
 
-/** Yerushalayim, where no direction would be right, since a phone's place is known to about two kilometers (ADR 0157). */
+/** Yerushalayim, where no direction would be right, since a phone's place is known to about two kilometers. */
 private val MIDDLE_OF_THE_CITY = Place(31.7820, 35.2220, "Asia/Jerusalem").geoLocation()
 private const val CITY_METERS = 7_000.0
 

@@ -14,7 +14,7 @@ import kotlinx.datetime.LocalDate
 
 /**
  * What many learn together, a piece a day, each a tile: [CalendarDay.reading] has the day's. The dapim are
- * KosherKotlin's, which says "No Daf Today" of the Yerushalmi on Yom Kippur and Tisha B'Av; the rest limudim's (ADR 0155).
+ * KosherKotlin's, which says "No Daf Today" of the Yerushalmi on Yom Kippur and Tisha B'Av; the rest limudim's.
  */
 enum class Limud(
     override val key: String,

@@ -206,7 +206,7 @@ class PlaceIndex internal constructor(
 
     /**
      * "Brooklyn, NY" in the US and Canada, where people write the state code; the town alone in Israel and the West
-     * Bank, where GeoNames' country for Jerusalem's neighborhoods is often wrong (ADR 0033); "Paris, France" elsewhere.
+     * Bank, where GeoNames' country for Jerusalem's neighborhoods is often wrong; "Paris, France" elsewhere.
      */
     private fun labelFor(
         name: String,

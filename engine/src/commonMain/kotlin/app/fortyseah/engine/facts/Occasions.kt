@@ -39,7 +39,7 @@ sealed interface RestState {
 
 /**
  * Something a reminder can be about: the moment it is about, [at], and when it is over, [ends]. [at] is to the minute,
- * on its strict side (ADR 0126), but for [Rest]'s; [ends] is exact.
+ * on its strict side, but for [Rest]'s; [ends] is exact.
  */
 sealed interface Occasion {
     val at: Instant

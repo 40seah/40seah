@@ -1,4 +1,4 @@
-// 40seah's own fixtures, for the tests of its modules (ADRs 0024 and 0159); nothing here ships.
+// 40seah's own fixtures, for the tests of its modules; nothing here ships.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }

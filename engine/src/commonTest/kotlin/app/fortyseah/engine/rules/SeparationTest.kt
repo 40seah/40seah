@@ -441,7 +441,7 @@ class SeparationTest {
         // A shailah about the day's bedikah is already a question for a rav.
         h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
         assertNull(h.status("2027-01-09T12:00", REMINDED).missingBedikah)
-        // A day between: only said to have none, the day after, whatever the preset (ADR 0103).
+        // A day between: only said to have none, the day after, whatever the preset.
         assertEquals(
             MissingBedikah(2, asked = false, LocalDate(2027, 1, 9)),
             h.status("2027-01-10T12:00", REMINDED).missingBedikah,
@@ -479,7 +479,7 @@ class SeparationTest {
 
     @Test
     fun onlyADaySheKeepsABedikahOnIsAskedAboutButEveryRecordedOneCounts() {
-        // Synthetic: days 1, 4 and 7, as a rav may tell a woman with sensitive skin (ADR 0088); day 1 is 8 January.
+        // Synthetic: days 1, 4 and 7, as a rav may tell a woman with sensitive skin; day 1 is 8 January.
         val keeps147 = Presets.of(PresetId.CHASSIDISH).copy(bedikos = days147())
         val h = History()
         h.sighting("2027-01-03T10:00")
@@ -506,7 +506,7 @@ class SeparationTest {
 
     @Test
     fun aRecordedBedikahThatDidNotCountStillMovesMikvahNightOnADayNotTicked() {
-        // Synthetic: day 1's only bedikah before sunrise, nothing ticked, with the Chassidish add-a-day (ADR 0088).
+        // Synthetic: day 1's only bedikah before sunrise, nothing ticked, with the Chassidish add-a-day.
         val h = earlyDayOne().apply { bedikah("2027-01-09T09:00") }
         val cycle = h.timeline("2027-01-01", "2027-01-31", fromSunrise).cycles.single()
         // Day 1 counts as missed: the seven days start on 9 January, and mikvah night moves a night later.
@@ -664,7 +664,7 @@ class SeparationTest {
             listOf(RavQuestion.BEDIKAH_BEFORE_SUNRISE),
             h.timeline("2027-01-08", "2027-01-08", asked).ravQuestions(),
         )
-        // On a day between the count does not need it, so it is no question, only noted (ADR 0103).
+        // On a day between the count does not need it, so it is no question, only noted.
         val between = History().apply { cycle("2027-01-03T10:00") }
         between.bedikah("2027-01-08T12:00")
         between.bedikah("2027-01-10T07:00")

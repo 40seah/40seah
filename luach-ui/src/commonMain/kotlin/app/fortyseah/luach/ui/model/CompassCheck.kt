@@ -12,7 +12,7 @@ data class MagneticField(
     val down: Float,
 )
 
-/** Whether a phone's compass may be off, by the [earth]'s field at the place (ADR 0165). */
+/** Whether a phone's compass may be off, by the [earth]'s field at the place. */
 class CompassCheck(
     private val earth: MagneticField,
 ) {

@@ -109,7 +109,7 @@ scenarios=(switchTabs swipeMonths pullDownCalendarStrip toggleHebrewMonths searc
 count() {
   local name=$1 port counter
   shift
-  # tcp:0 lets adb pick a free port, as every worktree shares one adb server and network (ADR 0052).
+  # tcp:0 lets adb pick a free port, as every worktree shares one adb server and network.
   port=$(adb forward tcp:0 jdwp:"$("$INSIDE" app pid)")
   python3 "$BENCH_PY" count "$port" "$BENCH_DIR/$name.counts.json" &
   counter=$!

@@ -20,7 +20,7 @@ internal fun textNamed(name: String): StringResource = Res.allStringResources.na
 /** As [textNamed], or null where there is no string called [name]. */
 internal fun textNamedOrNull(name: String): StringResource? = Res.allStringResources.namedOrNull(name)
 
-/** `mekoros_<rule>_<part>`, or null where there is none; a [part] is "what", a preset's key or "other" (ADR 0158). */
+/** `mekoros_<rule>_<part>`, or null where there is none; a [part] is "what", a preset's key or "other". */
 internal fun mekorosText(
     rule: String,
     part: String,
@@ -32,7 +32,7 @@ private fun shortTextNamed(
     full: StringResource,
 ): StringResource = textNamedOrNull("${name}_short") ?: full
 
-/** `rule_<key>`, but for dawn's: that is the time's own name, which is written once (ADR 0121). */
+/** `rule_<key>`, but for dawn's: that is the time's own name, which is written once. */
 fun ruleTitle(key: String): StringResource = if (key == DAWN_RULE) LuachZman.DAWN.title else textNamed("rule_$key")
 
 private const val DAWN_RULE = "time.dawn"
@@ -43,7 +43,7 @@ fun shortRuleTitle(key: String): StringResource = shortTextNamed("rule_$key", ru
 /** The heading of one topic of the Custom page: `group_<topic>`. */
 fun groupTitle(group: RuleGroup): StringResource = textNamed("group_${group.name.lowercase()}")
 
-/** A question for her rav: its rule's title, or `rav_question_<key>` for one with no rule (ADR 0087). */
+/** A question for her rav: its rule's title, or `rav_question_<key>` for one with no rule. */
 fun ravQuestionTitle(question: RavQuestion): StringResource =
     SettingsCodec.ruleFor(question)?.let { ruleTitle(it.key) } ?: textNamed("rav_question_${question.name.lowercase()}")
 

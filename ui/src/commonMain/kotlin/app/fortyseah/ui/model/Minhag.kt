@@ -20,7 +20,7 @@ private val HalachicSettings.hasOwnRules: Boolean
 /** Whether Custom differs from its base by her own edits: a rule or a time, not her rav's answers. */
 fun HalachicSettings.editedFromBase(): Boolean = hasOwnRules || ownTimes.isNotEmpty()
 
-/** Whether [rule] does nothing here, as another decides (ADR 0158); a rule she changed may make it count again. */
+/** Whether [rule] does nothing here, as another decides; a rule she changed may make it count again. */
 fun HalachicSettings.isMoot(rule: Rule): Boolean = Presets.table.ruledBy(rule, base) == null && !hasOwnRules
 
 /**
@@ -38,7 +38,7 @@ class MinhagChange(
     val rules: List<Rule> = SettingsCodec.unlike(from, to).filterNot { from.isMoot(it) && to.isMoot(it) }
     val size: Int = times.size + rules.size + if (changesHavdalah) 1 else 0
 
-    /** Those of [times] she set herself, which do not come back (ADR 0042). */
+    /** Those of [times] she set herself, which do not come back. */
     val lostTimes: List<CalendarTime> get() = times.filter { it in from.ownTimes }
 
     /** Whether rules she changed wait under Custom, for her to go back to. */

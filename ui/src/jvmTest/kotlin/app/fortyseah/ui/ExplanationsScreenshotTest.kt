@@ -59,7 +59,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
-/** Underlined terms, the Why from Today's status word, the day card's folded reasons and the Terms list (ADR 0068). */
+/** Underlined terms, the Why from Today's status word, the day card's folded reasons and the Terms list. */
 class ExplanationsScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-11T17:00:00Z")
     private val model = sampleModel(now)

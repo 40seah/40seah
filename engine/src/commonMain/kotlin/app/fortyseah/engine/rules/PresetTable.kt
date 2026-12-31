@@ -1,8 +1,8 @@
 package app.fortyseah.engine.rules
 
 /**
- * Every preset's ruling on every rule, with its sources: docs/presets/presets.md, built in as [PRESET_TABLE] (ADR
- * 0083). A row is a rule, a cell a preset's ruling; a child leaves out a cell its root gives.
+ * Every preset's ruling on every rule, with its sources: docs/presets/presets.md, built in as [PRESET_TABLE]. A row is
+ * a rule, a cell a preset's ruling; a child leaves out a cell its root gives.
  */
 class PresetTable private constructor(
     /** The presets, in the table's order. */

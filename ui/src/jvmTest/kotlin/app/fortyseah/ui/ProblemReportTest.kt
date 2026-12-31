@@ -10,7 +10,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
-/** A tester's report holds the phone's own data, exact, and what it worked out there (ADR 0049). Synthetic history. */
+/** A tester's report holds the phone's own data, exact, and what it worked out there. Synthetic history. */
 class ProblemReportTest {
     @Test
     fun theReportHoldsTheExactRecordsSettingsAndWhatWasWorkedOut() {

@@ -13,8 +13,8 @@ import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.hours
 
 /**
- * Every rule the engine counts by, with no defaults: the rules where poskim differ (ADR 0041), each preset's value
- * read from [PresetTable], and in [fixed] the numbers no single option owns (ADR 0075).
+ * Every rule the engine counts by, with no defaults: the rules where poskim differ, each preset's value
+ * read from [PresetTable], and in [fixed] the numbers no single option owns.
  */
 data class HalachicSettings(
     val preset: PresetId,
@@ -24,14 +24,14 @@ data class HalachicSettings(
     val separation: SeparationRules,
     val vestos: VestosRules,
     val onahTimes: OnahTimes,
-    /** The values no preset differs on yet, kept off the Custom page and not stored (ADR 0075). */
+    /** The values no preset differs on yet, kept off the Custom page and not stored. */
     val fixed: FixedRules,
     /**
-     * Her rav's answers to the questions once left to him (ADR 0162), each one of [SettingsCodec.answersTo]: hers, not
+     * Her rav's answers to the questions once left to him, each one of [SettingsCodec.answersTo]: hers, not
      * the preset's, so kept whatever the preset, and applied over it by [SettingsCodec.withRavAnswers].
      */
     val ravAnswers: Map<RavQuestion, String> = emptyMap(),
-    /** The bedikos of the seven clean days she is reminded of (ADR 0103). Hers, like [ravAnswers]; none until she asks. */
+    /** The bedikos of the seven clean days she is reminded of. Hers, like [ravAnswers]; none until she asks. */
     val bedikos: BedikahPlan = BedikahPlan.NONE,
 ) {
     init {
@@ -50,7 +50,7 @@ enum class PresetId(
     val key: String,
     /** The group it is listed under, its general preset first; null for Custom, which is in none. */
     val group: MinhagGroup?,
-    /** The root preset whose cells a child takes where it has none of its own (ADR 0041); null for a root. */
+    /** The root preset whose cells a child takes where it has none of its own; null for a root. */
     val root: PresetId? = null,
 ) {
     GENERAL_ASHKENAZI("general-ashkenazi", MinhagGroup.ASHKENAZI),
@@ -64,7 +64,7 @@ enum class PresetId(
     ;
 
     companion object {
-        /** The preset a new phone starts on, kept there as older than any pick (ADR 0143). */
+        /** The preset a new phone starts on, kept there as older than any pick. */
         val NEW_PHONE = GENERAL_ASHKENAZI
 
         /** What stored settings with no preset, or a Custom with no base, mean: the preset such phones counted by. */
@@ -76,7 +76,7 @@ enum class PresetId(
         /** The presets listed under [group], its general one first. */
         fun under(group: MinhagGroup): List<PresetId> = entries.filter { it.group == group }
 
-        /** The preset Chassidish replaced (ADR 0028). Phones, backups and exports may still hold its key. */
+        /** The preset Chassidish replaced. Phones, backups and exports may still hold its key. */
         private const val STANDARD_ASHKENAZI = "standard-ashkenazi"
 
         /** The preset stored as [key], or null for one this version does not know. */
@@ -102,7 +102,7 @@ object Presets {
         }
     }
 
-    /** Chabad's nightfall and end of Shabbos, fixed here until they become settings, as their row says (ADR 0122). */
+    /** Chabad's nightfall and end of Shabbos, fixed here until they become settings, as their row says. */
     private val BAAL_HATANYA =
         with(ZmanimPreset.BAAL_HATANYA.rules) {
             TimeRules(nightfall = nightfall.inDegrees(), havdalah = havdalahRule.inDegrees())
@@ -500,7 +500,7 @@ enum class BedikahTime(
 }
 
 /**
- * The bedikos of the seven clean days the app reminds her of, as she ticked them (ADRs 0088, 0103): the [times] of each
+ * The bedikos of the seven clean days the app reminds her of, as she ticked them: the [times] of each
  * day, by its number. With none it reminds of and asks about nothing; they never change a count.
  */
 data class BedikahPlan(

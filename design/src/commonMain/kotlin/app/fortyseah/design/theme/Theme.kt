@@ -31,7 +31,7 @@ fun color(rgb: Int): Color = Color(0xFF000000.toInt() or rgb)
 
 /**
  * An app's theme: one typeface (the phone's own sans-serif, which covers Latin and Hebrew script alike), its own colors
- * in light and dark ([palette]), Material components colored to match, and Material's springy motion (ADR 0037).
+ * in light and dark ([palette]), Material components colored to match, and Material's springy motion.
  */
 @Composable
 fun FortySeahTheme(
@@ -121,7 +121,7 @@ private fun style(
 )
 
 /**
- * Nothing below 12 (ADR 0018); 32 is for Today's status word alone (ADR 0020). Screens never set a size of their
+ * Nothing below 12; 32 is for Today's status word alone. Screens never set a size of their
  * own.
  */
 private val typography =

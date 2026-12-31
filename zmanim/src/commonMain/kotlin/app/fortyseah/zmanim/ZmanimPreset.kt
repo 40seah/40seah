@@ -1,12 +1,12 @@
 package app.fortyseah.zmanim
 
 /**
- * Whose shitos a person goes by: a shita for each zman (ADR 0135). It names only what differs from the [GRA]'s, which
+ * Whose shitos a person goes by: a shita for each zman. It names only what differs from the [GRA]'s, which
  * has KosherKotlin's own times where he has none. Adding one is adding its list.
  */
 class ZmanimPreset(
     val authority: Authority,
-    /** Where it is listed, which says nothing of its shitos (ADR 0144). */
+    /** Where it is listed, which says nothing of its shitos. */
     val group: MinhagGroup,
     tzeis: String? = null,
     shitos: Map<LuachZman, String> = emptyMap(),
@@ -29,7 +29,7 @@ class ZmanimPreset(
     companion object {
         /**
          * Shabbos and Yom Tov end at 8.5 degrees whatever tzeis is, or at tzeis if it is later: the Baal HaTanya's own end
-         * of them (ADR 0122), and an early tzeis is not to be relied on for it (ADR 0135).
+         * of them, and an early tzeis is not to be relied on for it.
          */
         val END_OF_SHABBOS: TwilightRule = TwilightRule.ByShita(checkNotNull(TZEIS_SHITOS.of("8.5-degrees")))
 
@@ -63,7 +63,7 @@ class ZmanimPreset(
                         ),
             )
 
-        /** Its alos, tzeis and end of Shabbos are 40seah's Chabad preset's too (ADR 0144). */
+        /** Its alos, tzeis and end of Shabbos are 40seah's Chabad preset's too. */
         val BAAL_HATANYA: ZmanimPreset =
             ZmanimPreset(
                 Authority.BAAL_HATANYA,
@@ -75,7 +75,7 @@ class ZmanimPreset(
         /** The preset stored by [key], or the one all start from when there is none by it. */
         fun of(key: String?): ZmanimPreset = ALL.firstOrNull { it.authority.key == key } ?: GRA
 
-        /** The presets to choose from, in their order: what KosherKotlin labels with each one's name (ADR 0135). */
+        /** The presets to choose from, in their order: what KosherKotlin labels with each one's name. */
         val ALL: List<ZmanimPreset> =
             listOf(
                 GRA,

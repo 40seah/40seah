@@ -63,7 +63,7 @@ class SettingsRepositoryTest {
 
     @Test
     fun aStoredStandardAshkenaziLoadsAsChassidish() {
-        // The preset Chassidish replaced (ADR 0028): kept on a phone, with no migration.
+        // The preset Chassidish replaced: kept on a phone, with no migration.
         settings.put(preset, JsonPrimitive("standard-ashkenazi"))
         assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
     }
@@ -216,7 +216,7 @@ class SettingsRepositoryTest {
 
     @Test
     fun anAnswerSavedBeforeHerMinhagRuledStaysInForce() {
-        // Saved while the question was left to her rav (ADR 0087); Chassidish has its own ruling since ADR 0147.
+        // Saved while the question was left to her rav; Chassidish has its own ruling now.
         settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, RAV_EACH_TIME)
         assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in settings.halachic().askedEachTime)
@@ -247,7 +247,7 @@ class SettingsRepositoryTest {
 
     @Test
     fun whatAnEarlierVersionSavedAboutAVestKavuaChangesNothingButIsStillShared() {
-        // Until ADR 0152 she accepted or ignored a pattern, and Custom had a rule for it.
+        // In earlier versions she accepted or ignored a pattern, and Custom had a rule for it.
         settings.saveHalachic(Presets.custom())
         settings.put(CalendarSetting("vestos.kavua-activation"), JsonPrimitive("confirm-all"))
         settings.put(

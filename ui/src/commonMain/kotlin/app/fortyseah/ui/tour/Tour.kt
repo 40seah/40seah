@@ -55,7 +55,7 @@ internal enum class TourPage(
     override val line: StringResource,
     val start: TourCalendar.() -> Unit,
     val play: suspend ShowcaseState.(TourCalendar, TourNames) -> Unit,
-    /** It shows a whole month, which needs a phone's height (ADR 0113). */
+    /** It shows a whole month, which needs a phone's height. */
     val hasMonth: Boolean = false,
 ) : TourText {
     TODAY(

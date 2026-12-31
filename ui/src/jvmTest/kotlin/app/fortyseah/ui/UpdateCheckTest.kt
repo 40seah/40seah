@@ -47,7 +47,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
-/** What an update shows of her entries that now count for another day (ADR 0124); synthetic. */
+/** What an update shows of her entries that now count for another day; synthetic. */
 class UpdateCheckTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-27T17:00:00Z"))
     private val store = freshStore(clock).also { it.add(sampleCycle()) }

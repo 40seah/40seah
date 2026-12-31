@@ -98,7 +98,7 @@ import app.fortyseah.zmanim.ui.place.placeName
 import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.stringResource
 
-/** Which way he faces for davening at [place] (ADR 0157): the dial, each mark's direction, and what they go by. */
+/** Which way he faces for davening at [place]: the dial, each mark's direction, and what they go by. */
 @Composable
 internal fun CompassPage(
     model: LuachModel,

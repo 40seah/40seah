@@ -4,7 +4,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** The modules the zmanim app is built from stay free of niddah rules and text (ADR 0039). */
+/** The modules the zmanim app is built from stay free of niddah rules and text. */
 class SharedModulesTest {
     private val shared =
         listOf(
@@ -61,7 +61,7 @@ class SharedModulesTest {
                         SourceScan.lineHits(SourceScan.path(file), file.readLines()) { listOfNotNull(niddahWord(it)) }
                     }
             }
-        assertTrue(found.isEmpty(), "Keep these in 40seah's own modules (ADR 0039):\n" + found.joinToString("\n"))
+        assertTrue(found.isEmpty(), "Keep these in 40seah's own modules:\n" + found.joinToString("\n"))
     }
 
     /** The one package two modules share, for tests alone. */
@@ -82,12 +82,12 @@ class SharedModulesTest {
                 val own = "app.fortyseah." + module.name.replace('-', '.')
                 packages(module).filterNot { it == own || it.startsWith("$own.") }.map { "${module.name}: $it" }
             }
-        assertTrue(others.isEmpty(), "Name these for their module (ADR 0107): $others")
+        assertTrue(others.isEmpty(), "Name these for their module: $others")
     }
 
     /**
      * Two files of one package and name in two modules would make two classes of one name in the app. Only `:testkit`,
-     * which does not ship, adds to another's package, in files of other names (ADR 0159).
+     * which does not ship, adds to another's package, in files of other names.
      */
     @Test
     fun noPackageIsInTwoModules() {
@@ -96,7 +96,7 @@ class SharedModulesTest {
                 .listFiles()!!
                 .flatMap { module -> packages(module).filterNot { module.name == "testkit" && it == fixtures } }
                 .repeated()
-        assertTrue(twice.isEmpty(), "Give each module packages of its own (ADR 0107): $twice")
+        assertTrue(twice.isEmpty(), "Give each module packages of its own: $twice")
         val names =
             listOf("testing", "testkit")
                 .flatMap { SourceScan.mainFolders(File(SourceScan.root, it)) }

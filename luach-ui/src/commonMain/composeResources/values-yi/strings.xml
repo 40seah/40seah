@@ -160,7 +160,7 @@
     <string name="chanukah_before_shabbos">פאר די שבת ליכט</string>
     <string name="chanukah_after_shabbos">נאך שבת</string>
 
-    <!-- The compass (ADR 0157) -->
+    <!-- The compass -->
     <string name="compass">קאמפאס</string>
     <string name="compass_mizrach">מזרח</string>
     <string name="compass_yerushalayim_mark">ירושלים</string>
@@ -195,7 +195,7 @@
     <string name="compass_eretz_yisroel">אין ארץ ישראל שטייט מען צו ירושלים.</string>
     <string name="compass_yerushalayim">אין ירושלים און גאר נעבן איר קען די עפ נישט ווייזן אויף וועלכע זייט צו שטיין. אין שטאט אליין שטייט מען צום מקום המקדש.</string>
 
-    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from, and ADR 0156 those on height, 0157 those on the compass -->
+    <!-- Help, a page a subject. -->
     <string name="help_sources">מקורות</string>
     <string name="help_rounding">ווי אזוי די זמנים ווערן גערונדעט</string>
     <string name="help_rounding_why_title">פארוואס איז א זמן דא אנדערש מיט א מינוט פון מיין לוח?</string>

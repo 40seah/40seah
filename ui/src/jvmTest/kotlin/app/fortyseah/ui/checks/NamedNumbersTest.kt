@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 
 /**
  * The engine's timeline, calculator and facts, `Place.kt` and the zmanim time code write no number but 0 and 1 outside
- * a named constant (ADRs 0080, 0081, 0116), not even on an option's entry; which constants are halachic is for reviewers.
+ * a named constant, not even on an option's entry; which constants are halachic is for reviewers.
  */
 class NamedNumbersTest {
     private val engine = "engine/src/commonMain/kotlin/app/fortyseah/engine"
@@ -47,7 +47,7 @@ class NamedNumbersTest {
             emptyList(),
             found,
             "Name these as constants: the calculator's in a companion, the others' also in a named object or at " +
-                "the top level; the engine's halachic ones in FixedRules or on their option (ADRs 0075, 0080, 0081, 0116)",
+                "the top level; the engine's halachic ones in FixedRules or on their option",
         )
     }
 

@@ -23,7 +23,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
-/** Her rav's answers from an earlier version of the app, and the page they are taken back on (ADR 0162). */
+/** Her rav's answers from an earlier version of the app, and the page they are taken back on. */
 class RavQuestionsPageTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-06T18:00:00Z"))
     private val model = startedLater(freshStore(clock), clock)

@@ -14,7 +14,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
-/** What a day goes by where the sun does not set, rise or go down far enough (ADR 0127). */
+/** What a day goes by where the sun does not set, rise or go down far enough. */
 class SunDayTest {
     private val june = LocalDate(2026, 6, 21)
     private val december = LocalDate(2026, 12, 21)

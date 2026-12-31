@@ -66,7 +66,7 @@ class EntryRepositoryTest {
 
     @Test
     fun aRecordWithAnElevationStillReads() {
-        // A record from before schema 2 still has its elevation, which is ignored (ADR 0031).
+        // A record from before schema 2 still has its elevation, which is ignored.
         entries.add(EntryType.SIGHTING, Instant.parse("2026-11-30T15:00:00Z"), brooklyn)
         val contents =
             store.changeLog

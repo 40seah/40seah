@@ -49,7 +49,7 @@ import kotlin.math.absoluteValue
 import kotlin.time.Duration
 
 /**
- * A tapped zman: what it is, and its shitos on the day of [sheet] at [place], built around the user's own (ADR 0139).
+ * A tapped zman: what it is, and its shitos on the day of [sheet] at [place], built around the user's own.
  * [options] are what else the app has to set about it.
  */
 @Composable

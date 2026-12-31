@@ -1,5 +1,5 @@
 // What every app on this base needs apart from its features, from its back stack to its notifications; shared by 40seah
-// and the zmanim app (ADRs 0115 and 0146).
+// and the zmanim app.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
@@ -17,7 +17,7 @@ kotlin {
             api(project(":design"))
             api(project(":store"))
             implementation(libs.kotlinx.coroutines.core)
-            // Navigation 3's NavDisplay draws an app's back stack (ADRs 0065 and 0099).
+            // Navigation 3's NavDisplay draws an app's back stack.
             implementation(libs.navigation3.ui)
             implementation(libs.navigationevent.compose)
         }

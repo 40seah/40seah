@@ -38,7 +38,7 @@ val TZEIS_SHITOS: ShitaList by lazy {
     )
 }
 
-/** Every shita of this luach time, but of chatzos, which has the [LuachZman.shitos] alone (ADR 0135). */
+/** Every shita of this luach time, but of chatzos, which has the [LuachZman.shitos] alone. */
 val LuachZman.library: ShitaList get() = LUACH_SHITOS.getValue(this)
 
 private val LUACH_SHITOS: Map<LuachZman, ShitaList> by lazy {

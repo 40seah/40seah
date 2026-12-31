@@ -37,7 +37,7 @@ enum class HowToGroup(
 }
 
 /**
- * A page of Help, FAQ (ADR 0096): `how_to_<name>`, its steps `_1` and on, each with a `_detail` if any, its `_note`,
+ * A page of Help, FAQ: `how_to_<name>`, its steps `_1` and on, each with a `_detail` if any, its `_note`,
  * and `_parts` over the steps where it has other sections. It ends with rows to its [tab] and [cards].
  */
 enum class HowTo(

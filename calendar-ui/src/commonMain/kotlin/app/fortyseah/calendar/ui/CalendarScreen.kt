@@ -128,7 +128,7 @@ fun <T> CalendarScreen(
     }
 }
 
-/** A whole month on one sheet that never scrolls (ADR 0113). [toToday] is null on today's month. */
+/** A whole month on one sheet that never scrolls. [toToday] is null on today's month. */
 @Composable
 private fun <T> MonthSheet(
     grid: MonthGrid<T>,

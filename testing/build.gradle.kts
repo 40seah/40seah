@@ -1,4 +1,4 @@
-// The fixtures every module's tests share, those of either app (ADR 0159); nothing here ships. 40seah's own are
+// The fixtures every module's tests share, those of either app; nothing here ships. 40seah's own are
 // in :testkit.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)

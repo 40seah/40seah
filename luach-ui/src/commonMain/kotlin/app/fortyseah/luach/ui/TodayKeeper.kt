@@ -23,7 +23,7 @@ enum class TileShows(
     ICON("icon"),
 }
 
-/** What he keeps of Today on this phone: his tiles and how they look, and the cards he was shown (ADR 0139). */
+/** What he keeps of Today on this phone: his tiles and how they look, and the cards he was shown. */
 class TodayKeeper(
     private val store: Store,
     private val settings: StoredSettings,

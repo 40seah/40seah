@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** The side each time is rounded to, by the owner's decision (ADR 0126). */
+/** The side each time is rounded to, by the owner's decision. */
 class RoundingTest {
     private val minute = Instant.parse("2026-12-06T21:29:00Z")
 

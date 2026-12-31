@@ -63,7 +63,7 @@ object Engine {
 
     /**
      * Projected onahs and the open cycle go by [place], with [left] for the onah of a trip ([PlaceLeft]), and entries
-     * and closed cycles by where she was (ADR 0082). A [clock] kept by the caller, matching [settings], saves work.
+     * and closed cycles by where she was. A [clock] kept by the caller, matching [settings], saves work.
      */
     @EngineOnly
     fun computeTimeline(
@@ -77,8 +77,8 @@ object Engine {
     ): Timeline = TimelineCalculator(settings, place, left, clock).compute(entries, from, to)
 
     /**
-     * What the engine works out for [entries] at [place] at [now], one item a line, for a tester's problem report (ADR
-     * 0049): the status then, and the timeline from the first entry to [REPORT_AHEAD_DAYS] ahead.
+     * What the engine works out for [entries] at [place] at [now], one item a line, for a tester's problem report:
+     * the status then, and the timeline from the first entry to [REPORT_AHEAD_DAYS] ahead.
      */
     fun workings(
         entries: List<Entry>,
@@ -189,7 +189,7 @@ object Engine {
                 }
 
                 period.kind == PeriodKind.NIDDAH -> {
-                    // From [day] on, but not on the day of a bedikah that was not clean (ADR 0129); after its deadline
+                    // From [day] on, but not on the day of a bedikah that was not clean; after its deadline
                     // (sunset, or candle lighting), the day after.
                     val lastTry = cycle.failedTries.lastOrNull { it.at <= now }?.day
                     val first = listOfNotNull(cycle.earliestHefsekDate, day, lastTry?.plusDays(1)).max()

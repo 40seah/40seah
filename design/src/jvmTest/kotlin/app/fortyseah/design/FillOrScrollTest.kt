@@ -74,7 +74,7 @@ class FillOrScrollTest {
         assertEquals(40f + (804f - 550f) / 2 + 300f, boundsOf(content = page) { it.tagged(MIDDLE) }.top)
     }
 
-    /** Why a scroll into view keeps Compose's spring when the phone asks for less motion (ADR 0064). */
+    /** Why a scroll into view keeps Compose's spring when the phone asks for less motion. */
     @Test
     fun aScrollIntoViewThatJumpsGoesTwiceAsFarSoItKeepsComposesSpring() {
         // The middle lies 300 to 400 dp down a 320 dp room: wholly in view after a scroll of 80 to 300 dp.

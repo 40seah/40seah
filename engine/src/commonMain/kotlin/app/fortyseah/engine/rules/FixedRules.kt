@@ -5,7 +5,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * The calculator's numbers that no single option owns, valued once in [SHARED] (ADRs 0075 and 0078); a number only
+ * The calculator's numbers that no single option owns, valued once in [SHARED]; a number only
  * some options of one setting use is on those options. Not on the Custom page or stored; each gives its source or none.
  */
 data class FixedRules(
@@ -19,12 +19,12 @@ data class FixedRules(
      */
     val beinonisSecondDay: Int,
     /**
-     * The app's own, not a halachic value (ADR 0031): a sighting this many days after a period began, or its clean days
-     * ended, with entries missing between, begins a new one and is flagged. Blood then is another flow (ADR 0129).
+     * The app's own, not a halachic value: a sighting this many days after a period began, or its clean days
+     * ended, with entries missing between, begins a new one and is flagged. Blood then is another flow.
      */
     val missingEntriesDays: Int,
     /**
-     * Times that set a vest kavua, a step at first lechumra (SA 189:2, 189:7; BB 8:1, 8:7, 29:1; ADR 0152): periods on
+     * Times that set a vest kavua, a step at first lechumra (SA 189:2, 189:7; BB 8:1, 8:7, 29:1): periods on
      * a date or a weekday, else intervals, so one more period; and as many for [VestosRules.outsideHerCycles].
      */
     val kavuaTimes: Int,
@@ -33,10 +33,10 @@ data class FixedRules(
      * ([KavuaWithNoPeriod]). As many with no blood on a bedikah before end the onahs kept before vests (inferred: THK 16:8).
      */
     val uprootingMisses: Int,
-    /** A sirug's step, no source quoted yet (ADR 0075): the same day that many months on, each one that has it. */
+    /** A sirug's step, no source quoted yet: the same day that many months on, each one that has it. */
     val sirugMonths: Int,
     /**
-     * The app's own, not a halachic value (ADR 0120): how far before nightfall a mikvah may be and still be at it, since
+     * The app's own, not a halachic value: how far before nightfall a mikvah may be and still be at it, since
      * one saved at nightfall can fall seconds before it once the zmanim are worked out more exactly.
      */
     val nightfallAllowance: Duration,

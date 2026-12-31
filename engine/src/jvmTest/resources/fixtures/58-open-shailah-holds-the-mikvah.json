@@ -1,6 +1,6 @@
 {
   "name": "A shailah with no answer keeps her apart after the mikvah",
-  "notes": "The mikvah is entered at night, a day after the shailah was asked (ADR 0120). Synthetic.",
+  "notes": "The mikvah is entered at night, a day after the shailah was asked. Synthetic.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "range": ["2026-11-29", "2026-12-20"],
   "entries": [

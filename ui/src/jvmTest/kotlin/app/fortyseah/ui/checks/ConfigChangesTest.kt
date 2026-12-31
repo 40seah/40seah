@@ -8,7 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A turn, a fold, a resize or a keyboard keeps every app's activity, so nothing open or typed is lost (ADR 0059). */
+/** A turn, a fold, a resize or a keyboard keeps every app's activity, so nothing open or typed is lost. */
 class ConfigChangesTest {
     private fun launcherConfigChanges(manifest: File): List<Set<String>> {
         val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }

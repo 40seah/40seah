@@ -206,7 +206,7 @@ emulator_start() {
   echo "emulator $ANDROID_SERIAL is booted"
 }
 
-# The activity its icon opens, which with 40seah is another for each icon she can pick (ADR 0167).
+# The activity its icon opens, which with 40seah is another for each icon she can pick.
 app_activity() { adb exec-out cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$APP_ID" | tail -1; }
 launch_app() { adb shell am start -W -n "$(app_activity)" >/dev/null; }
 restart_app() {

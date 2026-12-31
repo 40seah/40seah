@@ -47,7 +47,7 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** What this app calls a zman. */
 internal class ZmanName(
-    /** In English, as luchos do. In Hebrew and Yiddish the shared texts already have the name (ADR 0132). */
+    /** In English, as luchos do. In Hebrew and Yiddish the shared texts already have the name. */
     val english: String,
     /** A shorter form for a tile, in every language; null where the name is short enough. */
     val short: StringResource? = null,

@@ -45,7 +45,7 @@ import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 
 /**
- * About's link to the website, and Report a problem (ADR 0095): where it opens from, and what an email and the copied
+ * About's link to the website, and Report a problem: where it opens from, and what an email and the copied
  * prompt hold.
  */
 @OptIn(ExperimentalComposeUiApi::class)

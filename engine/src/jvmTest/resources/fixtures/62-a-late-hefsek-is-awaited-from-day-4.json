@@ -1,6 +1,6 @@
 {
   "name": "A late hefsek is awaited from the deadline of day 4, by a preset that has it",
-  "notes": "The same entries as fixture 61, by the Shulchan Aruch preset (ADR 0125). Synthetic.",
+  "notes": "The same entries as fixture 61, by the Shulchan Aruch preset. Synthetic.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "settings": { "preset": "shulchan-aruch" },
   "range": ["2026-11-29", "2026-12-13"],

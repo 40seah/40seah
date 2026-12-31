@@ -70,7 +70,7 @@ fun rememberHomePager(
 
 /**
  * The pages of [state] side by side, swiped between, the right way round in either reading direction. [onShown] hears
- * each page it rests on. In a [TabFrame], a tap on the tab already on show goes home (ADR 0141).
+ * each page it rests on. In a [TabFrame], a tap on the tab already on show goes home.
  */
 @Composable
 fun HomePager(

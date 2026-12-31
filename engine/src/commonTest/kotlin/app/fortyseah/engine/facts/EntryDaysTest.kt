@@ -20,7 +20,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
-/** The day each entry of the last periods counts for, which an update is compared by (ADR 0124); synthetic. */
+/** The day each entry of the last periods counts for, which an update is compared by; synthetic. */
 class EntryDaysTest {
     private fun History.days(now: String = "2027-02-28T12:00") = snapshot(at(now)).entryDays
 

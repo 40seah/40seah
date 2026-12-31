@@ -4,11 +4,11 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** The minute this moment is in: the strict side of a time that ends something (ADR 0126). No built-in gives it. */
+/** The minute this moment is in: the strict side of a time that ends something. No built-in gives it. */
 fun Instant.roundedEarlier(): Instant =
     Instant.fromEpochSeconds(epochSeconds - epochSeconds.mod(1.minutes.inWholeSeconds))
 
-/** The first whole minute from this moment on: the strict side of a time that begins or permits something (ADR 0126). */
+/** The first whole minute from this moment on: the strict side of a time that begins or permits something. */
 fun Instant.roundedLater(): Instant = upFrom(roundedEarlier(), 1.minutes)
 
 /** A span as it is told: what starts goes to the minute before, and what is permitted after it to the minute after. */

@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
-/** Times after travel: an open cycle goes by where she is, a closed one by where she was (ADR 0082); made-up. */
+/** Times after travel: an open cycle goes by where she is, a closed one by where she was; made-up. */
 class TravelTest {
     /** Mikvah night of the samples' hefsek on 3 December: the evening of day 7. */
     private val mikvahEvening = LocalDate(2026, 12, 10)

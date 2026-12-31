@@ -48,7 +48,7 @@ sealed interface WhyLine {
     ) : WhyLine
 }
 
-/** An onah on the day card, with every reason for it and its times to the minute, on their strict side (ADR 0126). */
+/** An onah on the day card, with every reason for it and its times to the minute, on their strict side. */
 data class OnahDetail(
     val onah: Onah,
     /** The evening or day it is named by: it can begin after that evening's midnight. */

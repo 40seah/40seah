@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * Screens never write a number of dp, sp or em, a divider or a corner of their own; those come from the shared
- * pieces (ADR 0023). Nor do they build a tap, control, sheet, bar or motion of their own (ADR 0036).
+ * pieces. Nor do they build a tap, control, sheet, bar or motion of their own.
  */
 class DesignRulesTest {
     /** The files that define the values: the tokens, the theme's text sizes and the icons' grid. */
@@ -83,7 +83,7 @@ class DesignRulesTest {
         assertTrue(
             wrong.isEmpty(),
             "Use press, the buttons, rows, sheets and bars in parts/ and the theme's motion instead of building " +
-                "your own (docs/HELPERS.md, ADR 0036):\n" +
+                "your own (docs/HELPERS.md):\n" +
                 wrong.joinToString("\n"),
         )
     }
@@ -97,8 +97,7 @@ class DesignRulesTest {
         val wrong = hits(override, listOf(SourceScan.root)) { tests.containsMatchIn(it) }
         assertTrue(
             wrong.isEmpty(),
-            "The platform sets right to left from the app's language; no app code may override it " +
-                "(ADR 0014):\n" +
+            "The platform sets right to left from the app's language; no app code may override it:\n" +
                 wrong.joinToString("\n"),
         )
     }

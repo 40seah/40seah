@@ -1,4 +1,4 @@
-// The design system and the date and time text: shared by 40seah and the zmanim app (ADR 0039).
+// The design system and the date and time text: shared by 40seah and the zmanim app.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)

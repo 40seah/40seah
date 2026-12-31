@@ -164,7 +164,7 @@
     <string name="chanukah_before_shabbos">Before the Shabbos candles</string>
     <string name="chanukah_after_shabbos">After Shabbos</string>
 
-    <!-- The compass (ADR 0157) -->
+    <!-- The compass -->
     <string name="compass">Compass</string>
     <string name="compass_mizrach">Mizrach</string>
     <string name="compass_yerushalayim_mark">Yerushalayim</string>
@@ -199,7 +199,7 @@
     <string name="compass_eretz_yisroel">In Eretz Yisroel you face Yerushalayim.</string>
     <string name="compass_yerushalayim">In Yerushalayim and right beside it, the app cannot show which way to face. In the city you face the Makom Hamikdash.</string>
 
-    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from, and ADR 0156 those on height, 0157 those on the compass -->
+    <!-- Help, a page a subject. -->
     <string name="help_sources">Sources</string>
     <string name="help_rounding">How zmanim are rounded</string>
     <string name="help_rounding_why_title">Why is a time here a minute different from my luach?</string>

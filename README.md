@@ -27,7 +27,7 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 
 | Module | What it is |
 | --- | --- |
-| `places` | Pure Kotlin places, with the offline city list's file and search. Shared with the zmanim app, so no niddah rule or text goes in it (ADRs 0039, 0107). |
+| `places` | Pure Kotlin places, with the offline city list's file and search. Shared with the zmanim app, so no niddah rule or text goes in it. |
 | `zmanim` | Pure Kotlin zmanim, Hebrew dates and the groups of minhagim, built on `places`. Shared like `places`. |
 | `store` | The phone's database in SQLite (SQLDelight): its tables, the change log that backup and sync replay, and the settings. Shared like `places`. |
 | `engine` | Pure Kotlin halachic engine, built on `zmanim`. No platform code, so it is tested on any machine. |
@@ -39,8 +39,8 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `shell` | An app's frame apart from its features: its theme, how its pages move, its back stack, the clock its screens are drawn by, What's new, Settings' frame with its search, the language card, the app's version, and setting and showing its notifications. Shared like `places`. |
 | `ui` | 40seah's own screens, built on `design`, `calendar-ui`, `zmanim-ui`, `diagnostics` and `shell` and used by every 40seah app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
-| `luach-ui` | The screens of the zmanim app, Zmanim & Jewish Calendar, built on the shared modules alone (ADR 0132). |
-| `zmanimApp` | That app for Android (`app.fortyseah.zmanim`): a thin wrapper like `androidApp`, and its home screen widgets (ADR 0160). Not released yet. |
+| `luach-ui` | The screens of the zmanim app, Zmanim & Jewish Calendar, built on the shared modules alone. |
+| `zmanimApp` | That app for Android (`app.fortyseah.zmanim`): a thin wrapper like `androidApp`, and its home screen widgets. Not released yet. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
 | `testing` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
 | `testkit` | 40seah's own fixtures, on top of `testing`: made-up histories and pairs of phones. Not shipped. |
@@ -49,7 +49,7 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
 | `relay` | The sync server for partner sharing, which holds sealed calendars it cannot read. TypeScript with no packages. |
 
-Decisions and the reasons for them are in [`docs/adr/`](docs/adr/).
+Decisions and the reasons for them are in [`docs/decisions/`](docs/decisions/).
 
 ## Building on Linux
 
@@ -88,7 +88,7 @@ cd iosApp && xcodegen generate && open iosApp.xcodeproj
 ```
 
 The app is iPhone only. `iosApp/project.yml` holds the owner's team and signs Release builds, which are what
-Product › Archive makes, with the App Store profile `40seah App Store` (ADR 0056). That profile needs no registered
+Product › Archive makes, with the App Store profile `40seah App Store`. That profile needs no registered
 iPhone. To build for a phone on another team, change `DEVELOPMENT_TEAM` and the profile's name there. The
 simulator needs no signing.
 
@@ -111,9 +111,8 @@ For each upload:
 App Store screenshots are 1206 × 2622, as the iPhone 18 Pro simulator saves them (Cmd-S), with no alpha channel:
 `magick shot.png -alpha off shot.png`.
 
-The iPhone's icons, in `iosApp/iosApp/Assets.xcassets`, are Android's, drawn at 1024 px with no transparency (ADRs 0134
-and 0167). After a change to `androidApp/src/main/res/drawable/ic_launcher_*.xml`, draw them again, on Linux with
-ImageMagick:
+The iPhone's icons, in `iosApp/iosApp/Assets.xcassets`, are Android's, drawn at 1024 px with no transparency. After a
+change to `androidApp/src/main/res/drawable/ic_launcher_*.xml`, draw them again, on Linux with ImageMagick:
 
 ```sh
 docker/dev.sh gradle :ui:jvmChecksTest --tests "*LauncherIconTest" --rerun

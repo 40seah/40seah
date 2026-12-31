@@ -1,6 +1,6 @@
 # Yiddish
 
-Source: ADRs 0066 and 0089. Read this before you write or change a single Yiddish word: a string in any `values-yi`
+Read this before you write or change a single Yiddish word: a string in any `values-yi`
 file, either app's `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`. Both apps go by this one list.
 
 ## How to write it

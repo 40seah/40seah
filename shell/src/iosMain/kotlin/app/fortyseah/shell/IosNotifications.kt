@@ -41,7 +41,7 @@ import kotlin.time.Instant
 
 /**
  * An app's local notifications. iOS shows them while the app is closed but wakes it for none, so the app sets its whole
- * schedule ahead (ADR 0040). It calls back on the main thread.
+ * schedule ahead. It calls back on the main thread.
  */
 class IosNotifications(
     /** What iOS calls the button, on every notification that has one. */

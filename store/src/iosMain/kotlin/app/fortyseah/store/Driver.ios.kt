@@ -23,7 +23,7 @@ fun openMemoryDriver(): SqlDriver =
 
 /**
  * The folder of the database file [name], also debug mode's. It stays out of the phone's iCloud backup, which iOS
- * otherwise includes by default: backup is the user's choice (ADR 0040).
+ * otherwise includes by default: backup is the user's choice.
  */
 @OptIn(ExperimentalForeignApi::class)
 fun folderOutOfBackup(name: String = DATABASE_FILE): String? {

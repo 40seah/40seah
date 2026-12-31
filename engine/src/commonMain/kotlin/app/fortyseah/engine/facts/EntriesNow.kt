@@ -13,7 +13,7 @@ import kotlin.time.Instant
 
 /**
  * [entries] as they stand at [now] at [place]: she has not immersed in a mikvah entered for a night still ahead, so
- * until its nightfall nothing is worked out from it (ADR 0120).
+ * until its nightfall nothing is worked out from it.
  */
 internal class EntriesNow(
     private val entries: List<Entry>,
@@ -42,7 +42,7 @@ internal class EntriesNow(
     val counted: List<Entry> = split.second
 
     /**
-     * The place whose nightfall [mikvah] is at: where she is until dawn after its [night] (ADR 0082), then its own. An
+     * The place whose nightfall [mikvah] is at: where she is until dawn after its [night], then its own. An
      * entry made before nightfall where it was made stays before the mikvah, and one made after it stays after.
      */
     private fun placeOfNight(

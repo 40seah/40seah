@@ -1,6 +1,6 @@
 name: Retry macOS
 
-# Starts CI's macOS job again, once, when no runner took it and nothing else failed (ADR 0092).
+# Starts CI's macOS job again, once, when no runner took it and nothing else failed.
 on:
   workflow_run:
     workflows: [CI]

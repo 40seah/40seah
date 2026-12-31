@@ -2,7 +2,7 @@ package app.fortyseah.shell
 
 import androidx.compose.runtime.mutableStateListOf
 
-/** What is open in an app, in the order it opened: its root always, the page on screen last (ADR 0065). */
+/** What is open in an app, in the order it opened: its root always, the page on screen last. */
 class BackStack<P : Any>(
     root: P,
 ) {

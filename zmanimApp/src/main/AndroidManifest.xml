@@ -37,7 +37,7 @@
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.FortySeah">
-        <!-- A turn, a fold, a window resize or a keyboard keeps the activity and redraws it (ADR 0059). -->
+        <!-- A turn, a fold, a window resize or a keyboard keeps the activity and redraws it. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"

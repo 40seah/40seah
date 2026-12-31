@@ -5,8 +5,8 @@ import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /**
- * What the user recorded. Only entries are stored, and everything else is calculated from them, but for what ADR 0124
- * keeps.
+ * What the user recorded. Only entries are stored, and everything else is calculated from them, but for the day
+ * an older version counted each entry for.
  */
 enum class EntryType {
     SIGHTING,
@@ -27,7 +27,7 @@ enum class EntryType {
 
     /**
      * A question for a rav. Pending, it keeps her separated or holds its bedikah, but a spot from before a hefsek is
-     * only a record (ADR 0129). An answer counts as its [ShailahOutcome] says.
+     * only a record. An answer counts as its [ShailahOutcome] says.
      */
     SHAILAH,
     ;

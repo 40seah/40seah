@@ -164,7 +164,7 @@ private fun <T> DaySquare(
 
 /**
  * The weeks of the calendar, sharing their height evenly, on the Hebrew grid each over its parsha; with no [onSelect] a
- * picture of them. What they show gives way to that height, all alike, from their [normal] lines (ADR 0113).
+ * picture of them. What they show gives way to that height, all alike, from their [normal] lines.
  */
 @Composable
 fun <T> Weeks(

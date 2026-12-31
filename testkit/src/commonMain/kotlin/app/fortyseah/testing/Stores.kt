@@ -14,7 +14,7 @@ fun freshStore(clock: Clock = TestClock()): LocalStore = LocalStore(freshDriver(
 /** Restores here the backup file [from] writes. */
 fun LocalStore.restoreFrom(from: LocalStore) = RecordsFile.apply(this, RecordsFile.write(from))
 
-/** Puts [note] on the answer of the shailah [id], beside the shailah's own note, as one was saved before ADR 0069. */
+/** Puts [note] on the answer of the shailah [id], beside the shailah's own note, as older versions saved one. */
 fun LocalStore.noteOnAnswer(
     id: String,
     note: String,

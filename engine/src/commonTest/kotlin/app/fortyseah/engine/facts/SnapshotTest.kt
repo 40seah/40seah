@@ -161,7 +161,7 @@ class SnapshotTest {
         val seven = history.snapshot(history.at("2026-12-06T10:00"), REMINDED).today
         assertEquals(3, seven.sevenDay?.day)
         assertNull(seven.afterOnah)
-        assertNull(snapshot(history, "2026-12-06T10:00").today.sevenDay, "not reminded of any (ADR 0103)")
+        assertNull(snapshot(history, "2026-12-06T10:00").today.sevenDay, "not reminded of any")
         assertNull(snapshot(sampleSighting(), "2026-12-01T10:00").today.sevenDay)
     }
 

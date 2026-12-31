@@ -42,7 +42,7 @@ class ShailahsModel internal constructor(
     }
 
     /**
-     * Keeps when this phone first ran a version in which an open shailah holds the mikvah (ADR 0120). One saved before
+     * Keeps when this phone first ran a version in which an open shailah holds the mikvah. One saved before
      * may keep her apart since the update, so Today asks about it ([old]). A phone with no entries yet has none.
      */
     @ModelWorkings
