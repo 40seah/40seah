@@ -280,7 +280,10 @@ class AlertPagesTest : ScreenshotTests(::luachPalette) {
     @Test
     fun aTapOpensItToChangeOrDelete() =
         on(LuachPage.Card.ALERTS, shema.copy(isOn = false), shema.copy(id = "b", of = AlertOf.OfOmer)) { model ->
-            assertTrue("20 minutes after tzeis\nNext: Motzei Shabbos, Apr 24, 8:48\u00A0PM" in texts(), "${texts()}")
+            assertTrue(
+                "20 minutes after tzeis\nNext: Motzei Shabbos, Apr\u00A024, 8:48\u00A0PM" in texts(),
+                "${texts()}",
+            )
             tap(nameOf(LuachZman.LATEST_SHEMA))
             tapIcon(more)
             saves()

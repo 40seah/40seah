@@ -781,7 +781,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         onToday(app.openAt()) {
             tapInPullDown(string(Res.string.today_options), string(Res.string.today_share))
             val lines = assertNotNull(app.phone.shared).lines()
-            assertEquals("Monday, Dec 28 · 18 Teves · Brooklyn, NY", lines.first())
+            assertEquals("Monday, Dec\u00A028 · 18\u00A0Teves · Brooklyn, NY", lines.first())
             assertTrue("Shkiah: 4:36\u00A0PM · At sea level" in lines, "$lines")
             assertTrue(lines.any { it.startsWith("Sof zman Krias Shema: 9:38\u00A0AM · ") }, "$lines")
         }

@@ -110,7 +110,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
         TestWindow.entries.forEach { window ->
             whileInWindow(window, fontScale = LARGEST_FONT, content = { Page(friday, full = true) }) { scene ->
                 val most = if (window in listOf(SMALL_SIDE, TINY_SIDE)) 1.2f else LARGEST_FONT
-                listOf("Brooklyn, NY", "Fri, Dec 11").forEach { heading ->
+                listOf("Brooklyn, NY", "Fri, Dec\u00A011").forEach { heading ->
                     val layout = layoutsOf(scene.nodeShowing(heading)).single()
                     assertEquals(most, layout.layoutInput.density.fontScale, "$heading in ${window.name}")
                 }

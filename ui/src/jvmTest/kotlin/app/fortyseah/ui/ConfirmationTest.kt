@@ -1243,9 +1243,9 @@ class ConfirmationTest : ScreenshotTests() {
     @Test
     fun aMikvahShowsItsNight() {
         val thursday = shownFor(EntryType.MIKVAH, Instant.parse("2026-12-11T02:00:00Z"))
-        assertTrue("Thursday night, Dec 10" in thursday, "$thursday")
+        assertTrue("Thursday night, Dec\u00A010" in thursday, "$thursday")
         val shabbos = shownFor(EntryType.MIKVAH, Instant.parse("2026-12-13T02:00:00Z"))
-        assertTrue("Motzei Shabbos, Dec 12" in shabbos, "$shabbos")
+        assertTrue("Motzei Shabbos, Dec\u00A012" in shabbos, "$shabbos")
     }
 
     @Test
