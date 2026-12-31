@@ -125,22 +125,22 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayView(
                     Action.SIGHTING,
                     Ring.Countdown(3f / 14f),
-                    listOf(StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24), aWeekAway = false)),
+                    listOf(StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 14), aWeekAway = false)),
                     permittedDays = 3,
                 ),
             "1a-weeks-ahead" to
                 TodayView(
                     Action.SIGHTING,
                     Ring.Countdown(1f),
-                    listOf(StatusLine.NextOnah(Onah.DAY, LocalDate(2027, 1, 28), aWeekAway = true)),
-                    permittedDays = 21,
+                    listOf(StatusLine.NextOnah(Onah.DAY, LocalDate(2026, 12, 31), aWeekAway = true)),
+                    permittedDays = 20,
                 ),
             "1b-after-a-bedikah" to
                 TodayView(
                     Action.SIGHTING,
                     Ring.Countdown(3f / 14f),
                     listOf(
-                        StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24), aWeekAway = false),
+                        StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 14), aWeekAway = false),
                         StatusLine.BedikahFirst,
                     ),
                     afterBedikah = true,
@@ -211,18 +211,20 @@ class ScreenshotTest : ScreenshotTests() {
     private val checkFirst = StatusLine.BedikahMissing(MissingBedikah(7, asked = false, thursday, checkFirst = true))
     private val prepare = StatusLine.PrepareMikvah(MikvahPreparation(thursday, yomTov = true, thatNight = true))
 
+    /** What Today says of the next onah. */
+    private fun next(
+        onah: Onah,
+        date: LocalDate,
+        aWeekAway: Boolean = false,
+    ) = composed { keep ->
+        keep(plainTerms(statusText(StatusLine.NextOnah(onah, date, aWeekAway), brooklyn.timeZone)))
+    }
+
     /** The night after Shabbos has its own name, and its day and the night before it are Shabbos's and Friday's. */
     @Test
     fun theNextOnahOnTheNightAfterShabbosIsMotzeiShabbos() =
         inEveryLanguage { tag, _ ->
             val shabbos = LocalDate(2026, 12, 26)
-
-            fun next(
-                onah: Onah,
-                date: LocalDate,
-            ) = composed { keep ->
-                keep(plainTerms(statusText(StatusLine.NextOnah(onah, date, aWeekAway = false), brooklyn.timeZone)))
-            }
             val motzei = string(DesignRes.string.motzei_shabbos)
             assertTrue(next(Onah.NIGHT, shabbos).endsWith(" · $motzei"), "${next(Onah.NIGHT, shabbos)} in $tag")
             listOf(next(Onah.DAY, shabbos), next(Onah.NIGHT, shabbos.plusDays(-1))).forEach {
@@ -230,20 +232,14 @@ class ScreenshotTest : ScreenshotTests() {
             }
         }
 
-    /** Its weekday alone would be taken for this week's. */
     @Test
     fun theNextOnahHasItsDateOnlyFromAWeekAway() =
         inEveryLanguage { tag, _ ->
-            val jan28 = LocalDate(2027, 1, 28)
             Onah.entries.forEach { onah ->
-                val (near, far) =
-                    listOf(false, true).map { aWeekAway ->
-                        composed { keep ->
-                            keep(plainTerms(statusText(StatusLine.NextOnah(onah, jan28, aWeekAway), brooklyn.timeZone)))
-                        }
-                    }
-                assertFalse("28" in near, "$near in $tag")
-                assertEquals("$near, ${composed { keep -> keep(dayMonthText(jan28)) }}", far, tag)
+                val near = next(onah, thursday)
+                val date = composed { keep -> keep(dayMonthText(thursday)) }
+                assertFalse(date in near, "$near in $tag")
+                assertEquals("$near, $date", next(onah, thursday, aWeekAway = true), tag)
             }
         }
 

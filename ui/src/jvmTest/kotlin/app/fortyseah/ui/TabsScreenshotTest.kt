@@ -317,14 +317,23 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("missed-bedikah-$suffix", rtl, frames = SETTLING_FRAMES, content = dialog)
     }
 
-    /** The cards of a hefsek's day and a mikvah's, which are listed with no time, then every entry deleted. */
+    /**
+     * The cards of a hefsek's day and a mikvah's, which are listed with no time, and of today, permitted weeks before
+     * the next onah, then every entry deleted.
+     */
     private fun dayEntryShots(
         suffix: String,
         rtl: Boolean,
     ) {
         val store = freshStore(clock).also { it.add(sampleCycle()) }
         val model = AppModel(store, platform, clock).pastFirstRun()
-        mapOf("hefsek" to LocalDate(2026, 12, 3), "mikvah" to LocalDate(2026, 12, 10)).forEach { (name, date) ->
+        val dates =
+            mapOf(
+                "hefsek" to LocalDate(2026, 12, 3),
+                "mikvah" to LocalDate(2026, 12, 10),
+                "permitted" to LocalDate(2026, 12, 11),
+            )
+        dates.forEach { (name, date) ->
             onSheet("day-card-$name-$suffix", rtl) {
                 DayCardContent(checkNotNull(model.calendar.day(date)), {}, {}, {})
             }

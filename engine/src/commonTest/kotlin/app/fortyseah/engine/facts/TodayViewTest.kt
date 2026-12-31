@@ -207,7 +207,6 @@ class TodayViewTest {
         assertEquals(LocalDate(2026, 12, 14).plusDays(days), next.date)
     }
 
-    /** A week before it, the onah's weekday is today's own, so from there back the weekday alone names the wrong day. */
     @Test
     fun theNextOnahSaysWhetherItIsAWeekAway() {
         fun next(on: LocalDate) = assertIs<StatusLine.NextOnah>(sampleCycle().todayView("${on}T10:00").lines.single())

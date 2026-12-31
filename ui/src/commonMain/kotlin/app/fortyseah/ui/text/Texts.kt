@@ -371,11 +371,8 @@ fun statusText(
         }
 
         is StatusLine.NextOnah -> {
-            val onah = onahOf(line.date, line.onah)
-            stringResource(
-                Res.string.status_next_onah,
-                if (line.aWeekAway) stringResource(DesignRes.string.two_parts, onah, dayMonthText(line.date)) else onah,
-            )
+            val onah = if (line.aWeekAway) onahDateText(line.date, line.onah) else onahOf(line.date, line.onah)
+            stringResource(Res.string.status_next_onah, onah)
         }
 
         is StatusLine.ShailahPending -> {
@@ -648,6 +645,18 @@ fun onahOf(
     date: LocalDate,
     onah: Onah,
 ): String = if (onah == Onah.NIGHT) nightText(date) else onahWhen(weekdayText(date.dayOfWeek), onah)
+
+/** An onah as [onahOf] calls it, with its date: "Wednesday night, Dec 16". */
+@Composable
+fun onahDateText(
+    date: LocalDate,
+    onah: Onah,
+): String =
+    if (onah == Onah.NIGHT) {
+        nightDateText(date)
+    } else {
+        stringResource(DesignRes.string.two_parts, onahOf(date, onah), dayMonthText(date))
+    }
 
 /**
  * A day the entry screen asks about, or by [nights] a mikvah's night: its name, and the date to stand under it, whose

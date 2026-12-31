@@ -50,7 +50,7 @@ reason is needed.
 - **A glow behind the round button means niddah, the seven clean days or an onah.** While she is permitted there is only
   a green ring, and the button is pale though a sighting comes next: a large crimson button on most days was annoying.
 - **The line of the next onah has its date only from a week away.** "Thursday daytime" alone reads as this week's.
-  It has no count of days, which the line under "Permitted" gives.
+  It has no count of days: the line under "Permitted" gives that, unless she needs a bedikah first.
 - **One card at most stands at the top:** an old shailah that keeps her apart, then what an update changed, then an
   offer.
 - **After an update it says which of her entries now count for another day,** for her last three periods, since only she

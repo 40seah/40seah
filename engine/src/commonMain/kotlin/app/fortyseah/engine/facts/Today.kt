@@ -19,7 +19,7 @@ import app.fortyseah.zmanim.RestWindow
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.roundedEarlier
 import app.fortyseah.zmanim.roundedLater
-import kotlinx.datetime.DateTimeUnit
+import app.fortyseah.zmanim.weekdayTells
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -215,7 +215,7 @@ sealed interface StatusLine {
         override val date: LocalDate,
     ) : Dated
 
-    /** The next onah begins on the evening or day of [date], a day or more from now, or [aWeekAway] or more. */
+    /** The next onah begins on the evening or day of [date], a day or more ahead, or [aWeekAway] and more. */
     data class NextOnah(
         val onah: Onah,
         override val date: LocalDate,
@@ -375,12 +375,7 @@ internal fun todayView(
                         lines += StatusLine.NextOnahToday(next.beginsIn.onah, next.told.start, onahDate)
                     } else {
                         permittedDays = days
-                        lines +=
-                            StatusLine.NextOnah(
-                                next.beginsIn.onah,
-                                onahDate,
-                                aWeekAway = days >= DateTimeUnit.WEEK.days,
-                            )
+                        lines += StatusLine.NextOnah(next.beginsIn.onah, onahDate, !today.weekdayTells(onahDate))
                     }
                 }
             }
