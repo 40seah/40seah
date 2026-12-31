@@ -30,8 +30,8 @@
     <string name="pm">%1$s\u00A0PM</string>
     <string name="value_passed">Passed</string>
     <string name="date_line">%1$s · %2$s</string>
-    <string name="hebrew_date">%1$s %2$s</string>
-    <string name="date_day_month">%1$s %2$s</string>
+    <string name="hebrew_date">%1$s\u00A0%2$s</string>
+    <string name="date_day_month">%1$s\u00A0%2$s</string>
     <string name="two_parts">%1$s, %2$s</string>
     <string-array name="weekdays">
         <item>Monday</item>

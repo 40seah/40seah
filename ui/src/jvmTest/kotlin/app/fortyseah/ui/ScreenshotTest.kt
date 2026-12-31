@@ -383,7 +383,7 @@ class ScreenshotTest : ScreenshotTests() {
         store.entries.delete(store.entries.add(EntryType.MIKVAH, afternoon, brooklyn).id)
         store.entries.delete(store.entries.add(EntryType.MIKVAH, morning, brooklyn).id)
         val texts = textsDrawn { Column { RecentlyDeleted(AppModel(store, NoPlatform)) } }
-        assertTrue("Motzei Shabbos, Dec 5 · ${brooklyn.label}" in texts, "$texts")
+        assertTrue("Motzei Shabbos, Dec\u00A05 · ${brooklyn.label}" in texts, "$texts")
     }
 
     /** AM and PM as people say them, and never apart from their time. */

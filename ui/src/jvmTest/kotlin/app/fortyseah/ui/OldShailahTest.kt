@@ -66,7 +66,7 @@ class OldShailahTest : ScreenshotTests() {
         drawingApp(model) {
             render()
             assertTrue(title in texts())
-            assertTrue(texts().any { "Dec 6" in it && it.startsWith("Your shailah") }, "${texts()}")
+            assertTrue(texts().any { "Dec\u00A06" in it && it.startsWith("Your shailah") }, "${texts()}")
         }
     }
 
@@ -79,7 +79,7 @@ class OldShailahTest : ScreenshotTests() {
         val model = updated()
         drawnStill(model) {
             tap(string(button))
-            assertTrue("Sun, Dec 6" in texts(), "${texts()}")
+            assertTrue("Sun, Dec\u00A06" in texts(), "${texts()}")
             assertEquals(ShailahOutcome.PENDING, outcome(shailah))
             tap(string(Res.string.answer_confirm))
             assertFalse(title in texts())
@@ -104,7 +104,7 @@ class OldShailahTest : ScreenshotTests() {
             render()
             tap(string(Res.string.old_shailah_waiting))
             assertFalse(title in texts())
-            assertTrue(texts().any { it.startsWith("Shailah from Dec 6") }, "${texts()}")
+            assertTrue(texts().any { it.startsWith("Shailah from Dec\u00A06") }, "${texts()}")
         }
         assertEquals(ShailahOutcome.PENDING, outcome(shailah))
         assertNull(updated().old)
@@ -118,7 +118,7 @@ class OldShailahTest : ScreenshotTests() {
         model.shailahs.stillWaiting()
         drawingApp(model) {
             render()
-            tap(texts().first { it.startsWith("Shailah from Dec 6") })
+            tap(texts().first { it.startsWith("Shailah from Dec\u00A06") })
         }
         assertEquals(
             latest.id,

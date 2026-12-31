@@ -290,10 +290,10 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             val today = string(DesignRes.string.tab_today)
             assertEquals(1, texts().count { it == today }, "the tab's name: the way back is only for another day")
             swipeToNextPage()
-            assertOnShow("Tue, Dec 29")
+            assertOnShow("Tue, Dec\u00A029")
             assertTrue("Alos hashachar" in texts())
             tapFirst(today)
-            assertOnShow("Mon, Dec 28")
+            assertOnShow("Mon, Dec\u00A028")
         }
 
     @Test
@@ -404,13 +404,13 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         val model = app.openAt().onZmanim()
         onScreen(model) {
             swipeToNextPage()
-            assertOnShow("Tue, Dec 29")
+            assertOnShow("Tue, Dec\u00A029")
             model.leaveApp()
             render()
             app.clock.advance(1.days)
             model.returnToApp()
             render()
-            assertOnShow("Tue, Dec 29")
+            assertOnShow("Tue, Dec\u00A029")
         }
     }
 
@@ -449,7 +449,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             // A day already past: Material's picker names the real today otherwise, whatever the app's clock says.
             tap("Wednesday, December 2, 2026")
             tap(string(DesignRes.string.ok))
-            assertOnShow("Wed, Dec 2")
+            assertOnShow("Wed, Dec\u00A02")
         }
 
     private fun AppScene.assertOnToday() = assertTrue(string(Res.string.today_options) in icons())
@@ -465,7 +465,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     @Test
     fun aTimeThatIsNotOnTheDaysOwnDateSaysWhichItIsOn() {
         onScreen(TestApp("2027-06-21T10:00").openAt(fairbanks).onZmanim()) {
-            val dated = texts().count { it == "Tue, Jun 22" }
+            val dated = texts().count { it == "Tue, Jun\u00A022" }
             assertEquals(3, dated, "shkiah, chatzos halaylah and tzeis: ${texts()}")
         }
     }
