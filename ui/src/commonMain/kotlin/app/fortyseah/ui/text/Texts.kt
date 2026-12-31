@@ -371,7 +371,11 @@ fun statusText(
         }
 
         is StatusLine.NextOnah -> {
-            stringResource(Res.string.status_next_onah, onahOf(line.date, line.onah))
+            val onah = onahOf(line.date, line.onah)
+            stringResource(
+                Res.string.status_next_onah,
+                if (line.aWeekAway) stringResource(DesignRes.string.two_parts, onah, dayMonthText(line.date)) else onah,
+            )
         }
 
         is StatusLine.ShailahPending -> {

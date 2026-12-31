@@ -268,7 +268,7 @@ class SnapshotTest {
         val history = lateSunsetSeparation().apply { mikvah("2026-06-23T02:30") }
         val evening = LocalDate(2026, 7, 8)
         val before = late("2026-07-07T12:00", history).today.view
-        assertEquals(StatusLine.NextOnah(Onah.NIGHT, evening), before.standing)
+        assertEquals(StatusLine.NextOnah(Onah.NIGHT, evening, aWeekAway = false), before.standing)
         assertEquals(1, before.permittedDays)
         val today = assertIs<StatusLine.NextOnahToday>(late("2026-07-08T12:00", history).today.view.standing)
         assertEquals(evening, today.date)

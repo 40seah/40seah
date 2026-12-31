@@ -15,6 +15,7 @@ import app.fortyseah.data.BedikahSlot
 import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.motzei_shabbos
+import app.fortyseah.design.text.dayMonthText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LocalReduceMotion
@@ -124,14 +125,21 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayView(
                     Action.SIGHTING,
                     Ring.Countdown(3f / 14f),
-                    listOf(StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24))),
+                    listOf(StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24), aWeekAway = false)),
                     permittedDays = 3,
+                ),
+            "1a-weeks-ahead" to
+                TodayView(
+                    Action.SIGHTING,
+                    Ring.Countdown(1f),
+                    listOf(StatusLine.NextOnah(Onah.DAY, LocalDate(2027, 1, 28), aWeekAway = true)),
+                    permittedDays = 21,
                 ),
             "1b-after-a-bedikah" to
                 TodayView(
                     Action.SIGHTING,
                     Ring.Countdown(3f / 14f),
-                    listOf(StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24)), StatusLine.BedikahFirst),
+                    listOf(StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24), aWeekAway = false), StatusLine.BedikahFirst),
                     afterBedikah = true,
                 ),
             "2-onah" to
@@ -209,11 +217,30 @@ class ScreenshotTest : ScreenshotTests() {
             fun next(
                 onah: Onah,
                 date: LocalDate,
-            ) = composed { keep -> keep(plainTerms(statusText(StatusLine.NextOnah(onah, date), brooklyn.timeZone))) }
+            ) = composed { keep ->
+                keep(plainTerms(statusText(StatusLine.NextOnah(onah, date, aWeekAway = false), brooklyn.timeZone)))
+            }
             val motzei = string(DesignRes.string.motzei_shabbos)
             assertTrue(next(Onah.NIGHT, shabbos).endsWith(" · $motzei"), "${next(Onah.NIGHT, shabbos)} in $tag")
             listOf(next(Onah.DAY, shabbos), next(Onah.NIGHT, shabbos.plusDays(-1))).forEach {
                 assertFalse(motzei in it, "$it in $tag")
+            }
+        }
+
+    /** Its weekday alone would be taken for this week's. */
+    @Test
+    fun theNextOnahHasItsDateOnlyFromAWeekAway() =
+        inEveryLanguage { tag, _ ->
+            val jan28 = LocalDate(2027, 1, 28)
+            Onah.entries.forEach { onah ->
+                val (near, far) =
+                    listOf(false, true).map { aWeekAway ->
+                        composed { keep ->
+                            keep(plainTerms(statusText(StatusLine.NextOnah(onah, jan28, aWeekAway), brooklyn.timeZone)))
+                        }
+                    }
+                assertFalse("28" in near, "$near in $tag")
+                assertEquals("$near, ${composed { keep -> keep(dayMonthText(jan28)) }}", far, tag)
             }
         }
 
@@ -232,7 +259,7 @@ class ScreenshotTest : ScreenshotTests() {
             longOnah,
             StatusLine.NextOnahToday(Onah.NIGHT, night, thursday),
             StatusLine.NextOnahToday(Onah.DAY, night, thursday),
-            StatusLine.NextOnah(Onah.NIGHT, thursday),
+            StatusLine.NextOnah(Onah.NIGHT, thursday, aWeekAway = false),
             prepare,
         )
 
@@ -493,9 +520,10 @@ class ScreenshotTest : ScreenshotTests() {
     fun hebrewAndYiddishTodayLayOutRightToLeft() {
         inLanguage("he") { tag, rtl ->
             themed("today-$tag-seven-days", rtl) { TodayShot(today(states.getValue("5-seven-days"))) }
+            themed("today-$tag-weeks-ahead", rtl) { TodayShot(today(states.getValue("1a-weeks-ahead"))) }
         }
         inLanguage("yi") { tag, rtl ->
-            themed("today-$tag-permitted", rtl, dark = true) { TodayShot(today(states.getValue("1-permitted"))) }
+            themed("today-$tag-weeks-ahead", rtl, dark = true) { TodayShot(today(states.getValue("1a-weeks-ahead"))) }
         }
     }
 
@@ -536,7 +564,7 @@ class ScreenshotTest : ScreenshotTests() {
      */
     private val todays: Map<String, @Composable () -> Unit> =
         mapOf(
-            "plain" to { TodayShot(today(states.getValue("1-permitted"))) },
+            "plain" to { TodayShot(today(states.getValue("1a-weeks-ahead"))) },
             "bedikah-in-onah" to {
                 val ticks = listOf(BedikahTick(BedikahSlot.AfterOnah, TickState.OPEN, inOnah = true))
                 TodayShot(today(states.getValue("1b-after-a-bedikah")).copy(ticks = ticks))

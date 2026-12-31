@@ -361,7 +361,7 @@ class OnahAfterTravelTest {
         assertEquals(evening, brooklyn.dateOf(begins))
         todayAt("2027-01-18T12:00").let {
             assertEquals(1, it.permittedDays)
-            assertEquals(StatusLine.NextOnah(Onah.NIGHT, evening), it.lines.single())
+            assertEquals(StatusLine.NextOnah(Onah.NIGHT, evening, aWeekAway = false), it.lines.single())
         }
         todayAt("2027-01-19T21:00").let {
             assertEquals(null, it.permittedDays)
@@ -401,7 +401,7 @@ class OnahAfterTravelTest {
         val reminded = morning.occasions(1).filterIsInstance<Occasion.OnahStart>().first()
         assertEquals(Onah.DAY to begins, reminded.onah to reminded.at)
         val dayBefore = history.today(brooklyn.at("2027-01-18T12:00"), PresetId.MORDECHAI_WILLIG, brooklyn)
-        assertEquals(StatusLine.NextOnah(Onah.DAY, day), dayBefore.lines.single())
+        assertEquals(StatusLine.NextOnah(Onah.DAY, day, aWeekAway = false), dayBefore.lines.single())
     }
 
     /** By day in Melbourne it begins at 11 AM of the day before in Los Angeles, sooner than the night before it. */
