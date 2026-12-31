@@ -17,7 +17,7 @@
 - 40seah's activity is never `singleTask`: coming back by the icon would then close an open file picker, and an export
   would be lost.
 - A new icon she can pick needs a value of `HomeIcon`, a drawing for the app, a launcher icon, an icon for reminders and
-  an alias in the manifest on Android, and a set in the iPhone's assets. `LauncherIconTest` checks them.
+  an alias in the manifest on Android, and a set in the iPhone's assets. `LauncherIconTest` checks most of them.
 - An icon's alias in the manifest is never renamed or removed once released, or a phone that has it on loses the icon.
   The plain ring's is `MainActivity`, the name the activity once had.
 - What the iPhone does for an app is written in Kotlin, in `iosMain`, so that Linux checks it too. Swift holds only what

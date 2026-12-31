@@ -33,9 +33,9 @@ Shabbos and Yom Tov are named so from candle lighting until they end. Which day 
 
 ## What is fixed, and what is a setting
 
-- **Only a rule that nobody disputes is to stay fixed in code.** Until the others are settings, a minhag that holds
-  otherwise first needs the setting. Those that the owner fixed have rows named "Fixed in code" in
-  [presets.md](../presets/presets.md).
+- **Only a rule that nobody disputes is to stay fixed in code.** Some others still are: those the owner fixed until they
+  become settings, and those kept as they were. Their rows in [presets.md](../presets/presets.md) are named "Fixed in
+  code" and say which. A minhag that holds otherwise first needs the setting.
 - **A fixed number still comes from the settings the calculator is given** (`HalachicSettings.fixed`), and is never
   written where it is used. A minhag that needs another can then have it with no change to the calculator. The numbers
   are not on Custom's page and are not stored, so as not to clutter it with what no one chooses.

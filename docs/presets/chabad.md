@@ -18,10 +18,10 @@ sources. Page references give the printed page. Abbreviations: KDT = Kitzur Dine
 Hendel = his guide; SAH = Shulchan Aruch Harav YD; Mivtza = Mivtza Taharas Hamishpacha, mikvah.org (website, not in
 print); SA = Shulchan Aruch YD; BB = בנה ביתך; ROY = R. Ovadia Yosef; RME = R. Mordechai Eliyahu.
 
-Dawn (16.9°) and nightfall (6°) are the Baal HaTanya's as KosherKotlin works them out, and the end of Shabbos (8.5°)
-is that of Chabad's calendars, by the owner's decision of 27 December 2026: KDT, TK and Hendel say only "צאת הכוכבים" and leave the time
-to the local calendar. Sunrise and sunset stay at sea level, where the Baal HaTanya has the sun 1.583° below the
-horizon (KosherKotlin's `ZENITH_1_POINT_583`).
+Dawn (16.9°) and nightfall (6°) are the Baal HaTanya's as KosherKotlin works them out, and the end of Shabbos (8.5°) is
+that of Chabad's calendars, by the owner's decision of 27 December 2026: KDT, TK and Hendel say only "צאת הכוכבים" and
+leave the time to the local calendar. Sunrise and sunset stay at sea level, where the Baal HaTanya has the sun 1.583°
+below the horizon (KosherKotlin's `ZENITH_1_POINT_583`).
 
 ## Onah beinonis
 

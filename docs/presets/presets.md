@@ -20,8 +20,8 @@ is written once.
   option is only there for Custom to start from, and Mekoros says that another rule decides.
 - **The preset files are views of it.** One file per preset, named by its key (`chassidish.md` and the rest), is
   written from this file by `docker/dev.sh gradle :ui:presetDocs`. `PresetDocsTest` fails until they match it.
-- **A "Fixed in code" row** is a ruling kept in the engine rather than as a setting: one nobody disputes,
-  or, where it says so, one the owner fixed until it becomes a setting or one kept as it was; it is here for its sources.
+- **A "Fixed in code" row** is a ruling kept in the engine rather than as a setting: one nobody disputes, or, where it
+  says so, one the owner fixed until it becomes a setting or one kept as it was; it is here for its sources.
 - **To change a value,** use the `rule-change` skill.
 
 ## Preset `chassidish`: Chassidish
@@ -75,10 +75,10 @@ sources. Page references give the printed page. Abbreviations: KDT = Kitzur Dine
 Hendel = his guide; SAH = Shulchan Aruch Harav YD; Mivtza = Mivtza Taharas Hamishpacha, mikvah.org (website, not in
 print); SA = Shulchan Aruch YD; BB = בנה ביתך; ROY = R. Ovadia Yosef; RME = R. Mordechai Eliyahu.
 
-Dawn (16.9°) and nightfall (6°) are the Baal HaTanya's as KosherKotlin works them out, and the end of Shabbos (8.5°)
-is that of Chabad's calendars, by the owner's decision of 27 December 2026: KDT, TK and Hendel say only "צאת הכוכבים" and leave the time
-to the local calendar. Sunrise and sunset stay at sea level, where the Baal HaTanya has the sun 1.583° below the
-horizon (KosherKotlin's `ZENITH_1_POINT_583`).
+Dawn (16.9°) and nightfall (6°) are the Baal HaTanya's as KosherKotlin works them out, and the end of Shabbos (8.5°) is
+that of Chabad's calendars, by the owner's decision of 27 December 2026: KDT, TK and Hendel say only "צאת הכוכבים" and
+leave the time to the local calendar. Sunrise and sunset stay at sea level, where the Baal HaTanya has the sun 1.583°
+below the horizon (KosherKotlin's `ZENITH_1_POINT_583`).
 
 ## Preset `mordechai-willig`: R. Mordechai Willig
 
@@ -430,10 +430,10 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91, and DT p. נט: "או
 
 ### Note: `mordechai-eliyahu`
 
-DT p. ס and DTH 6:5, p. 93 say that a woman without a vest kavua who sees sometimes by day and sometimes by
-night, though she need keep only the onah of her last sighting, should also keep the onah before on all three dates
-(DT: "ראו [=ראוי] להחמיר ולחשוש גם לעונה הקודמת בג' תאריכי פרישתה"). It is not modelled. A DTH Q&A (p. 92) adds that a woman with a vest
-kavua on day 28 who sees sometimes by day and sometimes by night keeps both onahs ("להחמיר בשתי העונות הנ"ל").
+DT p. ס and DTH 6:5, p. 93 say that a woman without a vest kavua who sees sometimes by day and sometimes by night,
+though she need keep only the onah of her last sighting, should also keep the onah before on all three dates (DT: "ראו
+[=ראוי] להחמיר ולחשוש גם לעונה הקודמת בג' תאריכי פרישתה"). It is not modelled. A DTH Q&A (p. 92) adds that a woman with
+a vest kavua on day 28 who sees sometimes by day and sometimes by night keeps both onahs ("להחמיר בשתי העונות הנ"ל").
 
 When the husband leaves on a journey, the onah before the vest is not kept, "ובעונה שקודם וסתה צריך לפקדה ממש" (DT
 p. סב; KSA 155:2 in KDH, p. תקצז, with n. ג). Not modelled.

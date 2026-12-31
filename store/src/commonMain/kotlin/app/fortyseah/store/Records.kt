@@ -38,7 +38,7 @@ data class ChangeRecord(
 @StoreParts
 val recordJson =
     Json {
-        // So that a row never fails to open. A field it does not know is lost when the row is saved again, so a new one
+        // So that an unknown field never stops a row opening. It is lost when the row is saved again, so a new field
         // raises SYNC_FORMAT_VERSION.
         ignoreUnknownKeys = true
         encodeDefaults = true

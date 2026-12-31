@@ -26,4 +26,5 @@ of this.
   edit a released migration or snapshot. Add the released schema to `MigrationTest` with data in it.
 - A change to the shape of a change record raises `SYNC_FORMAT_VERSION`. Never change the record's form without it, not
   even by an optional field: an older app drops a field it does not know when it saves the row again. Only a new key in
-  an entry's `payload` needs none, as an older app keeps it.
+  an entry's `payload` needs none, as an older app keeps it. `replay` refuses every other number, an older one too, so
+  the first raise has to teach it to read the files of before.
