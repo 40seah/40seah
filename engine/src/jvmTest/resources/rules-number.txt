@@ -3,7 +3,7 @@ preset/chassidish 18 7a3b16ab368c8f4c9ff3ab5e517232032a07bc496195e2ddebf72fba164
 preset/chabad 18 8cd76aa739e32d564b7a578bc708a3532b1d2eb35b711b95c57f8cfb24b2a6db
 preset/mordechai-willig 18 1af7058c8f92cfb6da5461d9dfaf725853b533e828e80a4ead2a954b1401afaf
 preset/shulchan-aruch 18 1171cf05592613bb5082e0c8aef50d10f07635a3e8cfadec76faffbfdf73742f
-preset/ovadia-yosef 18 59bf0143714e64e328cf8735f2de0d649502aed3cd30789d601ae4f5e4a28285
+preset/ovadia-yosef 19 9a78e656ae9b94a5a1b8e8fbd99f499d5cf3f5335d884e145676318a7f0c3756
 preset/mordechai-eliyahu 18 72f9e71938ad46444e791ed828ee0f5754477bdf1f5fbd4ddf8e74e43bee397d
 preset/custom 18 b96e2ae2248b27b8452ec09dcc0e55274409940364b228c330aed3c751a17a1e
 fixture/01-one-cycle 1 fdee8cc8680dcc2900c652070f3d79ae7a31dbc2c91f4587ee1d2b95e6f9e65e
@@ -168,3 +168,5 @@ fixture/159-custom-a-vest-kavua-is-kept-from-the-next-period-however-long-none-c
 fixture/160-general-ashkenazi-a-vest-kavua-missed-in-a-pregnancy-returns-after-the-birth 18 1fe0fd6fe860ee9bd4643019b5b9cff6c288b3ae60ce121c27cef3fbbb9edd4a
 fixture/161-chassidish-a-vest-kavua-missed-in-a-pregnancy-is-uprooted 18 6b9687dc8dd8494e27e462dfc7379ee751b8f4e3236987320bcc7026c75e16c2
 fixture/162-ovadia-yosef-a-vest-kavua-is-kept-for-three-intervals-with-no-period 18 b08b88e0b1e92bb08b204bced4374714b2af8a7fca3eee01082c1d8d5b7d3d6c
+fixture/163-ovadia-yosef-a-vest-kavua-passed-with-no-bedikah-keeps-onah-beinonis-off 19 00ebb5fe90e8181222b5cd3b27d13e22550911dadd09f5d195e71da6656edb05
+fixture/164-ovadia-yosef-a-period-off-a-vest-kavua-passed-with-no-bedikah-keeps-no-onah-beinonis 19 983f57b42f623d9b9583c118e2dbd77094dc804e1495283a13291375eded5e1e

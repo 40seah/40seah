@@ -324,12 +324,18 @@ enum class FindingsSetAVest {
 }
 
 /** What a vest kavua's onah passing with no period needs, to count toward uprooting it. */
-enum class KavuaUprooting {
+enum class KavuaUprooting(
+    /** A pass with no bedikah leaves in doubt whether the vest still stands, so what it holds back is kept too. */
+    val leavesDoubt: Boolean,
+) {
     /** A bedikah during the onah; a pass with none does not count (BB 11:9 n. יח). */
-    NEEDS_BEDIKAH,
+    NEEDS_BEDIKAH(leavesDoubt = true),
+
+    /** The same, and after a pass with none the vest stands as it did (THK 16:9 and 16:11; TH 1, 2:6 note). */
+    STANDS_WITH_NO_BEDIKAH(leavesDoubt = false),
 
     /** Nothing more: the onah passing is enough. */
-    BY_ITSELF,
+    BY_ITSELF(leavesDoubt = false),
 }
 
 /**

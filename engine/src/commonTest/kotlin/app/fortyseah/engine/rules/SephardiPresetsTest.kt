@@ -46,7 +46,8 @@ class SephardiPresetsTest {
     fun aPresetFollowsItsOwnPosekOnBedikosAndVestKavua() {
         // A vest kavua uprooted only with a bedikah (THK 16:9; DT p. ע), and R. Ovadia Yosef's three bedikah findings a
         // full vest kavua (TH 1, 8:37).
-        listOf(roy, rme).forEach { assertEquals(KavuaUprooting.NEEDS_BEDIKAH, it.vestos.kavuaUprooting) }
+        assertEquals(KavuaUprooting.STANDS_WITH_NO_BEDIKAH, roy.vestos.kavuaUprooting)
+        assertEquals(KavuaUprooting.NEEDS_BEDIKAH, rme.vestos.kavuaUprooting)
         assertEquals(FindingsSetAVest.FULL, roy.vestos.findingsSetAVest)
     }
 
@@ -186,6 +187,7 @@ class SephardiPresetsTest {
                 "vestos.onah-after-travel",
                 "vestos.long-cycles",
                 "vestos.yom-hachodesh-after-new-flow",
+                "vestos.kavua-uprooting",
                 "vestos.kavua-with-no-period",
                 "vestos.during-the-onah",
                 "vestos.kavua-after-birth",

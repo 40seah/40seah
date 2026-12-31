@@ -18,6 +18,7 @@ internal class SetKavua(
     private val pauses: List<Pause>,
     private val flows: Flows,
     private val intervalsKept: Int,
+    private val passLeavesDoubt: Boolean,
 ) {
     val setSlot: OnahSlot = sources.last().slot
     val setAt: Instant = sources.last().at
@@ -55,7 +56,7 @@ internal class SetKavua(
 
     /**
      * Whether it keeps onah beinonis off on [slot], as only it is kept (Code of Jewish Family Purity, p. 79): not one kept
-     * only lechumra, nor after a pass with no bedikah and no period on it since, when whether it still stands is in doubt.
+     * only lechumra, nor, by the setting, after a pass with no bedikah and no period on it since, which leaves it in doubt.
      */
     fun cancelsAt(slot: OnahSlot): Boolean = inFullAt(slot) && !inDoubtAt(slot)
 
@@ -74,7 +75,7 @@ internal class SetKavua(
 
     /** Whether a pass with no bedikah, and no period on it since, leaves it in doubt on [slot]. */
     private fun inDoubtAt(slot: OnahSlot): Boolean =
-        unchecked.any { pass -> pass < slot && hits.none { it > pass && it <= slot } }
+        passLeavesDoubt && unchecked.any { pass -> pass < slot && hits.none { it > pass && it <= slot } }
 
     /** From the pregnancy to the end of the months after a birth, a kavua set before waits (DT p. 94). */
     private val waits: List<Stretch> =

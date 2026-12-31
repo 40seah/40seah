@@ -63,8 +63,9 @@ and says "by her minhag" where only the table has the answer. What an onah does 
   (there, p. 82), and a date that comes during its flow, before the hefsek, was not tested. For R. Mordechai Eliyahu one
   miss is enough for a vest from before a pregnancy, when it is first due after the 24 months.
 - **A pass counts only with a bedikah in the onah itself,** for every minhag. With none, the count starts again and the
-  vest is in doubt: it is kept, and onah beinonis beside it, until a period comes on it. An onah that is not over by her
-  latest entry is taken as checked, so the days ahead can be shown.
+  vest is in doubt: it is kept, and onah beinonis beside it, until a period comes on it. For R. Ovadia Yosef it is not in
+  doubt but stands as it did, so onah beinonis is not kept. An onah that is not over by her latest entry is taken as
+  checked, so the days ahead can be shown.
 - **When no period comes at all, three intervals uproot a vest kavua of a fixed interval:** for one of 20 days, once day
   58 is over. Chabad counts it in onahs. Counted as one pass, her next period would bring the vest back however long she
   waited. By her minhag she keeps the first of the three days or all of them, and each day she keeps needs its bedikah.
@@ -78,8 +79,7 @@ and says "by her minhag" where only the table has the answer. What an onah does 
 
 - **Vestos stop three months after her last mikvah night,** in Hebrew months or ninety days by her minhag, and not
   before she enters the pregnancy. Until then she keeps every onah.
-- **Whether a vest kavua that passes in those months counts toward uprooting it** is by her minhag. One that passed with
-  no bedikah leaves it in doubt all the same.
+- **Whether a vest kavua that passes in those months counts toward uprooting it** is by her minhag.
 - **A pregnancy never uproots an interval by the time with no period,** for any minhag. It is counted again from her
   first period afterwards, or after the months of nursing where those hold it back.
 - **For those two questions the pregnancy began at the mikvah of her last period,** also when only the birth or the

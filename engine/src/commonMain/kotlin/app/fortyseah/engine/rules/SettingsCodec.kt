@@ -258,6 +258,7 @@ object SettingsCodec {
                 { it.kavuaUprooting },
                 { r, v -> r.copy(kavuaUprooting = v) },
                 RavQuestion.UPROOTING_WITHOUT_BEDIKAH,
+                { KavuaUprooting.NEEDS_BEDIKAH },
             ),
             ves.choice<KavuaAfterChanges>("kavua-after-changes", {
                 it.kavuaAfterChanges
