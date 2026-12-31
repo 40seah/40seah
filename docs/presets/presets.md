@@ -1038,9 +1038,9 @@ line on it.
 - `shulchan-aruch`: As Chassidish (`NEEDS_BEDIKAH`) **(owner's decision)**
   - Who holds it: three times, SA 189:2 and 189:15; the bedikah, Otzros HaHalacha p. 110, from the Chavas Daas 189 s.k. 10 and later poskim; Or HaBayis 4:8, p. 50; Heichalei Deah p. עח
   - Who holds otherwise: as Chassidish
-- `ovadia-yosef`: A pass counts only with a bedikah at its time (`NEEDS_BEDIKAH`), as its own posek rules; while a pass with none leaves it in doubt, the app keeps onah beinonis beside the kavua, stricter than TH 1, 2:6 note, which keeps none beside a kavua not uprooted **(owner's decision: the preset follows its own posek)**
-  - Who holds it: THK 16:9, p. רלז ("אבל אם לא בדקה עצמה ... לא עקרה"); THK 16:8 and TH 1, 3:1, p. קלד, three misses
-  - Who holds otherwise: The onah passing is enough (`BY_ITSELF`): the app before this setting
+- `ovadia-yosef`: A pass counts only with a bedikah at its time; with none the vest kavua stands as it did, and she keeps it alone, with no onah beinonis beside it (`STANDS_WITH_NO_BEDIKAH`) **(owner's decision: the preset follows its own posek)**
+  - Who holds it: THK 16:9, p. רלז ("אבל אם לא בדקה עצמה ... לא עקרה את יום וסתה הקבוע, וצריכה להמשיך לחשש לו"); she keeps it alone: THK 16:11, there ("ואינו צריך לחשש לתאריכים אחרים כל זמן שלא עקרה קביעות וסתה הקודמת"), THK 2:3, p. כח ("אשה שיש לה וסת קבוע, אין צריך לפרש ממנה בעונה בינונית"), and TH 1, 2:6 note, p. פה, of one that passed with no period ("כל שיש לה וסת קבוע ולא נעקר וסתה לגמרי אין לחוש לעונה בינונית"); THK 16:8 and TH 1, 3:1, p. קלד, three misses
+  - Who holds otherwise: Onah beinonis is kept beside it after a pass with no bedikah (`NEEDS_BEDIKAH`): the app once, as its own cautious side. The onah passing is enough (`BY_ITSELF`): the app once
 - `mordechai-eliyahu`: A pass counts only with a bedikah at its time (`NEEDS_BEDIKAH`), as its own posek rules; while a pass with none leaves it in doubt, onah beinonis is kept beside the kavua **(owner's decision: the preset follows its own posek)**
   - Who holds it: DT p. ע ("אבל אם לא בדקה, אפילו שלא ראתה, לא נעקר וסתה")
   - Who holds otherwise: The onah passing is enough (`BY_ITSELF`): the app before this setting

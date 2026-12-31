@@ -290,6 +290,8 @@
     <string name="rule_vestos_kavua_uprooting_short">מה עוקר</string>
     <string name="option_needs_bedikah">עונה שעברה נחשבת רק אם בדקה בתוך העונה</string>
     <string name="option_needs_bedikah_short">עונה שעברה בבדיקה</string>
+    <string name="option_stands_with_no_bedikah">עונה שעברה נחשבת רק אם בדקה בתוך העונה. בלי בדיקה הווסת הקבוע עומד בתוקפו, ואין חוששים לעונה בינונית</string>
+    <string name="option_stands_with_no_bedikah_short">בלי בדיקה הוא עומד</string>
     <string name="option_by_itself">די בכך שהעונה עברה</string>
     <string name="option_by_itself_short">די בכך שהעונה עברה</string>
     <string name="rule_vestos_kavua_after_changes">וסת קבוע אחרי שלוש ראיות רצופות שלא בזמנו</string>

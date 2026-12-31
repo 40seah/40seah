@@ -46,8 +46,28 @@ class SephardiPresetsTest {
     fun aPresetFollowsItsOwnPosekOnBedikosAndVestKavua() {
         // A vest kavua uprooted only with a bedikah (THK 16:9; DT p. ע), and R. Ovadia Yosef's three bedikah findings a
         // full vest kavua (TH 1, 8:37).
-        listOf(roy, rme).forEach { assertEquals(KavuaUprooting.NEEDS_BEDIKAH, it.vestos.kavuaUprooting) }
+        assertEquals(KavuaUprooting.STANDS_WITH_NO_BEDIKAH, roy.vestos.kavuaUprooting)
+        assertEquals(KavuaUprooting.NEEDS_BEDIKAH, rme.vestos.kavuaUprooting)
         assertEquals(FindingsSetAVest.FULL, roy.vestos.findingsSetAVest)
+    }
+
+    @Test
+    fun forROvadiaYosefAVestKavuaPassedWithNoBedikahStillKeepsOnahBeinonisOff() {
+        // Synthetic: a vest kavua of 26 days, due by day on 3 January. Not uprooted (THK 16:9), so it alone is kept (16:11).
+        fun beinonisAfter(
+            bedikah: String,
+            preset: HalachicSettings,
+        ): Boolean {
+            val h = History()
+            listOf("2026-09-25", "2026-10-20", "2026-11-14", "2026-12-09").forEach { h.sighting("${it}T10:00") }
+            h.bedikah(bedikah)
+            val t = h.timeline("2027-01-01", "2027-01-31", preset)
+            assertTrue("kavua-haflagah26" in t.kinds("day of 2027-01-03"))
+            return "beinonis30" in t.kinds("day of 2027-01-07")
+        }
+        assertFalse(beinonisAfter("2027-01-04T10:00", roy), "after the onah")
+        assertFalse(beinonisAfter("2027-01-03T12:00", roy), "in the onah")
+        assertTrue(beinonisAfter("2027-01-04T10:00", root), "as before for the root")
     }
 
     @Test
@@ -186,6 +206,7 @@ class SephardiPresetsTest {
                 "vestos.onah-after-travel",
                 "vestos.long-cycles",
                 "vestos.yom-hachodesh-after-new-flow",
+                "vestos.kavua-uprooting",
                 "vestos.kavua-with-no-period",
                 "vestos.during-the-onah",
                 "vestos.kavua-after-birth",

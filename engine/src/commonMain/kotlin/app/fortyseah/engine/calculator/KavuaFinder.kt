@@ -51,7 +51,15 @@ internal class KavuaFinder(
         val set = mutableListOf<SetKavua>()
         for ((pattern, sources) in patterns) {
             if (!areItsOwn(sources, pattern, set)) continue
-            val k = SetKavua(pattern, sources, record.pauses, flows, intervalsKept(pattern))
+            val k =
+                SetKavua(
+                    pattern,
+                    sources,
+                    record.pauses,
+                    flows,
+                    intervalsKept(pattern),
+                    ves.kavuaUprooting.leavesDoubt,
+                )
             val over =
                 when {
                     // Kept only lechumra, an interval from findings is followed by findings alone; in full, by periods too.
