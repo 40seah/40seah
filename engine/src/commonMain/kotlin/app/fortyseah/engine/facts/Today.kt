@@ -215,7 +215,7 @@ sealed interface StatusLine {
         override val date: LocalDate,
     ) : Dated
 
-    /** The next onah begins on the evening or day of [date], a day or more ahead, or [aWeekAway] and more. */
+    /** The next onah begins on the evening or day of [date], a day or more ahead; [aWeekAway] if a week or more. */
     data class NextOnah(
         val onah: Onah,
         override val date: LocalDate,

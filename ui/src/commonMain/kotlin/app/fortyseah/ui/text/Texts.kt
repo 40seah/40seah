@@ -651,12 +651,7 @@ fun onahOf(
 fun onahDateText(
     date: LocalDate,
     onah: Onah,
-): String =
-    if (onah == Onah.NIGHT) {
-        nightDateText(date)
-    } else {
-        stringResource(DesignRes.string.two_parts, onahOf(date, onah), dayMonthText(date))
-    }
+): String = stringResource(DesignRes.string.two_parts, onahOf(date, onah), dayMonthText(date))
 
 /**
  * A day the entry screen asks about, or by [nights] a mikvah's night: its name, and the date to stand under it, whose
