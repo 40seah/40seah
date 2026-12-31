@@ -23,7 +23,9 @@ what is shared in [FILE-FORMATS.md](../FILE-FORMATS.md), and how code writes to 
 - **An entry keeps its exact time, its place and the name of its time zone,** and not an offset from UTC. Its zmanim can
   then be worked out again for where she was.
 - **Every change to an entry or a rule adds a record to a log,** in the same transaction. Backup, export and sharing all
-  read the log and never copy the database, so there is one form to keep readable for older and newer versions.
+  read the log and never copy the database, so there is one form to keep readable for older and newer versions. When
+  that form changes, its number goes up, and a phone with an older version says to update first. Without that it would
+  drop a field it does not know, and her next edit there would lose it for good.
 - **When two copies meet, the newer change of each row wins,** in whatever order they come. A phone's clock can be
   wrong, so changes are ordered by a clock of the app's own (`HybridLogicalClock`), which never goes back.
 - **Deleting only marks an entry.** She can bring it back, and an older copy that she restores on that phone does not

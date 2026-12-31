@@ -21,8 +21,8 @@ To change one, use the `rule-change` skill.
 
 - Never change a rule's value, a default or what the engine computes without a source (sefer, siman, seif or page)
   and test cases in the same change. If you have no source, stop and ask. Never pick a value yourself.
-- Each minhag follows its own sefer, also where that is the more lenient side. Add no stricter side of the app's own, and
-  leave no rule of a preset to her rav: the options that ask him are for Custom alone.
+- Each minhag follows its own sefer, also where that is the more lenient side. Add no stricter side of the app's own,
+  and leave no rule of a preset to her rav: the options that ask him are for Custom alone.
 - A rule where anyone holds otherwise is a setting, valued in every root preset, with its sources, in the one table of
   rulings, `docs/presets/presets.md`. The other files there are written from it. Only what nobody disputes is
   fixed in code, or what the owner fixed until it becomes a setting, marked so in its row.
@@ -66,9 +66,7 @@ To change one, use the `rule-change` skill.
 
 - Its own colors, the fills, the ring and the calendar's tints, are `StatusColors`, read as
   `LocalPalette.current.status`. A new one goes there, where `ContrastTest` reads it.
-- Its model is `AppModel`, which joins a part for each job, such as `EntryModel` and `PagesModel`. Only a part may write.
-  A caller names the part (`model.entry.press`): the model has no member that only passes a call on. A part is handed the
-  parts it needs, never the whole model.
+- Its model is `AppModel`, made of parts (docs/HELPERS.md). Only a part may write.
 - `Card` lists its settings pages. A card that shows one of many things is a type of its own that holds it, as
   `Card.Rule` does, so a card with nothing to show cannot be written.
 - A history in a test is made with `:testkit`'s `History` and `sampleCycle`, never by hand.

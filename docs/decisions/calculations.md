@@ -33,8 +33,8 @@ Shabbos and Yom Tov are named so from candle lighting until they end. Which day 
 
 ## What is fixed, and what is a setting
 
-- **A rule is fixed in code only when nobody disputes it,** or when the owner fixed it until it becomes a setting. A
-  minhag that holds otherwise first needs the setting. Those that the owner fixed have rows named "Fixed in code" in
+- **Only a rule that nobody disputes is to stay fixed in code.** Until the others are settings, a minhag that holds
+  otherwise first needs the setting. Those that the owner fixed have rows named "Fixed in code" in
   [presets.md](../presets/presets.md).
 - **A fixed number still comes from the settings the calculator is given** (`HalachicSettings.fixed`), and is never
   written where it is used. A minhag that needs another can then have it with no change to the calculator. The numbers
@@ -65,7 +65,8 @@ Shabbos and Yom Tov are named so from candle lighting until they end. Which day 
   - Another hefsek in the seven clean days, or after them and before the mikvah, begins them again.
 - **Today shows one note at a time:** an open shailah, then a day 1 or 7 it asks her about, then the day to prepare,
   then the first in the order of `Caution`. Whatever is lower is hidden by what is above it, so think where a new note
-  goes. None hides today's deadline for a hefsek or the time of nightfall on mikvah night.
+  goes. On mikvah night a note about that night stands beside the question about day 1 or 7. None hides today's deadline
+  for a hefsek or the time of nightfall on mikvah night.
 - **The days ahead are shown as if each next step comes on time,** and every open shailah is answered OK. That is never
   saved, and past days show only what she entered.
 - **When more than one bedikah after an onah is due, a required one comes before a reminder.**

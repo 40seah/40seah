@@ -1222,10 +1222,10 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `general-ashkenazi`: Two full years after a birth end on the same Hebrew date, on the 30th where that month has one **(owner's decision)**; a pregnancy is counted in days, not months (`vestos.in-pregnancy`)
   - Who holds it: as `vestos.months-after-a-birth`: "שתי שנים מלאות"
   - Who holds otherwise: as Chassidish
-- `chabad`: As Chassidish **(owner's decision; not searched in the Chabad sefarim)**
+- `chabad`: As Chassidish **(kept as it was; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: The months after a birth as Chassidish **(owner's decision)**; a pregnancy is counted in days, not months (`vestos.in-pregnancy`)
+- `shulchan-aruch`: The months after a birth as Chassidish **(kept as it was)**; a pregnancy is counted in days, not months (`vestos.in-pregnancy`)
   - Who holds it: No sefer found on a count from a 30th
   - Who holds otherwise: as Chassidish
 
@@ -1381,8 +1381,8 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### Fixed in code: A spot, or an answer of niddah, before the hefsek
 
-- `chassidish`: She is niddah already, so a spot is only kept, with no answer to wait for, and an answer of niddah begins no period. Blood on a bedikah then sets a vest only as `vestos.bedikah-blood` says, and any other answer sets none. Blood after a hefsek, also one cancelled, or 14 days or more after the flow began, is another flow, which sets a vest of its own where such blood sets one. A bedikah that was not clean cancels a hefsek made earlier that day, and one made later that day counts; in the clean days it begins them again, and the hefsek may be the same day. The same for every preset **(owner's decision of 27 December 2026 until it becomes a setting)**
-  - Who holds it: Later blood does not begin the days before the hefsek again: BB 14:4, p. 177. They are counted after a stain too: SA and Rema 196:11. A stain sets no vest: SA 190:54. The same day in the clean days: Code of Jewish Family Purity, pp. 25, 33 to 34. Another hefsek the same day: BB 15:10, p. קפו ("יכולה לבדוק עצמה תיכף פעם שני ואם יהי' נקי עלה לה ההפסק טהרה"). For another flow, no sefer read on it
+- `chassidish`: She is niddah already, so a spot is only kept, with no answer to wait for, and an answer of niddah begins no period. Blood on a bedikah then sets a vest only as `vestos.bedikah-blood` says, and any other answer sets none. Blood after a hefsek, also one cancelled, or 14 days or more after the flow began, is another flow, which sets a vest of its own where such blood sets one. A bedikah that was not clean cancels a hefsek made earlier that day, and the app then names the day after for the next one, but one she makes later that day counts; in the clean days it begins them again, and the hefsek may be the same day. The same for every preset **(owner's decision of 27 December 2026 until it becomes a setting)**
+  - Who holds it: Later blood does not begin the days before the hefsek again: BB 14:4, p. 177. They are counted after a stain too: SA and Rema 196:11. A stain sets no vest: SA 190:54. The same day in the clean days: Code of Jewish Family Purity, pp. 25, 33 to 34. That the app names the day after is its own cautious side, with no sefer for it. Another hefsek the same day counts: BB 15:10, p. קפו ("יכולה לבדוק עצמה תיכף פעם שני ואם יהי' נקי עלה לה ההפסק טהרה"). For another flow, no sefer read on it
   - Who holds otherwise: After a bedikah with blood and washing she has to wait before she checks again, or it does not count, unless a clean moch dachuk follows: Taharah Kehilchasah p. רכא, where a quarter of an hour is best and five minutes the least; it brings others who are lenient after the fact. Blood after a clean night and day is a second date to keep: Chut Shani 184, p. 48; Minchas Ish 4:85 to 88, pp. 365 to 369, also for a drop on a bedikah cloth
 - `general-ashkenazi`: As Chassidish **(owner's decision until it becomes a setting)**
   - Who holds it: Blood on the moch dachuk after a hefsek is not a new first day: SSH on 196:2 n. א, p. רעט, where he asks when a moch dachuk is required ("אמנם הרואה על המוך דחוק אינו נחשב כתחילת ראי' להחשב כיום ראשון אע"פ שעשתה הפסק טהרה"). The rest as Chassidish
@@ -1632,13 +1632,13 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `chassidish`: Candle lighting is the set minutes before sunset, even where that is before plag hamincha, and the last time for the hefsek on Erev Shabbos goes by it; the same for every preset **(kept as it was)**
   - Who holds it: No sefer read on it yet. It matters only on short days: from a setting of about 58 minutes in Brooklyn's winter and 37 in Helsinki's, and in the far north even at 18. For the hefsek it is the stricter side, as the last time is earlier
   - Who holds otherwise: Not before plag hamincha: Orach Chaim 267:2, as KosherJava cites it, not read; and by which plag
-- `general-ashkenazi`: As Chassidish **(owner's decision)**
+- `general-ashkenazi`: As Chassidish **(kept as it was)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `chabad`: As Chassidish **(owner's decision; not searched in the Chabad sefarim)**
+- `chabad`: As Chassidish **(kept as it was; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish **(owner's decision)**
+- `shulchan-aruch`: As Chassidish **(kept as it was)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 

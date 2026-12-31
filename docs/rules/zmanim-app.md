@@ -35,7 +35,8 @@ code comments, documents and texts.
 
 ## Its tour
 
-- It plays the app's own pages on a made-up day (`TourDay`), and never reads, asks for or saves anything of his. When a screen's steps change, so does the `TourPage` that plays them.
+- It plays the app's own pages on a made-up day (`TourDay`), and never reads, asks for or saves anything of his. When a
+  screen's steps change, so does the `TourPage` that plays them.
 - Its frame is `shell`'s, which 40seah's tour stands on too.
 
 ## Its home screen widgets

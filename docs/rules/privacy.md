@@ -1,6 +1,7 @@
 # Privacy, platform and dependencies
 
-Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, docs/decisions/storage-and-privacy.md. What only one app has to keep is in its own file, `40seah.md` or `zmanim-app.md`.
+Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, docs/decisions/storage-and-privacy.md. What only one
+app has to keep is in its own file, `40seah.md` or `zmanim-app.md`.
 
 - No analytics, crash reporting, advertising or any SDK that sends data off the phone. No network call except
   those PRIVACY.md names.

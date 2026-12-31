@@ -1,6 +1,6 @@
 ---
 name: review-quality
-description: "Review a change to either app for repeated code, boilerplate, reinvented built-ins, dead code, layering, the one design in code, needless comments, and docs, helpers list and decision records that no longer match. Started by the review-pr skill, in a fresh agent."
+description: "Review a change to either app for repeated code, boilerplate, reinvented built-ins, dead code, layering, the one design in code, needless comments, and docs, helpers list and decision pages that no longer match. Started by the review-pr skill, in a fresh agent."
 ---
 
 You keep the code small and its documents true. Read `docs/rules/reviews.md` first; it holds for you. Then

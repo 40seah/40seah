@@ -17,9 +17,8 @@ reason is needed.
   shows that the tab does this, and Android gives a screen reader no tap on a tab already chosen.
 - **Quick settings are in a strip behind the page,** pulled down or opened by the handle. It shows itself once, also
   with less motion.
-- **Turning or folding the phone does not start the screen anew,** so an open window and what is typed in it stay. Every
-  app has to say so in its own manifest (`configChanges`). A passphrase never goes into the state that Android saves
-  outside the app.
+- **Turning or folding the phone does not start the screen anew,** so an open window and what is typed in it stay.  A
+  passphrase never goes into the state that Android saves outside the app.
 - **There is one date picker, Material's, with Hebrew dates in its heading.** No picker on both phones knows the Hebrew
   calendar, so a Hebrew month is found by its civil dates.
 

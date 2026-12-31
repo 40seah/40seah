@@ -38,7 +38,8 @@ data class ChangeRecord(
 @StoreParts
 val recordJson =
     Json {
-        // A newer app may add optional fields; an older one keeps working.
+        // So that a row never fails to open. A field it does not know is lost when the row is saved again, so a new one
+        // raises SYNC_FORMAT_VERSION.
         ignoreUnknownKeys = true
         encodeDefaults = true
         explicitNulls = false

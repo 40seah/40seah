@@ -4,7 +4,8 @@ These rules add to the root AGENTS.md, which applies here too. Read each file be
 
 - @../docs/rules/shared-modules.md
 
-The reasons are in docs/decisions/storage-and-privacy.md. `MigrationTest` (in `data`) and `verifyMigrations` check part of this.
+The reasons are in docs/decisions/storage-and-privacy.md. `MigrationTest` (in `data`) and `verifyMigrations` check part
+of this.
 
 - Store only what the user entered. Never store anything that can be worked out again. The one result kept is the day an
   older version counted each entry for, which no newer one can work out.
@@ -23,5 +24,6 @@ The reasons are in docs/decisions/storage-and-privacy.md. `MigrationTest` (in `d
   new key.
 - A schema change is a new numbered `.sqm` migration plus its snapshot in `src/commonMain/sqldelight/databases`. Never
   edit a released migration or snapshot. Add the released schema to `MigrationTest` with data in it.
-- `SYNC_FORMAT_VERSION` is raised when a field of a change record changes its meaning or a required one goes. A new
-  optional field needs no raise: an older app skips what it does not know.
+- A change to the shape of a change record raises `SYNC_FORMAT_VERSION`. Never change the record's form without it, not
+  even by an optional field: an older app drops a field it does not know when it saves the row again. Only a new key in
+  an entry's `payload` needs none, as an older app keeps it.

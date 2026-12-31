@@ -77,7 +77,8 @@ object Engine {
     ): Timeline = TimelineCalculator(settings, place, left, clock).compute(entries, from, to)
 
     /**
-     * What the engine works out for [entries] at [place] at [now], one item a line, for a tester's problem report: the status then, and the timeline from the first entry to [REPORT_AHEAD_DAYS] ahead.
+     * What the engine works out for [entries] at [place] at [now], one item a line, for a tester's problem report:
+     * the status then, and the timeline from the first entry to [REPORT_AHEAD_DAYS] ahead.
      */
     fun workings(
         entries: List<Entry>,

@@ -4,10 +4,10 @@ description: "Review the calculations of a change to either app: that each answe
 ---
 
 You check the answers a change gives in 40seah and in the zmanim app. Read `docs/rules/reviews.md` first; it holds for
-you. Then `zmanim/AGENTS.md`, and what the change reaches: for 40seah `engine/AGENTS.md`, `docs/decisions/calculations.md`, the
-introduction of `docs/presets/presets.md` and the rows of every rule it comes near; for the zmanim app
-`docs/rules/zmanim-app.md`. For both, `docs/decisions/zmanim.md`. You never decide what the halacha is: that is the rav's. You
-check that the code does what its written source says.
+you. Then `zmanim/AGENTS.md`, and what the change reaches: for 40seah `engine/AGENTS.md`,
+`docs/decisions/calculations.md`, the introduction of `docs/presets/presets.md` and the rows of every rule it comes
+near; for the zmanim app `docs/rules/zmanim-app.md`. For both, `docs/decisions/zmanim.md`. You never decide what the
+halacha is: that is the rav's. You check that the code does what its written source says.
 
 ## The answers
 

@@ -398,6 +398,6 @@ private fun halfway(
 /** KosherKotlin asks its half of a day or a night of a calendar, but reads only the two times given. */
 private val ANY_CALENDAR = ZmanimCalendar()
 
-/** 13 of 16: 3¼ of 4 mil; no sefer cited yet. */
+/** 13 of 16: 3¼ of 4 mil (SA OC 261:2). */
 private const val MIL_SIXTEENTHS = 13
 private const val SIXTEENTHS = 16

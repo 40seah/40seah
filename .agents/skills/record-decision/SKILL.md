@@ -13,7 +13,7 @@ Follow `docs/decisions/AGENTS.md`. Steps:
 2. Read that page whole, and search the others for the same subject. One page has it; the others link to it.
 3. Change the page so that it says what holds now. Rewrite or remove what is no longer true, and never add a note that
    something changed: git has the history.
-4. Write it as the page does: the decision in bold, then the reason in plain words, in a few lines. Name the class or the
-   test that carries it in the table at the end, when it is not there yet.
+4. Write it as the page does: the decision in bold, then the reason in plain words, in a few lines. Name the class or
+   the test that carries it in the table at the end, when it is not there yet.
 5. Read every page and rule file that names the same class or setting, and correct what no longer holds.
 6. Say in the pull request which page changed and what it said before.

@@ -28,8 +28,9 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", docs/deci
   `clickable`, `combinedClickable`, `selection.*`, `pointerInput`, `detectTapGestures`, `shadow`,
   `dropShadow` or `innerShadow`.
 - A page that is a task to finish or cancel, such as 40seah's entry screen, is a `SheetPage`, with Close. A place one
-  goes into, such as a setting card or a list, is a `CardPage`, with Back. One of a few pages gone through in
-  order, as in setup, is a `StepPage`; pages also swiped between, as in the tour, are a `StepPager`. A step that asks first uses `askFirst`.
+  goes into, such as a setting card or a list, is a `CardPage`, with Back. One of a few pages gone through in order, as
+  in setup, is a `StepPage`; pages also swiped between, as in the tour, are a `StepPager`. A step that asks first uses
+  `askFirst`.
 - Icons are `LineIcon`s shown with `LineIconView`. Never a `Canvas` or an image file for an icon. 40seah's own
   icons are `AppIcon`, and `AppMark` on Welcome, from the launcher's layers.
 - Text that must fit uses `OneLine` or `WholeWords`. Never shrink text by hand. The one exception is the calendar's
@@ -41,9 +42,8 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", docs/deci
   animates without end.
 - A piece that is missing is added to `parts/` or `theme/` in the lowest module that can hold it, with the screen
   that first uses it, and listed in docs/HELPERS.md in the same change. Never write it inside a screen first.
-
-- A page never works out whether it fits: it scrolls, with `FillOrScroll`. The exceptions are the calendar, the headings of
-  the Zmanim page (`Sizes.HeadingsWindow`) and the foot of 40seah's entry page (`Sizes.PinnedFootRoom`).
+- A page never works out whether it fits: it scrolls, with `FillOrScroll`. The exceptions are the calendar, the headings
+  of the Zmanim page (`Sizes.HeadingsWindow`) and the foot of 40seah's entry page (`Sizes.PinnedFootRoom`).
 
 ## Logic
 
@@ -51,7 +51,8 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", docs/deci
 - Every write to the store goes through the app's model or a part of it, or for the user's place through its
   `LocationKeeper`, on the main thread. A new job of the model is a part of its own (docs/HELPERS.md), which
   takes the parts it needs.
-- What a screen reads from the store it reads in a `remember(model.revision)`, which the store raises as it saves. Never raise it for a write.
+- What a screen reads from the store it reads in a `remember(model.revision)`, which the store raises as it saves. Never
+  raise it for a write.
 - A `when` over an enum that other screens also switch on is a sign the data belongs on the enum. Look in
   docs/HELPERS.md "Shared definitions" first.
 

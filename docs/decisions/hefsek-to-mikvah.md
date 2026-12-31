@@ -47,8 +47,9 @@ These are the owner's decisions, the same for every minhag.
 - **A spot before the hefsek is only kept.** She is niddah already, so it waits for no answer and holds up no mikvah. An
   answer of niddah then begins no new period, however late it is. An unanswered shailah about anything else, which only
   an older entry can be, still waits and holds the mikvah.
-- **A hefsek she recorded that turns out not clean is cancelled,** and one made later that day counts. Nothing is
-  deleted, so if the entry that cancelled it is deleted the hefsek counts again.
+- **A hefsek she recorded that turns out not clean is cancelled,** and one made later that day counts. Today and the
+  reminders then name the next day for it, which is the app's own cautious side. Nothing is deleted, so if the entry
+  that cancelled it is deleted the hefsek counts again.
 - **A bedikah that was not clean in the clean days begins them again,** and the hefsek may be the same day.
 - **Blood after a hefsek that was not too early for that flow, or 14 days or more after the flow began, is another
   flow,** with a vest of its own where such blood sets one.

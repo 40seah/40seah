@@ -88,10 +88,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 
 ## Rules for each part
 
-Each module, and `docs/decisions` and `docs/presets`, has its own AGENTS.md with the rules for that part, and links in the
-rule files under `docs/rules/` that it needs (`tools/placelist` has only its README). Read it before you change a file
-there; some tools load it on their own. Read the page of `docs/decisions/` on the subject too: it says why things are as
-they are, and what is easily undone by mistake. Three rule files apply everywhere:
+Each module, and `docs/decisions` and `docs/presets`, has its own AGENTS.md with the rules for that part, and links in
+the rule files under `docs/rules/` that it needs (`tools/placelist` has only its README). Read it before you change a
+file there; some tools load it on their own. Read the page of `docs/decisions/` on the subject too: it says why things
+are as they are, and what is easily undone by mistake. Three rule files apply everywhere:
 
 - Tests, in every module: @docs/rules/tests.md
 - Privacy, permissions, dependencies and build files: @docs/rules/privacy.md

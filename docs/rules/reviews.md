@@ -21,7 +21,7 @@ See CONTRIBUTING.md "Review checklist". These rules hold for every reviewer; eac
 
 1. `AGENTS.md` and CONTRIBUTING.md's "Review checklist".
 2. The AGENTS.md of every folder with a file you check, and each `docs/rules/` file it links.
-3. Every page of `docs/decisions/` that the changed code or its comments name.
+3. Every page of `docs/decisions/` on the subject of the changed code.
 
 ## Which app
 

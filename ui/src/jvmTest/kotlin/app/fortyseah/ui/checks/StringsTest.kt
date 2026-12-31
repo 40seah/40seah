@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import app.fortyseah.design.text.ENGLISH as ENGLISH_CODE
 
-/** Every text exists in English and Hebrew, and all but those of Mekoros in Yiddish, in one module, in the words we settled. */
+/** Every text exists in English and Hebrew, all but those of Mekoros in Yiddish too, once, in the words we settled. */
 class StringsTest {
     /** Every resource file of [language] with text in it: each module's, and what each Android app tells the phone. */
     private fun files(language: String): List<File> {

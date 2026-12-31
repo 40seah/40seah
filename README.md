@@ -111,8 +111,8 @@ For each upload:
 App Store screenshots are 1206 × 2622, as the iPhone 18 Pro simulator saves them (Cmd-S), with no alpha channel:
 `magick shot.png -alpha off shot.png`.
 
-The iPhone's icons, in `iosApp/iosApp/Assets.xcassets`, are Android's, drawn at 1024 px with no transparency. After a change to `androidApp/src/main/res/drawable/ic_launcher_*.xml`, draw them again, on Linux with
-ImageMagick:
+The iPhone's icons, in `iosApp/iosApp/Assets.xcassets`, are Android's, drawn at 1024 px with no transparency. After a
+change to `androidApp/src/main/res/drawable/ic_launcher_*.xml`, draw them again, on Linux with ImageMagick:
 
 ```sh
 docker/dev.sh gradle :ui:jvmChecksTest --tests "*LauncherIconTest" --rerun

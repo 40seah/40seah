@@ -18,9 +18,10 @@ Never fill a value in from memory or from another app.
 ## 1. Decide: setting or fixed
 
 Read the rule's row in `docs/presets/presets.md`, every preset's cell. If anyone holds otherwise, it is a setting,
-unless the owner fixed it until it becomes one, marked so in its row. If
-nobody does, it may be fixed in code, with its source beside it: a number an option states goes on that option's enum
-entry (`HaflagahKept.AT_MOST_THREE_SHORTER(shorter = 3)`), any other in `FixedRules`, read as `settings.fixed`. Never write the number in the calculator.
+unless the owner fixed it until it becomes one, marked so in its row. If nobody does, it may be fixed in code, with its
+source beside it: a number an option states goes on that option's enum entry
+(`HaflagahKept.AT_MOST_THREE_SHORTER(shorter = 3)`), any other in `FixedRules`, read as `settings.fixed`. Never write
+the number in the calculator.
 
 ## 2. A setting touches all of these, in one change
 
