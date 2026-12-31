@@ -211,10 +211,14 @@ fun dateTimeText(
     tz: TimeZone,
 ): String = stringResource(Res.string.two_parts, shortDateText(instant, tz), timeText(instant, tz))
 
-/** A Hebrew date without the year: "1 Teves", or "א׳ טבת" in Hebrew and Yiddish. */
+/** A Hebrew date without the year, whole on its line, "5 Adar I" too: "1 Teves", or "א׳ טבת" in Hebrew and Yiddish. */
 @Composable
 fun hebrewDateText(date: HebrewLocalDate): String =
-    stringResource(Res.string.hebrew_date, hebrewNumber(date.dayOfMonth), hebrewMonthName(date))
+    stringResource(
+        Res.string.hebrew_date,
+        hebrewNumber(date.dayOfMonth),
+        hebrewMonthName(date).replace(' ', '\u00A0'),
+    )
 
 /** A Hebrew month's name, KosherKotlin's own: "Teves", with Adar of a leap year as Adar I. */
 @Composable

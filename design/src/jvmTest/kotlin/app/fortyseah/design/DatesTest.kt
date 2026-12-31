@@ -15,9 +15,9 @@ class DatesTest : ScreenshotTests() {
     @Test
     fun aDaysNumberStaysOnALineWithItsMonth() =
         inEveryLanguage { language, _ ->
-            val date = LocalDate(2026, 12, 31)
-            listOf(composed { it(dayMonthText(date)) }, composed { it(hebrewDateText(date.hebrewDate())) }).forEach {
-                assertFalse(' ' in it, "$it in $language")
-            }
+            // In Teves, Adar I and Adar II, whose names have a space of their own.
+            val dates = listOf(LocalDate(2026, 12, 31), LocalDate(2027, 2, 10), LocalDate(2027, 3, 22))
+            composed { keep -> keep(dates.flatMap { listOf(dayMonthText(it), hebrewDateText(it.hebrewDate())) }) }
+                .forEach { assertFalse(' ' in it, "$it in $language") }
         }
 }
