@@ -257,8 +257,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                 "never-rises" to ("2026-12-21T08:00" to tromso),
                 "always-dark" to ("2026-12-21T08:00" to nearThePole),
             )
-        // Of candle lighting, + has no room at the largest text.
-        val ofSheets = (OF_SHEETS.keys - "candles").associate { "$it-of-a-sheet" to ofASheet(it) }
+        val ofSheets = OF_SHEETS.keys.associate { "$it-of-a-sheet" to ofASheet(it) }
         wholeInEveryWindow(
             "tab",
             days.mapValues { (_, day) -> zmanim(day.first, day.second) } +

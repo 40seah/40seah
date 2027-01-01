@@ -19,7 +19,7 @@ import app.fortyseah.design.parts.OpenToggleRow
 import app.fortyseah.design.parts.OutlineButton
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.Section
-import app.fortyseah.design.parts.WordsStepper
+import app.fortyseah.design.parts.Stepper
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.res.delete
 import app.fortyseah.design.res.save
@@ -259,7 +259,7 @@ internal fun AlertPage(
             isAsItStarts = false
             alert = alert.copy(minutes = minutes + by)
         }
-        WordsStepper(
+        Stepper(
             value = if (minutes == 0) wordsText(alert.before) else minutesText(minutes),
             canDown = minutes > Alert.MINUTES.first,
             canUp = minutes < Alert.MINUTES.last,

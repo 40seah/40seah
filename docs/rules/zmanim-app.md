@@ -63,6 +63,8 @@ code comments, documents and texts.
 - A row's time stays at the end of its row, and a long name wraps beside it: `valueAtEnd`, or `titleWraps` on a
   `RowFrame`.
 - What he does to a tile with his finger, a screen reader can do by name.
+- Until its first release its changelog says what the app does, and not what changed: a new feature may have a line, a
+  change to one only corrects the line it has, and nothing says "now".
 - Nothing has to be discreet. Its label, its icon and what shows on a locked phone may say what it is for.
 
 ## Privacy

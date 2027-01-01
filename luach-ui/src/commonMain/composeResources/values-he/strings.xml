@@ -299,7 +299,7 @@
     <string name="tour_tiles_title">הדף שלכם</string>
     <string name="tour_tiles_line">הקישו על "הוספה" להוספת זמן או לימוד יומי. לחיצה ארוכה על משבצת מזיזה אותה, מצמידה אותה למעלה או מסירה אותה.</string>
     <string name="tour_zman_title">הקישו על זמן</string>
-    <string name="tour_zman_line">רואים מתי הוא לפי כל שיטה, ואפשר לקבל התראה לפניו.</string>
+    <string name="tour_zman_line">ראו כל שיטה, הקישו על השיטה שלכם כדי לשנות, או קבלו התראה.</string>
     <string name="tour_pull_title">משכו למטה</string>
     <string name="tour_pull_line">מעל הדף "היום" נמצאים ההתראות, השיתוף והמצפן, שמראה לאיזה צד פונים בתפילה ומזהיר כשייתכן שאינו מדויק.</string>
     <string name="tour_widgets_title">גם במסך הבית של הטלפון</string>

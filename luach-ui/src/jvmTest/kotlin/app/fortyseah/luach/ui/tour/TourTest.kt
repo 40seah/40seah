@@ -20,13 +20,13 @@ import app.fortyseah.luach.ui.isRead
 import app.fortyseah.luach.ui.named
 import app.fortyseah.luach.ui.onScreen
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.alert_new
 import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.compass_ahead
 import app.fortyseah.luach.ui.res.compass_mizrach
 import app.fortyseah.luach.ui.res.compass_rough
 import app.fortyseah.luach.ui.res.kiddush_levana
 import app.fortyseah.luach.ui.res.tile_daf_yomi_bavli
+import app.fortyseah.luach.ui.setting
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.FRAME_NANOS
@@ -57,6 +57,7 @@ import app.fortyseah.shell.res.tour_show
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshDriver
 import app.fortyseah.zmanim.CardLevel
+import app.fortyseah.zmanim.LuachZman
 import org.jetbrains.skia.Image
 import java.io.File
 import kotlin.test.Test
@@ -130,7 +131,11 @@ class TourTest : ScreenshotTests(::luachPalette) {
             }
 
             TourPage.ZMAN -> {
-                shows(string(if (still) DesignRes.string.hide else Res.string.alert_new))
+                if (still) {
+                    shows(string(DesignRes.string.hide))
+                } else {
+                    assertEquals(LuachZman.LATEST_SHEMA.setting, model.pages.pages.last(), name)
+                }
             }
 
             TourPage.PULL_DOWN -> {

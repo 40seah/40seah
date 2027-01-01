@@ -10,7 +10,6 @@ import app.fortyseah.design.theme.Sizes
 import app.fortyseah.luach.ui.AppPages
 import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.alert_for_zman
 import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.tile_daf_yomi_bavli
 import app.fortyseah.luach.ui.res.today_options
@@ -30,6 +29,7 @@ import app.fortyseah.shell.PlayedAgain
 import app.fortyseah.shell.PlayedPicture
 import app.fortyseah.shell.TourPages
 import app.fortyseah.shell.TourText
+import app.fortyseah.zmanim.ui.res.shita_gra
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
@@ -38,6 +38,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** What a [TourPage] plays: the app [at] a moment, worked by real taps, resting on the last picture. */
 internal class Played(
@@ -83,7 +84,8 @@ internal enum class TourPage(
             rest(LOOK)
             // With less motion only the end is seen, and the page is about the shitos.
             if (still) return@Played
-            tap(Res.string.alert_for_zman)
+            // His own.
+            tap(ZmanimRes.string.shita_gra)
             rest(LOOK)
         },
     ),

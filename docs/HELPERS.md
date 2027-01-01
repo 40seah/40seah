@@ -198,7 +198,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons and "All times". It can
   be off, as Cancel is while what it would stop cannot be, and `atEdge` lines it up with a text over it.
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
-- `StepButton`: − or + beside a number.
+- `StepButton`: − or + of a `Stepper`.
 - `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc, and `dot`
   marks it when something is wrong, such as Today's sync icon.
 - `IconToggle`: an on/off setting as a `LineIcon` alone, in full ink while on and outlined while off, read aloud
@@ -389,8 +389,7 @@ The app's frame, as Material's navigation suite places it for the window.
 - `ToggleRow`: a row with a switch.
 - `OpenToggleRow`: a row that a tap opens, with a switch of its own that a screen reader names.
 - `CheckGrid`: rows of check boxes under named columns, such as the bedikos of each day by time.
-- `Stepper`: a number with − and + beside it.
-- `WordsStepper`: the same for a value of words, which wrap on a small phone.
+- `Stepper`: a value with − and + beside it, which keep their room on a small phone and at the largest text.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/StepPage.kt`
 
