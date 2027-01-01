@@ -274,7 +274,7 @@ data class ShabbosMevorchim(
     val molad: Molad,
     /** From that Shabbos to Rosh Chodesh, the moon's place in its month by day. */
     val moons: List<Pair<LocalDate, Float>>,
-    /** Which of [moons] is of the [molad]'s date; null if none is. */
+    /** Which of [moons] is of the [molad]'s date; null if it is before them. */
     val moladDay: Int?,
 ) : Matter
 

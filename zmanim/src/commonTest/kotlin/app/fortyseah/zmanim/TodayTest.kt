@@ -362,6 +362,8 @@ class TodayTest {
         for (month in listOf(teves, shevat)) {
             assertEquals(month.molad.date, month.moons[checkNotNull(month.moladDay)].first)
         }
+        // The molad of Iyar 5789 is on Friday evening, before the first of the moons.
+        assertNull(today("2029-04-13T13:09").card<ShabbosMevorchim>().moladDay)
         assertTrue(ShabbosMevorchim::class in today("2027-01-02T12:00").kinds())
         assertFalse(ShabbosMevorchim::class in today("2027-01-01T19:00").kinds())
     }
@@ -689,7 +691,7 @@ class TodayTest {
 
     @Test
     fun theMoonIsDarkAtTheMoladAndFullHalfAMonthLater() {
-        // Each moon is as it is at 12 AM, and the molad is five minutes before that of 8 January.
+        // Each moon is as it is at 12 AM, and the molad is some hours before that of 8 January in Brooklyn.
         val moons = today("2027-01-01T13:09").card<ShabbosMevorchim>().moons.toMap()
         assertEquals(0f, moons.getValue(LocalDate(2027, 1, 8)), 0.02f)
         // 15 Shevat 5787.

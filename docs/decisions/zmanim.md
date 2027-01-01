@@ -39,10 +39,6 @@ Each of these is on purpose. Do not "fix" one by calling the library.
   siman 2, item 10, p. 919).
 - **One moment can have two minutes.** In 40seah the same sunset is 4:37 as the deadline of a hefsek and 4:38 as the end
   of an onah. Both are right, and what is counted goes by the exact moment.
-- **The Zmanim app tells a molad by its civil date and the clock,** so it never has to say "night": 2 AM on the night
-  after Thursday is "Friday, 2:00 AM". The ring among the moons of Shabbos Mevorchim is on that date too. Only Saturday
-  from 6 PM is "Motzei Shabbos", as people call it. The card is the month and its molad alone, by the owner's wish: it
-  names neither the days of Rosh Chodesh nor Yerushalayim, by whose time a molad always is.
 
 ## What the day has
 
@@ -52,6 +48,11 @@ Each of these is on purpose. Do not "fix" one by calling the library.
   is from dawn to nightfall, and Tisha B'Av from sunset. The Omer is counted from nightfall until dawn.
 - **There Chanukah candles start at nightfall, as most poskim hold,** and he can pick 20 minutes after shkiah, or
   shkiah. On Friday they come before the Shabbos candles, and on Motzei Shabbos never before Shabbos ends.
+- **The Zmanim app tells a molad by its civil date and the clock,** so it never has to say "night": 2 AM on the night
+  after Thursday is "Friday, 2:00 AM". Only Saturday from 6 PM is "Motzei Shabbos", as people call it. The ring among
+  the moons of Shabbos Mevorchim is on that date too, and there is none when it is before that Shabbos.
+- **The card of Shabbos Mevorchim is the month and its molad alone,** by the owner's wish. It names neither the days of
+  Rosh Chodesh nor Yerushalayim, by whose time a molad always is.
 
 ### Where the sun does not set, rise or get far enough down
 
