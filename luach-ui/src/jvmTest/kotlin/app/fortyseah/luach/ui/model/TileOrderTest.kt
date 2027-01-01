@@ -3,6 +3,7 @@ package app.fortyseah.luach.ui.model
 import app.fortyseah.luach.ui.TestApp
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.zmanim.LuachZman.MIDDAY
+import app.fortyseah.zmanim.LuachZman.MISHEYAKIR
 import app.fortyseah.zmanim.LuachZman.PLAG_HAMINCHA
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
@@ -55,27 +56,25 @@ class TileOrderTest {
 
     private fun arranged(
         kept: List<PlacedTile>,
-        settled: Boolean,
         rearranged: Boolean = true,
     ) = with(TestApp().openAt()) {
         todays.put(kept)
         today(now(), brooklyn, todays.seen)
             .tiles
-            .arranged(kept, rearranged, settled)
+            .arranged(kept, rearranged)
             .map { it.placed.tile.key }
     }
 
-    /** At 11:20 netz, shema and tefillah are over, and chatzos is on the banner instead. */
+    /** At 11:20 netz, shema and tefillah are over. */
     @Test
-    fun whatHasPassedIsAtTheFootTheLatestFirstAndAtFirstTheLatestIsOnTop() {
+    fun whatHasPassedIsAtTheFootTheLatestFirst() {
         val kept = StartingToday.TILES.pinned(SUNSET) + PlacedTile(PARSHA)
-        val ahead = listOf("plag-hamincha", "nightfall", "midnight", "parsha")
+        val ahead = listOf("midday", "plag-hamincha", "nightfall", "midnight", "parsha")
         val passed = listOf("latest-shacharis", "latest-shema", "sunrise")
-        assertEquals(listOf("sunset") + ahead + passed, arranged(kept, settled = true))
-        assertEquals(listOf("sunset") + passed.take(1) + ahead + passed.drop(1), arranged(kept, settled = false))
+        assertEquals(listOf("sunset") + ahead + passed, arranged(kept))
         assertEquals(
             listOf("sunset") + passed.reversed() + ahead,
-            arranged(kept, settled = true, rearranged = false),
+            arranged(kept, rearranged = false),
         )
     }
 
@@ -85,12 +84,12 @@ class TileOrderTest {
         val kept = tiles(NIGHTFALL, SUNRISE, SUNSET, PARSHA, PLAG_HAMINCHA, pinned = pinned)
         assertEquals(
             listOf("plag-hamincha", "sunrise", "sunset", "parsha", "nightfall"),
-            arranged(kept, settled = true),
+            arranged(kept),
         )
         // One that is off the page leaves no gap, and does not move another.
         assertEquals(
             listOf("plag-hamincha", "sunrise", "sunset", "parsha"),
-            arranged(tiles(MIDDAY, SUNRISE, SUNSET, PARSHA, PLAG_HAMINCHA, pinned = pinned), settled = true),
+            arranged(tiles(MISHEYAKIR, SUNRISE, SUNSET, PARSHA, PLAG_HAMINCHA, pinned = pinned)),
         )
     }
 }

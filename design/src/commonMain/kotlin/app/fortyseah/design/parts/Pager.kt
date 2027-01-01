@@ -27,7 +27,7 @@ import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
-import app.fortyseah.design.theme.motion
+import app.fortyseah.design.theme.movingSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -64,7 +64,7 @@ fun rememberHomePager(
 ): HomePagerState {
     val pager = rememberPagerState(initialPage = reach + start.coerceIn(-reach, reach)) { reach * 2 + 1 }
     val scope = rememberCoroutineScope()
-    val moving = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
+    val moving = movingSpec()
     return remember(pager, reach, scope, moving) { HomePagerState(pager, reach, scope, moving) }
 }
 
@@ -81,8 +81,7 @@ fun HomePager(
 ) {
     val shown by rememberUpdatedState(onShown)
     LaunchedEffect(state) { snapshotFlow { state.pager.settledPage }.collect { shown(state.offsetOf(it)) } }
-    val tappedAgain = LocalTabTappedAgain.current
-    LaunchedEffect(state, tappedAgain) { tappedAgain.collect { state.go(0) } }
+    OnTabTappedAgain { state.go(0) }
     // Only the page on show is built up front, the next as a swipe starts: the pager's prefetch.
     HorizontalPager(state.pager, modifier, verticalAlignment = Alignment.Top) {
         page(state.offsetOf(it))

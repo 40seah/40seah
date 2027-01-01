@@ -7,7 +7,7 @@ import app.fortyseah.zmanim.ZmanState
 
 internal fun List<PlacedTile>.without(tile: Tile): List<PlacedTile> = filterNot { it.tile == tile }
 
-/** In the order they stand on the [page]; one that is not on it now, such as the banner's zman, goes last. */
+/** In the order they stand on the [page]; one that is not on it now, such as a zman that is off, goes last. */
 internal fun List<PlacedTile>.inOrderOf(page: List<Tile>): List<PlacedTile> =
     sortedBy { placed -> page.indexOf(placed.tile).takeIf { it >= 0 } ?: page.size }
 
@@ -31,20 +31,18 @@ internal fun List<PlacedTile>.placedOn(
 
 /**
  * The tiles as they stand on the page: the day's by the clock, and each pinned one in its place among the [kept]. If
- * [rearranged], what has passed is at the foot, the latest first, but until it is [settled] the latest is at the top.
+ * [rearranged], what has passed is at the foot, the latest first.
  */
 internal fun List<TodayTile>.arranged(
     kept: List<PlacedTile>,
     rearranged: Boolean,
-    settled: Boolean,
 ): List<TodayTile> {
     val places = kept.withIndex().filter { it.value.isPinned }.associate { (i, placed) -> placed.tile to i }
     val (pinned, following) = partition { it.placed.tile in places }
     val day = following.sortedWith(compareBy(nullsLast()) { it.zman?.at })
     val (passed, ahead) = day.partition { rearranged && it.zman?.state == ZmanState.PASSED }
-    val latest = passed.reversed()
     return buildList {
-        addAll(if (settled) ahead + latest else latest.take(1) + ahead + latest.drop(1))
+        addAll(ahead + passed.reversed())
         pinned
             .map { it to places.getValue(it.placed.tile) }
             .sortedBy { (_, place) -> place }

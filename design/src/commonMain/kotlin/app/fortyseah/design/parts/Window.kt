@@ -20,7 +20,9 @@ import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.theme.CapFontScale
@@ -34,6 +36,7 @@ import app.fortyseah.design.theme.color
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -44,7 +47,16 @@ interface FrameTab {
 }
 
 /** Each tap in the [TabFrame] on the tab whose page is on show, for that page; Material has no such callback. */
-internal val LocalTabTappedAgain = staticCompositionLocalOf<Flow<Unit>> { emptyFlow() }
+private val LocalTabTappedAgain = staticCompositionLocalOf<Flow<Unit>> { emptyFlow() }
+
+/** Does [act] at each tap in the [TabFrame] on the tab whose page this is on, while it is on show. */
+@Composable
+fun OnTabTappedAgain(act: suspend () -> Unit) {
+    val tappedAgain = LocalTabTappedAgain.current
+    val does by rememberUpdatedState(act)
+    // Launched, so that a finger that stops what one tap set going does not end the next.
+    LaunchedEffect(tappedAgain) { tappedAgain.collect { launch { does() } } }
+}
 
 /**
  * [tabs], unless [showTabs] is off, around [content]: Material's bar along a phone's foot or its side, a rail on a

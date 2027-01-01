@@ -33,7 +33,7 @@ data class Today(
     val arc: Arc?,
     /** In their fixed order, the next zman first. */
     val cards: List<BannerCard>,
-    /** The user's tiles in their order, without one whose zman is off or that only repeats the banner. */
+    /** The user's tiles in their order, without one whose zman is off. */
     val tiles: List<TodayTile>,
 ) {
     /** The civil evening this day's night began on. */

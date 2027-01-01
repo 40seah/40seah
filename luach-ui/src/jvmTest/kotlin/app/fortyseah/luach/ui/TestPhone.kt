@@ -42,6 +42,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
 import kotlin.coroutines.CoroutineContext
 import kotlin.test.assertEquals
+import kotlin.time.Duration
 
 /** A phone that can find him, once he allows it, and whose language can be chosen. */
 internal class TestPhone : LuachPhone {
@@ -103,6 +104,16 @@ internal class TestApp(
         by?.let { shitos.pick(ZmanimPreset.of(it.key)) }
         endQuestions()
         endTour()
+    }
+
+    /** He leaves the app, and comes back to [model] after having been [away] so long. */
+    fun comesBack(
+        model: LuachModel,
+        away: Duration,
+    ) {
+        model.leaveApp()
+        clock.advance(away)
+        model.returnToApp()
     }
 }
 

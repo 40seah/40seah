@@ -5,6 +5,8 @@ import app.fortyseah.design.parts.TileSize
 import app.fortyseah.design.res.add
 import app.fortyseah.design.res.remove
 import app.fortyseah.design.res.save
+import app.fortyseah.design.res.step_of
+import app.fortyseah.design.res.tab_today
 import app.fortyseah.diagnostics.res.settings_advanced
 import app.fortyseah.luach.ui.model.pinned
 import app.fortyseah.luach.ui.res.Res
@@ -12,6 +14,7 @@ import app.fortyseah.luach.ui.res.alert_for_zman
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.card_next
 import app.fortyseah.luach.ui.res.card_over
+import app.fortyseah.luach.ui.res.chanukah
 import app.fortyseah.luach.ui.res.erev_shabbos
 import app.fortyseah.luach.ui.res.kiddush_levana
 import app.fortyseah.luach.ui.res.kiddush_levana_last
@@ -20,6 +23,7 @@ import app.fortyseah.luach.ui.res.mevorchim_shabbos
 import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.luach.ui.res.settings_home
 import app.fortyseah.luach.ui.res.shabbos_ends
+import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tile_add_off
 import app.fortyseah.luach.ui.res.tile_add_title
 import app.fortyseah.luach.ui.res.tile_added
@@ -43,6 +47,7 @@ import app.fortyseah.luach.ui.res.today_share
 import app.fortyseah.luach.ui.res.today_stay_on
 import app.fortyseah.luach.ui.res.today_your_zmanim
 import app.fortyseah.luach.ui.res.undo
+import app.fortyseah.luach.ui.res.vesein_tal_umatar
 import app.fortyseah.luach.ui.res.zman_may_lead
 import app.fortyseah.luach.ui.res.zman_short_bein_hashmashos
 import app.fortyseah.luach.ui.res.zman_short_nightfall
@@ -63,6 +68,7 @@ import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.Authority
+import app.fortyseah.zmanim.CardLevel
 import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlacedTile
@@ -84,6 +90,8 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -144,16 +152,12 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
-    fun theOtherCardsAreGoneToByNameAndKiddushLevanaOpensItsNightOnTheLuachTab() {
-        val model = TestApp("2027-05-16T21:40").openAt()
-        val levana = string(Res.string.kiddush_levana)
-        onToday(model) {
-            act(string(Res.string.omer_count), levana)
+    fun theOtherCardsAreGoneToByNameAndKiddushLevanaOpensItsNightOnTheLuachTab() =
+        onKiddushLevana { _, model, levana ->
             tapFirst(levana)
             assertEquals(LuachTab.LUACH, model.tab)
             assertEquals(LocalDate(2027, 5, 16), model.luachDay)
         }
-    }
 
     @Test
     fun aZmanHeDoesNotLetTakeTheBannerIsPassedOver() =
@@ -205,23 +209,23 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     @Test
     fun aTileKeepsThePlaceItIsDroppedOn() =
         onToday {
-            after(seconds = 3.0)
-            hold("Shema", "Tzeis")
-            assertEquals(listOf<Tile>(LuachZman.LATEST_SHEMA), pinned())
-            val order = listOf("Plag", "Shkiah", "Shema", "Tzeis")
+            hold("Tefillah", "Tzeis")
+            assertEquals(listOf<Tile>(LuachZman.LATEST_SHACHARIS), pinned())
+            val order = listOf("Plag", "Shkiah", "Tefillah", "Tzeis")
             assertEquals(order, inOrder(*order.sorted().toTypedArray()))
         }
 
     /** Where each of [names] stands on the page. */
     private fun AppScene.places(names: Collection<String>) = names.associateWith { down(it) to across(it) }
 
-    /** His tiles in [size], what has passed at the foot already and the pull-down's hint gone, for [act] to hold. */
+    /** His tiles in [size], the pull-down's hint gone, for [act] to hold. */
     private fun onSettledToday(
         size: TileSize = TileSize.LARGE,
+        model: LuachModel = this.model,
         act: AppScene.() -> Unit,
     ) {
         model.todays.size = size
-        onToday {
+        onToday(model) {
             repeat(2) { after(seconds = 3.0) }
             act()
         }
@@ -251,7 +255,9 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     /** His finger is over the open place then, or where the tile that made way has gone: neither moves anything. */
     @Test
     fun aFingerThatRestsOrMovesWithinOnePlaceLeavesTheOthersWhereTheyAre() {
-        model.todays.put(StartingToday.TILES.take(3) + PlacedTile(Widget.PARSHA) + StartingToday.TILES.drop(3))
+        // One tile less, so that none is so near the page's edge that it scrolls.
+        val his = StartingToday.TILES - PlacedTile(LuachZman.MIDDAY)
+        model.todays.put(his.take(3) + PlacedTile(Widget.PARSHA) + his.drop(3))
         TileSize.entries.forEach { size ->
             onSettledToday(size) {
                 val parsha = string(Res.string.tile_parsha)
@@ -338,13 +344,12 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             assertEquals(listOf("Shkiah", "Plag", "Tzeis"), inOrder("Plag", "Shkiah", "Tzeis"))
         }
 
-    /** At 12:30 chatzos is over and Shkiah is on the banner, which would leave the tiles. */
+    /** At 12:30 chatzos is over, and would go to the foot. */
     @Test
     fun aZmanThatPassesWhileHeHoldsATileMovesNothing() {
         val app = TestApp()
         val model = app.openAt()
-        onToday(model) {
-            repeat(2) { after(seconds = 3.0) }
+        onSettledToday(model = model) {
             val others = TILES - "Tzeis"
             holding("Tzeis", { waits.advance(HELD) }) {
                 moveTo(middle("Shkiah"))
@@ -354,7 +359,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
                 assertEquals(moved, places(others))
             }
             assertEquals("Shkiah", leads())
-            assertEquals(1, texts().count { it == "Shkiah" }, "the page goes on once he lets go")
+            assertEquals(listOf("Plag", "Chatzos"), inOrder("Chatzos", "Plag"), "the page goes on once he lets go")
         }
     }
 
@@ -390,11 +395,8 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
 
     /** They rise at the foot of the page, where his finger may be already. */
     @Test
-    fun aTileHeldAndLetGoWhereItIsIsNotRemoved() {
-        model.todays.size = TileSize.LIST
-        onToday {
-            // The pull-down's hint moves the page, and what has passed goes to its foot.
-            repeat(2) { after(seconds = 3.0) }
+    fun aTileHeldAndLetGoWhereItIsIsNotRemoved() =
+        onSettledToday(TileSize.LIST) {
             val before = model.todays.tiles
             val names = listOf("Tefillah", "Plag", "Shkiah", "Tzeis", "Shema", "Netz").filter { it in texts() }
             names.forEach {
@@ -402,7 +404,6 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
                 assertEquals(before, model.todays.tiles, it)
             }
         }
-    }
 
     @Test
     fun whileHeHoldsATileAnotherFingerOpensNothing() =
@@ -448,13 +449,248 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             assertFalse("Tzeis" in texts())
         }
 
-    @Test
-    fun whatHasPassedGoesToTheFootAFewMomentsAfterTheAppOpens() =
-        onToday {
-            assertEquals(listOf("Tefillah", "Plag", "Shema"), inOrder("Shema", "Plag", "Tefillah"))
-            after(seconds = 3.0)
-            assertEquals(listOf("Plag", "Tefillah", "Shema"), inOrder("Shema", "Plag", "Tefillah"))
+    /** Where his tiles stand in each of the frames in which they would glide as he comes back, [away] so long. */
+    private fun AppScene.asHeComesBack(
+        app: TestApp,
+        model: LuachModel,
+        away: Duration,
+    ): List<Map<String, Pair<Float?, Float?>>> {
+        app.comesBack(model, away)
+        return List(FRAMES_OF_A_GLIDE) {
+            render(frames = 1)
+            places(TILES)
         }
+    }
+
+    @Test
+    fun tilesStandStillAsHeComesBackAndMoveOnceWhenAZmanHasPassed() {
+        val app = TestApp("2026-12-28T10:10")
+        val model = app.openAt()
+        onSettledToday(model = model) {
+            val stood = places(TILES)
+            assertEquals(listOf("Plag", "Shema"), inOrder("Shema", "Plag"), "what has passed is at the foot at once")
+            assertEquals(setOf(stood), asHeComesBack(app, model, 1.minutes).toSet())
+
+            asHeComesBack(app, model, 70.minutes)
+            render()
+            assertEquals(listOf("Plag", "Tefillah", "Shema"), inOrder("Shema", "Plag", "Tefillah"))
+            val passed = places(TILES)
+            assertNotEquals(stood, passed)
+            after(seconds = 3.0)
+            assertEquals(passed, places(TILES), "they moved once")
+        }
+    }
+
+    /** At [now], with the banner brought from the card that [leads] to [his], for [act], which is told its name. */
+    private fun onHisCard(
+        now: String,
+        leads: String,
+        his: StringResource,
+        act: AppScene.(TestApp, LuachModel, his: String) -> Unit,
+    ) {
+        val app = TestApp(now)
+        val model = app.openAt()
+        onToday(model) {
+            act(leads, string(his))
+            assertTrue(texts().any { string(his) in it }, "${texts()}")
+            act(app, model, string(his))
+        }
+    }
+
+    /** A night of the Omer, whose count leads. */
+    private fun onKiddushLevana(act: AppScene.(TestApp, LuachModel, his: String) -> Unit) =
+        onHisCard("2027-05-16T21:40", string(Res.string.omer_count), Res.string.kiddush_levana, act)
+
+    /** A day of Chanukah, whose card leads from an hour before its candles; this one goes once he has seen it. */
+    private fun onVeseinTalUmatar(act: AppScene.(TestApp, LuachModel, his: String) -> Unit) =
+        onHisCard("2026-12-06T12:30", string(Res.string.card_next), Res.string.vesein_tal_umatar, act)
+
+    @Test
+    fun theBannerStaysOnHisCardWhereverHeGoesAndComesBackFrom() =
+        onKiddushLevana { app, model, levana ->
+            app.comesBack(model, 30.minutes)
+            render()
+            assertTrue(levana in texts(), "after he left the app: ${texts()}")
+            for (page in listOf(LuachPage.Card.ALERTS, LuachPage.Home(LuachTab.LUACH))) {
+                model.pages.push(page)
+                render()
+                goBack()
+                assertTrue(levana in texts(), "back from $page: ${texts()}")
+            }
+        }
+
+    @Test
+    fun theBannerIsOnTheOneThatLeadsOnceHisCardIsOver() =
+        onKiddushLevana { app, model, levana ->
+            app.comesBack(model, 12.hours)
+            render()
+            assertTrue(string(Res.string.card_next) in texts(), "${texts()}")
+            assertFalse(levana in texts(), "${texts()}")
+        }
+
+    @Test
+    fun aCardThatGoesOnceItWasSeenStaysWhileHeIsOnItAndIsGoneOnceHeLeftIt() =
+        onVeseinTalUmatar { app, model, vesein ->
+            app.comesBack(model, 1.minutes)
+            render()
+            assertTrue(vesein in texts(), "${texts()}")
+            act(vesein, "Shkiah")
+            app.comesBack(model, 1.minutes)
+            render()
+            assertIsGone(vesein)
+        }
+
+    /** That no more than the next zman and Chanukah are on the banner. */
+    private fun AppScene.assertIsGone(vesein: String) {
+        assertFalse(vesein in texts(), "${texts()}")
+        assertTrue((1..2).any { string(DesignRes.string.step_of, "$it", "2") in icons() }, "${icons()}")
+    }
+
+    /** Four hours on Chanukah has taken the lead, and a day on it is another day. */
+    @Test
+    fun aCardThatGoesOnceItWasSeenIsGoneWhenTheBannerDoesNotStayOnIt() =
+        listOf(4.hours, 24.hours).forEach { away ->
+            onVeseinTalUmatar { app, model, vesein ->
+                app.comesBack(model, away)
+                render()
+                assertIsGone(vesein)
+            }
+        }
+
+    /** The clock of [app] goes on by [time] while he looks at the page. */
+    private fun AppScene.goesOn(
+        app: TestApp,
+        time: Duration,
+    ) {
+        app.clock.advance(time)
+        after(seconds = 70.0)
+    }
+
+    @Test
+    fun whatTakesTheLeadWhileHeLooksAtThePageIsBroughtOnceHisFingerIsOffTheBanner() =
+        onVeseinTalUmatar { app, _, vesein ->
+            val rested = across(vesein)
+            holding(vesein, {}) {
+                moveTo(at + Offset(A_LITTLE, 0f))
+                val dragged = across(vesein)
+                assertNotEquals(rested, dragged)
+                goesOn(app, 4.hours)
+                assertEquals(dragged, across(vesein))
+            }
+            render()
+            assertFalse(vesein in texts(), "${texts()}")
+            assertTrue(string(Res.string.chanukah) in texts().joinToString(), "${texts()}")
+        }
+
+    /** At dawn the Omer, where his finger began, no longer leads. */
+    @Test
+    fun aSwipeEndsOnTheCardItGoesToAlsoWhenAnotherTakesTheLeadInItsMiddle() {
+        val app = TestApp("2027-05-19T03:50")
+        onToday(app.openAt()) {
+            holding(string(Res.string.omer_count), {}) {
+                moveTo(at - Offset(A_LITTLE, 0f))
+                goesOn(app, 10.minutes)
+                moveTo(at - Offset(SCROLLED, 0f))
+            }
+            render()
+            assertTrue(string(DesignRes.string.step_of, "3", "3") in icons(), "${icons()}")
+        }
+    }
+
+    /** At 4:30 the candles are lit, their card goes, and the next zman leads again. */
+    @Test
+    fun theZmanThatIsNextIsATileWhileTheBannerIsOnAnotherCard() =
+        onHisCard("2027-01-01T13:09", "Hadlakas neiros", Res.string.mevorchim) { app, model, mevorchim ->
+            app.comesBack(model, 201.minutes)
+            render()
+            assertTrue(texts().any { mevorchim in it }, "${texts()}")
+            assertTrue("Shkiah" in texts(), "${texts()}")
+        }
+
+    @Test
+    fun aCardHeWasShownIsNotNewAgainAsHeComesBackToIt() =
+        onKiddushLevana { app, model, _ ->
+            app.comesBack(model, 1.minutes)
+            val now = model.now()
+            val cards = model.today(now, brooklyn, model.seenBefore(now, brooklyn)).cards
+            assertEquals(CardLevel.QUIET, cards.single { it.coming == model.bannerPlace?.card }.level)
+        }
+
+    @Test
+    fun theTodayButtonAlwaysBringsBackTheOneThatLeadsAtTheTopOfThePage() {
+        val today = string(DesignRes.string.tab_today)
+        for (from in listOf(null, string(Res.string.tab_luach))) {
+            onKiddushLevana { _, _, levana ->
+                scrollPageBy(SCROLLED)
+                assertTrue(pageScroll() > 0f)
+                from?.let { tap(it) }
+                tap(today)
+                assertAsItOpens(levana, "from $from")
+            }
+        }
+    }
+
+    @Test
+    fun aTapOnAWidgetShowsTodayAsItOpensAlsoWhereItWasOnShow() =
+        onKiddushLevana { _, model, levana ->
+            scrollPageBy(SCROLLED)
+            assertTrue(pageScroll() > 0f)
+            model.openToday()
+            render()
+            assertAsItOpens(levana, "from a widget")
+        }
+
+    /** Android ends an app that was left, and starts it again with what it had saved. */
+    @Test
+    fun onceAndroidEndedTheAppTodayIsAsItOpensFromTheIconAndFromAWidget() {
+        val title = string(Res.string.tile_add_title)
+
+        fun <T> opened(
+            saved: Map<String, List<Any?>>?,
+            byWidget: Boolean,
+            act: AppScene.() -> T,
+        ): T {
+            val model = TestApp().openAt().apply { if (byWidget) openToday() }
+            return drawingApp(restored = saved, content = { LuachApp(model) }) {
+                render()
+                act()
+            }
+        }
+        for (byWidget in listOf(false, true)) {
+            val saved =
+                opened(saved = null, byWidget) {
+                    scrollPageBy(SCROLLED)
+                    assertTrue(pageScroll() > 0f)
+                    tap(string(DesignRes.string.add))
+                    assertTrue(title in texts())
+                    save()
+                }
+            opened(saved, byWidget) {
+                assertFalse(title in texts(), "by a widget: $byWidget, ${texts()}")
+                assertEquals(0f, pageScroll(), "by a widget: $byWidget")
+            }
+        }
+    }
+
+    @Test
+    fun aTapOnAWidgetClosesTheSheetThatAddsATile() =
+        onToday {
+            tap(string(DesignRes.string.add))
+            assertTrue(string(Res.string.tile_add_title) in texts())
+            model.openToday()
+            render()
+            assertFalse(string(Res.string.tile_add_title) in texts(), "${texts()}")
+        }
+
+    /** That the night's count is on the banner, not [his] card, at the top of the page. */
+    private fun AppScene.assertAsItOpens(
+        his: String,
+        from: String,
+    ) {
+        assertTrue(string(Res.string.omer_count) in texts(), "$from: ${texts()}")
+        assertFalse(his in texts(), "$from: ${texts()}")
+        assertEquals(0f, pageScroll(), from)
+    }
 
     @Test
     fun whatHeAddsIsAtTheTopAndAZmanThatIsOffOpensItsShitosFirst() =
@@ -702,9 +938,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         val model = app.openAt()
         onToday(model) {
             assertEquals("Chatzos", leads())
-            model.leaveApp()
-            app.clock.advance(100.minutes)
-            model.returnToApp()
+            app.comesBack(model, 100.minutes)
             render()
             assertEquals("Shkiah", leads())
         }
@@ -727,9 +961,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             model.selectTab(LuachTab.TODAY)
             render(frames = 1)
             assertEquals(there, sun())
-            model.leaveApp()
-            app.clock.advance(1.minutes)
-            model.returnToApp()
+            app.comesBack(model, 1.minutes)
             render(frames = 1)
             assertTrue(sun() < there / 2, "it starts again from the horizon: ${sun()} of $there")
         }
@@ -860,6 +1092,10 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
 
         /** In px: clear of the pin and the bin, and over the bar of tabs. */
         const val EDGE = 30f
+        const val SCROLLED = 200f
+
+        /** In px: enough to move a card, and too little to go to the next. */
+        const val A_LITTLE = 60f
         const val PAST_THE_TABS = 100f
 
         /** In px from the moon's edge, where its glow is still strong. */

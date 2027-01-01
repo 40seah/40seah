@@ -11,7 +11,9 @@ import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.FrameTab
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.luach.ui.model.BannerPlace
 import app.fortyseah.luach.ui.model.chanukahRow
+import app.fortyseah.luach.ui.model.pageFrom
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_edit
 import app.fortyseah.luach.ui.res.alert_new
@@ -243,7 +245,25 @@ class LuachModel(
     val tab: LuachTab
         get() = pages.last<LuachPage.Home>().tab
 
-    fun selectTab(tab: LuachTab) = pages.backToRoot(LuachPage.Home(tab))
+    fun selectTab(tab: LuachTab) {
+        val page = LuachPage.Home(tab)
+        // Today itself answers a tap on its tab while it is on show.
+        if (tab == LuachTab.TODAY && pages.pages.last() != page) openToday() else pages.backToRoot(page)
+    }
+
+    /** Shows Today as it first opens, whatever is open and wherever he was on it. */
+    fun openToday() {
+        bannerPlace = null
+        todayOpening = Uuid.random()
+        pages.backToRoot(LuachPage.Home(LuachTab.TODAY))
+    }
+
+    /** Another each time Today is to show as it first does; never one that the phone kept what he left under. */
+    internal var todayOpening: Uuid by mutableStateOf(Uuid.random())
+        private set
+
+    /** Where he is on Today's banner; null until it is shown. */
+    internal var bannerPlace: BannerPlace? = null
 
     fun back() = pages.closeOnTop(pages.pages.last())
 
@@ -322,6 +342,18 @@ class LuachModel(
         place: Place,
         seen: Set<String>,
     ): Today = shitos.clock.today(now, place, choices(seen))
+
+    /** The cards he was shown before, but for one that goes once it was seen, while he stays on it. */
+    internal fun seenBefore(
+        now: Instant,
+        place: Place,
+    ): Set<String> {
+        val seen = todays.seen
+        val his = bannerPlace?.card
+        if (his == null || today(now, place, seen).cards.any { it.coming == his }) return seen
+        val stays = today(now, place, seen - his).run { cards[pageFrom(bannerPlace)].coming == his }
+        return if (stays) seen - his else seen
+    }
 
     /** What the home screen widgets show at [now] in [place]. */
     fun atAGlance(

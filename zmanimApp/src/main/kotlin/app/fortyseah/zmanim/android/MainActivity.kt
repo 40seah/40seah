@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.compose.runtime.Composable
 import app.fortyseah.luach.ui.LuachApp
-import app.fortyseah.luach.ui.LuachTab
 import app.fortyseah.luach.ui.NoPhone
 import app.fortyseah.shell.AppActivity
 import app.fortyseah.shell.toFront
@@ -33,7 +32,7 @@ class MainActivity : AppActivity<AndroidPhone>() {
     private fun openAsAsked(intent: Intent) {
         if (!intent.getBooleanExtra(ON_TODAY, false)) return
         model.openZman = null
-        model.selectTab(LuachTab.TODAY)
+        model.openToday()
     }
 
     override fun onStart() {

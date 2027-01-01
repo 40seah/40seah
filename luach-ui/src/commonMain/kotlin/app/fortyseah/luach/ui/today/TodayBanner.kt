@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -62,14 +63,15 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
- * The banner of [today]: its cards on the sky of the hour. Each time the app is [opened] it opens on the one that
- * leads. [onShown] hears what names each card he was shown, and [opens] says what a tap on a card's matter opens.
+ * The banner of [today]: its cards on the sky of the hour, in [pager]. The sun comes across each time the app is
+ * [opened]. [onShown] hears what names each card he was shown, and [opens] says what a tap on a card's matter opens.
  */
 @Composable
 internal fun TodayBanner(
     today: Today,
     place: Place,
     chanukah: ChanukahLighting,
+    pager: PagerState,
     opened: Instant,
     onShown: (String) -> Unit,
     opens: @Composable (Matter) -> Pair<String, () -> Unit>?,
@@ -81,6 +83,7 @@ internal fun TodayBanner(
             val name = matterWords(it.matter, today, place, chanukah).hint
             BannerPage(it.coming, name, it.level == CardLevel.ANNOUNCED, opens(it.matter))
         },
+        pager,
         today.leader,
         opened,
         sky.ground,

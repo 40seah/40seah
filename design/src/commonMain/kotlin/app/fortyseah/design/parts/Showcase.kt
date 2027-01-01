@@ -65,6 +65,7 @@ import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.motion
+import app.fortyseah.design.theme.movingSpec
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -294,7 +295,7 @@ class ShowcaseState internal constructor(
 fun rememberShowcase(): ShowcaseState {
     val scheme = MaterialTheme.motionScheme
     val still = LocalReduceMotion.current
-    val moving = motion(scheme.defaultSpatialSpec<Float>())
+    val moving = movingSpec()
     val pointing = motion(scheme.slowSpatialSpec<Offset>())
     // As a page that is pulled or swiped moves, so the finger stays on it.
     val dragging = motion(scheme.defaultSpatialSpec<Offset>())

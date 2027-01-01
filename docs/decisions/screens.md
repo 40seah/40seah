@@ -122,6 +122,18 @@ reason is needed.
   none, as it is tonight's. Shabbos is over only at its own end, also where his tzeis is earlier.
 - **The banner opens on what is over first:** a time of chametz, a fast's end, candle lighting. The order of the rest is
   in `HalachicClock.today`.
+- **It stays on the card he left,** also when he leaves the app for a while, so that he does not have to swipe again. It
+  goes to the one that leads when the day turns, his card is over or another takes the lead. The next zman leads where
+  nothing else does, so it takes him only from the card that led. An app that the phone had ended opens afresh.
+- **The next zman is a tile too, also while it is on the banner.** Left out, it would be nowhere on the page while the
+  banner is on another card, and brought back only then it would move the tiles at each swipe.
+- **No tile is lifted while the next zman leads.** The one lifted on other days is the first of his tiles to come, and
+  the banner's is the first of those he lets lead it, so both would be called next: Shkiah over a lifted Plag. Where
+  another card leads, a swipe to the next zman can still show the two together.
+- **A tap on Today, or on a widget, always shows it at its top, on the card that leads.** Options that he pulled open
+  while on Today stay open, as he opened them himself and they cover nothing.
+- **Coming back moves no tile unless a zman has passed,** and then each goes to its place once. Motion each time he opens
+  the app is too much; the owner kept only the sun coming across the banner, and the nudge that names a new card.
 - **A time over by his shita alone is not called passed.** It is struck through with a caution, and says by which shita
   he can still make it, and until when.
 - **Nothing but what he moves himself moves under his finger.** What passed goes to the foot only once he neither holds
@@ -164,6 +176,6 @@ reason is needed.
 | Terms, Help, search, setup | `Term`, `HowTo`, `psakim`, `searchableSettings`, `SetupStep` | `StringsTest`, `MekorosTest`, `SettingsSearchTest`, `SetupQuestionsTest` |
 | 40seah's icons | `HomeIcon`, `AndroidIcon`, `IosIcon` | `LauncherIconTest`, `AppIconTest` |
 | Whose shitos | `ZmanimPreset`, `ShitosKeeper` | `ZmanimPresetTest`, `LibraryShitosTest` |
-| The Zmanim app's Today | `HalachicClock.today`, `TodayKeeper`, `TileDrag` | `TodayTest`, `TodayTabTest`, `TileOrderTest` |
+| The Zmanim app's Today | `HalachicClock.today`, `TodayKeeper`, `TileDrag`, `BannerPlace` | `TodayTest`, `TodayTabTest`, `TileOrderTest`, `BannerPlaceTest` |
 | Alerts and widgets | `HalachicClock.rings`, `ALERTS`, `HomeWidgets` | `AlertsTest`, `AlertDeliveryTest`, `NextZmanWidgetTest` |
 | The compass | `Place.facing`, `CompassCheck` | `FacingTest`, `CompassCheckTest`, `CompassPageTest` |

@@ -132,6 +132,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `LocalReduceMotion`: whether animations are off on the phone.
 - `motion`: an animation spec that jumps straight to its end when animations are off. Pass a spec through it
   whenever you give one, taking it from `MaterialTheme.motionScheme` where one fits.
+- `movingSpec`: how a page, a banner's card or the pull-down's strip comes to rest where a tap sends it or a finger lets it
+  go.
 - `underFinger`: the spec for what a held gesture moves, step for step with the finger, such as a page swiped away.
 - `playing`: the even clock of a drawing that plays through once and times its own parts, such as the confetti or the
   sun's way over the zmanim app's banner.
@@ -275,7 +277,8 @@ The app's frame, as Material's navigation suite places it for the window.
   icons on its side (600 dp wide or more), a rail on a tablet; the screen gets `wholePage` for the
   room left, clear of the system bars and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon
   (40seah's `Tab`). Material hides the bar or rail while a page covers the whole window.
-- `LocalTabTappedAgain`: each tap on the tab whose page is on show, which takes a `HomePager` in it home.
+- `OnTabTappedAgain`: what a page does at each tap on its tab while it is on show, such as scroll to its top. A
+  `HomePager` and a `Banner` in it go home by themselves.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
@@ -328,7 +331,8 @@ The app's frame, as Material's navigation suite places it for the window.
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Banner.kt`
 
 - `Banner`, `BannerPage`: cards at the top of a page, one showing, swiped between, with their dots and the hint that
-  slides them and names a new one. It says which card was shown; the app keeps it.
+  slides them and names a new one. It says which card was shown; the app keeps it. In a `TabFrame`, a tap on the tab
+  already on show goes to the card it has for `home`.
 - `BANNER`: the name a showcase's finger finds it by.
 - `PassedBar`: how much of a stretch of time has passed.
 - `BannerPadding`: the margins of its card.
@@ -750,6 +754,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   another or removes it.
 - `inOrderOf`: his tiles in the order they stand on the page, before one of those.
 - `arranged`: Today's tiles as they stand on the page: each pinned one in its own place, the others by the clock.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/model/BannerPlace.kt`
+
+- `BannerPlace`, `placeAt`, `pageFrom`: the card he left Today's banner on, and which one it is on when he comes back:
+  his own, or the one that leads once something has changed. `LuachModel.bannerPlace` keeps it, and `openToday` starts
+  over, as the app first opens.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/model/ZmanChoice.kt`
 
@@ -2593,7 +2603,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 ### `luach-ui/src/jvmTest/kotlin/app/fortyseah/luach/ui/TestPhone.kt`
 
-- `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run.
+- `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run;
+  `comesBack` leaves it and comes back.
 - `isRead`: whether anyone reads the `TourCompass` a test turns.
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
 - `goBy`: has it go by one shita of a zman, by its key.

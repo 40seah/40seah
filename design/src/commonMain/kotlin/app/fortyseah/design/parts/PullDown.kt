@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,7 +47,7 @@ import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
-import app.fortyseah.design.theme.motion
+import app.fortyseah.design.theme.movingSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -82,7 +81,7 @@ fun PullDown(
         }
     // The spring that closes it goes a little past its end.
     val pulled = remember(state) { { state.offset.roundToInt().coerceAtLeast(0) } }
-    val settling = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
+    val settling = movingSpec()
     val fling = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = settling)
     var touched by remember { mutableStateOf(false) }
     if (onHinted != null) {

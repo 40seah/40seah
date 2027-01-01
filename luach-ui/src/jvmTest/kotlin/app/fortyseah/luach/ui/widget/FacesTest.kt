@@ -1,5 +1,6 @@
 package app.fortyseah.luach.ui.widget
 
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.text.dateLineText
@@ -93,6 +94,7 @@ class FacesTest : ScreenshotTests(::luachPalette) {
                         today.copy(cards = listOf(today.cards[today.leader])),
                         brooklyn,
                         shitos.chanukah,
+                        rememberPagerState { 1 },
                         now(),
                         {},
                     ) { null }

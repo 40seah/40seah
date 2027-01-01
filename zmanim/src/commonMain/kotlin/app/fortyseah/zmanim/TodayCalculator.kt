@@ -443,10 +443,7 @@ private class TodayCalculator(
     // The tiles.
 
     private fun tiles(nextZmanLeads: Boolean): List<TodayTile> {
-        val shown =
-            choices.tiles
-                .mapNotNull { placed -> factOf(placed.tile)?.let { placed to it } }
-                .filterNot { (placed, fact) -> nextZmanLeads && !placed.isPinned && fact.repeatsTheBanner() }
+        val shown = choices.tiles.mapNotNull { placed -> factOf(placed.tile)?.let { placed to it } }
         val soonest =
             shown
                 .mapNotNull { (_, fact) ->
@@ -455,8 +452,6 @@ private class TodayCalculator(
                 ?.minByOrNull { checkNotNull(it.at) }
         return shown.map { (placed, fact) -> TodayTile(placed, fact, isNext = fact === soonest) }
     }
-
-    private fun TileFact.repeatsTheBanner() = this is ZmanFact && zman == next.zman && date == next.date
 
     /** The zmanim among [tiles] that are on. */
     private fun zmanimOf(tiles: List<PlacedTile>): List<DayZman> =

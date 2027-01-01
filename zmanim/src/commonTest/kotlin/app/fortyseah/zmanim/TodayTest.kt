@@ -494,14 +494,10 @@ class TodayTest {
     // The tiles.
 
     @Test
-    fun theZmanInTheBannerIsNotAlsoATileUnlessHePinnedIt() {
+    fun theZmanInTheBannerIsATileTooAndTheNextOneIsMarkedOnlyWhereAnotherCardLeads() {
         val at = "2026-12-29T08:10"
-        assertNull(today(at).tileOf(LuachZman.LATEST_SHEMA))
-        assertEquals(StartingToday.TILES.size - 1, today(at).tiles.size)
-        assertNotNull(today(at, withPinned(LuachZman.LATEST_SHEMA)).tileOf(LuachZman.LATEST_SHEMA))
-        // Where another card leads it is a tile, and the next one is marked.
         val friday = "2027-01-01T13:09"
-        assertEquals(StartingToday.TILES.size, today(friday).tiles.size)
+        for (time in listOf(at, friday)) assertEquals(StartingToday.TILES.size, today(time).tiles.size)
         for (choices in listOf(his, withPinned(LuachZman.PLAG_HAMINCHA))) {
             val soonest = today(friday, choices).tiles.single { it.isNext }
             assertEquals(LuachZman.PLAG_HAMINCHA, soonest.zman?.zman, "it is the first to come, pinned or not")

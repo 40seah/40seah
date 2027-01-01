@@ -1,6 +1,7 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
@@ -237,17 +238,19 @@ class TodayScreenshotTest : LuachScreenshots() {
                 val today = model.today(model.now(), brooklyn, seen = emptySet())
                 today.cards.map { shown ->
                     kinds += shown.matter.javaClass
-                    val alone =
+                    val cards =
                         today.cards.map {
                             it.copy(level = if (it == shown) CardLevel.LEADS else CardLevel.QUIET)
                         }
+                    val alone = today.copy(cards = cards)
                     "$name-${shown.matter::class.simpleName!!.lowercase()}" to
                         named(model) {
                             Column(Modifier.scrollingPage()) {
                                 TodayBanner(
-                                    today.copy(cards = alone),
+                                    alone,
                                     brooklyn,
                                     model.shitos.chanukah,
+                                    rememberPagerState(alone.leader) { cards.size },
                                     model.now(),
                                     {},
                                 ) { null }
@@ -259,7 +262,7 @@ class TodayScreenshotTest : LuachScreenshots() {
         return cards.toMap()
     }
 
-    /** The whole of Today for [model], once what has passed is at its foot. */
+    /** The whole of Today for [model]. */
     private fun page(
         name: String,
         rtl: Boolean,

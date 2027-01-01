@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,6 +34,7 @@ import app.fortyseah.design.parts.IconAction
 import app.fortyseah.design.parts.IconToggle
 import app.fortyseah.design.parts.Messages
 import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.OnTabTappedAgain
 import app.fortyseah.design.parts.PageHeading
 import app.fortyseah.design.parts.PullDown
 import app.fortyseah.design.parts.TileDrag
@@ -49,14 +53,16 @@ import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
-import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
+import app.fortyseah.design.theme.movingSpec
 import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.LuachPage
 import app.fortyseah.luach.ui.LuachSetting
 import app.fortyseah.luach.ui.LuachTab
 import app.fortyseah.luach.ui.model.arranged
+import app.fortyseah.luach.ui.model.pageFrom
+import app.fortyseah.luach.ui.model.placeAt
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.compass
@@ -95,11 +101,9 @@ import app.fortyseah.zmanim.TodayTile
 import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ui.place.placeName
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
@@ -116,16 +120,25 @@ internal fun TodayTab(
 ) {
     val opened = model.returnedAt
     // As it was when the app opened: a card does not go while he looks at it.
-    val seen = remember(opened) { model.todays.seen }
+    val seen = remember(opened) { model.seenBefore(now, place) }
     val today = remember(now, model.revision, place, seen) { model.today(now, place, seen) }
-    var adding by rememberSaveable { mutableStateOf(false) }
     // Only until he leaves the page: nothing on it says so once the pull-down is closed.
     var staysOn by remember { mutableStateOf(false) }
     val messages = rememberMessages()
     val onPage = remember { mutableStateOf(emptyList<TodayTile>()) }
     val arrange = arranging(model, messages) { onPage.value.map { it.placed.tile } }
     val drag = rememberTileDrag { key, on -> Tile.of(key)?.let { arrange(it, on) } }
-    val page = rememberScrollState()
+    val (page, pager, adding) =
+        key(model.todayOpening) {
+            Triple(
+                rememberScrollState(),
+                rememberPagerState(today.pageFrom(model.bannerPlace)) { today.cards.size },
+                rememberSaveable { mutableStateOf(false) },
+            )
+        }
+    KeepsHisCard(model, today, pager)
+    val moving = movingSpec()
+    OnTabTappedAgain { page.animateScrollTo(0, moving) }
     PullDown(
         stringResource(Res.string.today_options),
         strip = {
@@ -151,11 +164,11 @@ internal fun TodayTab(
                     val day = remember(today.day, place, model.revision) { model.zmanim(today.day.date, place) }
                     sunLine(day)?.let { Note(it, Modifier.padding(bottom = Space.Medium)) }
                 }
-                TodayBanner(today, place, model.shitos.chanukah, opened, model.todays::saw) { matter ->
+                TodayBanner(today, place, model.shitos.chanukah, pager, opened, model.todays::saw) { matter ->
                     (matter as? TileFact)?.let { model.opens(it) }
                 }
-                TilesTitle { adding = true }
-                Tiles(model, today, place, onPage, drag, page, arrange)
+                TilesTitle { adding.value = true }
+                Tiles(model, today.tiles, place, onPage, drag, page, arrange)
             }
             val isPinned = drag.held?.let(Tile::of)?.let(model.todays::isPinned) == true
             DropTargets(
@@ -168,7 +181,22 @@ internal fun TodayTab(
             messages.Bar(Modifier.align(Alignment.BottomCenter))
         }
     }
-    if (adding) AddTileSheet(model, onClose = { adding = false }) { arrange(it, Drop.Pin) }
+    if (adding.value) AddTileSheet(model, onClose = { adding.value = false }) { arrange(it, Drop.Pin) }
+}
+
+/** Keeps the banner on the card he left it on, and brings it to the one that leads when [pageFrom] says so. */
+@Composable
+private fun KeepsHisCard(
+    model: LuachModel,
+    today: Today,
+    pager: PagerState,
+) = LaunchedEffect(pager, today.day.date, today.leader, today.cards.map { it.coming }) {
+    if (pager.isScrollInProgress) {
+        snapshotFlow { pager.isScrollInProgress }.first { !it }
+        model.bannerPlace = model.bannerPlace?.copy(card = today.cards[pager.currentPage].coming)
+    }
+    pager.scrollToPage(today.pageFrom(model.bannerPlace))
+    snapshotFlow { pager.currentPage }.collect { model.bannerPlace = today.placeAt(it) }
 }
 
 /** What a tap on [fact] opens, by its name: a zman's sheet, or the nights of Kiddush Levana on the Luach tab. */
@@ -274,14 +302,11 @@ private fun TilesTitle(onAdd: () -> Unit) =
         )
     }
 
-/**
- * His tiles in the order they stand in, which [onPage] keeps while he holds one and the others make way for it. A few
- * moments after the app opens, what has passed glides to the foot.
- */
+/** [his] tiles in the order they stand in, which [onPage] keeps while he holds one and the others make way for it. */
 @Composable
 private fun Tiles(
     model: LuachModel,
-    today: Today,
+    his: List<TodayTile>,
     place: Place,
     onPage: MutableState<List<TodayTile>>,
     drag: TileDrag,
@@ -289,17 +314,9 @@ private fun Tiles(
     arrange: (Tile, Drop) -> Unit,
 ) {
     val todays = model.todays
-    val still = LocalReduceMotion.current
-    var settled by remember(model.returnedAt) { mutableStateOf(still) }
-    LaunchedEffect(model.returnedAt) {
-        delay(SETTLES_AFTER)
-        snapshotFlow { drag.held == null && !page.isScrollInProgress }.first { it }
-        settled = true
-    }
-    val icons = today.tiles.groupingBy { it.placed.tile.icon }.eachCount()
+    val icons = his.groupingBy { it.placed.tile.icon }.eachCount()
     val look = remember(model.revision) { TileLook(todays.size, todays.shows, todays.fades, todays.lifts) }
-    val arranged =
-        remember(today, settled, model.revision) { today.tiles.arranged(todays.tiles, todays.rearranges, settled) }
+    val arranged = remember(his, model.revision) { his.arranged(todays.tiles, todays.rearranges) }
     var tiles by onPage
     // Nothing but what he moves himself moves under his finger.
     if (tiles.isEmpty() || (drag.held == null && !page.isScrollInProgress)) tiles = arranged
@@ -311,7 +328,7 @@ private fun Tiles(
                 tiles
             } else {
                 val kept = todays.dropped(held, over, tiles.map { it.placed.tile })
-                tiles.arranged(kept, todays.rearranges, settled)
+                tiles.arranged(kept, todays.rearranges)
             }
         }
     TileGrid(standing, { it.placed.tile.key }, look.size, ::isWide, drag) { shown, modifier ->
@@ -338,6 +355,3 @@ private fun Tiles(
         )
     }
 }
-
-/** How long what has passed stays at the top once the app opens. */
-private val SETTLES_AFTER = 2800.milliseconds
