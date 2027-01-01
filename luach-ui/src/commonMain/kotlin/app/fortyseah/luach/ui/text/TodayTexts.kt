@@ -52,6 +52,7 @@ import app.fortyseah.zmanim.ui.text.howText
 import app.fortyseah.zmanim.ui.text.noTimeText
 import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.ui.text.timeOrDash
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
@@ -132,12 +133,19 @@ internal fun untilText(
 internal fun nightsLeftText(month: KiddushLevana): String? =
     month.nightsLeft?.let { pluralStringResource(Res.plurals.kiddush_levana_nights, it, it.toString()) }
 
-/** A molad as it is announced: "Thursday, 11:55 PM + 5 chalakim". */
+/** The weekday of a civil [date], or what people call its evening where it [isMotzeiShabbos]. */
+@Composable
+internal fun civilDayText(
+    date: LocalDate,
+    isMotzeiShabbos: Boolean,
+): String = if (isMotzeiShabbos) nightText(date) else weekdayText(date.dayOfWeek)
+
+/** A molad by its civil date: "Thursday, 11:55 PM + 5 chalakim". */
 @Composable
 internal fun moladText(molad: Molad): String =
     stringResource(
         Res.string.molad_at,
-        if (molad.isMotzeiShabbos) nightText(molad.date) else weekdayText(molad.date.dayOfWeek),
+        civilDayText(molad.date, molad.isMotzeiShabbos),
         timeText(molad.time),
         molad.chalakim.toString(),
     )
@@ -175,7 +183,13 @@ internal fun tefillahName(tefillah: DayTefillah): String =
 internal fun namedTimeText(
     zman: StringResource,
     time: String,
-): String = "${zmanName(zman)}: $time"
+): String = namedText(zmanName(zman), time)
+
+/** "Molad: Thursday, 11:55 PM + 5 chalakim": what something is called, then what it is. */
+internal fun namedText(
+    name: String,
+    text: String,
+): String = "$name: $text"
 
 /**
  * The times of [day] as a text to send: its date and place, what the sun does where that is out of the ordinary, then a

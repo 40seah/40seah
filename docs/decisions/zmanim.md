@@ -28,8 +28,6 @@ Each of these is on purpose. Do not "fix" one by calling the library.
 - **40seah's bein hashmashos of Rabbeinu Tam goes with whatever nightfall she has.** The library's goes with 72 minutes.
 - **Kiddush Levana that falls by day is moved to the night here.** The library misses a nightfall after 12 AM.
 - **The molad told on Shabbos Mevorchim is of the coming month.** The library's is of the month that ends.
-- **The Zmanim app tells a molad by its civil date, with AM or PM,** so it never says "night": 2 AM on the night after
-  Thursday is "Friday, 2:00 AM". Only Saturday from 6 PM is "Motzei Shabbos", as people call it.
 - **Whether candles are lit before sunset or after nightfall** is worked out here, as the library does not say.
 - **Ateret Torah's tzeis in Israel is 25 minutes after shkiah.** The library starts at 40 everywhere.
 
@@ -41,6 +39,10 @@ Each of these is on purpose. Do not "fix" one by calling the library.
   siman 2, item 10, p. 919).
 - **One moment can have two minutes.** In 40seah the same sunset is 4:37 as the deadline of a hefsek and 4:38 as the end
   of an onah. Both are right, and what is counted goes by the exact moment.
+- **The Zmanim app tells a molad by its civil date and the clock,** so it never has to say "night": 2 AM on the night
+  after Thursday is "Friday, 2:00 AM". The ring among the moons of Shabbos Mevorchim is on that date too. Only Saturday
+  from 6 PM is "Motzei Shabbos", as people call it. The card is the month and its molad alone, by the owner's wish: it
+  names neither the days of Rosh Chodesh nor Yerushalayim, by whose time a molad always is.
 
 ## What the day has
 

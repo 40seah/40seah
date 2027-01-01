@@ -40,8 +40,7 @@
     <string name="vesein_tal_umatar_until">עד מנחה של ערב פסח</string>
     <string name="mevorchim">מברכים</string>
     <string name="mevorchim_shabbos">שבת מברכים</string>
-    <string name="molad_at">%1$s, %2$s ו־%3$s חלקים</string>
-    <string name="molad_line">מולד: %1$s</string>
+    <string name="molad_at">%1$s, %2$s ו־%3$s\u00A0חלקים</string>
     <plurals name="omer_weeks">
         <item quantity="one">שבוע אחד</item>
         <item quantity="two">שבועיים</item>

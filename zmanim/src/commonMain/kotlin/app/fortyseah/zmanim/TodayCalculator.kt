@@ -334,27 +334,23 @@ private class TodayCalculator(
                 .firstOrNull { it.isShabbosMevorchim && !isNight } ?: return null
         val first = monthAfter(shabbos.date)
         val days = (shabbos.date..first).toList()
+        val molad = shabbos.comingMolad.told()
         return ShabbosMevorchim(
             shabbos = shabbos.date,
             month = first.hebrewDate(),
-            molad = shabbos.comingMolad.announced(),
+            molad = molad,
             moons = days.map { it to moonOn(it) },
-            moladDay = days.indexOf(shabbos.comingMolad.announcedDay()).takeIf { it >= 0 },
+            moladDay = days.indexOf(molad.date).takeIf { it >= 0 },
         )
     }
 
-    /** A molad KosherKotlin has by the civil date and from 12 AM, as it is announced. */
-    private fun JewishDate.announced() =
+    private fun JewishDate.told() =
         Molad(
             date = gregorianLocalDate,
-            isMotzeiShabbos = gregorianLocalDate.dayOfWeek == DayOfWeek.SATURDAY && announcedDay() > gregorianLocalDate,
+            isMotzeiShabbos = gregorianLocalDate.dayOfWeek == DayOfWeek.SATURDAY && moladHours >= MOLAD_NIGHT_HOUR,
             time = LocalTime(moladHours, moladMinutes),
             chalakim = moladChalakim,
         )
-
-    /** The civil date whose daytime is of a molad's day. */
-    private fun JewishDate.announcedDay(): LocalDate =
-        if (moladHours >= MOLAD_NIGHT_HOUR) gregorianLocalDate.dayOfNightAfter() else gregorianLocalDate
 
     // The sky and the arc.
 
@@ -504,7 +500,7 @@ private class TodayCalculator(
             Widget.MOLAD -> {
                 ComingMolad(
                     monthAfter(date).hebrewDate(),
-                    day.comingMolad.announced(),
+                    day.comingMolad.told(),
                 )
             }
 
@@ -588,7 +584,7 @@ private class TodayCalculator(
 
         const val OMER_BEGINS = 16
 
-        /** As a molad is announced, its day begins at 6 PM. */
+        /** A molad's night begins at 6 PM. No sefer is cited yet. */
         const val MOLAD_NIGHT_HOUR = 18
 
         /** From Motzei Shabbos to the end of the next one, when a Yom Tov of two days follows it. */

@@ -44,8 +44,7 @@
     <string name="vesein_tal_umatar_until">Until Mincha of Erev Pesach</string>
     <string name="mevorchim">Mevorchim</string>
     <string name="mevorchim_shabbos">Shabbos Mevorchim</string>
-    <string name="molad_at">%1$s, %2$s + %3$s chalakim</string>
-    <string name="molad_line">Molad: %1$s</string>
+    <string name="molad_at">%1$s, %2$s +\u00A0%3$s\u00A0chalakim</string>
     <plurals name="omer_weeks">
         <item quantity="one">1 week</item>
         <item quantity="other">%1$s weeks</item>

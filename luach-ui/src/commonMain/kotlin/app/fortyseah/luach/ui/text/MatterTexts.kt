@@ -30,9 +30,9 @@ import app.fortyseah.luach.ui.res.kiddush_levana_last
 import app.fortyseah.luach.ui.res.kiddush_levana_month
 import app.fortyseah.luach.ui.res.mevorchim
 import app.fortyseah.luach.ui.res.mevorchim_shabbos
-import app.fortyseah.luach.ui.res.molad_line
 import app.fortyseah.luach.ui.res.omer
 import app.fortyseah.luach.ui.res.omer_count
+import app.fortyseah.luach.ui.res.tile_molad
 import app.fortyseah.luach.ui.res.vesein_tal_umatar
 import app.fortyseah.luach.ui.res.vesein_tal_umatar_in
 import app.fortyseah.luach.ui.res.vesein_tal_umatar_since
@@ -296,5 +296,5 @@ private fun mevorchimWords(month: ShabbosMevorchim) =
         stringResource(Res.string.mevorchim_shabbos),
         hebrewMonthName(month.month),
         stringResource(Res.string.mevorchim),
-        lines = listOf(stringResource(Res.string.molad_line, moladText(month.molad))),
+        lines = listOf(namedText(stringResource(Res.string.tile_molad), moladText(month.molad))),
     )

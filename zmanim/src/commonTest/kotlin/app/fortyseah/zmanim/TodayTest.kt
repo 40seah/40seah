@@ -41,6 +41,8 @@ class TodayTest {
 
     private fun tile(tile: Tile) = his.copy(tiles = listOf(PlacedTile(tile, isPinned = true)))
 
+    private fun moladTold(at: String) = today(at, tile(Widget.MOLAD)).fact<ComingMolad>().molad
+
     private fun withPinned(tile: Tile) =
         his.copy(tiles = StartingToday.TILES.map { it.copy(isPinned = it.tile == tile) })
 
@@ -345,32 +347,38 @@ class TodayTest {
 
     @Test
     fun shabbosMevorchimTellsTheMolad() {
-        fun told(at: String) = today(at, tile(Widget.MOLAD)).fact<ComingMolad>().molad
         val teves = today("2027-12-24T13:09").card<ShabbosMevorchim>()
         assertEquals(LocalDate(2027, 12, 25), teves.shabbos)
         assertEquals(
             Molad(LocalDate(2027, 12, 28), isMotzeiShabbos = false, LocalTime(8, 43), chalakim = 17),
             teves.molad,
         )
-        assertEquals(LocalDate(2027, 12, 28), teves.moons[checkNotNull(teves.moladDay)].first)
-        // A molad on Thursday after 6 PM is told by that date, though it is of Friday.
+        // A molad on Thursday night is told by that date, and ringed on it.
         val shevat = today("2027-01-01T13:09").card<ShabbosMevorchim>()
         assertEquals(
             Molad(LocalDate(2027, 1, 7), isMotzeiShabbos = false, LocalTime(23, 55), chalakim = 5),
             shevat.molad,
         )
-        assertEquals(LocalDate(2027, 1, 8), shevat.moons[checkNotNull(shevat.moladDay)].first)
-        // On Saturday evening it is on Motzei Shabbos, but not at 1:52 AM that date.
-        assertEquals(
-            Molad(LocalDate(2028, 3, 25), isMotzeiShabbos = true, LocalTime(22, 56), chalakim = 2),
-            told("2028-03-24T13:09"),
-        )
-        assertEquals(
-            Molad(LocalDate(2028, 7, 22), isMotzeiShabbos = false, LocalTime(1, 52), chalakim = 6),
-            told("2028-07-21T13:09"),
-        )
+        for (month in listOf(teves, shevat)) {
+            assertEquals(month.molad.date, month.moons[checkNotNull(month.moladDay)].first)
+        }
         assertTrue(ShabbosMevorchim::class in today("2027-01-02T12:00").kinds())
         assertFalse(ShabbosMevorchim::class in today("2027-01-01T19:00").kinds())
+    }
+
+    @Test
+    fun aMoladOnSaturdayIsOnMotzeiShabbosFromSixInTheEvening() {
+        val saturdays =
+            listOf(
+                Triple(LocalDate(2028, 7, 22), LocalTime(1, 52), false),
+                Triple(LocalDate(2028, 12, 16), LocalTime(17, 32), false),
+                Triple(LocalDate(2051, 7, 8), LocalTime(18, 24), true),
+                Triple(LocalDate(2028, 3, 25), LocalTime(22, 56), true),
+            )
+        for (told in saturdays) {
+            val molad = moladTold("${told.first.eveningBefore()}T13:09")
+            assertEquals(told, Triple(molad.date, molad.time, molad.isMotzeiShabbos))
+        }
     }
 
     @Test
@@ -572,7 +580,7 @@ class TodayTest {
         // Also after an early tzeis, until Shabbos is out.
         val still = HalachicClock(tanya.rules).today(brooklyn.at(EARLY_TZEIS), brooklyn, tile(Widget.PARSHA))
         assertEquals("Shemos", parshaName(still.fact<ComingParsha>().parsha, inHebrew = false))
-        assertEquals(LocalDate(2027, 1, 7), today(at, tile(Widget.MOLAD)).fact<ComingMolad>().molad.date)
+        assertEquals(LocalDate(2027, 1, 7), moladTold(at).date)
         assertEquals(LuachZman.LATEST_SHEMA, today(at, tile(Widget.NEXT_ZMAN)).fact<NextZman>().zman.zman)
         // 19 Teves: this month's Kiddush Levana is over, and the coming month's shows.
         val month = today(at, tile(Widget.KIDDUSH_LEVANA)).fact<KiddushLevana>()
@@ -681,8 +689,9 @@ class TodayTest {
 
     @Test
     fun theMoonIsDarkAtTheMoladAndFullHalfAMonthLater() {
-        val molad = today("2027-01-01T13:09").card<ShabbosMevorchim>()
-        assertEquals(0f, molad.moons[checkNotNull(molad.moladDay)].second, 0.02f)
+        // Each moon is as it is at 12 AM, and the molad is five minutes before that of 8 January.
+        val moons = today("2027-01-01T13:09").card<ShabbosMevorchim>().moons.toMap()
+        assertEquals(0f, moons.getValue(LocalDate(2027, 1, 8)), 0.02f)
         // 15 Shevat 5787.
         assertEquals(0.5f, moonAt(brooklyn.at("2027-01-22T20:00")), 0.02f)
         val month = (0..60).map { moonAt(brooklyn.at("2027-01-01T00:00") + it.days) }
