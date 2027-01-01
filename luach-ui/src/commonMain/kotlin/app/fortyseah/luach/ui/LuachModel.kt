@@ -247,12 +247,15 @@ class LuachModel(
 
     fun selectTab(tab: LuachTab) {
         val page = LuachPage.Home(tab)
-        // A tap on the tab already on show is its page's to answer.
-        if (tab == LuachTab.TODAY && pages.pages.last() != page) {
-            bannerPlace = null
-            todayOpening++
-        }
-        pages.backToRoot(page)
+        // Today itself answers a tap on its tab while it is on show.
+        if (tab == LuachTab.TODAY && pages.pages.last() != page) openToday() else pages.backToRoot(page)
+    }
+
+    /** Shows Today as it first opens, whatever is open and wherever he was on it. */
+    fun openToday() {
+        bannerPlace = null
+        todayOpening++
+        pages.backToRoot(LuachPage.Home(LuachTab.TODAY))
     }
 
     /** Raised each time Today is to show as it first does, and not as he left it. */
@@ -339,6 +342,16 @@ class LuachModel(
         place: Place,
         seen: Set<String>,
     ): Today = shitos.clock.today(now, place, choices(seen))
+
+    /** The cards he was shown before, but for the one he is on: that he left the page does not take it from him. */
+    internal fun seenBefore(
+        now: Instant,
+        place: Place,
+    ): Set<String> {
+        val seen = todays.seen
+        val his = bannerPlace?.takeIf { it.day == today(now, place, seen).day.date }
+        return seen - setOfNotNull(his?.card)
+    }
 
     /** What the home screen widgets show at [now] in [place]. */
     fun atAGlance(

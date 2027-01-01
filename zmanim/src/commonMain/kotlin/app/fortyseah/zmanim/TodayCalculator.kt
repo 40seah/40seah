@@ -48,9 +48,19 @@ private class TodayCalculator(
 
     fun today(): Today {
         val cards = cards()
-        val tiles = tiles(cards.first { it.level == CardLevel.LEADS }.matter is NextZman)
+        val facts = choices.tiles.mapNotNull { placed -> factOf(placed.tile)?.let { placed to it } }
         val arc = arc()
-        return Today(day, isNight, stillOn(), times.sun(date).kind, sky(arc), arc, cards, tiles)
+        return Today(
+            day,
+            isNight,
+            stillOn(),
+            times.sun(date).kind,
+            sky(arc),
+            arc,
+            cards,
+            tiles(facts, underNextZman = cards.first { it.level == CardLevel.LEADS }.matter is NextZman),
+            tiles(facts, underNextZman = false),
+        )
     }
 
     fun atAGlance(): AtAGlance {
@@ -447,16 +457,18 @@ private class TodayCalculator(
 
     // The tiles.
 
-    private fun tiles(nextZmanLeads: Boolean): List<TodayTile> {
+    /** The tiles of [facts] as they are [underNextZman]'s card on the banner, or under another. */
+    private fun tiles(
+        facts: List<Pair<PlacedTile, TileFact>>,
+        underNextZman: Boolean,
+    ): List<TodayTile> {
         val shown =
-            choices.tiles
-                .mapNotNull { placed -> factOf(placed.tile)?.let { placed to it } }
-                .filterNot { (placed, fact) -> nextZmanLeads && !placed.isPinned && fact.repeatsTheBanner() }
+            facts.filterNot { (placed, fact) -> underNextZman && !placed.isPinned && fact.repeatsTheBanner() }
         val soonest =
             shown
                 .mapNotNull { (_, fact) ->
                     (fact as? ZmanFact)?.takeIf { it.at != null && it.state == ZmanState.AHEAD }
-                }.takeUnless { nextZmanLeads }
+                }.takeUnless { underNextZman }
                 ?.minByOrNull { checkNotNull(it.at) }
         return shown.map { (placed, fact) -> TodayTile(placed, fact, isNext = fact === soonest) }
     }

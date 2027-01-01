@@ -23,6 +23,10 @@ val LocalReduceMotion = staticCompositionLocalOf { false }
 @Composable
 fun <T> motion(spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) snap() else spec
 
+/** How a page, a card or a strip comes to rest where a tap sends it or a finger lets it go, by [motion]. */
+@Composable
+fun movingSpec(): FiniteAnimationSpec<Float> = motion(MaterialTheme.motionScheme.defaultSpatialSpec())
+
 /** What a held gesture moves, step for step with the finger; the theme's springs would run ahead of it. */
 fun <T> underFinger(): FiniteAnimationSpec<T> = tween(easing = LinearEasing)
 

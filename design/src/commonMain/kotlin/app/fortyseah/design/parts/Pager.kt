@@ -27,7 +27,7 @@ import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
-import app.fortyseah.design.theme.motion
+import app.fortyseah.design.theme.movingSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -64,7 +64,7 @@ fun rememberHomePager(
 ): HomePagerState {
     val pager = rememberPagerState(initialPage = reach + start.coerceIn(-reach, reach)) { reach * 2 + 1 }
     val scope = rememberCoroutineScope()
-    val moving = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
+    val moving = movingSpec()
     return remember(pager, reach, scope, moving) { HomePagerState(pager, reach, scope, moving) }
 }
 

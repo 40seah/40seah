@@ -35,7 +35,12 @@ data class Today(
     val cards: List<BannerCard>,
     /** The user's tiles in their order, without one whose zman is off or that only repeats the banner. */
     val tiles: List<TodayTile>,
+    /** Those with the one that only repeats the banner too, for while it is on another card than the one that leads. */
+    val tilesUnderAnother: List<TodayTile>,
 ) {
+    /** The zman of the first card. */
+    val next: ZmanFact get() = (cards.first().matter as NextZman).zman
+
     /** The civil evening this day's night began on. */
     val evening: LocalDate get() = day.date.eveningBefore()
 
@@ -333,7 +338,7 @@ data class NoTime(
 data class TodayTile(
     val placed: PlacedTile,
     val fact: TileFact,
-    /** It is the first zman to come of all the tiles, while the banner opens on another matter. */
+    /** It is the first zman to come of all the tiles, while the banner is on another matter. */
     val isNext: Boolean,
 ) {
     /** The zman it shows, if it is of one. */

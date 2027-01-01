@@ -132,6 +132,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `LocalReduceMotion`: whether animations are off on the phone.
 - `motion`: an animation spec that jumps straight to its end when animations are off. Pass a spec through it
   whenever you give one, taking it from `MaterialTheme.motionScheme` where one fits.
+- `movingSpec`: how a page, a banner's card or the pull-down's strip comes to rest where a tap sends it.
 - `underFinger`: the spec for what a held gesture moves, step for step with the finger, such as a page swiped away.
 - `playing`: the even clock of a drawing that plays through once and times its own parts, such as the confetti or the
   sun's way over the zmanim app's banner.
@@ -754,7 +755,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/model/BannerPlace.kt`
 
 - `BannerPlace`, `placeAt`, `pageFrom`: the card he left Today's banner on, and which one it is on when he comes back:
-  his own, or the one that leads once something has changed. `LuachModel.bannerPlace` keeps it.
+  his own, or the one that leads once something has changed. `LuachModel.bannerPlace` keeps it, and `openToday` starts
+  over, as the app first opens.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/model/ZmanChoice.kt`
 

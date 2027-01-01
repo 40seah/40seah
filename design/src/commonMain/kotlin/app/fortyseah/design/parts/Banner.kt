@@ -52,6 +52,7 @@ import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.fadingColor
 import app.fortyseah.design.theme.layoutIsRtl
 import app.fortyseah.design.theme.motion
+import app.fortyseah.design.theme.movingSpec
 import app.fortyseah.design.theme.pulsing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
@@ -91,7 +92,7 @@ fun Banner(
 ) = CapFontScale(SHARED_ROW_FONT_SCALE) {
     val scope = rememberCoroutineScope()
     val hint = rememberHint(pages, pager, opened, onShown)
-    val moving = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
+    val moving = movingSpec()
 
     fun go(page: Int) = scope.launch { pager.animateScrollToPage(page, animationSpec = moving) }
     OnTabTappedAgain { go(home) }

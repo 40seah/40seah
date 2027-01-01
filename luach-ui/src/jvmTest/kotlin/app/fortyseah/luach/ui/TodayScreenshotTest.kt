@@ -238,18 +238,19 @@ class TodayScreenshotTest : LuachScreenshots() {
                 val today = model.today(model.now(), brooklyn, seen = emptySet())
                 today.cards.map { shown ->
                     kinds += shown.matter.javaClass
-                    val alone =
+                    val cards =
                         today.cards.map {
                             it.copy(level = if (it == shown) CardLevel.LEADS else CardLevel.QUIET)
                         }
+                    val alone = today.copy(cards = cards)
                     "$name-${shown.matter::class.simpleName!!.lowercase()}" to
                         named(model) {
                             Column(Modifier.scrollingPage()) {
                                 TodayBanner(
-                                    today.copy(cards = alone),
+                                    alone,
                                     brooklyn,
                                     model.shitos.chanukah,
-                                    rememberPagerState(today.cards.indexOf(shown)) { today.cards.size },
+                                    rememberPagerState(alone.leader) { cards.size },
                                     model.now(),
                                     {},
                                 ) { null }

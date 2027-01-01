@@ -18,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -56,7 +55,7 @@ import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
-import app.fortyseah.design.theme.motion
+import app.fortyseah.design.theme.movingSpec
 import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.LuachPage
 import app.fortyseah.luach.ui.LuachSetting
@@ -103,7 +102,6 @@ import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ui.place.placeName
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -122,7 +120,7 @@ internal fun TodayTab(
 ) {
     val opened = model.returnedAt
     // As it was when the app opened: a card does not go while he looks at it.
-    val seen = remember(opened) { model.todays.seen }
+    val seen = remember(opened) { model.seenBefore(now, place) }
     val today = remember(now, model.revision, place, seen) { model.today(now, place, seen) }
     var adding by rememberSaveable { mutableStateOf(false) }
     // Only until he leaves the page: nothing on it says so once the pull-down is closed.
@@ -134,12 +132,17 @@ internal fun TodayTab(
     val (page, pager) =
         key(model.todayOpening) {
             rememberScrollState() to
-                rememberPagerState(remember { today.pageFrom(model.bannerPlace) }) { today.cards.size }
+                rememberPagerState(today.pageFrom(model.bannerPlace)) { today.cards.size }
         }
     KeepsHisCard(model, today, pager)
-    val scope = rememberCoroutineScope()
-    val moving = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
-    OnTabTappedAgain { scope.launch { page.animateScrollTo(0, moving) } }
+    val moving = movingSpec()
+    OnTabTappedAgain { page.animateScrollTo(0, moving) }
+    // Not at each swipe, which would move the tiles: only once there is another to leave out.
+    val isOnLeader =
+        remember(model.todayOpening, today.cards[today.leader].coming, today.next.zman, today.next.date) {
+            today.pageFrom(model.bannerPlace) == today.leader
+        }
+    val tiles = if (isOnLeader) today.tiles else today.tilesUnderAnother
     PullDown(
         stringResource(Res.string.today_options),
         strip = {
@@ -169,7 +172,7 @@ internal fun TodayTab(
                     (matter as? TileFact)?.let { model.opens(it) }
                 }
                 TilesTitle { adding = true }
-                Tiles(model, today, place, onPage, drag, page, arrange)
+                Tiles(model, tiles, place, onPage, drag, page, arrange)
             }
             val isPinned = drag.held?.let(Tile::of)?.let(model.todays::isPinned) == true
             DropTargets(
@@ -192,8 +195,10 @@ private fun KeepsHisCard(
     today: Today,
     pager: PagerState,
 ) = LaunchedEffect(pager, today.day.date, today.leader, today.cards.map { it.coming }) {
-    // Nothing but what he moves himself moves under his finger.
-    snapshotFlow { pager.isScrollInProgress }.first { !it }
+    if (pager.isScrollInProgress) {
+        snapshotFlow { pager.isScrollInProgress }.first { !it }
+        model.bannerPlace = model.bannerPlace?.copy(card = today.cards[pager.currentPage].coming)
+    }
     pager.scrollToPage(today.pageFrom(model.bannerPlace))
     snapshotFlow { pager.currentPage }.collect { model.bannerPlace = today.placeAt(it) }
 }
@@ -301,11 +306,11 @@ private fun TilesTitle(onAdd: () -> Unit) =
         )
     }
 
-/** His tiles in the order they stand in, which [onPage] keeps while he holds one and the others make way for it. */
+/** [his] tiles in the order they stand in, which [onPage] keeps while he holds one and the others make way for it. */
 @Composable
 private fun Tiles(
     model: LuachModel,
-    today: Today,
+    his: List<TodayTile>,
     place: Place,
     onPage: MutableState<List<TodayTile>>,
     drag: TileDrag,
@@ -313,9 +318,9 @@ private fun Tiles(
     arrange: (Tile, Drop) -> Unit,
 ) {
     val todays = model.todays
-    val icons = today.tiles.groupingBy { it.placed.tile.icon }.eachCount()
+    val icons = his.groupingBy { it.placed.tile.icon }.eachCount()
     val look = remember(model.revision) { TileLook(todays.size, todays.shows, todays.fades, todays.lifts) }
-    val arranged = remember(today, model.revision) { today.tiles.arranged(todays.tiles, todays.rearranges) }
+    val arranged = remember(his, model.revision) { his.arranged(todays.tiles, todays.rearranges) }
     var tiles by onPage
     // Nothing but what he moves himself moves under his finger.
     if (tiles.isEmpty() || (drag.held == null && !page.isScrollInProgress)) tiles = arranged

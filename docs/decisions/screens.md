@@ -123,9 +123,11 @@ reason is needed.
 - **The banner opens on what is over first:** a time of chametz, a fast's end, candle lighting. The order of the rest is
   in `HalachicClock.today`.
 - **It stays on the card he left,** also when he leaves the app for a while, so that he does not have to swipe again. It
-  goes to the one that leads when the day turns, his card is over or something more urgent leads. The next zman is not
-  that, as it leads where nothing else does: it takes him only from the card that led.
-- **A tap on Today always shows it as it first opens:** at its top, on the card that leads.
+  goes to the one that leads when the day turns, his card is over or another takes the lead. The next zman leads where
+  nothing else does, so it takes him only from the card that led. An app that the phone had ended opens afresh.
+- **The next zman is always on the page.** Its tile is left out while its card is on the banner. Once another zman is
+  next while he is on another card, its tile stays, and it does not come and go as he swipes.
+- **A tap on Today, or on a widget, always shows it as it first opens:** at its top, on the card that leads.
 - **Coming back moves no tile unless a zman has passed,** and then each goes to its place once. Motion each time he opens
   the app is too much; the owner kept only the sun coming across the banner, and the nudge that names a new card.
 - **A time over by his shita alone is not called passed.** It is struck through with a caution, and says by which shita

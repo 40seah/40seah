@@ -36,6 +36,7 @@ import app.fortyseah.design.theme.color
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -50,10 +51,11 @@ private val LocalTabTappedAgain = staticCompositionLocalOf<Flow<Unit>> { emptyFl
 
 /** Does [act] at each tap in the [TabFrame] on the tab whose page this is on, while it is on show. */
 @Composable
-fun OnTabTappedAgain(act: () -> Unit) {
+fun OnTabTappedAgain(act: suspend () -> Unit) {
     val tappedAgain = LocalTabTappedAgain.current
     val does by rememberUpdatedState(act)
-    LaunchedEffect(tappedAgain) { tappedAgain.collect { does() } }
+    // Launched, so that a finger that stops what one tap set going does not end the next.
+    LaunchedEffect(tappedAgain) { tappedAgain.collect { launch { does() } } }
 }
 
 /**

@@ -485,6 +485,9 @@ class TodayTest {
             assertEquals(LuachZman.PLAG_HAMINCHA, soonest.zman?.zman, "it is the first to come, pinned or not")
         }
         assertTrue(today(at).tiles.none { it.isNext })
+        assertEquals(today(friday).tiles, today(friday).tilesUnderAnother)
+        val (repeated) = today(at).tilesUnderAnother - today(at).tiles.toSet()
+        assertEquals(LuachZman.LATEST_SHEMA to true, repeated.zman?.zman to repeated.isNext, "under another card")
     }
 
     @Test
