@@ -1,6 +1,7 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.fortyseah.calendar.ui.model.CalendarView
@@ -11,6 +12,7 @@ import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.FrameTab
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.luach.ui.model.BannerPlace
 import app.fortyseah.luach.ui.model.chanukahRow
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_edit
@@ -243,7 +245,22 @@ class LuachModel(
     val tab: LuachTab
         get() = pages.last<LuachPage.Home>().tab
 
-    fun selectTab(tab: LuachTab) = pages.backToRoot(LuachPage.Home(tab))
+    fun selectTab(tab: LuachTab) {
+        val page = LuachPage.Home(tab)
+        // A tap on the tab already on show is its page's to answer.
+        if (tab == LuachTab.TODAY && pages.pages.last() != page) {
+            bannerPlace = null
+            todayOpening++
+        }
+        pages.backToRoot(page)
+    }
+
+    /** Raised each time Today is to show as it first does, and not as he left it. */
+    internal var todayOpening: Int by mutableIntStateOf(0)
+        private set
+
+    /** Where he is on Today's banner; null until it is shown. */
+    internal var bannerPlace: BannerPlace? = null
 
     fun back() = pages.closeOnTop(pages.pages.last())
 

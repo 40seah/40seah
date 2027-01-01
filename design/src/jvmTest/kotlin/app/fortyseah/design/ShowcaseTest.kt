@@ -214,7 +214,10 @@ class ShowcaseTest : ScreenshotTests() {
                         ended = true
                     }) {
                         val white = listOf(Color.White, Color.White)
-                        Banner(pages, 0, null, white, Color.Black, { shown += it }) { at, _ -> Text(pages[at].name) }
+                        val pager = rememberPagerState { pages.size }
+                        Banner(pages, pager, 0, null, white, Color.Black, { shown += it }) { at, _ ->
+                            Text(pages[at].name)
+                        }
                     }
                 }
             assertEquals(0f, way.y)

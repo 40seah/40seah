@@ -20,7 +20,9 @@ import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.theme.CapFontScale
@@ -44,7 +46,15 @@ interface FrameTab {
 }
 
 /** Each tap in the [TabFrame] on the tab whose page is on show, for that page; Material has no such callback. */
-internal val LocalTabTappedAgain = staticCompositionLocalOf<Flow<Unit>> { emptyFlow() }
+private val LocalTabTappedAgain = staticCompositionLocalOf<Flow<Unit>> { emptyFlow() }
+
+/** Does [act] at each tap in the [TabFrame] on the tab whose page this is on, while it is on show. */
+@Composable
+fun OnTabTappedAgain(act: () -> Unit) {
+    val tappedAgain = LocalTabTappedAgain.current
+    val does by rememberUpdatedState(act)
+    LaunchedEffect(tappedAgain) { tappedAgain.collect { does() } }
+}
 
 /**
  * [tabs], unless [showTabs] is off, around [content]: Material's bar along a phone's foot or its side, a rail on a

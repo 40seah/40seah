@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -76,13 +75,14 @@ class BannerPage(
 )
 
 /**
- * Cards of one height on one [ground], one showing. Each time it is [opened] it shows [opensOn], then slides a little
- * to name what is new. [onShown] gets each card seen or named. A [card] is told if a name shows now at its foot.
+ * Cards of one height on one [ground], in [pager]. Each time it is [opened] it slides a little to name what is new; its
+ * tab tapped again takes it [home]. [onShown] gets each card seen or named, and a [card] is told if a name shows on it.
  */
 @Composable
 fun Banner(
     pages: List<BannerPage>,
-    opensOn: Int,
+    pager: PagerState,
+    home: Int,
     opened: Any?,
     ground: List<Color>,
     ink: Color,
@@ -90,12 +90,11 @@ fun Banner(
     card: @Composable BoxScope.(page: Int, isNaming: Boolean) -> Unit,
 ) = CapFontScale(SHARED_ROW_FONT_SCALE) {
     val scope = rememberCoroutineScope()
-    val pager = rememberPagerState(opensOn) { pages.size }
     val hint = rememberHint(pages, pager, opened, onShown)
     val moving = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
 
     fun go(page: Int) = scope.launch { pager.animateScrollToPage(page, animationSpec = moving) }
-    LaunchedEffect(opened) { pager.scrollToPage(opensOn) }
+    OnTabTappedAgain { go(home) }
     Box(
         Modifier
             .fillMaxWidth()
