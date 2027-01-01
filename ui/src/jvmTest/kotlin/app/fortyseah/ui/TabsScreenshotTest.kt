@@ -39,6 +39,7 @@ import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.isDescribedFrom
 import app.fortyseah.screenkit.pixelsOf
+import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
@@ -233,8 +234,8 @@ class TabsScreenshotTest : ScreenshotTests() {
             SettingCard(Card.Rule("separation.mikvah-night-after-rest-day"), model, platform)
         }
         themed("settings-zmanim-$suffix", rtl) { SettingCard(CardKind.ZMANIM, model, platform) }
-        listOf(CalendarTime.NIGHTFALL.key, ZmanimTable.key(LuachZman.DAWN)).forEach { key ->
-            themed(
+        (CalendarTime.entries.map { it.key } + ZmanimTable.key(LuachZman.DAWN)).forEach { key ->
+            lightAndDark(
                 "settings-${key.replace('.', '-')}-$suffix",
                 rtl,
             ) { SettingCard(Card.Zman(key), model, platform) }
@@ -477,6 +478,30 @@ class TabsScreenshotTest : ScreenshotTests() {
     @Test
     fun theTestingNoticeDrawsNothingOnceARavHasReviewedThePresets() {
         assertEquals(emptyList(), textsDrawn { TestingNotice(reviewed = true) })
+    }
+
+    /** Tzeis and candle lighting, with their notes: − and + stay on the screen, and the value grows with the text. */
+    @Test
+    fun theCardsOfTheCalendarsTimesAreWholeInEveryWindow() {
+        val model = model()
+        val heights = mutableMapOf<String, Int>()
+        wholeInEveryWindow(
+            "calendar-time",
+            CalendarTime.entries.associate { time ->
+                time.name.lowercase() to { SettingCard(Card.Zman(time.key), model, platform) }
+            },
+        ) { name, _, _, scene ->
+            // The one text that a screen reader says as it changes.
+            heights[name] =
+                scene
+                    .placedNodes()
+                    .single { SemanticsProperties.LiveRegion in it.config }
+                    .size.height
+        }
+        for (time in listOf("nightfall", "candle_lighting")) {
+            val (usual, largest) = listOf("x1", "x2").map { heights.getValue("calendar-time-$time-tablet-$it-en") }
+            assertTrue(largest > usual, "$time: $usual, then $largest")
+        }
     }
 
     /** At its foot only where there is room, but whole wherever it is. */

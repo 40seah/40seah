@@ -47,6 +47,7 @@ import app.fortyseah.design.res.file_not_saved
 import app.fortyseah.design.res.file_saved
 import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.increase
+import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
@@ -173,13 +174,13 @@ fun OutlineButton(
     }
 }
 
-/** − or + beside a number, named aloud as Increase or Decrease. */
+/** − or + of a [Stepper], named aloud as Increase or Decrease. It does not grow with the text, which would cut it off. */
 @Composable
-fun StepButton(
+internal fun StepButton(
     up: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
-) {
+) = CapFontScale(1f) {
     val p = LocalPalette.current
     TextButton(
         onClick = onClick,

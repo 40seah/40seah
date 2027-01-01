@@ -49,7 +49,6 @@ import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.two_parts
-import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
@@ -389,7 +388,10 @@ fun <R, C> CheckGrid(
     }
 }
 
-/** A number with − and + buttons, for whole numbers and tenths of a degree alike. */
+/**
+ * A value with − and + buttons. Its words wrap or step down in size rather than push + off the screen, and a screen
+ * reader says them as they change.
+ */
 @Composable
 fun Stepper(
     value: String,
@@ -397,49 +399,14 @@ fun Stepper(
     canUp: Boolean,
     onDown: () -> Unit,
     onUp: () -> Unit,
-) = Stepper(canDown, canUp, onDown, onUp) {
-    Text(
-        value,
-        style = MaterialTheme.typography.headlineMedium,
-        color = color(LocalPalette.current.text),
-        modifier = Modifier.padding(horizontal = Space.Section),
-    )
-}
-
-/**
- * As [Stepper], for a value of words, which wrap or step down in size rather than push + off a small phone, and which a
- * screen reader says as they change. It does not grow with the phone's text, as its own buttons would cut off − and +.
- */
-@Composable
-fun WordsStepper(
-    value: String,
-    canDown: Boolean,
-    canUp: Boolean,
-    onDown: () -> Unit,
-    onUp: () -> Unit,
-) = CapFontScale(1f) {
-    Stepper(canDown, canUp, onDown, onUp) {
-        val ink = color(LocalPalette.current.text)
-        val style = MaterialTheme.typography.headlineMedium
-        WholeWords(value, style, ink, Modifier.weight(1f, fill = false).padding(horizontal = Space.Large).sayChanges())
-    }
-}
-
-@Composable
-private fun Stepper(
-    canDown: Boolean,
-    canUp: Boolean,
-    onDown: () -> Unit,
-    onUp: () -> Unit,
-    value: @Composable RowScope.() -> Unit,
+) = Row(
+    Modifier.fillMaxWidth().padding(vertical = Space.Medium),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.Center,
 ) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = Space.Medium),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        StepButton(up = false, canDown, onDown)
-        value()
-        StepButton(up = true, canUp, onUp)
-    }
+    val ink = color(LocalPalette.current.text)
+    val style = MaterialTheme.typography.headlineMedium
+    StepButton(up = false, canDown, onDown)
+    WholeWords(value, style, ink, Modifier.weight(1f, fill = false).padding(horizontal = Space.Large).sayChanges())
+    StepButton(up = true, canUp, onUp)
 }

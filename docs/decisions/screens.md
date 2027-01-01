@@ -115,10 +115,10 @@ reason is needed.
   changes, so it asks first and names them.
 - **He changes a shita where he sees it:** his own row on a zman's sheet opens that zman's page, and Back goes to the
   sheet again, by what he picked. The sheet has no buttons of its own to change it, which would be a second place to set
-  it. Nothing marks the row as one that opens, by the owner's wish, so that the sheet stays as clean as it was. Havdalah
-  is at his tzeis or at 8.5 degrees, so its sheet names the one it is at that day, his tzeis where they are the same, and
-  its row opens tzeis. Chatzos has one shita, so its row opens nothing. Netz and shkiah open only where a height can be
-  picked.
+  it. Nothing marks the row as one that opens, by the owner's wish, so that the sheet stays as clean as it was; the tour
+  shows him that it does. Havdalah is at his tzeis or at 8.5 degrees, so its sheet names the one it is at that day, his
+  tzeis where they are the same, and its row opens tzeis. Chatzos has one shita, so its row opens nothing. Netz and
+  shkiah open only where a height can be picked.
 - **Shabbos and Yom Tov end at 8.5 degrees, or at tzeis if that is later,** in every preset and whatever tzeis he picks.
   An early tzeis is not to be relied on for the end of Shabbos.
 
