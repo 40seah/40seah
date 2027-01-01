@@ -66,6 +66,7 @@ import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.Authority
+import app.fortyseah.zmanim.CardLevel
 import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlacedTile
@@ -603,6 +604,15 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
+    fun aCardHeWasShownIsNotNewAgainAsHeComesBackToIt() =
+        onKiddushLevana { app, model, _ ->
+            app.comesBack(model, 1.minutes)
+            val now = model.now()
+            val cards = model.today(now, brooklyn, model.seenBefore(now, brooklyn)).cards
+            assertEquals(CardLevel.QUIET, cards.single { it.coming == model.bannerPlace?.card }.level)
+        }
+
+    @Test
     fun theTodayButtonAlwaysBringsBackTheOneThatLeadsAtTheTopOfThePage() {
         val today = string(DesignRes.string.tab_today)
         for (from in listOf(null, string(Res.string.tab_luach))) {
@@ -623,6 +633,43 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             model.openToday()
             render()
             assertAsItOpens(levana, "from a widget")
+        }
+
+    /** Android ends an app that was left, and starts it again with what it had saved. */
+    @Test
+    fun aTapOnAWidgetShowsTodayAsItOpensAlsoOnceAndroidEndedTheApp() {
+        val title = string(Res.string.tile_add_title)
+
+        fun <T> opened(
+            saved: Map<String, List<Any?>>?,
+            act: AppScene.() -> T,
+        ): T {
+            val model = TestApp().openAt().apply { openToday() }
+            return drawingApp(restored = saved, content = { LuachApp(model) }) {
+                render()
+                act()
+            }
+        }
+        val saved =
+            opened(saved = null) {
+                scrollPageBy(SCROLLED)
+                tap(string(DesignRes.string.add))
+                assertTrue(title in texts())
+                save()
+            }
+        opened(saved) {
+            assertFalse(title in texts(), "${texts()}")
+            assertEquals(0f, pageScroll())
+        }
+    }
+
+    @Test
+    fun aTapOnAWidgetClosesTheSheetThatAddsATile() =
+        onToday {
+            tap(string(DesignRes.string.add))
+            model.openToday()
+            render()
+            assertFalse(string(Res.string.tile_add_title) in texts(), "${texts()}")
         }
 
     /** That the night's count is on the banner, not [his] card, at the top of the page. */

@@ -7,7 +7,7 @@ import app.fortyseah.zmanim.ZmanState
 
 internal fun List<PlacedTile>.without(tile: Tile): List<PlacedTile> = filterNot { it.tile == tile }
 
-/** In the order they stand on the [page]; one that is not on it now, such as the banner's zman, goes last. */
+/** In the order they stand on the [page]; one that is not on it now, such as a zman that is off, goes last. */
 internal fun List<PlacedTile>.inOrderOf(page: List<Tile>): List<PlacedTile> =
     sortedBy { placed -> page.indexOf(placed.tile).takeIf { it >= 0 } ?: page.size }
 

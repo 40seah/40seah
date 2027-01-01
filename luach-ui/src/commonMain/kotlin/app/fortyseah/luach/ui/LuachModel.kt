@@ -1,7 +1,6 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.fortyseah.calendar.ui.model.CalendarView
@@ -255,12 +254,12 @@ class LuachModel(
     /** Shows Today as it first opens, whatever is open and wherever he was on it. */
     fun openToday() {
         bannerPlace = null
-        todayOpening++
+        todayOpening = Uuid.random()
         pages.backToRoot(LuachPage.Home(LuachTab.TODAY))
     }
 
-    /** Raised each time Today is to show as it first does, and not as he left it. */
-    internal var todayOpening: Int by mutableIntStateOf(0)
+    /** Another each time Today is to show as it first does; never one that the phone kept what he left under. */
+    internal var todayOpening: Uuid by mutableStateOf(Uuid.NIL)
         private set
 
     /** Where he is on Today's banner; null until it is shown. */

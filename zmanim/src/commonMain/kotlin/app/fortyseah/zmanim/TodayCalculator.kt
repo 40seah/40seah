@@ -47,10 +47,8 @@ private class TodayCalculator(
         checkNotNull(mayBeNext.firstToEnd { it.openUntil }) { "Chatzos comes every day" }
 
     fun today(): Today {
-        val cards = cards()
-        val tiles = tiles(cards.first { it.level == CardLevel.LEADS }.matter is NextZman)
         val arc = arc()
-        return Today(day, isNight, stillOn(), times.sun(date).kind, sky(arc), arc, cards, tiles)
+        return Today(day, isNight, stillOn(), times.sun(date).kind, sky(arc), arc, cards(), tiles())
     }
 
     fun atAGlance(): AtAGlance {
@@ -447,14 +445,13 @@ private class TodayCalculator(
 
     // The tiles.
 
-    private fun tiles(nextZmanLeads: Boolean): List<TodayTile> {
+    private fun tiles(): List<TodayTile> {
         val shown = choices.tiles.mapNotNull { placed -> factOf(placed.tile)?.let { placed to it } }
         val soonest =
             shown
                 .mapNotNull { (_, fact) ->
                     (fact as? ZmanFact)?.takeIf { it.at != null && it.state == ZmanState.AHEAD }
-                }.takeUnless { nextZmanLeads }
-                ?.minByOrNull { checkNotNull(it.at) }
+                }.minByOrNull { checkNotNull(it.at) }
         return shown.map { (placed, fact) -> TodayTile(placed, fact, isNext = fact === soonest) }
     }
 

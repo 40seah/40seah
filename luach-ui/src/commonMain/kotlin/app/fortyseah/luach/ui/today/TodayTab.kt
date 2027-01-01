@@ -122,17 +122,19 @@ internal fun TodayTab(
     // As it was when the app opened: a card does not go while he looks at it.
     val seen = remember(opened) { model.seenBefore(now, place) }
     val today = remember(now, model.revision, place, seen) { model.today(now, place, seen) }
-    var adding by rememberSaveable(model.todayOpening) { mutableStateOf(false) }
     // Only until he leaves the page: nothing on it says so once the pull-down is closed.
     var staysOn by remember { mutableStateOf(false) }
     val messages = rememberMessages()
     val onPage = remember { mutableStateOf(emptyList<TodayTile>()) }
     val arrange = arranging(model, messages) { onPage.value.map { it.placed.tile } }
     val drag = rememberTileDrag { key, on -> Tile.of(key)?.let { arrange(it, on) } }
-    val (page, pager) =
+    val (page, pager, adding) =
         key(model.todayOpening) {
-            rememberScrollState() to
-                rememberPagerState(today.pageFrom(model.bannerPlace)) { today.cards.size }
+            Triple(
+                rememberScrollState(),
+                rememberPagerState(today.pageFrom(model.bannerPlace)) { today.cards.size },
+                rememberSaveable { mutableStateOf(false) },
+            )
         }
     KeepsHisCard(model, today, pager)
     val moving = movingSpec()
@@ -165,7 +167,7 @@ internal fun TodayTab(
                 TodayBanner(today, place, model.shitos.chanukah, pager, opened, model.todays::saw) { matter ->
                     (matter as? TileFact)?.let { model.opens(it) }
                 }
-                TilesTitle { adding = true }
+                TilesTitle { adding.value = true }
                 Tiles(model, today.tiles, place, onPage, drag, page, arrange)
             }
             val isPinned = drag.held?.let(Tile::of)?.let(model.todays::isPinned) == true
@@ -179,7 +181,7 @@ internal fun TodayTab(
             messages.Bar(Modifier.align(Alignment.BottomCenter))
         }
     }
-    if (adding) AddTileSheet(model, onClose = { adding = false }) { arrange(it, Drop.Pin) }
+    if (adding.value) AddTileSheet(model, onClose = { adding.value = false }) { arrange(it, Drop.Pin) }
 }
 
 /** Keeps the banner on the card he left it on, and brings it to the one that leads when [pageFrom] says so. */
