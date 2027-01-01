@@ -128,9 +128,10 @@ reason is needed.
 - **The next zman is a tile too, also while it is on the banner.** Left out, it would be nowhere on the page while the
   banner is on another card, and brought back only then it would move the tiles at each swipe.
 - **No tile is lifted while the next zman leads.** The one lifted on other days is the first of his tiles to come, and
-  the banner's is the first of those he lets lead it, so both would be called next: Shkiah over a lifted Plag.
-- **A tap on Today, or on a widget, always shows it as it first opens:** at its top, on the card that leads.
-  The options he pulled open stay open.
+  the banner's is the first of those he lets lead it, so both would be called next: Shkiah over a lifted Plag. Where
+  another card leads, a swipe to the next zman can still show the two together.
+- **A tap on Today, or on a widget, always shows it at its top, on the card that leads.** Options that he pulled open
+  while on Today stay open, as he opened them himself and they cover nothing.
 - **Coming back moves no tile unless a zman has passed,** and then each goes to its place once. Motion each time he opens
   the app is too much; the owner kept only the sun coming across the banner, and the nudge that names a new card.
 - **A time over by his shita alone is not called passed.** It is struck through with a caution, and says by which shita

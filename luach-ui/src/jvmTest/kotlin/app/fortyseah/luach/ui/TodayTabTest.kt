@@ -634,6 +634,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     fun aTapOnAWidgetShowsTodayAsItOpensAlsoWhereItWasOnShow() =
         onKiddushLevana { _, model, levana ->
             scrollPageBy(SCROLLED)
+            assertTrue(pageScroll() > 0f)
             model.openToday()
             render()
             assertAsItOpens(levana, "from a widget")
