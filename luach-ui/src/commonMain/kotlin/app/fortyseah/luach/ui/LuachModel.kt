@@ -259,7 +259,7 @@ class LuachModel(
     }
 
     /** Another each time Today is to show as it first does; never one that the phone kept what he left under. */
-    internal var todayOpening: Uuid by mutableStateOf(Uuid.NIL)
+    internal var todayOpening: Uuid by mutableStateOf(Uuid.random())
         private set
 
     /** Where he is on Today's banner; null until it is shown. */

@@ -637,29 +637,33 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
 
     /** Android ends an app that was left, and starts it again with what it had saved. */
     @Test
-    fun aTapOnAWidgetShowsTodayAsItOpensAlsoOnceAndroidEndedTheApp() {
+    fun onceAndroidEndedTheAppTodayIsAsItOpensFromTheIconAndFromAWidget() {
         val title = string(Res.string.tile_add_title)
 
         fun <T> opened(
             saved: Map<String, List<Any?>>?,
+            byWidget: Boolean,
             act: AppScene.() -> T,
         ): T {
-            val model = TestApp().openAt().apply { openToday() }
+            val model = TestApp().openAt().apply { if (byWidget) openToday() }
             return drawingApp(restored = saved, content = { LuachApp(model) }) {
                 render()
                 act()
             }
         }
-        val saved =
-            opened(saved = null) {
-                scrollPageBy(SCROLLED)
-                tap(string(DesignRes.string.add))
-                assertTrue(title in texts())
-                save()
+        for (byWidget in listOf(false, true)) {
+            val saved =
+                opened(saved = null, byWidget) {
+                    scrollPageBy(SCROLLED)
+                    assertTrue(pageScroll() > 0f)
+                    tap(string(DesignRes.string.add))
+                    assertTrue(title in texts())
+                    save()
+                }
+            opened(saved, byWidget) {
+                assertFalse(title in texts(), "by a widget: $byWidget, ${texts()}")
+                assertEquals(0f, pageScroll(), "by a widget: $byWidget")
             }
-        opened(saved) {
-            assertFalse(title in texts(), "${texts()}")
-            assertEquals(0f, pageScroll())
         }
     }
 
@@ -667,6 +671,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     fun aTapOnAWidgetClosesTheSheetThatAddsATile() =
         onToday {
             tap(string(DesignRes.string.add))
+            assertTrue(string(Res.string.tile_add_title) in texts())
             model.openToday()
             render()
             assertFalse(string(Res.string.tile_add_title) in texts(), "${texts()}")

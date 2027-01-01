@@ -472,7 +472,7 @@ class TodayTest {
     // The tiles.
 
     @Test
-    fun theZmanThatIsNextIsAMarkedTileAlsoWhileItIsOnTheBanner() {
+    fun theZmanInTheBannerIsATileTooAndTheNextOneIsMarkedOnlyWhereAnotherCardLeads() {
         val at = "2026-12-29T08:10"
         val friday = "2027-01-01T13:09"
         for (time in listOf(at, friday)) assertEquals(StartingToday.TILES.size, today(time).tiles.size)
@@ -480,7 +480,7 @@ class TodayTest {
             val soonest = today(friday, choices).tiles.single { it.isNext }
             assertEquals(LuachZman.PLAG_HAMINCHA, soonest.zman?.zman, "it is the first to come, pinned or not")
         }
-        assertEquals(today(at).card<NextZman>().zman, today(at).tiles.single { it.isNext }.zman)
+        assertTrue(today(at).tiles.none { it.isNext })
     }
 
     @Test

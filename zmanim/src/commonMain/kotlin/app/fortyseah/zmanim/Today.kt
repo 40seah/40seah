@@ -333,7 +333,7 @@ data class NoTime(
 data class TodayTile(
     val placed: PlacedTile,
     val fact: TileFact,
-    /** It is the first zman to come of all the tiles. */
+    /** It is the first zman to come of all the tiles, while the banner opens on another matter. */
     val isNext: Boolean,
 ) {
     /** The zman it shows, if it is of one. */
