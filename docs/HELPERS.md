@@ -668,9 +668,11 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `openText`: what a time over by his shita alone is still open by, "Until 9:36 AM · Ba'al HaTanya".
 - `fromText`, `untilText`, `nightsLeftText`: when a month's Kiddush Levana begins and ends, and how many nights are
   left.
-- `moladText`: a molad as it is announced, "Thursday night, 11:55 PM and 5 chalakim".
+- `civilDayText`: the weekday of a civil date, or "Motzei Shabbos" for its evening.
+- `moladText`: a molad by its civil date, "Thursday, 11:55 PM + 5 chalakim".
 - `shareText`: a day's times as a text to send.
-- `namedTimeText`: a zman's name and its time, "Shkiah: 4:36 PM".
+- `namedText`, `namedTimeText`: a name and what it is, "Molad: Thursday, 11:55 PM + 5 chalakim"; a zman's name and its
+  time, "Shkiah: 4:36 PM".
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/MatterTexts.kt`
 

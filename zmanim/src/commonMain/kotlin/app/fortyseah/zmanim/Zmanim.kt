@@ -94,8 +94,6 @@ data class CalendarDay(
     /** The day's place in the Omer, counted the night before, else null. */
     val omer: Omer? get() = jewish.dayOfOmer.takeIf { it > 0 }?.let(::Omer)
 
-    val isRoshChodesh: Boolean get() = jewish.isRoshChodesh
-
     val isShabbosMevorchim: Boolean get() = jewish.isShabbosMevorchim
 
     /**

@@ -12,8 +12,11 @@ import app.fortyseah.luach.ui.res.alert_for_zman
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.card_next
 import app.fortyseah.luach.ui.res.card_over
+import app.fortyseah.luach.ui.res.erev_shabbos
 import app.fortyseah.luach.ui.res.kiddush_levana
 import app.fortyseah.luach.ui.res.kiddush_levana_last
+import app.fortyseah.luach.ui.res.mevorchim
+import app.fortyseah.luach.ui.res.mevorchim_shabbos
 import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.luach.ui.res.settings_home
 import app.fortyseah.luach.ui.res.shabbos_ends
@@ -119,8 +122,10 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         names.sortedBy { down(it)!! * WIDER_THAN_A_PAGE + across(it)!! }
 
     /** The zman on the banner, under the words that say how it stands. */
-    private fun AppScene.leads(under: StringResource = Res.string.card_next) =
-        texts().let { it[it.indexOf(string(under)) + 1] }
+    private fun AppScene.leads(under: StringResource = Res.string.card_next) = under(under).first()
+
+    /** What is said after [heading]. */
+    private fun AppScene.under(heading: StringResource) = texts().let { it.drop(it.indexOf(string(heading)) + 1) }
 
     private fun pinned(): List<Tile> =
         model.todays.tiles
@@ -531,6 +536,35 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         onToday(TestApp("2027-01-21T18:40").openAt()) {
             assertEquals("Kiddush Levana ends", leads(under = Res.string.kiddush_levana_last), "${texts()}")
         }
+
+    /** What is after the molad is the first date of the picture. */
+    @Test
+    fun shabbosMevorchimSaysTheMonthAndItsMoladAlone() {
+        fun says(
+            now: String,
+            language: String,
+            month: String,
+            molad: String,
+            firstDate: String,
+        ) = inLanguage(language) { _, _ ->
+            val model = TestApp(now).openAt()
+            model.todays.put(listOf(PlacedTile(Widget.MOLAD)))
+            onToday(model) {
+                act(string(Res.string.erev_shabbos), string(Res.string.mevorchim))
+                val said = under(Res.string.mevorchim_shabbos)
+                assertEquals(listOf(month, molad, firstDate), said.take(3))
+                assertTrue(molad.substringAfter(": ") in said, "the tile has it under its own name: $said")
+            }
+        }
+        val thursday = "2027-01-01T13:09"
+        says(thursday, "en", "Shevat", "Molad: Thursday, 11:55\u00A0PM +\u00A05\u00A0chalakim", "Jan\u00A02")
+        says(thursday, "he", "שבט", "מולד: יום חמישי, 11:55\u00A0אחה״צ ו־5\u00A0חלקים", "2\u00A0בינואר")
+        says(thursday, "yi", "שבט", "מולד: דאנערשטאג, \u206611:55\u00A0PM\u2069 און 5\u00A0חלקים", "2\u00A0יאנואר")
+        val saturday = "2028-03-24T13:09"
+        says(saturday, "en", "Nissan", "Molad: Motzei Shabbos, 10:56\u00A0PM +\u00A02\u00A0chalakim", "Mar\u00A025")
+        says(saturday, "he", "ניסן", "מולד: מוצאי שבת, 10:56\u00A0אחה״צ ו־2\u00A0חלקים", "25\u00A0במרץ")
+        says(saturday, "yi", "ניסן", "מולד: מוצאי שבת, \u206610:56\u00A0PM\u2069 און 2\u00A0חלקים", "25\u00A0מערץ")
+    }
 
     @Test
     fun anErevYomTovBeforeShabbosNamesTheDayItEnds() {
