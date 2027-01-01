@@ -132,7 +132,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `LocalReduceMotion`: whether animations are off on the phone.
 - `motion`: an animation spec that jumps straight to its end when animations are off. Pass a spec through it
   whenever you give one, taking it from `MaterialTheme.motionScheme` where one fits.
-- `movingSpec`: how a page, a banner's card or the pull-down's strip comes to rest where a tap sends it.
+- `movingSpec`: how a page, a banner's card or the pull-down's strip comes to rest where a tap sends it or a finger lets it
+  go.
 - `underFinger`: the spec for what a held gesture moves, step for step with the finger, such as a page swiped away.
 - `playing`: the even clock of a drawing that plays through once and times its own parts, such as the confetti or the
   sun's way over the zmanim app's banner.
@@ -2600,7 +2601,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 ### `luach-ui/src/jvmTest/kotlin/app/fortyseah/luach/ui/TestPhone.kt`
 
-- `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run.
+- `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run;
+  `comesBack` leaves it and comes back.
 - `isRead`: whether anyone reads the `TourCompass` a test turns.
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
 - `goBy`: has it go by one shita of a zman, by its key.

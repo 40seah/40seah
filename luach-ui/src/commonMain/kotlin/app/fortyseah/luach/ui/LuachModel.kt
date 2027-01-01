@@ -14,6 +14,7 @@ import app.fortyseah.design.res.tab_today
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.model.BannerPlace
 import app.fortyseah.luach.ui.model.chanukahRow
+import app.fortyseah.luach.ui.model.pageFrom
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_edit
 import app.fortyseah.luach.ui.res.alert_new
@@ -343,14 +344,16 @@ class LuachModel(
         seen: Set<String>,
     ): Today = shitos.clock.today(now, place, choices(seen))
 
-    /** The cards he was shown before, but for the one he is on: that he left the page does not take it from him. */
+    /** The cards he was shown before, but for one that goes once it was seen, while he stays on it. */
     internal fun seenBefore(
         now: Instant,
         place: Place,
     ): Set<String> {
         val seen = todays.seen
-        val his = bannerPlace?.takeIf { it.day == today(now, place, seen).day.date }
-        return seen - setOfNotNull(his?.card)
+        val his = bannerPlace?.card
+        if (his == null || today(now, place, seen).cards.any { it.coming == his }) return seen
+        val stays = today(now, place, seen - his).run { cards[pageFrom(bannerPlace)].coming == his }
+        return if (stays) seen - his else seen
     }
 
     /** What the home screen widgets show at [now] in [place]. */

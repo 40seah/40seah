@@ -48,19 +48,9 @@ private class TodayCalculator(
 
     fun today(): Today {
         val cards = cards()
-        val facts = choices.tiles.mapNotNull { placed -> factOf(placed.tile)?.let { placed to it } }
+        val tiles = tiles(cards.first { it.level == CardLevel.LEADS }.matter is NextZman)
         val arc = arc()
-        return Today(
-            day,
-            isNight,
-            stillOn(),
-            times.sun(date).kind,
-            sky(arc),
-            arc,
-            cards,
-            tiles(facts, underNextZman = cards.first { it.level == CardLevel.LEADS }.matter is NextZman),
-            tiles(facts, underNextZman = false),
-        )
+        return Today(day, isNight, stillOn(), times.sun(date).kind, sky(arc), arc, cards, tiles)
     }
 
     fun atAGlance(): AtAGlance {
@@ -457,23 +447,16 @@ private class TodayCalculator(
 
     // The tiles.
 
-    /** The tiles of [facts] as they are [underNextZman]'s card on the banner, or under another. */
-    private fun tiles(
-        facts: List<Pair<PlacedTile, TileFact>>,
-        underNextZman: Boolean,
-    ): List<TodayTile> {
-        val shown =
-            facts.filterNot { (placed, fact) -> underNextZman && !placed.isPinned && fact.repeatsTheBanner() }
+    private fun tiles(nextZmanLeads: Boolean): List<TodayTile> {
+        val shown = choices.tiles.mapNotNull { placed -> factOf(placed.tile)?.let { placed to it } }
         val soonest =
             shown
                 .mapNotNull { (_, fact) ->
                     (fact as? ZmanFact)?.takeIf { it.at != null && it.state == ZmanState.AHEAD }
-                }.takeUnless { underNextZman }
+                }.takeUnless { nextZmanLeads }
                 ?.minByOrNull { checkNotNull(it.at) }
         return shown.map { (placed, fact) -> TodayTile(placed, fact, isNext = fact === soonest) }
     }
-
-    private fun TileFact.repeatsTheBanner() = this is ZmanFact && zman == next.zman && date == next.date
 
     /** The zmanim among [tiles] that are on. */
     private fun zmanimOf(tiles: List<PlacedTile>): List<DayZman> =

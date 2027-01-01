@@ -125,8 +125,8 @@ reason is needed.
 - **It stays on the card he left,** also when he leaves the app for a while, so that he does not have to swipe again. It
   goes to the one that leads when the day turns, his card is over or another takes the lead. The next zman leads where
   nothing else does, so it takes him only from the card that led. An app that the phone had ended opens afresh.
-- **The next zman is always on the page.** Its tile is left out while its card is on the banner. Once another zman is
-  next while he is on another card, its tile stays, and it does not come and go as he swipes.
+- **The next zman is a tile too, also while it is on the banner.** Left out, it would be nowhere on the page while the
+  banner is on another card, and brought back only then it would move the tiles at each swipe.
 - **A tap on Today, or on a widget, always shows it as it first opens:** at its top, on the card that leads.
 - **Coming back moves no tile unless a zman has passed,** and then each goes to its place once. Motion each time he opens
   the app is too much; the owner kept only the sun coming across the banner, and the nudge that names a new card.

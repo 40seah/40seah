@@ -122,7 +122,7 @@ internal fun TodayTab(
     // As it was when the app opened: a card does not go while he looks at it.
     val seen = remember(opened) { model.seenBefore(now, place) }
     val today = remember(now, model.revision, place, seen) { model.today(now, place, seen) }
-    var adding by rememberSaveable { mutableStateOf(false) }
+    var adding by rememberSaveable(model.todayOpening) { mutableStateOf(false) }
     // Only until he leaves the page: nothing on it says so once the pull-down is closed.
     var staysOn by remember { mutableStateOf(false) }
     val messages = rememberMessages()
@@ -137,12 +137,6 @@ internal fun TodayTab(
     KeepsHisCard(model, today, pager)
     val moving = movingSpec()
     OnTabTappedAgain { page.animateScrollTo(0, moving) }
-    // Not at each swipe, which would move the tiles: only once there is another to leave out.
-    val isOnLeader =
-        remember(model.todayOpening, today.cards[today.leader].coming, today.next.zman, today.next.date) {
-            today.pageFrom(model.bannerPlace) == today.leader
-        }
-    val tiles = if (isOnLeader) today.tiles else today.tilesUnderAnother
     PullDown(
         stringResource(Res.string.today_options),
         strip = {
@@ -172,7 +166,7 @@ internal fun TodayTab(
                     (matter as? TileFact)?.let { model.opens(it) }
                 }
                 TilesTitle { adding = true }
-                Tiles(model, tiles, place, onPage, drag, page, arrange)
+                Tiles(model, today.tiles, place, onPage, drag, page, arrange)
             }
             val isPinned = drag.held?.let(Tile::of)?.let(model.todays::isPinned) == true
             DropTargets(

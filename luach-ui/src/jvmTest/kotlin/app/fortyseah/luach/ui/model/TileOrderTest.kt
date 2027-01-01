@@ -3,6 +3,7 @@ package app.fortyseah.luach.ui.model
 import app.fortyseah.luach.ui.TestApp
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.zmanim.LuachZman.MIDDAY
+import app.fortyseah.zmanim.LuachZman.MISHEYAKIR
 import app.fortyseah.zmanim.LuachZman.PLAG_HAMINCHA
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
@@ -64,11 +65,11 @@ class TileOrderTest {
             .map { it.placed.tile.key }
     }
 
-    /** At 11:20 netz, shema and tefillah are over, and chatzos is on the banner instead. */
+    /** At 11:20 netz, shema and tefillah are over. */
     @Test
     fun whatHasPassedIsAtTheFootTheLatestFirst() {
         val kept = StartingToday.TILES.pinned(SUNSET) + PlacedTile(PARSHA)
-        val ahead = listOf("plag-hamincha", "nightfall", "midnight", "parsha")
+        val ahead = listOf("midday", "plag-hamincha", "nightfall", "midnight", "parsha")
         val passed = listOf("latest-shacharis", "latest-shema", "sunrise")
         assertEquals(listOf("sunset") + ahead + passed, arranged(kept))
         assertEquals(
@@ -88,7 +89,7 @@ class TileOrderTest {
         // One that is off the page leaves no gap, and does not move another.
         assertEquals(
             listOf("plag-hamincha", "sunrise", "sunset", "parsha"),
-            arranged(tiles(MIDDAY, SUNRISE, SUNSET, PARSHA, PLAG_HAMINCHA, pinned = pinned)),
+            arranged(tiles(MISHEYAKIR, SUNRISE, SUNSET, PARSHA, PLAG_HAMINCHA, pinned = pinned)),
         )
     }
 }
