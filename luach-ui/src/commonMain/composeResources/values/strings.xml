@@ -33,7 +33,6 @@
     <string name="chanukah_night">Night %1$s of 8</string>
     <string name="omer">Omer</string>
     <string name="omer_count">Sefiras HaOmer</string>
-    <string name="this_and_that">%1$s and %2$s</string>
     <string name="omer_begins">Begins %1$s</string>
     <string name="kiddush_levana">Kiddush Levana</string>
     <string name="kiddush_levana_month">This month</string>
@@ -45,9 +44,7 @@
     <string name="vesein_tal_umatar_until">Until Mincha of Erev Pesach</string>
     <string name="mevorchim">Mevorchim</string>
     <string name="mevorchim_shabbos">Shabbos Mevorchim</string>
-    <string name="rosh_chodesh">Rosh Chodesh %1$s</string>
-    <string name="molad_at">%1$s, %2$s and %3$s chalakim</string>
-    <string name="molad_announced">The molad as announced, Yerushalayim’s time</string>
+    <string name="molad_at">%1$s, %2$s +\u00A0%3$s\u00A0chalakim</string>
     <plurals name="omer_weeks">
         <item quantity="one">1 week</item>
         <item quantity="other">%1$s weeks</item>

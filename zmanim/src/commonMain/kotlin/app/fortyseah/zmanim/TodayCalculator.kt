@@ -5,6 +5,7 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atStartOfDayIn
@@ -333,29 +334,23 @@ private class TodayCalculator(
                 .firstOrNull { it.isShabbosMevorchim && !isNight } ?: return null
         val first = monthAfter(shabbos.date)
         val days = (shabbos.date..first).toList()
+        val molad = shabbos.comingMolad.told()
         return ShabbosMevorchim(
             shabbos = shabbos.date,
             month = first.hebrewDate(),
-            roshChodesh = days.filter { clock.calendarDay(it, place).isRoshChodesh },
-            molad = shabbos.comingMolad.announced(),
+            molad = molad,
             moons = days.map { it to moonOn(it) },
-            moladDay = days.indexOf(shabbos.comingMolad.announced().day()).takeIf { it >= 0 },
+            moladDay = days.indexOf(molad.date).takeIf { it >= 0 },
         )
     }
 
-    /** A molad KosherKotlin has by the civil date and from 12 AM, as it is announced. */
-    private fun JewishDate.announced(): Molad {
-        val afterMidnight = moladHours < MOLAD_DAY_HOUR
-        return Molad(
-            date = if (afterMidnight) gregorianLocalDate.eveningBefore() else gregorianLocalDate,
-            isAtNight = afterMidnight || moladHours >= MOLAD_NIGHT_HOUR,
+    private fun JewishDate.told() =
+        Molad(
+            date = gregorianLocalDate,
+            isMotzeiShabbos = gregorianLocalDate.dayOfWeek == DayOfWeek.SATURDAY && moladHours >= MOLAD_NIGHT_HOUR,
             time = LocalTime(moladHours, moladMinutes),
             chalakim = moladChalakim,
         )
-    }
-
-    /** The civil date whose daytime is of a molad's day. */
-    private fun Molad.day(): LocalDate = if (isAtNight) date.dayOfNightAfter() else date
 
     // The sky and the arc.
 
@@ -500,7 +495,7 @@ private class TodayCalculator(
             Widget.MOLAD -> {
                 ComingMolad(
                     monthAfter(date).hebrewDate(),
-                    day.comingMolad.announced(),
+                    day.comingMolad.told(),
                 )
             }
 
@@ -584,9 +579,8 @@ private class TodayCalculator(
 
         const val OMER_BEGINS = 16
 
-        /** As a molad is announced, its night is from 6 PM and its day from 6 AM. */
+        /** A molad's night begins at 6 PM. No sefer is cited yet. */
         const val MOLAD_NIGHT_HOUR = 18
-        const val MOLAD_DAY_HOUR = 6
 
         /** From Motzei Shabbos to the end of the next one, when a Yom Tov of two days follows it. */
         const val OCCASIONAL_DAYS_AHEAD = 9

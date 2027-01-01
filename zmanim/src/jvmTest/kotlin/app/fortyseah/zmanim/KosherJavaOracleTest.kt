@@ -321,7 +321,6 @@ class KosherJavaOracleTest {
             Triple("fast", ours.isFast, theirs.isTaanis),
             Triple("Chanukah", ours.dayOfChanukah ?: -1, theirs.dayOfChanukah),
             Triple("Omer", ours.omer?.day ?: -1, theirs.dayOfOmer),
-            Triple("Rosh Chodesh", ours.isRoshChodesh, theirs.isRoshChodesh),
             Triple("coming parsha", ours.comingParsha.name, theirs.upcomingParshah.name),
             // At the molad itself the moon's month begins.
             Triple("the moon at the molad", moonAt(theirs.moladAsInstant.toKotlinInstant()), 0f),

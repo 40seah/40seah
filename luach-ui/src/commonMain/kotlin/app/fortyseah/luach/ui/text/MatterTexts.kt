@@ -9,7 +9,6 @@ import app.fortyseah.design.text.hebrewMonthName
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.nightText
 import app.fortyseah.design.text.timeText
-import app.fortyseah.design.text.weekdayText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.luach.ui.model.how
 import app.fortyseah.luach.ui.res.Res
@@ -31,11 +30,9 @@ import app.fortyseah.luach.ui.res.kiddush_levana_last
 import app.fortyseah.luach.ui.res.kiddush_levana_month
 import app.fortyseah.luach.ui.res.mevorchim
 import app.fortyseah.luach.ui.res.mevorchim_shabbos
-import app.fortyseah.luach.ui.res.molad_announced
 import app.fortyseah.luach.ui.res.omer
 import app.fortyseah.luach.ui.res.omer_count
-import app.fortyseah.luach.ui.res.rosh_chodesh
-import app.fortyseah.luach.ui.res.this_and_that
+import app.fortyseah.luach.ui.res.tile_molad
 import app.fortyseah.luach.ui.res.vesein_tal_umatar
 import app.fortyseah.luach.ui.res.vesein_tal_umatar_in
 import app.fortyseah.luach.ui.res.vesein_tal_umatar_since
@@ -77,7 +74,7 @@ internal class MatterWords(
     val title: String,
     /** Its name for a small widget: short, and never one that beside the time would say something else. */
     val short: String,
-    /** The one thing to read: a time, or else the words of [figure]; neither where the sun gives no time. */
+    /** The one thing to read: a time, or else the words of [figure]; neither if [title] is it or the sun gives none. */
     val at: Instant? = null,
     val figure: String? = null,
     /** How long until [at], or since it. */
@@ -294,13 +291,10 @@ private fun veseinTalUmatarWords(begins: VeseinTalUmatar): MatterWords {
 }
 
 @Composable
-private fun mevorchimWords(month: ShabbosMevorchim): MatterWords {
-    val days = month.roshChodesh.map { weekdayText(it.dayOfWeek) }
-    return MatterWords(
+private fun mevorchimWords(month: ShabbosMevorchim) =
+    MatterWords(
         stringResource(Res.string.mevorchim_shabbos),
-        stringResource(Res.string.rosh_chodesh, hebrewMonthName(month.month)),
+        hebrewMonthName(month.month),
         stringResource(Res.string.mevorchim),
-        figure = days.singleOrNull() ?: stringResource(Res.string.this_and_that, days.first(), days.last()),
-        lines = listOf(moladText(month.molad), stringResource(Res.string.molad_announced)),
+        lines = listOf(namedText(stringResource(Res.string.tile_molad), moladText(month.molad))),
     )
-}

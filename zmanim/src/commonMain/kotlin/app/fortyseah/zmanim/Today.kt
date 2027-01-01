@@ -256,12 +256,12 @@ data class VeseinTalUmatar(
     val isTonight: Boolean,
 ) : Matter
 
-/** A molad as it is announced, by Yerushalayim's mean time. */
+/** A molad, by Yerushalayim's mean time. */
 data class Molad(
-    /** The civil day it is on, or where it [isAtNight] the evening that night began on. */
+    /** The civil date it is on. */
     val date: LocalDate,
-    /** From 6 PM to 6 AM, as the molad's day and night are counted. */
-    val isAtNight: Boolean,
+    /** It is on a Saturday from 6 PM, when a molad's night begins. */
+    val isMotzeiShabbos: Boolean,
     val time: LocalTime,
     val chalakim: Int,
 )
@@ -271,12 +271,10 @@ data class ShabbosMevorchim(
     val shabbos: LocalDate,
     /** A date in the coming month, for its name. */
     val month: HebrewLocalDate,
-    /** One day, or two. */
-    val roshChodesh: List<LocalDate>,
     val molad: Molad,
     /** From that Shabbos to Rosh Chodesh, the moon's place in its month by day. */
     val moons: List<Pair<LocalDate, Float>>,
-    /** Which of [moons] is the day of the molad, whose night begins at 6 PM as it is announced; null if none is. */
+    /** Which of [moons] is of the [molad]'s date; null if it is before them. */
     val moladDay: Int?,
 ) : Matter
 

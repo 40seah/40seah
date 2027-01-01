@@ -175,9 +175,9 @@ class HebrewCalendarTest {
         assertTrue(shabbos.isShabbosMevorchim)
         assertFalse(abroad(LocalDate(2027, 3, 13)).isShabbosMevorchim)
 
-        fun JewishDate.announced() = listOf(gregorianLocalDate, moladHours, moladMinutes, moladChalakim)
+        fun JewishDate.told() = listOf(gregorianLocalDate, moladHours, moladMinutes, moladChalakim)
         assertEquals(LocalDate(2027, 3, 8), shabbos.comingMolad.gregorianLocalDate)
-        assertEquals(JewishCalendar(LocalDate(2027, 3, 13)).molad.announced(), shabbos.comingMolad.announced())
+        assertEquals(JewishCalendar(LocalDate(2027, 3, 13)).molad.told(), shabbos.comingMolad.told())
         // The day itself stays as it was.
         assertEquals(LocalDate(2027, 3, 6), shabbos.date)
     }

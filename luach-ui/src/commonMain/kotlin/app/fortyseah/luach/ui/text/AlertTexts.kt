@@ -7,10 +7,8 @@ import app.fortyseah.design.res.tonight
 import app.fortyseah.design.text.Words
 import app.fortyseah.design.text.clockTime
 import app.fortyseah.design.text.nightDateText
-import app.fortyseah.design.text.nightText
 import app.fortyseah.design.text.read
 import app.fortyseah.design.text.weekdayDateText
-import app.fortyseah.design.text.weekdayText
 import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_after_tzeis
@@ -76,8 +74,9 @@ fun ringDayText(
     val isSoon = today.weekdayTells(date)
     return when {
         date == today -> stringResource(DesignRes.string.tab_today)
-        ring.isMotzeiShabbos -> if (isSoon) nightText(date) else nightDateText(date)
-        else -> if (isSoon) weekdayText(date.dayOfWeek) else weekdayDateText(date)
+        isSoon -> civilDayText(date, ring.isMotzeiShabbos)
+        ring.isMotzeiShabbos -> nightDateText(date)
+        else -> weekdayDateText(date)
     }
 }
 
