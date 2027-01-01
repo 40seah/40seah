@@ -28,6 +28,8 @@ Each of these is on purpose. Do not "fix" one by calling the library.
 - **40seah's bein hashmashos of Rabbeinu Tam goes with whatever nightfall she has.** The library's goes with 72 minutes.
 - **Kiddush Levana that falls by day is moved to the night here.** The library misses a nightfall after 12 AM.
 - **The molad told on Shabbos Mevorchim is of the coming month.** The library's is of the month that ends.
+- **The Zmanim app tells a molad by its civil date, with AM or PM,** so it never says "night": 2 AM on the night after
+  Thursday is "Friday, 2:00 AM". Only Saturday from 6 PM is "Motzei Shabbos", as people call it.
 - **Whether candles are lit before sunset or after nightfall** is worked out here, as the library does not say.
 - **Ateret Torah's tzeis in Israel is 25 minutes after shkiah.** The library starts at 40 everywhere.
 

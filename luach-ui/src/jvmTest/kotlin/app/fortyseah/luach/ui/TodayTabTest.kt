@@ -12,8 +12,10 @@ import app.fortyseah.luach.ui.res.alert_for_zman
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.card_next
 import app.fortyseah.luach.ui.res.card_over
+import app.fortyseah.luach.ui.res.erev_shabbos
 import app.fortyseah.luach.ui.res.kiddush_levana
 import app.fortyseah.luach.ui.res.kiddush_levana_last
+import app.fortyseah.luach.ui.res.mevorchim
 import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.luach.ui.res.settings_home
 import app.fortyseah.luach.ui.res.shabbos_ends
@@ -531,6 +533,29 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         onToday(TestApp("2027-01-21T18:40").openAt()) {
             assertEquals("Kiddush Levana ends", leads(under = Res.string.kiddush_levana_last), "${texts()}")
         }
+
+    @Test
+    fun shabbosMevorchimSaysTheMonthAndItsMoladAlone() {
+        val told =
+            mapOf(
+                "en" to listOf("Shabbos Mevorchim", "Shevat", "Molad: Thursday, 11:55\u00A0PM + 5 chalakim"),
+                "he" to listOf("שבת מברכים", "שבט", "מולד: יום חמישי, 11:55\u00A0אחה״צ ו־5 חלקים"),
+                "yi" to listOf("שבת מברכים", "שבט", "מולד: דאנערשטאג, \u206611:55\u00A0PM\u2069 און 5 חלקים"),
+            )
+        told.forEach { (language, words) ->
+            inLanguage(language) { _, _ ->
+                val model = TestApp("2027-01-01T13:09").openAt()
+                model.todays.put(listOf(PlacedTile(Widget.MOLAD)))
+                onToday(model) {
+                    act(string(Res.string.erev_shabbos), string(Res.string.mevorchim))
+                    val said = texts()
+                    val from = said.indexOf(words.first())
+                    assertEquals(words, said.subList(from, from + words.size), "$said")
+                    assertTrue(words.last().substringAfter(": ") in said, "the tile has it under its own name: $said")
+                }
+            }
+        }
+    }
 
     @Test
     fun anErevYomTovBeforeShabbosNamesTheDayItEnds() {

@@ -344,19 +344,31 @@ class TodayTest {
     }
 
     @Test
-    fun shabbosMevorchimTellsTheMoladAndRoshChodesh() {
-        val month = today("2027-12-24T13:09").card<ShabbosMevorchim>()
-        assertEquals(LocalDate(2027, 12, 25), month.shabbos)
-        assertEquals(listOf(LocalDate(2027, 12, 30), LocalDate(2027, 12, 31)), month.roshChodesh)
-        assertEquals(Molad(LocalDate(2027, 12, 28), isAtNight = false, LocalTime(8, 43), chalakim = 17), month.molad)
-        assertEquals(LocalDate(2027, 12, 28), month.moons[checkNotNull(month.moladDay)].first)
-        // A molad on Thursday night is of Friday.
+    fun shabbosMevorchimTellsTheMolad() {
+        fun told(at: String) = today(at, tile(Widget.MOLAD)).fact<ComingMolad>().molad
+        val teves = today("2027-12-24T13:09").card<ShabbosMevorchim>()
+        assertEquals(LocalDate(2027, 12, 25), teves.shabbos)
+        assertEquals(
+            Molad(LocalDate(2027, 12, 28), isMotzeiShabbos = false, LocalTime(8, 43), chalakim = 17),
+            teves.molad,
+        )
+        assertEquals(LocalDate(2027, 12, 28), teves.moons[checkNotNull(teves.moladDay)].first)
+        // A molad on Thursday after 6 PM is told by that date, though it is of Friday.
         val shevat = today("2027-01-01T13:09").card<ShabbosMevorchim>()
+        assertEquals(
+            Molad(LocalDate(2027, 1, 7), isMotzeiShabbos = false, LocalTime(23, 55), chalakim = 5),
+            shevat.molad,
+        )
         assertEquals(LocalDate(2027, 1, 8), shevat.moons[checkNotNull(shevat.moladDay)].first)
-        assertEquals(Molad(LocalDate(2027, 1, 7), isAtNight = true, LocalTime(23, 55), chalakim = 5), shevat.molad)
-        // One after 12 AM is of the night that began the evening before.
-        val iyar = today("2027-05-07T13:09", tile(Widget.MOLAD)).fact<ComingMolad>().molad
-        assertEquals(true to LocalDate(2027, 5, 5), iyar.isAtNight to iyar.date)
+        // On Saturday evening it is on Motzei Shabbos, but not at 1:52 AM that date.
+        assertEquals(
+            Molad(LocalDate(2028, 3, 25), isMotzeiShabbos = true, LocalTime(22, 56), chalakim = 2),
+            told("2028-03-24T13:09"),
+        )
+        assertEquals(
+            Molad(LocalDate(2028, 7, 22), isMotzeiShabbos = false, LocalTime(1, 52), chalakim = 6),
+            told("2028-07-21T13:09"),
+        )
         assertTrue(ShabbosMevorchim::class in today("2027-01-02T12:00").kinds())
         assertFalse(ShabbosMevorchim::class in today("2027-01-01T19:00").kinds())
     }

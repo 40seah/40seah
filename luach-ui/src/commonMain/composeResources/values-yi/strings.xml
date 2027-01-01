@@ -29,7 +29,6 @@
     <string name="chanukah_night">נאכט %1$s פון 8</string>
     <string name="omer">עומר</string>
     <string name="omer_count">ספירת העומר</string>
-    <string name="this_and_that">%1$s און %2$s</string>
     <string name="omer_begins">הייבט זיך אן: %1$s</string>
     <string name="kiddush_levana">קידוש לבנה</string>
     <string name="kiddush_levana_month">דעם חודש</string>
@@ -41,9 +40,8 @@
     <string name="vesein_tal_umatar_until">ביז מנחה ערב פסח</string>
     <string name="mevorchim">מברכים</string>
     <string name="mevorchim_shabbos">שבת מברכים</string>
-    <string name="rosh_chodesh">ראש חודש %1$s</string>
     <string name="molad_at">%1$s, %2$s און %3$s חלקים</string>
-    <string name="molad_announced">דער מולד, לויט די ירושלימער צייט, ווי מען רופט עס אויס</string>
+    <string name="molad_line">מולד: %1$s</string>
     <plurals name="omer_weeks">
         <item quantity="one">1 וואך</item>
         <item quantity="other">%1$s וואכן</item>

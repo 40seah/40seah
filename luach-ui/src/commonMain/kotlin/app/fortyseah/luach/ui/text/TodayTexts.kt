@@ -132,12 +132,12 @@ internal fun untilText(
 internal fun nightsLeftText(month: KiddushLevana): String? =
     month.nightsLeft?.let { pluralStringResource(Res.plurals.kiddush_levana_nights, it, it.toString()) }
 
-/** A molad as it is announced: "Thursday night, 11:55 PM and 5 chalakim". */
+/** A molad as it is announced: "Thursday, 11:55 PM + 5 chalakim". */
 @Composable
 internal fun moladText(molad: Molad): String =
     stringResource(
         Res.string.molad_at,
-        if (molad.isAtNight) nightText(molad.date) else weekdayText(molad.date.dayOfWeek),
+        if (molad.isMotzeiShabbos) nightText(molad.date) else weekdayText(molad.date.dayOfWeek),
         timeText(molad.time),
         molad.chalakim.toString(),
     )
