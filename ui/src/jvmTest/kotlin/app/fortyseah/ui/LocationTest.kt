@@ -15,9 +15,9 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
-import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.scrollToFoot
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
@@ -386,9 +386,9 @@ class LocationTest : ScreenshotTests() {
             drawingApp(model) { assertTrue(texts().none { "Brooklyn" in it }, "location on, $day: ${texts()}") }
             platform.locationAllowed = false
             val lines =
-                composed { keep ->
+                read {
                     val said = checkNotNull(model.calendar.today(clock.now())).view.lines
-                    keep(said.map { plainTerms(statusText(it, brooklyn.timeZone)) })
+                    said.map { plainTerms(statusText(it, brooklyn.timeZone)) }
                 }
             drawingApp(model) {
                 val under = texts().dropWhile { it != change }
@@ -996,7 +996,7 @@ class LocationTest : ScreenshotTests() {
         store.entries.add(EntryType.SHAILAH, clock.now(), unnamed)
         store.entries.delete(store.entries.add(EntryType.SIGHTING, clock.now(), unnamed).id)
         val day = checkNotNull(model.calendar.day(brooklyn.dateOf(clock.now())))
-        val coordinates = composed { keep -> keep(placeLabel(unnamed)) }
+        val coordinates = read { placeLabel(unnamed) }
         val current = string(ZmanimRes.string.place_current)
 
         fun named(

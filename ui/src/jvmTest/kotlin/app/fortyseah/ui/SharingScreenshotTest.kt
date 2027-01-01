@@ -20,7 +20,7 @@ import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
@@ -145,7 +145,7 @@ class SharingScreenshotTest : ScreenshotTests() {
 
     private val at = couple.clock.now()
 
-    private fun time() = composed { keep -> keep(dateTimeText(at, TimeZoneContext.System.currentTimeZone())) }
+    private fun time() = read { dateTimeText(at, TimeZoneContext.System.currentTimeZone()) }
 
     /** Every line with what it says in English, and under it. */
     private fun lines(): List<Pair<SharingStatus, List<String>>> {

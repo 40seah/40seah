@@ -23,26 +23,30 @@ import app.fortyseah.screenkit.nodesThatCan
 import app.fortyseah.screenkit.perform
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.startingALine
+import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.at
 import app.fortyseah.testing.emptyStore
 import app.fortyseah.testing.freshDriver
 import app.fortyseah.zmanim.Authority
-import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
-import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.allShitos
+import app.fortyseah.zmanim.ui.place.BundledPlaces
+import app.fortyseah.zmanim.ui.res.zmanim_from_height
+import app.fortyseah.zmanim.ui.res.zmanim_sea_level
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.coroutines.CoroutineContext
 import kotlin.test.assertEquals
 import kotlin.time.Duration
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** A phone that can find him, once he allows it, and whose language can be chosen. */
 internal class TestPhone : LuachPhone {
@@ -129,8 +133,7 @@ internal fun LuachModel.goBy(
     shita: String?,
     zman: DayZman = Zman.NIGHTFALL,
 ) {
-    val key = if (zman is LuachZman) ZmanimTable.key(zman) else CalendarTime.NIGHTFALL.key
-    shitos.choose(shitos.choice(key), shita?.let { of -> zman.allShitos.first { it.key == of } })
+    shitos.choose(checkNotNull(shitos.choice(zman)), shita?.let { of -> zman.allShitos.first { it.key == of } })
 }
 
 /** Goes by [place], and by its height. */
@@ -139,6 +142,17 @@ internal fun LuachModel.goByHeightOf(place: Place) {
     runBlocking { learnHeight(place) }
     shitos.byHeight = true
 }
+
+/** Read once a process, off the screen's thread; from there on a page reads a height from it by itself. */
+internal fun readTheCityList() = runBlocking { BundledPlaces.service() }
+
+/** The two that netz and shkiah can go by in Tzfat, as he reads them. */
+internal val bySeaLevel: String get() = string(ZmanimRes.string.zmanim_sea_level)
+internal val byHeightOfTzfat: String get() = string(ZmanimRes.string.zmanim_from_height, "779")
+
+/** No page is open over Today. */
+internal fun LuachModel.assertNoPageOpen(message: String? = null) =
+    assertEquals<LuachPage>(LuachPage.Home(LuachTab.TODAY), pages.pages.last(), message)
 
 /** The app for [model] on screen while [act] works it, its delays on [waits]. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -151,6 +165,23 @@ internal fun <T> onScreen(
         render()
         act()
     }
+
+/** As [onScreen], with the sheet of [zman] on [date] open, today's if none is given. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun <T> onSheet(
+    model: LuachModel,
+    zman: DayZman,
+    date: LocalDate = brooklyn.dateOf(model.now()),
+    waits: CoroutineContext = UnconfinedTestDispatcher(),
+    act: AppScene.() -> T,
+): T = onScreen(model.apply { openZman = zman to date }, waits, act)
+
+/** As [onScreen], with the page of [zman] open, as Settings opens it. */
+internal fun onPageOf(
+    model: LuachModel,
+    zman: DayZman,
+    act: AppScene.() -> Unit,
+) = onScreen(model.apply { pages.push(zman.setting!!) }, act = act)
 
 /** Tests that draw this app. */
 abstract class LuachScreenshots : ScreenshotTests(::luachPalette) {
@@ -208,8 +239,8 @@ internal fun named(
         }
     }
 
-/** The page of [card] at [place], for [named]. */
+/** What [page] shows at [place], for [named]. */
 internal fun showing(
-    card: LuachPage.Card,
+    page: LuachPage,
     place: Place = brooklyn,
-): @Composable (LuachModel) -> Unit = { CardOf(card, it, place, it.now()) }
+): @Composable (LuachModel) -> Unit = { PageOf(page, it, place, it.now()) }

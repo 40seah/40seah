@@ -12,6 +12,7 @@ import app.fortyseah.design.parts.FrameTab
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.model.BannerPlace
+import app.fortyseah.luach.ui.model.ZmanChoice
 import app.fortyseah.luach.ui.model.chanukahRow
 import app.fortyseah.luach.ui.model.pageFrom
 import app.fortyseah.luach.ui.res.Res
@@ -31,14 +32,18 @@ import app.fortyseah.store.Store
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.AtAGlance
+import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlaceHeight
 import app.fortyseah.zmanim.Ring
+import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.TodayChoices
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanSheet
+import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.atAGlance
 import app.fortyseah.zmanim.mayGoByHeight
 import app.fortyseah.zmanim.rings
@@ -85,6 +90,7 @@ sealed interface LuachPage {
         ALERTS,
         PLACE,
         CHANUKAH,
+        NETZ_AND_SHKIAH,
         COMPASS,
         HOME_PAGE,
         CALENDAR,
@@ -113,6 +119,20 @@ sealed interface LuachPage {
         val topic: HelpTopic,
     ) : LuachPage
 }
+
+/** The page that sets how this zman is found, that of netz and shkiah where he can pick a height; null where none does. */
+internal val DayZman.setting: LuachPage?
+    get() =
+        when (this) {
+            Zman.SUNRISE, Zman.SUNSET -> LuachPage.Card.NETZ_AND_SHKIAH
+
+            // It is at tzeis, or at its own 8.5 degrees if those are later, as that page says.
+            Zman.HAVDALAH -> Zman.NIGHTFALL.setting
+
+            is Zman -> CalendarTime.of(this)?.let { LuachPage.OfZman(it.key) }
+
+            is LuachZman -> LuachPage.OfZman(ZmanimTable.key(this)).takeIf { only == null }
+        }
 
 /** The first run's pages, in order; [ANOTHER_CITY] opens over [PLACE] to answer it again. */
 enum class SetupStep(
@@ -270,7 +290,7 @@ class LuachModel(
     /** The day whose card is open on the Luach tab, if any. */
     var luachDay: LocalDate? by mutableStateOf(null)
 
-    /** The zman whose sheet is open, and the civil date it is of. */
+    /** The zman whose sheet is open, and the civil date it is of. A page opened from it goes back to it. */
     var openZman: Pair<DayZman, LocalDate>? by mutableStateOf(null)
 
     /** The questions are answered, but the tour was neither seen to its end nor turned down. */
@@ -377,6 +397,23 @@ class LuachModel(
         place: Place,
         now: Instant,
     ): ZmanSheet = shitos.clock.zmanSheet(zman, date, place, now, shitos.shitos)
+
+    /**
+     * Goes by [shita] in the zman of [choice], whose times he sees on [date] at [place]. Kiddush Levana can then be on
+     * another day, and its open sheet goes there with it, or closes if that month has none.
+     */
+    internal fun choose(
+        choice: ZmanChoice,
+        shita: Shita,
+        date: LocalDate,
+        place: Place,
+    ) {
+        if (openZman != null && choice.zman.isOccasional) {
+            val at = shitos.times(choice, listOf(shita), date, place)[shita]
+            openZman = at?.let { choice.zman to place.dateOf(it) }
+        }
+        shitos.choose(choice, shita)
+    }
 
     /** Whether the phone was asked to let the alerts show, and whether he put the app on a list that no app can read. */
     var notificationsAsked: Boolean by settings.switch(LuachSetting.NOTIFICATIONS_ASKED, atFirst = false)

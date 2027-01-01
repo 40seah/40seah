@@ -55,6 +55,9 @@ data class DayZmanim(
     /** Shkiah, as [seenSunrise]. Only [ChanukahLighting] counts from it. */
     val seenSunset: Instant? get() = sunsetFromHeight ?: sunset
 
+    /** [havdalah] is at [nightfall], as the later of the two or as the same; not where the sun gives neither. */
+    val endsAtNightfall: Boolean get() = havdalah != null && havdalah == nightfall
+
     init {
         require(dawn != null || dawnIsFallback) { "A missing dawn is a fallback" }
     }

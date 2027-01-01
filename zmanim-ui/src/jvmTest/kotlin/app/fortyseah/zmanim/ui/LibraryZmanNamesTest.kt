@@ -1,7 +1,7 @@
 package app.fortyseah.zmanim.ui
 
 import app.fortyseah.screenkit.ScreenshotTests
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.string
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.LuachZman
@@ -85,26 +85,24 @@ class LibraryZmanNamesTest : ScreenshotTests() {
                 )
             // "Gra" is ours, as luchos have it.
             assertEquals(Authority.entries - Authority.GRA, library.keys.toList())
-            composed<Unit> { keep ->
+            read {
                 library.forEach { (authority, name) ->
                     assertEquals(name.replace('\'', '’'), authorityText(authority))
                 }
                 val feinstein = measureText(Measure.ByFixedMidday(Measure.By(Authority.GRA)))
                 assertTrue(feinstein.endsWith(ZmanAuthority.Strings.FEINSTEIN), feinstein)
-                keep(Unit)
             }
         }
 
     @Test
     fun noTwoShitosOfAZmanReadTheSame() =
         inEveryLanguage { suffix, _ ->
-            composed<Unit> { keep ->
+            read {
                 // One with a single shita never names it.
                 (LuachZman.entries.map { it.library }.filter { it.all.size > 1 } + TZEIS_SHITOS).forEach { list ->
                     val texts = list.all.map { shitaText(it) }
                     assertEquals(texts.distinct(), texts, suffix)
                 }
-                keep(Unit)
             }
         }
 }

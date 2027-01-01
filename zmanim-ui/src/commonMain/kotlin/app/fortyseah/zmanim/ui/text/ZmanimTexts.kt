@@ -195,6 +195,13 @@ fun timeNote(
     sun: SunKind?,
 ): String? = if (at == null) noTimeText(sun) else otherDateText(at, date, place)
 
+/** As that, beside the time of [fact], also where the sun does not reach it and another time is in its place. */
+@Composable
+fun timeNote(
+    fact: ZmanFact,
+    place: Place,
+): String? = if (fact.isReached) timeNote(fact.at, fact.date, place, fact.sun) else noTimeText(fact.sun)
+
 /** The date a time [at] is on, where that is not [date]; null without a time. */
 @Composable
 fun otherDateText(

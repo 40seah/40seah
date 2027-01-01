@@ -837,14 +837,14 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
-    fun aZmansSheetOpensANewAlertForIt() {
-        model.openZman = Zman.SUNRISE to brooklyn.dateOf(model.now())
-        onToday {
+    fun aZmansSheetOpensANewAlertForItAndIsThereWhenHeGoesBack() {
+        onSheet(model, Zman.SUNRISE) {
+            val sheet = model.openZman
             tap(string(Res.string.alert_for_zman))
             val page = assertIs<LuachPage.OfAlert>(model.pages.pages.last())
             assertTrue(page.isNew)
             assertEquals(AlertOf.OfZman(Zman.SUNRISE), page.alert.of)
-            assertNull(model.openZman, "the sheet does not lie over it")
+            assertFalse(string(Res.string.alert_for_zman) in texts(), "the sheet does not lie over it: ${texts()}")
             scrollToFoot()
             tap(string(DesignRes.string.save))
             assertEquals(
@@ -853,7 +853,9 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
                 "where he sees it, and if the phone allows it",
             )
             goBack()
-            assertEquals<LuachPage>(LuachPage.Home(LuachTab.TODAY), model.pages.pages.last())
+            model.assertNoPageOpen()
+            assertEquals(sheet, model.openZman)
+            assertTrue(string(Res.string.alert_for_zman) in texts(), "${texts()}")
         }
     }
 
@@ -869,11 +871,11 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             said: String,
             page: LuachPage,
         ) {
-            model.openZman = Zman.SUNSET to brooklyn.dateOf(model.now())
-            onToday {
+            onSheet(model, Zman.SUNSET) {
                 assertTrue(said in texts(), "${texts()}")
                 tap(string(Res.string.alert_for_zman))
                 assertEquals(page, model.pages.pages.last())
+                goBack()
             }
         }
         model.alerts.save(Alert("shema", AlertOf.OfZman(LuachZman.LATEST_SHEMA), 35))
@@ -885,16 +887,16 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun aZmansSheetSaysWhatItIsInTheAppsOwnWords() {
-        model.openZman = LuachZman.MINCHA_GEDOLAH to brooklyn.dateOf(model.now())
-        onToday { assertTrue("The first time for Mincha, half an hour after chatzos." in texts(), "${texts()}") }
+        onSheet(model, LuachZman.MINCHA_GEDOLAH) {
+            assertTrue("The first time for Mincha, half an hour after chatzos." in texts(), "${texts()}")
+        }
     }
 
     @Test
     fun hisOwnShitaThatIsOnlyLechumraSaysSoOnItsSheet() {
         val dawn = LuachZman.DAWN
         model.goBy("26-degrees", dawn)
-        model.openZman = dawn to brooklyn.dateOf(model.now())
-        onToday { assertTrue(texts().any { it.startsWith("Only l’chumra · passed ") }, "${texts()}") }
+        onSheet(model, dawn) { assertTrue(texts().any { it.startsWith("Only l’chumra · passed ") }, "${texts()}") }
     }
 
     /** What the marks on a tile say to who does not see them. */

@@ -37,7 +37,6 @@ import app.fortyseah.zmanim.ui.text.awayText
 import app.fortyseah.zmanim.ui.text.durationText
 import app.fortyseah.zmanim.ui.text.howText
 import app.fortyseah.zmanim.ui.text.leftText
-import app.fortyseah.zmanim.ui.text.noTimeText
 import app.fortyseah.zmanim.ui.text.otherDateText
 import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.ui.text.timeNote
@@ -50,7 +49,7 @@ import kotlin.time.Duration
 
 /**
  * A tapped zman: what it is, and its shitos on the day of [sheet] at [place], built around the user's own.
- * [options] are what else the app has to set about it.
+ * [onSetting] opens where that one is set, if anything sets it, and [options] are what else the app has to set.
  */
 @Composable
 fun ZmanSheetPage(
@@ -58,12 +57,13 @@ fun ZmanSheetPage(
     place: Place,
     clock: HalachicClock,
     onClose: () -> Unit,
+    onSetting: (() -> Unit)?,
     options: @Composable () -> Unit,
 ) = BottomSheet(onClose, zmanName(sheet.mine.zman.title)) {
     val zman = sheet.mine.zman
     Note(dateLineText(listOfNotNull(shortDateText(sheet.mine.date), sheet.mine.change?.let { changeText(it) })))
     if (zman is LuachZman && zman.only == null) Note(aboutText(zman))
-    RowsCard { Shitos(sheet, place, clock) }
+    RowsCard { Shitos(sheet, place, clock, onSetting) }
     options()
 }
 
@@ -84,6 +84,7 @@ private fun Shitos(
     sheet: ZmanSheet,
     place: Place,
     clock: HalachicClock,
+    onSetting: (() -> Unit)?,
 ) {
     var earlier by rememberSaveable { mutableStateOf(false) }
 
@@ -93,7 +94,7 @@ private fun Shitos(
         isNext: Boolean = false,
     ) = ShitaRow(time, sheet.mine.date, place, isNext)
     if (earlier) sheet.earlier.forEach { Row(it) }
-    OwnRow(sheet, place, clock, earlier) { earlier = it }
+    OwnRow(sheet, place, clock, onSetting, earlier) { earlier = it }
     if (sheet.passed.isNotEmpty()) {
         SkippedRows(stringResource(Res.string.zman_passed_shitos, sheet.passed.size.toString())) {
             sheet.passed.forEach { Row(it) }
@@ -112,12 +113,13 @@ fun OtherShitos(
     if (many > 0) FoldedRows(stringResource(Res.string.zman_all_shitos, "$many"), rows)
 }
 
-/** The user's own, framed, with the arrow that opens the [ZmanSheet.earlier] ones. */
+/** The user's own, framed: a tap opens its setting, and the arrow the [ZmanSheet.earlier] ones. */
 @Composable
 private fun OwnRow(
     sheet: ZmanSheet,
     place: Place,
     clock: HalachicClock,
+    onSetting: (() -> Unit)?,
     earlier: Boolean,
     onEarlier: (Boolean) -> Unit,
 ) {
@@ -138,10 +140,12 @@ private fun OwnRow(
                 listOfNotNull(
                     warningText(shita?.warning).takeIf { how != null },
                     awayText(mine),
-                    if (mine.isReached) timeNote(mine.at, mine.date, place, mine.sun) else noTimeText(mine.sun),
+                    timeNote(mine, place),
                 ),
             ),
         value = timeOrDash(mine.at, place.timeZone),
+        onClick = onSetting,
+        opens = false,
         strong = true,
         isBold = true,
         isFramed = true,

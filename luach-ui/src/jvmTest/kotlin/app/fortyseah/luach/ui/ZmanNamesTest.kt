@@ -29,7 +29,7 @@ class ZmanNamesTest : ScreenshotTests() {
     fun everyNameReadsTheSameWithNoScreenOpen() =
         inEveryLanguage { language, _ ->
             // One with a single shita never names it.
-            val shitos = zmanim.map { it.allShitos }.filter { it.size > 1 }.flatten()
+            val shitos = zmanim.filter { it.only == null }.flatMap { it.allShitos }
             val onScreen =
                 composed { keep ->
                     OwnZmanNames {

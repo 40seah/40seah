@@ -2,6 +2,7 @@ package app.fortyseah.luach.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.fortyseah.calendar.ui.CalendarChoices
@@ -32,6 +33,7 @@ import app.fortyseah.luach.ui.res.luach_report_ai_end
 import app.fortyseah.luach.ui.res.luach_report_mail_end
 import app.fortyseah.luach.ui.res.luach_report_prompt_app
 import app.fortyseah.luach.ui.res.luach_report_prompt_end
+import app.fortyseah.luach.ui.res.netz_and_shkiah
 import app.fortyseah.luach.ui.res.settings_home
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.today.HomePageChoices
@@ -143,6 +145,19 @@ internal fun CardOf(
 
         LuachPage.Card.CHANUKAH -> {
             Page(Res.string.chanukah_candles) { ChanukahPage(model, place, place.dateOf(now)) }
+        }
+
+        LuachPage.Card.NETZ_AND_SHKIAH -> {
+            Page(Res.string.netz_and_shkiah) {
+                when (model.rememberCanGoByHeight(place)) {
+                    true -> OnDayShown(model, place.dateOf(now)) { NetzAndShkiah(model, place, it, title = null) }
+
+                    // He went to a town with no height since it opened.
+                    false -> LaunchedEffect(Unit) { model.pages.closeOnTop(card) }
+
+                    null -> Unit
+                }
+            }
         }
 
         LuachPage.Card.TOUR -> {

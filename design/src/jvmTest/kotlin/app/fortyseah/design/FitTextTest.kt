@@ -22,6 +22,7 @@ import app.fortyseah.design.theme.sizesDownFrom
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.layoutsOf
 import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.read
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -104,7 +105,7 @@ class FitTextTest {
 
     @Test
     fun oneLineStepsDownToFitAndWrapsOnlyPastTheSmallestSize() {
-        val headline = composed { it(MaterialTheme.typography.headlineMedium) }
+        val headline = read { MaterialTheme.typography.headlineMedium }
 
         fun lines(width: Int) =
             nodesDrawn(
@@ -118,7 +119,7 @@ class FitTextTest {
         val wrapped = lines(70)
         assertTrue(wrapped.lineCount > 1, "wrapped past the smallest size")
         assertFalse(breaksInsideAWord(wrapped), "wrapped at the space")
-        val smallest = composed { it(MaterialTheme.typography.sizesDownFrom(headline.fontSize).last()) }
+        val smallest = read { MaterialTheme.typography.sizesDownFrom(headline.fontSize).last() }
         val share = headline.lineHeight.value / headline.fontSize.value
         val pitch = wrapped.getLineBottom(1) - wrapped.getLineBottom(0)
         assertEquals(share * smallest.value, pitch, 1f, "line spacing follows the size it stepped down to")

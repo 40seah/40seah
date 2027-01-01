@@ -5,6 +5,7 @@ package app.fortyseah.zmanim
  * later, reaches the other phone. The only list: the table, the settings page and the minhag's pop-ups all come from it.
  */
 enum class CalendarTime(
+    val zman: Zman,
     val key: String,
     /** Its stored form in some rules: "minutes:72", "18". */
     val stored: (TimeRules) -> String,
@@ -14,12 +15,14 @@ enum class CalendarTime(
     val measure: (TimeRules) -> Measure,
 ) {
     NIGHTFALL(
+        Zman.NIGHTFALL,
         "zman.nightfall",
         { encodeTwilight(it.nightfall) },
         { r, v -> r.copy(nightfall = decodeTwilight(v)) },
         { it.nightfall.measure },
     ),
     CANDLE_LIGHTING(
+        Zman.CANDLE_LIGHTING,
         "zman.candle-lighting",
         { "${it.candleLightingMinutes}" },
         { r, v -> r.copy(candleLightingMinutes = v.toInt()) },
@@ -29,6 +32,9 @@ enum class CalendarTime(
 
     companion object {
         fun of(key: String): CalendarTime? = entries.firstOrNull { it.key == key }
+
+        /** The row that sets [zman]; null for one with no setting of its own. */
+        fun of(zman: Zman): CalendarTime? = entries.firstOrNull { it.zman == zman }
     }
 }
 
@@ -42,6 +48,9 @@ object ZmanimTable {
 
     /** The luach time whose row has this [key]; a key of no luach time throws. */
     fun zmanOf(key: String): LuachZman = LuachZman.entries.first { key(it) == key }
+
+    /** The zman whose row has this [key], a calendar's time or a luach's; any other key throws. */
+    fun dayZmanOf(key: String): DayZman = CalendarTime.of(key)?.zman ?: zmanOf(key)
 
     /** The calendar's times from [stored] rows by key, over [base] for what the table does not hold. */
     fun timeRules(

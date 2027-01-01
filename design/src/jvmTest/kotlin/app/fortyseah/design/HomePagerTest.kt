@@ -10,7 +10,7 @@ import app.fortyseah.design.parts.HomePagerState
 import app.fortyseah.design.parts.rememberHomePager
 import app.fortyseah.screenkit.SampleFrame
 import app.fortyseah.screenkit.SampleTab
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapText
@@ -28,13 +28,13 @@ import kotlin.test.assertNull
 class HomePagerTest {
     @Test
     fun pagesAreCountedFromHome() {
-        assertEquals(2, composed { it(rememberHomePager(2, 3).shown) })
-        assertEquals(-3, composed { it(rememberHomePager(-9, 3).shown) })
+        assertEquals(2, read { rememberHomePager(2, 3).shown })
+        assertEquals(-3, read { rememberHomePager(-9, 3).shown })
     }
 
     @Test
     fun todayIsOfferedOnlyAwayFromHome() {
-        val pager = composed { it(rememberHomePager(0, 3)) }
+        val pager = read { rememberHomePager(0, 3) }
         assertNull(pager.toToday(0))
         assertNotNull(pager.toToday(-1))
     }

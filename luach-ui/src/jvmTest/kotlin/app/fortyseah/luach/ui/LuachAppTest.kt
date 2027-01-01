@@ -48,13 +48,10 @@ import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestPlaces.tzfat
 import app.fortyseah.testing.at
 import app.fortyseah.zmanim.Authority
-import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.Zman
-import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
-import app.fortyseah.zmanim.ui.place.BundledPlaces
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.sun_no_time
@@ -67,12 +64,9 @@ import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zman_latest_eating_chametz_about
 import app.fortyseah.zmanim.ui.res.zman_yours
-import app.fortyseah.zmanim.ui.res.zmanim_from_height
 import app.fortyseah.zmanim.ui.res.zmanim_options
-import app.fortyseah.zmanim.ui.res.zmanim_sea_level
 import app.fortyseah.zmanim.ui.text.title
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
@@ -502,30 +496,23 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         }
     }
 
-    /** [model]'s page of the zman with zmanim table [key]. */
-    private fun onPageOf(
-        key: String,
-        model: LuachModel,
-        act: AppScene.() -> Unit,
-    ) = onScreen(model.apply { pages.push(LuachPage.OfZman(key)) }, act = act)
-
     @Test
     fun aZmansPageSaysWhyItHasNoTimeToday() {
-        onPageOf(ZmanimTable.key(LuachZman.LATEST_EATING_CHAMETZ), app.openAt()) {
+        onPageOf(app.openAt(), LuachZman.LATEST_EATING_CHAMETZ) {
             assertTrue(string(ZmanimRes.string.zman_latest_eating_chametz_about) in texts(), "${texts()}")
             assertFalse(
                 texts().any { string(ZmanimRes.string.sun_no_time) in it },
                 "it is only not Erev Pesach: ${texts()}",
             )
         }
-        onPageOf(ZmanimTable.key(LuachZman.DAWN), TestApp("2027-06-21T10:00").openAt(london)) {
+        onPageOf(TestApp("2027-06-21T10:00").openAt(london), LuachZman.DAWN) {
             assertTrue(texts().any { string(ZmanimRes.string.sun_no_time) in it }, "${texts()}")
         }
     }
 
     @Test
     fun theTzeisPageSaysWhenShabbosEndsAndWhatTheLibraryWarnsOf() =
-        onPageOf(CalendarTime.NIGHTFALL.key, app.openAt()) {
+        onPageOf(app.openAt(), Zman.NIGHTFALL) {
             assertTrue(string(Res.string.tzeis_shabbos, "8.5°") in texts(), "${texts()}")
             assertTrue(texts().any { it.endsWith("Only for around New York") }, "${texts()}")
             tap(string(ZmanimRes.string.zman_all_shitos, "24"))
@@ -548,21 +535,16 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) { assertTrue(string(Res.string.about_learning) in texts(), "${texts()}") }
     }
 
-    /** Read once a process, off the screen's thread; from there on a page reads a height from it by itself. */
-    private fun readTheCityList() = runBlocking { BundledPlaces.service() }
-
     @Test
     fun inATownOnAMountainHePicksWhetherNetzAndShkiahGoByItsHeight() {
         readTheCityList()
         val model = app.openAt(tzfat)
         model.pages.push(LuachPage.Card.ZMANIM)
-        val bySea = string(ZmanimRes.string.zmanim_sea_level)
-        val byHeight = string(ZmanimRes.string.zmanim_from_height, "779")
         onScreen(model) {
-            assertTrue(isChosen(bySea), "${texts()}")
+            assertTrue(isChosen(bySeaLevel), "${texts()}")
             scrollToFoot()
-            tap(byHeight)
-            assertTrue(isChosen(byHeight))
+            tap(byHeightOfTzfat)
+            assertTrue(isChosen(byHeightOfTzfat))
         }
         val shown = onScreen(model) { texts() }
         assertTrue("18 minutes before shkiah · At sea level" in shown, "$shown")
@@ -570,7 +552,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         assertEquals(2, times.toSet().size, "each choice has its own times: $times")
         assertTrue(app.open().shitos.byHeight)
         model.pickPlace(brooklyn)
-        onScreen(model) { assertFalse(bySea in texts(), "there is nothing to pick there: ${texts()}") }
+        onScreen(model) { assertFalse(bySeaLevel in texts(), "there is nothing to pick there: ${texts()}") }
     }
 
     @Test
@@ -596,9 +578,9 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         model.goByHeightOf(tzfat)
         val high = lines()
         assertEquals(level.map { it.replace("shkiah", "shkiah · At sea level") }, high)
-        model.openZman = Zman.SUNSET to LocalDate(2026, 12, 11)
-        val seen = string(ZmanimRes.string.zmanim_from_height, "779")
-        onScreen(model) { assertEquals(2, texts().count { it == seen }, "shkiah and its sheet: ${texts()}") }
+        onSheet(model, Zman.SUNSET) {
+            assertEquals(2, texts().count { it == byHeightOfTzfat }, "shkiah and its sheet: ${texts()}")
+        }
     }
 
     @Test

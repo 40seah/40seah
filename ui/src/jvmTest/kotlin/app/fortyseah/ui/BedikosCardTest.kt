@@ -11,7 +11,7 @@ import app.fortyseah.engine.rules.MissedBedikahDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.screenkit.AppScene
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.testing.EVERY_BEDIKAH
@@ -64,7 +64,7 @@ class BedikosCardTest {
         day: Int,
         time: BedikahTime,
     ) {
-        val slot = composed { keep -> keep(slotName(time.slot)) }
+        val slot = read { slotName(time.slot) }
         tapIcon(string(DesignRes.string.two_parts, string(DesignRes.string.day_number, "$day"), slot))
     }
 
@@ -203,7 +203,7 @@ class BedikosCardTest {
         val sunset = string(Res.string.missing_bedikah_from_dawn)
         val (beinHashmashos, anHour) =
             listOf(LocalTime(17, 3), LocalTime(17, 41)).map { until ->
-                string(Res.string.missing_bedikah_from_dawn_until, composed { it(timeText(until)) })
+                string(Res.string.missing_bedikah_from_dawn_until, read { timeText(until) })
             }
         val lines = listOf(sunset, beinHashmashos, anHour)
         val until = mapOf(PresetId.SHULCHAN_ARUCH to beinHashmashos, PresetId.OVADIA_YOSEF to anHour)

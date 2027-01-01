@@ -30,6 +30,6 @@ internal class ZmanChoice(
 
         /** The keys of the luach times that have more than one shita. */
         private fun luach(occasional: Boolean) =
-            LuachZman.entries.filter { it.isOccasional == occasional && it.allShitos.size > 1 }.map(ZmanimTable::key)
+            LuachZman.entries.filter { it.isOccasional == occasional && it.only == null }.map(ZmanimTable::key)
     }
 }

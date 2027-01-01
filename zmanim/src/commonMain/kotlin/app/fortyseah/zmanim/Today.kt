@@ -143,7 +143,7 @@ data class ZmanFact(
     val zman: DayZman,
     /** The civil date whose zman it is. */
     val date: LocalDate,
-    /** Null where the zman has one way to work it out. */
+    /** Null where the zman has one way to work it out; of a havdalah that is at tzeis, that of tzeis. */
     val shita: Shita?,
     /** To the minute; null where the sun gives none that day. */
     val at: Instant?,
@@ -161,8 +161,8 @@ data class ZmanFact(
     /** What the sun does that day, which says why there is no time. */
     val sun: SunKind,
 ) : TileFact {
-    /** It is by one of several shitos. */
-    val hasChoice: Boolean get() = shita != null && zman.only == null
+    /** It is by one of several shitos of its own. */
+    val hasChoice: Boolean get() = shita in zman.allShitos && zman.only == null
 
     /** Until when it can still be made; null once it is over, or without a time. */
     val openUntil: Instant? get() = if (state == ZmanState.AHEAD) at else openBy?.until

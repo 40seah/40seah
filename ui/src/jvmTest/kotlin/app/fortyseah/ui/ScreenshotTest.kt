@@ -42,11 +42,11 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.assertContrast
-import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.layoutsOf
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.placedNodes
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.runOn
 import app.fortyseah.screenkit.scrollsUpAndDown
 import app.fortyseah.screenkit.string
@@ -216,8 +216,8 @@ class ScreenshotTest : ScreenshotTests() {
         onah: Onah,
         date: LocalDate,
         aWeekAway: Boolean = false,
-    ) = composed { keep ->
-        keep(plainTerms(statusText(StatusLine.NextOnah(onah, date, aWeekAway), brooklyn.timeZone)))
+    ) = read {
+        plainTerms(statusText(StatusLine.NextOnah(onah, date, aWeekAway), brooklyn.timeZone))
     }
 
     /** The night after Shabbos has its own name, and its day and the night before it are Shabbos's and Friday's. */
@@ -237,7 +237,7 @@ class ScreenshotTest : ScreenshotTests() {
         inEveryLanguage { tag, _ ->
             Onah.entries.forEach { onah ->
                 val near = next(onah, thursday)
-                val date = composed { keep -> keep(dayMonthText(thursday)) }
+                val date = read { dayMonthText(thursday) }
                 assertFalse(date in near, "$near in $tag")
                 assertEquals("$near, $date", next(onah, thursday, aWeekAway = true), tag)
             }
@@ -284,7 +284,7 @@ class ScreenshotTest : ScreenshotTests() {
         val city = checkNotNull(brooklyn.label)
         inEveryLanguage { tag, _ ->
             val said = { lines: List<StatusLine> ->
-                composed { keep -> keep(lines.map { statusText(it, brooklyn) }) }
+                read { lines.map { statusText(it, brooklyn) } }
             }
             assertEquals(emptyList(), said(linesWithACity).filterNot { it.endsWith(" · $city") }, "no city in $tag")
             assertEquals(emptyList(), said(linesWithNoCity).filter { city in it }, "a city in $tag")
@@ -299,9 +299,9 @@ class ScreenshotTest : ScreenshotTests() {
             val (noted, forRav) =
                 listOf(false, true).map { rav ->
                     val missing = MissingBedikah(1, asked = false, thursday, forRav = rav)
-                    composed { keep -> keep(statusText(StatusLine.BedikahMissing(missing), brooklyn)) }
+                    read { statusText(StatusLine.BedikahMissing(missing), brooklyn) }
                 }
-            assertEquals(composed { keep -> keep(stringResource(Res.string.status_for_rav, noted)) }, forRav, tag)
+            assertEquals(read { stringResource(Res.string.status_for_rav, noted) }, forRav, tag)
             assertTrue(forRav.length > noted.length, tag)
         }
 
@@ -311,7 +311,7 @@ class ScreenshotTest : ScreenshotTests() {
         inEveryLanguage { tag, _ ->
             val (counted, again) =
                 listOf(missed, missed.copy(byOtherDays = true)).map {
-                    composed { keep -> keep(statusText(StatusLine.BedikahMissing(it), brooklyn)) }
+                    read { statusText(StatusLine.BedikahMissing(it), brooklyn) }
                 }
             assertEquals(string(Res.string.status_bedikah_counted_as_missed, 7), counted, tag)
             assertEquals(string(Res.string.status_bedikah_starts_again, 7), again, tag)
@@ -331,9 +331,9 @@ class ScreenshotTest : ScreenshotTests() {
             val end = " · ${brooklyn.label}"
             val card = textsDrawn { DayCardContent(day, {}, {}, {}) }
             assertTrue(string(Res.string.day_times) + end in card, "the times in $tag: $card")
-            val onahs = composed { keep -> keep(day.onahs.map { onahTimes(it, brooklyn) }) }
+            val onahs = read { day.onahs.map { onahTimes(it, brooklyn) } }
             assertTrue(card.containsAll(onahs) && onahs.all { it.endsWith(end) }, "the onahs in $tag: $card")
-            val status = composed { keep -> keep(plainTerms(statusText(checkNotNull(mikvahDay.status), brooklyn))) }
+            val status = read { plainTerms(statusText(checkNotNull(mikvahDay.status), brooklyn)) }
             val mikvah = textsDrawn { DayCardContent(mikvahDay, {}, {}, {}) }
             assertTrue(status in mikvah && status.endsWith(end), "the line in $tag: $mikvah")
         }
@@ -359,7 +359,7 @@ class ScreenshotTest : ScreenshotTests() {
         inEveryLanguage { tag, _ ->
             val card = textsDrawn { DayCardContent(day, {}, {}, {}) }
             val (here, there) =
-                composed { keep -> keep(listOf(brooklyn, jerusalem).map { timeText(morning, it.timeZone) }) }
+                read { listOf(brooklyn, jerusalem).map { timeText(morning, it.timeZone) } }
             assertTrue("$here · ${brooklyn.label}" in card, "the sighting in $tag: $card")
             assertEquals(2, card.count { it == "$there · ${jerusalem.label}" }, "the bedikah, twice, in $tag: $card")
             assertTrue(london.label in card, "an entry with no time names its city alone in $tag: $card")
@@ -398,7 +398,7 @@ class ScreenshotTest : ScreenshotTests() {
         store.entries.delete(store.entries.add(EntryType.MISSED_BEDIKAH, morning, brooklyn).id)
         val model = AppModel(store, NoPlatform)
         val texts = textsDrawn { Column { RecentlyDeleted(model) } }
-        val day = composed { keep -> keep(shortDateText(brooklyn.dateOf(morning))) }
+        val day = read { shortDateText(brooklyn.dateOf(morning)) }
         assertTrue("$day · ${brooklyn.label}" in texts, "$texts")
     }
 
@@ -442,7 +442,7 @@ class ScreenshotTest : ScreenshotTests() {
                 saved.add(type, morning, brooklyn)
             }
         inEveryLanguage { tag, _ ->
-            val time = composed { keep -> keep(timeText(morning, brooklyn.timeZone)) }
+            val time = read { timeText(morning, brooklyn.timeZone) }
             val card = textsDrawn { DayCardContent(mikvahDay().copy(entries = entries), {}, {}, {}) }
             val gone = textsDrawn { Column { RecentlyDeleted(AppModel(deleted, NoPlatform)) } }
             assertEquals(2, card.count { it == brooklyn.label }, "each names its city alone in $tag: $card")
@@ -597,7 +597,7 @@ class ScreenshotTest : ScreenshotTests() {
     fun inEveryWindowTodayIsWholeAndItsButtonTakesTheRoomLeftDownToItsLeast() =
         wholeInEveryWindow("today", todays) { name, window, fontScale, scene ->
             val buttons =
-                Action.entries.map { a -> composed { it(stringResource(Res.string.record_action, typeName(a.type))) } }
+                Action.entries.map { a -> read { stringResource(Res.string.record_action, typeName(a.type)) } }
             val (faces, scrollers) =
                 scene.whereDrawn({ node -> descriptionsOf(node).any { it in buttons } }, { it.scrollsUpAndDown() })
             val face = faces.single()

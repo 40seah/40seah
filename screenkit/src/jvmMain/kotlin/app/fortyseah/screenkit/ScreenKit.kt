@@ -616,6 +616,9 @@ fun <T> composed(
     return kept.last()
 }
 
+/** What [content] gives, such as a text, read once off screen by [composed]. */
+fun <T> read(content: @Composable () -> T): T = composed { keep -> keep(content()) }
+
 /**
  * Composes [content] in a [width] by [height] px scene, a phone's by default, at [density] with [insets], light, right to
  * left if [rtl], [frames] frames on, its delays on [waits], then hands back what [then] makes of it while on screen.

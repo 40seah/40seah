@@ -113,6 +113,12 @@ reason is needed.
   listed.
 - **Only what he changed is stored,** so a correction to a preset reaches everyone else. Another preset replaces his
   changes, so it asks first and names them.
+- **He changes a shita where he sees it:** his own row on a zman's sheet opens that zman's page, and Back goes to the
+  sheet again, by what he picked. The sheet has no buttons of its own to change it, which would be a second place to set
+  it. Nothing marks the row as one that opens, by the owner's wish, so that the sheet stays as clean as it was. Havdalah
+  is at his tzeis or at 8.5 degrees, so its sheet names the one it is at that day, his tzeis where they are the same, and
+  its row opens tzeis. Chatzos has one shita, so its row opens nothing. Netz and shkiah open only where a height can be
+  picked.
 - **Shabbos and Yom Tov end at 8.5 degrees, or at tzeis if that is later,** in every preset and whatever tzeis he picks.
   An early tzeis is not to be relied on for the end of Shabbos.
 
@@ -175,7 +181,7 @@ reason is needed.
 | 40seah's reminders | `Reminders`, `ReminderSpan`, `BackupReminders` | `RemindersTest`, `ScheduledRemindersTest`, `ReminderDeliveryTest` |
 | Terms, Help, search, setup | `Term`, `HowTo`, `psakim`, `searchableSettings`, `SetupStep` | `StringsTest`, `MekorosTest`, `SettingsSearchTest`, `SetupQuestionsTest` |
 | 40seah's icons | `HomeIcon`, `AndroidIcon`, `IosIcon` | `LauncherIconTest`, `AppIconTest` |
-| Whose shitos | `ZmanimPreset`, `ShitosKeeper` | `ZmanimPresetTest`, `LibraryShitosTest` |
+| Whose shitos | `ZmanimPreset`, `ShitosKeeper`, `DayZman.setting` | `ZmanimPresetTest`, `LibraryShitosTest`, `ZmanSettingTest` |
 | The Zmanim app's Today | `HalachicClock.today`, `TodayKeeper`, `TileDrag`, `BannerPlace` | `TodayTest`, `TodayTabTest`, `TileOrderTest`, `BannerPlaceTest` |
 | Alerts and widgets | `HalachicClock.rings`, `ALERTS`, `HomeWidgets` | `AlertsTest`, `AlertDeliveryTest`, `NextZmanWidgetTest` |
 | The compass | `Place.facing`, `CompassCheck` | `FacingTest`, `CompassCheckTest`, `CompassPageTest` |

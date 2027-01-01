@@ -11,7 +11,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.AppScene
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.string
 import app.fortyseah.shell.res.about_privacy
 import app.fortyseah.testing.TestClock
@@ -322,7 +322,7 @@ class SettingsModelJvmTest {
         val model = model().pastFirstRun().withPastPeriod(LocalDate(2026, 11, 8))
         val sighting = model.records.sightings().single()
         model.pages.open(CardKind.PAST_PERIODS)
-        val row = composed { keep -> keep(shortDateText(sighting.date)) }
+        val row = read { shortDateText(sighting.date) }
         drawingApp(model) {
             tap(row)
             assertEquals(

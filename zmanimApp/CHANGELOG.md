@@ -8,7 +8,7 @@ language, one line per item, so every section is here and under the same heading
 
 - The first version: the day's zmanim for your place, with the next one marked and the time left until each.
 - Today has the next zman in a banner, with fasts, candle lighting, Sefiras HaOmer and Kiddush Levana when they come, over tiles you arrange your own way.
-- Tap a zman to see it by the other shitos, and share the day’s zmanim as text.
+- Tap a zman to see it by the other shitos, tap yours there to change it, and share the day’s zmanim as text.
 - Get an alert before any zman, up to two hours ahead, and for Sefiras HaOmer. Never on Shabbos or Yom Tov.
 - Luach shows the month, with the zmanim of any day you tap.
 - Save the cities you go between, and switch from one to another.

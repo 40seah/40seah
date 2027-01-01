@@ -113,7 +113,7 @@ fun CalendarTimeRows(
 }
 
 /** The title of the card that the row with zmanim table [key] opens; a key of no row throws. */
-fun zmanimCardTitle(key: String): StringResource = CalendarTime.of(key)?.title ?: ZmanimTable.zmanOf(key).title
+fun zmanimCardTitle(key: String): StringResource = ZmanimTable.dayZmanOf(key).title
 
 /**
  * The card of the row with zmanim table [key]: a calendar time's editor, with the time it gives at [place] and the
@@ -130,6 +130,8 @@ fun ZmanimCard(
     note: String?,
     onRules: (TimeRules) -> Unit,
     onShitos: (LuachZman, List<Shita>) -> Unit,
+    /** What candle lighting's card says of the time it gives; null for this Friday's. */
+    candlesGive: String? = null,
 ) {
     val today = place?.dateOf(now)
     when (CalendarTime.of(key)) {
@@ -149,7 +151,8 @@ fun ZmanimCard(
                 onUp = { onRules(rules.copy(candleLightingMinutes = minutes + 1)) },
             )
             val friday = today?.let { it.plusDays((DayOfWeek.FRIDAY.isoDayNumber - it.dayOfWeek.isoDayNumber).mod(7)) }
-            TimeItGives(place, friday, rules, Res.string.zmanim_this_friday, Zman.CANDLE_LIGHTING)
+            candlesGive?.let { Note(it) }
+                ?: TimeItGives(place, friday, rules, Res.string.zmanim_this_friday, Zman.CANDLE_LIGHTING)
         }
 
         null -> {

@@ -23,12 +23,12 @@ import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
-import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.nodesThatCan
 import app.fortyseah.screenkit.pageScroll
 import app.fortyseah.screenkit.placedNodes
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
@@ -161,10 +161,10 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     private val aDayLater get() = mikvahAt("2026-12-11T19:00:00Z")
     private val atNight get() = mikvahAt("2026-12-11T00:14:00Z")
 
-    private fun date(night: LocalDate) = composed { keep -> keep(shortDateText(night)) }
+    private fun date(night: LocalDate) = read { shortDateText(night) }
 
     /** [day]'s date without its weekday, as it stands under a name that has it. */
-    private fun dayMonth(day: LocalDate) = composed { keep -> keep(dayMonthText(day)) }
+    private fun dayMonth(day: LocalDate) = read { dayMonthText(day) }
 
     /** [night] as [name] has it: Tonight or Last night, with its date. */
     private fun named(
@@ -179,10 +179,9 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     ): String = string(line, nightfallText(night), brooklyn.label!!)
 
     /** Nightfall of [night] as the app says it. */
-    private fun nightfallText(night: LocalDate) =
-        composed { keep -> keep(timeText(nightfall(night).roundedLater(), brooklyn.timeZone)) }
+    private fun nightfallText(night: LocalDate) = read { timeText(nightfall(night).roundedLater(), brooklyn.timeZone) }
 
-    private fun weekday(day: LocalDate) = composed { keep -> keep(weekdayText(day.dayOfWeek)) }
+    private fun weekday(day: LocalDate) = read { weekdayText(day.dayOfWeek) }
 
     private fun assertSays(
         model: AppModel,
@@ -258,7 +257,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
         assertSays(
             mikvahAt("2026-12-13T14:00:00Z"),
             string(Res.string.hint_which_night),
-            composed { keep -> keep(onahOf(friday, Onah.NIGHT)) },
+            read { onahOf(friday, Onah.NIGHT) },
             dayMonth(friday),
             string(Res.string.entry_last_night),
             date(shabbos),
@@ -279,7 +278,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     private fun saysSunset(model: AppModel): Boolean {
         val draft = assertNotNull(model.entry.draft)
         val sunset = model.calendar.sunset(model.calendar.entryDay(draft.type, draft.at, draft.place), draft.place)
-        val time = composed { keep -> keep(timeText(sunset, brooklyn.timeZone)) }
+        val time = read { timeText(sunset, brooklyn.timeZone) }
         val line = string(Res.string.entry_sunset_today, time, brooklyn.label!!)
         return line in textsDrawn { EntryShot(model) }
     }
@@ -308,8 +307,8 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
         val asked = nowOrEarlier
         val draft = assertNotNull(asked.entry.draft)
         val (time, dated) =
-            composed { keep ->
-                keep(timeText(draft.at, brooklyn.timeZone) to dateTimeText(draft.at, brooklyn.timeZone))
+            read {
+                timeText(draft.at, brooklyn.timeZone) to dateTimeText(draft.at, brooklyn.timeZone)
             }
         assertSays(asked, string(Res.string.entry_now), time)
         val nextDay = sampleModel(Instant.parse("2026-12-13T13:00:00Z"))
@@ -481,7 +480,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     fun theDaysCardGivesTheMikvahNoTime() {
         val model = beforeNightfall.apply { entry.submit() }
         val day = assertNotNull(model.calendar.day(thursday, now = Instant.parse("2026-12-10T19:00:00Z")))
-        val before = composed { keep -> keep(timeText(nightfall(thursday), brooklyn.timeZone)) }
+        val before = read { timeText(nightfall(thursday), brooklyn.timeZone) }
         val texts = textsDrawn { DayCardContent(day, {}, {}, {}) }
         assertEquals(emptyList(), texts.filter { before in it })
         assertEquals(1, texts.count { nightfallText(thursday) in it }, "$texts")

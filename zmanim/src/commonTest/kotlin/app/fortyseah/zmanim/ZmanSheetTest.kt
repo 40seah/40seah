@@ -1,8 +1,11 @@
 package app.fortyseah.zmanim
 
+import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.at
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -122,5 +125,36 @@ class ZmanSheetTest {
         val sheet = sheet(LuachZman.LATEST_SHEMA, "2026-12-27T07:30")
         assertNull(sheet.mine.away)
         assertTrue((sheet.earlier + sheet.others).all { it.away == null })
+    }
+
+    /** Shabbos ends at the later of tzeis and 8.5 degrees; in Fairbanks in June the sun does not reach those. */
+    @Test
+    fun aHavdalahIsByTzeisOnlyWhereThatIsNotTheEarlier() {
+        fun havdalah(
+            tzeis: String,
+            place: Place,
+            shabbos: LocalDate,
+        ): ZmanFact {
+            val rules = gra.rules.copy(nightfall = decodeTwilight("shita:$tzeis"))
+            val noon = shabbos.atTime(12, 0).toInstant(place.timeZone)
+            return HalachicClock(rules).zmanSheet(Zman.HAVDALAH, shabbos, place, noon, shitos).mine
+        }
+        val winter = LocalDate(2026, 12, 26)
+        val cases =
+            listOf(
+                Triple("72-minutes", "72-minutes", "2026-12-26T17:47"),
+                Triple("8.5-degrees", "8.5-degrees", "2026-12-26T17:21"),
+                Triple("6-degrees", null, "2026-12-26T17:21"),
+            )
+        for ((tzeis, by, at) in cases) {
+            val fact = havdalah(tzeis, brooklyn, winter)
+            assertEquals(by, fact.shita?.key, tzeis)
+            assertEquals(brooklyn.at(at), fact.at, tzeis)
+            assertFalse(fact.hasChoice, "it has no shitos of its own")
+        }
+        val north = havdalah("72-minutes", TestPlaces.fairbanks, LocalDate(2027, 6, 19))
+        assertEquals("72-minutes", north.shita?.key)
+        assertTrue(north.isReached, "his tzeis is a time of its own, though 8.5 degrees are not reached")
+        assertFalse(havdalah("8.5-degrees", TestPlaces.fairbanks, LocalDate(2027, 6, 19)).isReached)
     }
 }

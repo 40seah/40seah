@@ -37,9 +37,9 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
-import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.isDescribedFrom
 import app.fortyseah.screenkit.pixelsOf
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
@@ -174,7 +174,7 @@ class TabsScreenshotTest : ScreenshotTests() {
             lightAndDark("calendar-ring-$suffix", rtl, read = { palette, image ->
                 assertTrue(image.shows(palette.status.niddahText), "in $suffix")
             }, content = page)
-            val names = composed { keep -> keep(ringed.map { shortDateText(it) }) }
+            val names = read { ringed.map { shortDateText(it) } }
             for (window in listOf(TestWindow.PHONE, TestWindow.TINY, TestWindow.TABLET)) {
                 val name = "calendar-ring-$suffix-${window.name.lowercase()}"
                 drawnWhole(name, window, rtl, asPage = true, check = { scene ->
@@ -539,7 +539,7 @@ class TabsScreenshotTest : ScreenshotTests() {
             lightAndDark("today-after-sunset-$suffix", rtl, content = todayPage)
             lightAndDark("week-at-night-$suffix", rtl, content = week)
             onSheet("day-card-at-night-$suffix", rtl) { DayCardContent(ahead, {}, {}, {}) }
-            val day = string(Res.string.bedikah_week_day, "5", composed { it(shortDateText(LocalDate(2026, 12, 8))) })
+            val day = string(Res.string.bedikah_week_day, "5", read { shortDateText(LocalDate(2026, 12, 8)) })
             for (page in listOf(todayPage, week)) assertTrue(day in textsDrawn(content = page), "$day in $suffix")
         }
     }
