@@ -4,7 +4,7 @@ import app.fortyseah.design.res.save
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.screenkit.AppScene
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
@@ -103,7 +103,7 @@ class SavedPagesTest {
                 Res.string.past_not_yet,
                 DesignRes.string.save,
             ).map(::string)
-        val rows = composed { keep -> keep(listOf(first, added).map { shortDateText(it) }) }
+        val rows = read { listOf(first, added).map { shortDateText(it) } }
         val (saved, unsaved) = rows
         // The date picker's own name for the day, in the phone's language.
         val day = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).format(added.toJavaLocalDate())

@@ -573,7 +573,8 @@ beside its own.
 - `MinhagGroup.title`: a `MinhagGroup`'s name, "Ashkenazi": the heading over its minhagim, or its row and its page.
 - `aboutText`: what a luach time is, and on which days it comes (`zman_dawn_about`), in the app's own words.
 - `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
-- `timeNote`: what is said beside a time: why it has none, or the date of one that is not on the day's own.
+- `timeNote`: what is said beside a time: why it has none, or the date of one that is not on the day's own. Given a
+  `ZmanFact`, also why another time stands in place of one that the sun does not reach.
 - `noTimeText`: why a time does not come where the sun does not rise, set or go down far enough.
 - `otherDateText`: the date alone, for a time that is not on the day's own.
 - `timeOrDash`: a clock time, or a dash where the day has none.
@@ -704,7 +705,9 @@ These are for a notification's wording, outside any screen, and for Today's noti
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ZmanimPages.kt` _(selected)_
 
 - `presetText`: a preset's name with how many of its zmanim he changed, "Gra, 2 changed".
-- `ShitaRows`: a zman's shitos to pick from, each with its time today; his own page and an alert's show the same.
+- `ShitaRows`: a zman's shitos to pick from, each with its time on a day; his own page and an alert's show the same.
+- `rememberCanGoByHeight`: whether netz and shkiah can go by the height of his town; null until it was read.
+- `OnDayShown`: a page's times for the day of the sheet it was opened from, under that date, or for today.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/HelpPages.kt` _(selected)_
 
@@ -1285,7 +1288,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanSheetPage.kt` _(selected)_
 
 - `ZmanSheetPage`: the sheet of one zman: its time by the user's shita and by the others, and how it moved since the day
-  before. What an app adds at its foot is passed in.
+  before. What opens the setting of the user's own, and what an app adds at its foot, are passed in.
 - `OtherShitos`: a zman's shitos that are not the usual ones, folded under how many there are.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanimSettings.kt` _(selected)_
@@ -1293,7 +1296,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 The Zmanim settings page. It only shows: the app that hosts it saves each change and adds its own notes.
 
 - `ZmanimSettingsPage`: the calendar's times, then a row or switch for each luach time the app offers.
-- `ZmanimCard`, `zmanimCardTitle`: the card a row opens, by its zmanim table key, and its title.
+- `ZmanimCard`, `zmanimCardTitle`: the card a row opens, by its zmanim table key, and its title. Candle lighting's shows
+  the time of this Friday, or says what it is given.
 - `CalendarTimeRows`: a row for each of the calendar's times with its value; the Custom page uses it too.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/LocationChoices.kt`
@@ -1367,7 +1371,7 @@ The Zmanim settings page. It only shows: the app that hosts it saves each change
 ### `zmanimApp/src/main/kotlin/app/fortyseah/zmanim/android/widget/Composed.kt`
 
 - `composed`: what a composable gives, read once with no screen open, such as `faces`. For Android's own drawing, which
-  no screen shows; a test on the JVM has `:screenkit`'s.
+  no screen shows; a test on the JVM has `:screenkit`'s `read`.
 
 ## Places, zmanim, engine and storage
 
@@ -1424,6 +1428,7 @@ The Zmanim settings page. It only shows: the app that hosts it saves each change
   an evening is `HalachicClock`'s `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`. A fast (`isFast`), the `Omer`,
   Chanukah (`dayOfChanukah`), Shabbos Mevorchim with the `comingMolad`, Vesein Tal Umatar and the day's learning
   (`reading`) are here too; from when until when is below.
+- `DayZmanim.endsAtNightfall`: whether havdalah is at tzeis that day. Nothing else compares the two.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Observances.kt`
 
@@ -1566,12 +1571,12 @@ keep the exact moment.
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimTable.kt`
 
 - `CalendarTime`, `stored`, `read`, `measure`, `of`: the times the calendar counts by that can be set, each a row of the
-  table. A new one is one entry here and its strings; its value on screen is `measureText(time.measure(rules))`.
+  table, found by its key or by its `Zman`. A new one is one entry here and its strings; its value on screen is `measureText(time.measure(rules))`.
 - `ZmanimTable`: where each time's choice is stored, one row per time under `zman.`, and only when it differs from
   the starting value, for the calendar's times her minhag's.
 - `timeRules`, `rows`: the calendar's times from their rows over her minhag's, and back.
 - `unlike`: the calendar's times that two have differently.
-- `key`, `zmanOf`, `shitos`: a luach time's row, and the shitos it holds.
+- `key`, `zmanOf`, `dayZmanOf`, `shitos`: a luach time's row, the zman of it and of any row, and the shitos it holds.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/KosherZmanim.kt` _(selected)_
 
@@ -2546,7 +2551,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   and the buttons.
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
-- `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
+- `read`: what a composable gives, such as a text, read once off screen.
+- `composed`: composes something once off screen and hands back the last value it kept, such as a size once drawn.
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there, on the
   thread Compose tidies its scenes on.
 - `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
@@ -2609,9 +2615,13 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
 - `goBy`: has it go by one shita of a zman, by its key.
 - `goByHeightOf`: has it go by a town and its height.
-- `onScreen`: that app on screen while a test works it.
+- `readTheCityList`: has the city list ready, so that a page on screen reads a height from it by itself.
+- `bySeaLevel`, `byHeightOfTzfat`: the two that netz and shkiah can go by in Tzfat, as he reads them.
+- `onScreen`, `onSheet`, `onPageOf`: that app on screen while a test works it; with the sheet of a zman open; with the
+  page that sets it open.
+- `assertNoPageOpen`: no page is open over Today.
 - `named`: draws a page with the app's own names of the zmanim, as every one of its screens has, nothing moving unless asked.
-- `showing`: one of its cards, as a page for `named`.
+- `showing`: one of its pages, for `named`.
 - `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, nothing moving, on a `WHOLE_PAGE`
   if asked; `risen` raises a sheet whole, and `timesAtTheEnd` checks that every time on a page stands at the end of its
   row.

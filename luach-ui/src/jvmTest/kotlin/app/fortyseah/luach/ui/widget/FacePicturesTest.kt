@@ -14,7 +14,7 @@ import app.fortyseah.design.theme.color
 import app.fortyseah.luach.ui.TestApp
 import app.fortyseah.luach.ui.theme.SKY
 import app.fortyseah.luach.ui.theme.SkyLight
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.zmanim.Sky
 import app.fortyseah.zmanim.Today
@@ -42,7 +42,7 @@ class FacePicturesTest {
     ) = drawn { iconPicture(icon, ICON, isRtl) }
 
     /** On the desktop there are no pictures before a scene is open. */
-    private fun drawn(picture: () -> ImageBitmap): PixelMap = composed { keep -> keep(picture().toPixelMap()) }
+    private fun drawn(picture: () -> ImageBitmap): PixelMap = read { picture().toPixelMap() }
 
     private fun PixelMap.where(holds: (Int, Int) -> Boolean): List<IntOffset> =
         (0..<height).flatMap { y -> (0..<width).filter { x -> holds(x, y) }.map { IntOffset(it, y) } }

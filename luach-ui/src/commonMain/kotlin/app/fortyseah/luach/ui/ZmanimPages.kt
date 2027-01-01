@@ -2,7 +2,10 @@ package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.ActionRow
 import app.fortyseah.design.parts.ChoiceRow
@@ -20,6 +23,7 @@ import app.fortyseah.design.res.setup_later_in_settings
 import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.onOff
+import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.LineIcon
@@ -40,6 +44,7 @@ import app.fortyseah.luach.ui.res.tzeis_shabbos
 import app.fortyseah.luach.ui.res.undo
 import app.fortyseah.luach.ui.res.zman_changed
 import app.fortyseah.luach.ui.res.zmanim_lead
+import app.fortyseah.luach.ui.text.namedText
 import app.fortyseah.luach.ui.text.namedTimeText
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarTime
@@ -47,7 +52,6 @@ import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.SunDay
-import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.measure
@@ -180,29 +184,54 @@ internal fun ZmanimPage(
             onClick = { model.pages.push(LuachPage.Card.CHANUKAH) },
         )
     }
-    NetzAndShkiah(model, place, today)
+    // Where the height changes nothing there is nothing to pick.
+    if (model.rememberCanGoByHeight(place) == true) {
+        NetzAndShkiah(model, place, today, stringResource(Res.string.netz_and_shkiah))
+    }
     HelpRow(model, HelpTopic.ROUNDING)
 }
 
-/** Whether netz and shkiah are at sea level or from the height of his town, each with its times [today]. */
+/** A page's [content] for the day of the sheet it was opened from, which it then says, or for [today]. */
 @Composable
-private fun NetzAndShkiah(
+internal fun OnDayShown(
+    model: LuachModel,
+    today: LocalDate,
+    content: @Composable (LocalDate) -> Unit,
+) {
+    val opened = model.openZman?.second
+    opened?.let { Note(shortDateText(it)) }
+    content(opened ?: today)
+}
+
+/** Whether netz and shkiah can go by the height of [place]; null until that was read. */
+@Composable
+internal fun LuachModel.rememberCanGoByHeight(place: Place): Boolean? {
+    var isRead by remember(place) { mutableStateOf(false) }
+    LaunchedEffect(place) {
+        learnHeight(place)
+        isRead = true
+    }
+    val can = remember(revision, place) { shitos.canGoByHeight(place) }
+    return can.takeIf { can || isRead }
+}
+
+/** Whether netz and shkiah are at sea level or from the height of his town, each with its times on [date]. */
+@Composable
+internal fun NetzAndShkiah(
     model: LuachModel,
     place: Place,
-    today: LocalDate,
+    date: LocalDate,
+    title: String?,
 ) {
     val shitos = model.shitos
-    LaunchedEffect(place) { model.learnHeight(place) }
     val clocks = remember(model.revision) { listOf(false, true).associateWith(shitos::clock) }
-    // Where the height changes nothing there is nothing to pick.
-    if (clocks.getValue(true).heightOf(place) == null) return
     Choices(
         clocks.keys.toList(),
         remember(model.revision) { shitos.byHeight },
         { howText(checkNotNull(howOf(Zman.SUNRISE, null, clocks.getValue(it), place))) },
-        title = stringResource(Res.string.netz_and_shkiah),
+        title = title,
         note = {
-            val times = remember(clocks, place, today) { clocks.getValue(it).sunDay(today, place).times }
+            val times = remember(clocks, place, date) { clocks.getValue(it).sunDay(date, place).times }
             listOf(Zman.SUNRISE, Zman.SUNSET)
                 .map { namedTimeText(it.title, timeOrDash(it.on(times), place.timeZone)) }
                 .joinToString("\n")
@@ -260,37 +289,57 @@ internal fun ZmanPage(
     if (key == CalendarTime.CANDLE_LIGHTING.key) {
         val rules = remember(model.revision) { shitos.rules }
         val note = chosenText(shitos, key, place)
-        ZmanimCard(key, rules, emptyMap(), emptyMap(), place, now, note, shitos::saveRules, onShitos = { _, _ -> })
+        val ofSheet =
+            model.openZman?.second?.let { day ->
+                // What the sheet has, in its words.
+                val fact =
+                    remember(day, model.revision, place, now) { model.zmanFacts(place, now)(Zman.CANDLE_LIGHTING, day) }
+                namedText(shortDateText(day), timeAndNote(fact.at, place, timeNote(fact, place)))
+            }
+        ZmanimCard(
+            key,
+            rules,
+            emptyMap(),
+            emptyMap(),
+            place,
+            now,
+            note,
+            shitos::saveRules,
+            onShitos = { _, _ -> },
+            candlesGive = ofSheet,
+        )
         return
     }
     val choice = remember(key, model.revision) { shitos.choice(key) }
-    when (val zman = choice.zman) {
-        is Zman -> Note(stringResource(Res.string.tzeis_shabbos, measureText(ZmanimPreset.END_OF_SHABBOS.measure)))
-        is LuachZman -> if (zman.isOccasional) Note(aboutText(zman))
-    }
-    ChoiceSection {
-        if (choice.canBeOff) {
-            ChoiceRow(onOff(false), selected = choice.chosen == null, onClick = { shitos.choose(choice, null) })
+    OnDayShown(model, place.dateOf(now)) { date ->
+        when (val zman = choice.zman) {
+            is Zman -> Note(stringResource(Res.string.tzeis_shabbos, measureText(ZmanimPreset.END_OF_SHABBOS.measure)))
+            is LuachZman -> if (zman.isOccasional) Note(aboutText(zman))
         }
-        ShitaRows(model, choice, choice.chosen, place, place.dateOf(now)) { shitos.choose(choice, it) }
+        ChoiceSection {
+            if (choice.canBeOff) {
+                ChoiceRow(onOff(false), selected = choice.chosen == null, onClick = { shitos.choose(choice, null) })
+            }
+            ShitaRows(model, choice, choice.chosen, place, date) { model.choose(choice, it, date, place) }
+        }
     }
 }
 
-/** The shitos of [choice] to pick from, the [picked] and the common ones first, each with its time [today]. */
+/** The shitos of [choice] to pick from, the [picked] and the common ones first, each with its time on [date]. */
 @Composable
 internal fun ShitaRows(
     model: LuachModel,
     choice: ZmanChoice,
     picked: Shita?,
     place: Place,
-    today: LocalDate,
+    date: LocalDate,
     onPick: (Shita) -> Unit,
 ) {
     val times =
-        remember(choice, place, today) { model.shitos.times(choice, choice.common + choice.others, today, place) }
+        remember(choice, place, date) { model.shitos.times(choice, choice.common + choice.others, date, place) }
     // The one he comes with stays at the top while he picks, so that no row moves under his finger.
     val his = remember(choice.zman) { listOfNotNull(picked) }
-    val sun = model.rememberSun(place, today).kind
+    val sun = model.rememberSun(place, date).kind
 
     @Composable
     fun ShitaRow(shita: Shita) {
@@ -298,7 +347,13 @@ internal fun ShitaRows(
         val said =
             listOfNotNull(
                 if (shita == choice.chosen) stringResource(ZmanimRes.string.zman_yours) else null,
-                if (at == null && choice.zman.isOccasional) null else timeOrWhyNone(at, today, place, sun),
+                if (at == null &&
+                    choice.zman.isOccasional
+                ) {
+                    null
+                } else {
+                    timeAndNote(at, place, timeNote(at, date, place, sun))
+                },
                 warningText(shita.warning),
             )
         ChoiceRow(shitaText(shita), shita == picked, onClick = { onPick(shita) }, note = dateLineOrNull(said))
@@ -312,14 +367,13 @@ internal fun ShitaRows(
     OtherShitos((choice.others - his.toSet()).size) { Rows(choice.others) }
 }
 
-/** The time [at] and what is said beside it, for a row that has no column of times. */
+/** The time [at] and the [note] beside it, for a row that has no column of times; one of the two at least. */
 @Composable
-private fun timeOrWhyNone(
+private fun timeAndNote(
     at: Instant?,
-    date: LocalDate,
     place: Place,
-    sun: SunKind?,
-): String? = dateLineOrNull(listOfNotNull(at?.let { timeText(it, place.timeZone) }, timeNote(at, date, place, sun)))
+    note: String?,
+): String = dateLineText(listOfNotNull(at?.let { timeText(it, place.timeZone) }, note))
 
 /** When Chanukah candles are lit on a weekday, each choice with its time today. */
 @Composable
@@ -335,7 +389,10 @@ internal fun ChanukahPage(
         ChanukahLighting.entries,
         remember(model.revision) { shitos.chanukah },
         { howText(it.how) },
-        note = { timeOrWhyNone(it.on(day.times), today, place, day.kind) },
+        note = {
+            val at = it.on(day.times)
+            timeAndNote(at, place, timeNote(at, today, place, day.kind))
+        },
         onPick = { shitos.chanukah = it },
     )
     HelpRow(model, HelpTopic.CHANUKAH)

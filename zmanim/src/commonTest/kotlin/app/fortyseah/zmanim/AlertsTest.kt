@@ -123,6 +123,15 @@ class AlertsTest {
         assertFalse(lit.isMotzeiShabbos)
     }
 
+    /** In Fairbanks in June the sun reaches his 72 minutes after shkiah, and not 8.5 degrees. */
+    @Test
+    fun aHavdalahAtHisTzeisRingsAlsoWhereTheSunDoesNotReachItsOwnDegrees() {
+        val late = HalachicClock(gra.rules.copy(nightfall = decodeTwilight("shita:72-minutes")))
+        val from = "2027-06-19T12:00"
+        val ring = rings(alert(Zman.HAVDALAH, 0), from, TestPlaces.fairbanks, clock = late).first()
+        assertEquals(LocalDate(2027, 6, 20), TestPlaces.fairbanks.dateOf(ring.at))
+    }
+
     @Test
     fun aZmanOfSomeDaysRingsOnThoseAlone() {
         val burning = alert(LuachZman.LATEST_BURNING_CHAMETZ)
@@ -342,7 +351,7 @@ class AlertsTest {
     @Test
     fun theOmersLastMinuteIsNetzWhereAlosIsBeforeTzeis() {
         val kemi = TestPlaces.kemi
-        val late = TwilightRule.ByShita(checkNotNull(TZEIS_SHITOS.of("120-minutes")))
+        val late = decodeTwilight("shita:120-minutes")
         val clock = HalachicClock(TimeRules(nightfall = late))
         val shitos = his + shitosBy("120-minutes", LuachZman.DAWN)
         val from = kemi.at("2027-05-24T12:00")

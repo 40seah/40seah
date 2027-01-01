@@ -19,11 +19,11 @@ import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
-import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.performNamed
 import app.fortyseah.screenkit.placedNodes
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.texts
@@ -120,18 +120,16 @@ class ShailahScreenshotTest : ScreenshotTests() {
         // Niddah, swiped, asks first with what it would change.
         val shailah = open.first()
         val effect =
-            composed { keep ->
-                keep(
-                    answerEffect(
-                        ShailahOutcome.NIDDAH,
-                        shailah.at,
-                        shailah.place,
-                        brooklyn,
-                        shailah,
-                    ) {
-                        model.shailahs.previewAnswer(shailah.id, ShailahOutcome.NIDDAH)
-                    },
-                )
+            read {
+                answerEffect(
+                    ShailahOutcome.NIDDAH,
+                    shailah.at,
+                    shailah.place,
+                    brooklyn,
+                    shailah,
+                ) {
+                    model.shailahs.previewAnswer(shailah.id, ShailahOutcome.NIDDAH)
+                }
             }
         val niddah = string(Res.string.answer_niddah)
         val asked =
@@ -236,12 +234,10 @@ class ShailahScreenshotTest : ScreenshotTests() {
             val card = textsDrawn { DayCardContent(day, {}, {}, {}) }
             assertEquals(1, card.count { it.endsWith(end) }, "on the day's card in $tag: $card")
             val effect =
-                composed { keep ->
-                    keep(
-                        answerEffect(ShailahOutcome.NIDDAH, at, jerusalem, brooklyn, there) {
-                            model.shailahs.previewAnswer(there.id, ShailahOutcome.NIDDAH)
-                        },
-                    )
+                read {
+                    answerEffect(ShailahOutcome.NIDDAH, at, jerusalem, brooklyn, there) {
+                        model.shailahs.previewAnswer(there.id, ShailahOutcome.NIDDAH)
+                    }
                 }
             assertTrue(effect.first().endsWith(end), "what Niddah counts as in $tag: $effect")
             assertTrue(effect.drop(1).none { it.endsWith(end) }, "what follows it in $tag: $effect")
@@ -350,12 +346,10 @@ class ShailahScreenshotTest : ScreenshotTests() {
     fun oneEffectNamesAPlaceWithNoNameOneWay() {
         val unnamed = brooklyn.copy(label = null)
         val effect =
-            composed { keep ->
-                keep(
-                    answerEffect(ShailahOutcome.NIDDAH, now, unnamed, unnamed, null) {
-                        model.shailahs.previewDraft(newShailah.copy(place = unnamed))
-                    },
-                )
+            read {
+                answerEffect(ShailahOutcome.NIDDAH, now, unnamed, unnamed, null) {
+                    model.shailahs.previewDraft(newShailah.copy(place = unnamed))
+                }
             }
         val here = string(ZmanimRes.string.place_current)
         assertTrue(effect.first().endsWith(" · $here"), "$effect")

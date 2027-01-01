@@ -35,7 +35,7 @@ import app.fortyseah.luach.ui.today.TodayBanner
 import app.fortyseah.luach.ui.today.TodayTab
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.ScreenshotTests
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.testing.LEADING_MATTERS
@@ -81,8 +81,6 @@ class FacesTest : ScreenshotTests(::luachPalette) {
 
     private fun LuachModel.faces(place: Place = brooklyn): Faces =
         checkNotNull(read { faces(glance(place), place, shitos.chanukah) })
-
-    private fun <T> read(text: @Composable () -> T): T = composed { keep -> keep(text()) }
 
     /** The texts of the card that leads the banner, drawn alone. */
     private fun LuachModel.leadingCard(): List<String> {

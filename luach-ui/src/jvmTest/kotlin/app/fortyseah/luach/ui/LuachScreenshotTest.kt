@@ -3,7 +3,6 @@ package app.fortyseah.luach.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
-import app.fortyseah.design.parts.CardPage
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_zman
 import app.fortyseah.luach.ui.res.help_compass_phone_title
@@ -41,7 +40,6 @@ import app.fortyseah.zmanim.ui.res.shita_ateret_torah
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zmanim_options
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
@@ -61,7 +59,7 @@ class LuachScreenshotTest : LuachScreenshots() {
     @Test
     fun theAppDrawsInEveryLanguageAndTheme() =
         inEveryLanguage { suffix, rtl ->
-            val pages = LuachTab.entries.map(LuachPage::Home) + LuachPage.Card.entries
+            val pages = LuachTab.entries.map(LuachPage::Home) + LuachPage.Card.entries - LuachPage.Card.NETZ_AND_SHKIAH
             pages.forEach { page ->
                 val name = if (page is LuachPage.Home) "tab-${page.tab}" else "card-$page"
                 app("${name.lowercase()}-$suffix", rtl, model(page))
@@ -84,6 +82,12 @@ class LuachScreenshotTest : LuachScreenshots() {
             app("tab-zmanim-height-$suffix", rtl, erevShabbosOnAMountain(), height = WHOLE_PAGE)
             val sheet = erevShabbosOnAMountain().apply { openZman = Zman.SUNSET to LocalDate(2027, 1, 1) }
             app("sheet-height-$suffix", rtl, sheet)
+            for (tzeis in listOf("72-minutes", "6-degrees")) {
+                val havdalah = model(now = "2026-12-26T12:00").apply { goBy(tzeis) }
+                havdalah.openZman = Zman.HAVDALAH to LocalDate(2026, 12, 26)
+                app("sheet-havdalah-$tzeis-$suffix", rtl, havdalah)
+            }
+            OF_SHEETS.keys.forEach { app("$it-of-a-sheet-$suffix", rtl, ofASheet(it)) }
             app("compass-turned-$suffix", rtl, turned(), height = WHOLE_PAGE)
             app("compass-to-mizrach-$suffix", rtl, turned(90f, isRough = false), height = WHOLE_PAGE)
             // From here Yerushalayim is the large mark, and the other stands where the dial has a letter.
@@ -157,11 +161,12 @@ class LuachScreenshotTest : LuachScreenshots() {
         )
     }
 
-    @Composable
-    private fun AlertCard(
-        model: LuachModel,
-        page: LuachPage.OfAlert,
-    ) = CardPage(stringResource(page.title), {}) { AlertPage(model, page, brooklyn, model.now()) }
+    /** The page that the sheet called [name] in [OF_SHEETS] opens, in a town where he can go by its height, and does. */
+    private fun ofASheet(name: String) =
+        onAMountain(LuachPage.Home(LuachTab.ZMANIM)).apply {
+            openZman = OF_SHEETS.getValue(name)
+            pages.push(openZman!!.first.setting!!)
+        }
 
     private fun of(zman: DayZman) = ALERTS.first { it.of == AlertOf.OfZman(zman) }
 
@@ -214,7 +219,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                     it.tapInPullDown(string(ZmanimRes.string.zmanim_options), timeLeft, it.settle(0))
                 }
                 val newAlert = LuachPage.OfAlert(ALERTS.first(), isNew = true)
-                whole("alert-picker", model(), page = { AlertCard(it, newAlert) }) {
+                whole("alert-picker", model(), page = showing(newAlert)) {
                     risen(it, it.tapText(string(Res.string.alert_zman), it.settle(0)))
                 }
                 whole("height", onAMountain(), page = showing(LuachPage.Card.ZMANIM, tzfat)) {
@@ -234,7 +239,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                         .shitos
                         .choice(plag)
                         .others.size
-                whole("all-shitos", model(), page = { CardPage("", {}) { ZmanPage(it, plag, brooklyn, it.now()) } }) {
+                whole("all-shitos", model(), page = showing(LuachPage.OfZman(plag))) {
                     it.tapText(string(ZmanimRes.string.zman_all_shitos, "$others"), it.settle(0))
                 }
             }
@@ -252,6 +257,8 @@ class LuachScreenshotTest : LuachScreenshots() {
                 "never-rises" to ("2026-12-21T08:00" to tromso),
                 "always-dark" to ("2026-12-21T08:00" to nearThePole),
             )
+        // Of candle lighting, + has no room at the largest text.
+        val ofSheets = (OF_SHEETS.keys - "candles").associate { "$it-of-a-sheet" to ofASheet(it) }
         wholeInEveryWindow(
             "tab",
             days.mapValues { (_, day) -> zmanim(day.first, day.second) } +
@@ -262,18 +269,8 @@ class LuachScreenshotTest : LuachScreenshots() {
                 listOf(LuachPage.Card.ZMANIM, LuachPage.Card.CHANUKAH, LuachPage.Card.HELP).associate { card ->
                     "$card".lowercase() to named(onAMountain(), page = showing(card, tzfat))
                 } +
-                alertPages().mapValues { (_, model) ->
-                    named(model) {
-                        when (val page = it.pages.pages.last()) {
-                            is LuachPage.OfAlert -> {
-                                AlertCard(it, page)
-                            }
-
-                            else -> {
-                                showing(page as LuachPage.Card)(it)
-                            }
-                        }
-                    }
+                (alertPages() + ofSheets).mapValues { (_, model) ->
+                    named(model, page = showing(model.pages.pages.last(), model.locations.place!!))
                 } +
                 mapOf(
                     "compass" to named(turned(), page = showing(LuachPage.Card.COMPASS)),
@@ -283,13 +280,13 @@ class LuachScreenshotTest : LuachScreenshots() {
                 ) +
                 HelpTopic.entries.associate { topic ->
                     "help-${topic.name.lowercase()}" to
-                        named(model()) { CardPage(stringResource(topic.title), {}) { HelpPage(topic) } }
+                        named(model(), page = showing(LuachPage.Help(topic)))
                 },
         ) { name, window, fontScale, scene ->
             // The largest text on the smallest phone leaves some words no room beside a time.
             val hasRoom = window != TestWindow.TINY || fontScale < LARGEST_FONT
             // A choice has a radio button at its end, and its time in its note.
-            val isChoice = "chanukah" in name || "by-another" in name || "off-zman" in name
+            val isChoice = "chanukah" in name || "by-another" in name || "off-zman" in name || "of-a-sheet" in name
             if (hasRoom && !isChoice) timesAtTheEnd(name, scene)
         }
     }
@@ -300,6 +297,18 @@ class LuachScreenshotTest : LuachScreenshots() {
     ) = named(model(now = now, place = place)) { ZmanimTab(it, place, it.now(), Modifier) }
 
     private companion object {
+        val JUNE = LocalDate(2027, 6, 10)
+
+        /** Sheets whose pages differ, each of a day that is not today. */
+        val OF_SHEETS: Map<String, Pair<DayZman, LocalDate>> =
+            mapOf(
+                "zman" to (LuachZman.DAWN to JUNE),
+                "tzeis" to (Zman.NIGHTFALL to JUNE),
+                "netz" to (Zman.SUNRISE to JUNE),
+                "candles" to (Zman.CANDLE_LIGHTING to LocalDate(2027, 4, 21)),
+                "kiddush-levana" to (LuachZman.EARLIEST_KIDDUSH_LEVANA to LocalDate(2027, 1, 14)),
+            )
+
         /** One of each kind that Alerts lists: by his shita and by another, off, of a zman that is off, and never ringing. */
         val ALERTS: List<Alert> =
             listOf(

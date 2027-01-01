@@ -56,6 +56,9 @@ class ShitosKeeper(
     /** Whether netz and shkiah go by the height of his town, wherever it has one to go by. */
     var byHeight: Boolean by settings.switch(LuachSetting.BY_HEIGHT, atFirst = false)
 
+    /** Whether [place] has a height that netz and shkiah can go by, once it was read for it. */
+    internal fun canGoByHeight(place: Place): Boolean = clock(byHeight = true).heightOf(place) != null
+
     /** The height of the last place it was read for, so that his alerts need not open the city list. */
     internal val height: PlaceHeight? by store.kept {
         val meters = settings.text(LuachSetting.HEIGHT)?.toIntOrNull()
@@ -89,8 +92,7 @@ class ShitosKeeper(
     fun saveRules(rules: TimeRules) = settings.saveRows(ZmanimTable.rows(rules, preset.rules), ::TimeSetting)
 
     /** The choice of the zman with this zmanim table [key], as it stands. */
-    internal fun choice(key: String): ZmanChoice =
-        checkNotNull(choice(if (key == CalendarTime.NIGHTFALL.key) Zman.NIGHTFALL else ZmanimTable.zmanOf(key)))
+    internal fun choice(key: String): ZmanChoice = checkNotNull(choice(ZmanimTable.dayZmanOf(key)))
 
     /** The choice of [zman]; null for one that has no shitos. */
     internal fun choice(zman: DayZman): ZmanChoice? =

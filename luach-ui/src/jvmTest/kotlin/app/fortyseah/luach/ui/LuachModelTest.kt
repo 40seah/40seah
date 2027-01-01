@@ -24,13 +24,12 @@ import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
-import app.fortyseah.zmanim.TZEIS_SHITOS
-import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.decodeTwilight
 import app.fortyseah.zmanim.eveningBefore
 import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.plusDays
@@ -240,7 +239,7 @@ class LuachModelTest {
     private fun LuachModel.howOf(zman: StringResource): How? =
         zmanim(LocalDate(2026, 12, 28), brooklyn).rows.singleOrNull { it.title == zman }?.how
 
-    private fun tzeisBy(key: String) = How.AfterSunset(TwilightRule.ByShita(checkNotNull(TZEIS_SHITOS.of(key))))
+    private fun tzeisBy(key: String) = How.AfterSunset(decodeTwilight("shita:$key"))
 
     @Test
     fun aPresetSetsEveryZmanUntilHeChangesOne() {

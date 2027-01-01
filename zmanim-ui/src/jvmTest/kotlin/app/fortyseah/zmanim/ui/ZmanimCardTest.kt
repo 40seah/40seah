@@ -1,7 +1,7 @@
 package app.fortyseah.zmanim.ui
 
 import app.fortyseah.design.text.timeText
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -9,7 +9,6 @@ import app.fortyseah.testing.everyShita
 import app.fortyseah.testing.offeredShitos
 import app.fortyseah.testing.startingClock
 import app.fortyseah.zmanim.CalendarTime
-import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.model.zmanimDay
 import app.fortyseah.zmanim.ui.res.Res
@@ -32,11 +31,11 @@ class ZmanimCardTest {
     @Test
     fun aCalendarTimesCardSaysTheMinuteThePageDoes() =
         listOf(
-            Triple(CalendarTime.NIGHTFALL, Zman.NIGHTFALL, Res.string.zmanim_tonight),
-            Triple(CalendarTime.CANDLE_LIGHTING, Zman.CANDLE_LIGHTING, Res.string.zmanim_this_friday),
-        ).forEach { (time, zman, note) ->
-            val at = rows.single { it.title == zman.title }.at!!
-            val said = string(note, composed { keep -> keep(timeText(at, brooklyn.timeZone)) })
+            CalendarTime.NIGHTFALL to Res.string.zmanim_tonight,
+            CalendarTime.CANDLE_LIGHTING to Res.string.zmanim_this_friday,
+        ).forEach { (time, note) ->
+            val at = rows.single { it.title == time.zman.title }.at!!
+            val said = string(note, read { timeText(at, brooklyn.timeZone) })
             assertTrue(said in card(time.key), "$said in ${card(time.key)}")
         }
 

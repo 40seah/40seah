@@ -40,7 +40,6 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.SampleFrame
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
-import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.heard
 import app.fortyseah.screenkit.isDescribedFrom
@@ -51,6 +50,7 @@ import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.pageRoom
 import app.fortyseah.screenkit.perform
 import app.fortyseah.screenkit.placedNodes
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.scrollsUpAndDown
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
@@ -252,7 +252,7 @@ class CalendarScreenshotTest : ScreenshotTests() {
                         CalendarScreen(month.first, null, 0, { grid }, {}, view = view)
                     }
                 val name = "calendar-parshiyos-$i-$suffix"
-                val shown = composed { keep -> keep(shabbosos.map { parshaText(it.parsha!!) }) }
+                val shown = read { shabbosos.map { parshaText(it.parsha!!) } }
                 val check = { scene: ImageComposeScene ->
                     scene.assertUnderItsDays(shown, name)
                     if (i == 0) scene.assertShabbosShowsItsCivilDate(grid)
@@ -281,7 +281,7 @@ class CalendarScreenshotTest : ScreenshotTests() {
                 .first()
                 .single { it.date.dayOfWeek == DayOfWeek.SATURDAY }
                 .date
-        val square = composed { it(shortDateText(shabbos)) }
+        val square = read { shortDateText(shabbos) }
         val (squares, numbers) =
             whereDrawn({ isDescribedFrom(it, square) }, { shabbos.day.toString() in textsOf(it) })
         assertTrue(numbers.any { squares.single().contains(it.center) }, "$shabbos shows ${shabbos.day}")
@@ -305,7 +305,7 @@ class CalendarScreenshotTest : ScreenshotTests() {
             // Pesach begins on Wednesday evening April 21, 18 minutes before sunset in Brooklyn.
             val lit = month(4).weeks.flatten().single { it.date == LocalDate(2027, 4, 21) }
             val (at, digits) =
-                composed { keep -> keep(listOf(true, false).map { timeText(assertNotNull(lit.restTime).at, it) }) }
+                read { listOf(true, false).map { timeText(assertNotNull(lit.restTime).at, it) } }
             assertTrue(timed.any { "Candle lighting · $at" in it }, "$timed")
             assertTrue(digits in times - noTimes.toSet(), "$times")
         }
@@ -318,10 +318,10 @@ class CalendarScreenshotTest : ScreenshotTests() {
         val page = @Composable { CalendarScreen(day, null, 0, { plainGrid(it, day) }, {}) }
         whileComposed(TestWindow.PHONE.width, TestWindow.PHONE.height, content = page) { scene ->
             val drawn = scene.settle(0)
-            assertTrue(composed { it(civilMonthYear(today)) } in scene.texts())
+            assertTrue(read { civilMonthYear(today) } in scene.texts())
             day = next
             val _ = scene.settle(drawn)
-            assertTrue(composed { it(civilMonthYear(next)) } in scene.texts(), "${scene.texts()}")
+            assertTrue(read { civilMonthYear(next) } in scene.texts(), "${scene.texts()}")
         }
     }
 

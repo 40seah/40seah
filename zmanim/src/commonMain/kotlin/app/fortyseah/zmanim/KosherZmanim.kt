@@ -74,8 +74,7 @@ class KosherZmanim(
 
                 else -> SunKind.NEVER_RISES
             }
-        return SunDay(
-            kind,
+        val filled =
             times.copy(
                 dawn = times.dawn.takeIf { kind != SunKind.ALWAYS_DARK },
                 dawnIsFallback = times.dawnIsFallback || kind == SunKind.ALWAYS_DARK,
@@ -83,12 +82,17 @@ class KosherZmanim(
                 nightfall = nightfall,
                 havdalah = havdalah,
                 candleLighting = sunset?.let(rules::candleLighting),
-            ),
+            )
+        return SunDay(
+            kind,
+            filled,
             unreached =
                 buildSet {
                     if (neverSets) addAll(listOf(Zman.SUNSET, Zman.CANDLE_LIGHTING))
                     if (kind != SunKind.NEVER_RISES) {
-                        addAll(listOf(Zman.NIGHTFALL, Zman.HAVDALAH).filter { it.on(times) == null })
+                        if (times.nightfall == null) add(Zman.NIGHTFALL)
+                        // At a tzeis that the sun reaches, it is reached too.
+                        if (times.nightfall == null || !filled.endsAtNightfall) add(Zman.HAVDALAH)
                     }
                 },
         )

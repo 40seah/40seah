@@ -68,7 +68,6 @@ import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.Ring
-import app.fortyseah.zmanim.allShitos
 import app.fortyseah.zmanim.ui.text.minutesText
 import app.fortyseah.zmanim.ui.text.shitaText
 import org.jetbrains.compose.resources.stringResource
@@ -172,7 +171,6 @@ internal fun AlertsOfZman(
         stringResource(Res.string.alert_for_zman),
         detail = set.joinToString("\n").ifEmpty { null },
         onClick = {
-            model.openZman = null
             model.pages.push(
                 when (his.size) {
                     0 -> LuachPage.OfAlert(model.newAlert(AlertOf.OfZman(zman)), isNew = true)
@@ -208,7 +206,7 @@ internal fun AlertPage(
     val of = alert.of as? AlertOf.OfZman
     val choice =
         remember(of?.zman, model.revision) {
-            of?.let { model.shitos.choice(it.zman) }?.takeIf { it.zman.allShitos.size > 1 }
+            of?.let { model.shitos.choice(it.zman) }?.takeIf { it.zman.only == null }
         }
     var isByAnother by remember(page, of?.zman) {
         mutableStateOf(choice != null && (of?.shita != null || choice.chosen == null))

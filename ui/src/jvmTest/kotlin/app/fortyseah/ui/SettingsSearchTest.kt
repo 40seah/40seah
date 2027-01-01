@@ -9,7 +9,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.string
 import app.fortyseah.shell.SettingsPage
 import app.fortyseah.shell.res.settings_about
@@ -68,7 +68,7 @@ class SettingsSearchTest : ScreenshotTests() {
     private fun titles(
         query: String,
         on: AppModel = model,
-    ): List<String> = composed { keep -> keep(on.settingsFound(query).orEmpty().map { it.first }) }
+    ): List<String> = read { on.settingsFound(query).orEmpty().map { it.first } }
 
     private fun AppModel.titles() = searchableSettings().map { string(it.title) }
 

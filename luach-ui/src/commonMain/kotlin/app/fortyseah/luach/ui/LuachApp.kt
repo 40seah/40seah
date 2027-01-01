@@ -20,6 +20,7 @@ import app.fortyseah.shell.AppTheme
 import app.fortyseah.shell.PageStack
 import app.fortyseah.shell.WhatsNewSheet
 import app.fortyseah.shell.rememberNow
+import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.TileGroup
 import app.fortyseah.zmanim.ui.ZmanSheetPage
@@ -79,32 +80,10 @@ internal fun AppPages(
     val open = model.pages.pages.last()
     TabFrame(LuachTab.entries, model.tab, model::selectTab, showTabs = open is LuachPage.Home) { modifier ->
         PageStack(model.pages.pages, onBack = model::back, isTab = { it is LuachPage.Home }) { page ->
-            when (page) {
-                is LuachPage.Home -> {
-                    TabPage(page.tab, model, place, now, modifier)
-                }
-
-                is LuachPage.Card -> {
-                    CardOf(page, model, place, now)
-                }
-
-                is LuachPage.OfZman -> {
-                    LuachCard(model, page, zmanName(zmanimCardTitle(page.key))) {
-                        ZmanPage(model, page.key, place, now)
-                    }
-                }
-
-                is LuachPage.OfAlert -> {
-                    LuachCard(model, page, stringResource(page.title)) { AlertPage(model, page, place, now) }
-                }
-
-                is LuachPage.Help -> {
-                    LuachCard(model, page, stringResource(page.topic.title)) { HelpPage(page.topic) }
-                }
-            }
+            PageOf(page, model, place, now, modifier)
         }
     }
-    model.openZman?.let { (zman, date) -> SheetOf(zman, date, model, place, now) }
+    if (open is LuachPage.Home) model.openZman?.let { (zman, date) -> SheetOf(zman, date, model, place, now) }
     val travel = model.locations.travel
     if (travel != null && open != LuachPage.Card.PLACE) {
         TravelDialog(
@@ -119,6 +98,36 @@ internal fun AppPages(
     }
 }
 
+/** What [page] shows: a tab, with room for the bar of tabs by [modifier], or a page over them. */
+@Composable
+internal fun PageOf(
+    page: LuachPage,
+    model: LuachModel,
+    place: Place,
+    now: Instant,
+    modifier: Modifier = Modifier,
+) = when (page) {
+    is LuachPage.Home -> {
+        TabPage(page.tab, model, place, now, modifier)
+    }
+
+    is LuachPage.Card -> {
+        CardOf(page, model, place, now)
+    }
+
+    is LuachPage.OfZman -> {
+        LuachCard(model, page, zmanName(zmanimCardTitle(page.key))) { ZmanPage(model, page.key, place, now) }
+    }
+
+    is LuachPage.OfAlert -> {
+        LuachCard(model, page, stringResource(page.title)) { AlertPage(model, page, place, now) }
+    }
+
+    is LuachPage.Help -> {
+        LuachCard(model, page, stringResource(page.topic.title)) { HelpPage(page.topic) }
+    }
+}
+
 /** The sheet of [zman] on [date], and whether it may take Today's banner. */
 @Composable
 private fun SheetOf(
@@ -128,8 +137,21 @@ private fun SheetOf(
     place: Place,
     now: Instant,
 ) {
+    if (remember(zman, model.revision) { model.shitos.isOff(AlertOf.OfZman(zman)) }) {
+        // Turned off on its own page, it has no sheet to go back to.
+        LaunchedEffect(Unit) { model.openZman = null }
+        return
+    }
     val sheet = remember(zman, date, model.revision, place, now) { model.zmanSheet(zman, date, place, now) }
-    ZmanSheetPage(sheet, place, model.shitos.clock, { model.openZman = null }) {
+    val setting =
+        zman.setting.takeIf { it != LuachPage.Card.NETZ_AND_SHKIAH || model.rememberCanGoByHeight(place) == true }
+    ZmanSheetPage(
+        sheet,
+        place,
+        model.shitos.clock,
+        onClose = { model.openZman = null },
+        onSetting = setting?.let { { model.pages.push(it) } },
+    ) {
         Section(null) {
             AlertsOfZman(model, zman)
             if (zman in TileGroup.DAY_ZMANIM) {

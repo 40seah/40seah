@@ -17,12 +17,12 @@ import app.fortyseah.places.Place
 import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
-import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.middle
 import app.fortyseah.screenkit.middleOf
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.nodesThatCan
 import app.fortyseah.screenkit.perform
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapText
@@ -129,10 +129,10 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         val day = days.first { it.onahs.isNotEmpty() }
         val dayCard = dayCard(day)
         lightAndDark("explanations-day-card-$suffix", rtl) { dayCard() }
-        val parts = day.onahs.map { onah -> composed { keep -> keep(onahTimes(onah, day.place) to onahReasons(onah)) } }
+        val parts = day.onahs.map { onah -> read { onahTimes(onah, day.place) to onahReasons(onah) } }
         day.onahs.zip(parts).forEach { (onah, part) ->
             assertEquals(onah.why.size, part.second.lines().count { it.isNotEmpty() }, "one line for each reason")
-            val why = composed { keep -> keep(onahText(onah, day.place.timeZone)) }
+            val why = read { onahText(onah, day.place.timeZone) }
             assertEquals(1 + onah.why.size, why.lines().size, "Today's Why: the times, then one line for each reason")
         }
         val folded = textsDrawn(content = dayCard)
@@ -218,7 +218,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
                 endsBy = null,
                 bedikahAlone = false,
             )
-        return plainTerms(composed { keep -> keep(onahReasons(onah)) })
+        return plainTerms(read { onahReasons(onah) })
     }
 
     @Test

@@ -130,7 +130,7 @@ internal class ZmanTimes(
         return ZmanFact(
             zman = zman,
             date = date,
-            shita = shitaOf(zman),
+            shita = shitaOf(if (zman == Zman.HAVDALAH && sun(date).times.endsAtNightfall) Zman.NIGHTFALL else zman),
             at = at,
             isReached = isReached(zman, date),
             state =

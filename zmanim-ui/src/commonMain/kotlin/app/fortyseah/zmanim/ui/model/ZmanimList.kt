@@ -185,10 +185,7 @@ private fun zmanimRows(
 
     // One row for both where they are the same time; where the sun reaches neither, each keeps its own.
     val ownEnd =
-        clock.rules.havdalah?.takeIf {
-            havdalah &&
-                (times.havdalah == null || times.havdalah != times.nightfall)
-        }
+        clock.rules.havdalah?.takeIf { havdalah && !times.endsAtNightfall }
     val night = if (havdalah && ownEnd == null) Zman.HAVDALAH else Zman.NIGHTFALL
     return buildList {
         addAll(

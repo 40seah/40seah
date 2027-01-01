@@ -15,6 +15,7 @@ import app.fortyseah.luach.ui.LuachPage
 import app.fortyseah.luach.ui.LuachTab
 import app.fortyseah.luach.ui.SetupStep
 import app.fortyseah.luach.ui.TestApp
+import app.fortyseah.luach.ui.assertNoPageOpen
 import app.fortyseah.luach.ui.isRead
 import app.fortyseah.luach.ui.named
 import app.fortyseah.luach.ui.onScreen
@@ -134,7 +135,7 @@ class TourTest : ScreenshotTests(::luachPalette) {
 
             TourPage.PULL_DOWN -> {
                 if (still) {
-                    assertEquals<LuachPage>(LuachPage.Home(LuachTab.TODAY), model.pages.pages.last(), name)
+                    model.assertNoPageOpen(name)
                     shows(string(Res.string.compass))
                 } else {
                     assertEquals(LuachPage.Card.COMPASS, model.pages.pages.last(), name)

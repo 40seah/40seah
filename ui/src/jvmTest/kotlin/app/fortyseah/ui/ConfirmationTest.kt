@@ -24,7 +24,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
-import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.read
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapAt
@@ -479,8 +479,8 @@ class ConfirmationTest : ScreenshotTests() {
         model.entry.pickType(EntryType.SIGHTING)
         model.entry.pickDate(LocalDate(2026, 12, 4))
         val saved =
-            composed { keep ->
-                keep(listOf(typeName(EntryType.BEDIKAH), dateTimeText(now, brooklyn.timeZone), placeLabel(brooklyn)))
+            read {
+                listOf(typeName(EntryType.BEDIKAH), dateTimeText(now, brooklyn.timeZone), placeLabel(brooklyn))
             }
         drawingApp(model) {
             tap(string(DesignRes.string.delete))
@@ -493,8 +493,8 @@ class ConfirmationTest : ScreenshotTests() {
         model.bedikos.answerMissingBedikah(LocalDate(2026, 12, 4), checked = false)
         val missed = model.waiting
         model.entry.editConfirming()
-        val time = composed { keep -> keep(timeText(missed.at, missed.place.timeZone)) }
-        val day = composed { keep -> keep(shortDateText(missed.date)) }
+        val time = read { timeText(missed.at, missed.place.timeZone) }
+        val day = read { shortDateText(missed.date) }
         drawingApp(model) {
             val before = texts().count { time in it }
             tap(string(DesignRes.string.delete))
@@ -1224,8 +1224,8 @@ class ConfirmationTest : ScreenshotTests() {
         // After sunset on the 3rd, a hefsek is of the 4th.
         val at = Instant.parse("2026-12-03T23:00:00Z")
         val texts = shownFor(EntryType.HEFSEK, at)
-        assertTrue(composed { keep -> keep(shortDateText(LocalDate(2026, 12, 4))) } in texts, "$texts")
-        val time = composed { keep -> keep(timeText(at, brooklyn.timeZone)) }
+        assertTrue(read { shortDateText(LocalDate(2026, 12, 4)) } in texts, "$texts")
+        val time = read { timeText(at, brooklyn.timeZone) }
         assertTrue(texts.none { time in it }, "$texts")
     }
 
@@ -1235,7 +1235,7 @@ class ConfirmationTest : ScreenshotTests() {
         val missed = model.waiting
         val texts = textsDrawn { Saved(listOf(missed), locationOff = false) }
         val (day, time) =
-            composed { keep -> keep(shortDateText(missed.date) to timeText(missed.at, missed.place.timeZone)) }
+            read { shortDateText(missed.date) to timeText(missed.at, missed.place.timeZone) }
         assertTrue(day in texts, "$texts")
         assertTrue(texts.none { time in it }, "$texts")
     }
